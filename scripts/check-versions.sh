@@ -131,6 +131,11 @@ import os, re, sys
 site = Path('site')
 cur = os.environ.get('V', '')
 pending = site / 'download' / f'v{cur}'
+# site/download 全目录被 .gitignore 忽略：CI checkout 里没有分发产物，只有部署机/本地才有。
+# 没有产物目录时跳过存在性核验（否则 CI 上所有链接都会被判成 404）。
+dl = site / 'download'
+if not (dl / 'components').exists() and not any(dl.glob('v*')):
+    sys.exit(0)
 bad = []
 for page in site.rglob('*.html'):
     text = page.read_text(encoding='utf-8', errors='ignore')
