@@ -295,7 +295,7 @@ extension OpiSettingsWindow {
 
     /// 正在编辑名称/目录输入框时跳过 onChange 的整页重建（否则进度事件会清掉输入与焦点）。
     private func transferFieldFocused() -> Bool {
-        host?.firstResponder is NSText
+        host?.window?.firstResponder is NSText
     }
 
     @objc func transferTargetChanged(_ sender: NSPopUpButton) {
