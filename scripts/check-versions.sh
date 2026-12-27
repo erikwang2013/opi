@@ -74,6 +74,8 @@ check macos/Info.plist CFBundleVersion \
 check scripts/windows/opi.iss 'ISCC /DAppVersion 示例' \
   "$(sed -n 's/^; *ISCC\.exe \/DAppVersion=\([0-9][0-9.]*\).*/\1/p' scripts/windows/opi.iss)" \
   "$v"
+# 静态站点只在 dev 分支维护；main 是发布树，没有 site/ 时跳过站点门禁。
+if [ -f site/version.json ]; then
 check site/version.json version \
   "$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' site/version.json)" \
   "$v"
@@ -157,6 +159,7 @@ if bad:
 PY
 then
   fail=1
+fi
 fi
 
 [ "$fail" = 0 ] || {

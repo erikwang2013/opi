@@ -49,7 +49,7 @@ cargo test --locked -p engine-core -p engine-data -p opi-clip
 ./android/gradlew -p android testDebugUnitTest
 ```
 
-Toolchains, packaging and per-platform build steps are in [docs/install/](docs/install/README.md); the website source lives in [`site/`](site/index.html).
+Toolchains, packaging and per-platform build steps are in [docs/install/](docs/install/README.md); the website source and development docs live on the `dev` branch.
 
 ## Licence
 

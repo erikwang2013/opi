@@ -164,7 +164,7 @@ cp android/app/build/outputs/apk/release/app-release.apk \
    同签名，但 debug 签名来自每台机器各自生成的 `~/.android/debug.keystore` ——
    **换机器、或 CI 每次新生成密钥库，证书都会变**，同一个包名的新旧 APK 无法覆盖安装
    （`INSTALL_FAILED_UPDATE_INCOMPATIBLE`）。1.17.0 → 1.17.1 的用户实测正是这个现象。
-2. 那条注释里的**理由措辞是 Flutter 时期的**（`android/` 下早已没有 flutter 目录，Flutter 方案随 M6a 原生重构作废，见 `docs/superpowers/plans/2026-08-12-opi-ime-android-m4.md` 头部的订正注记）。
+2. 那条注释里的**理由措辞是 Flutter 时期的**（`android/` 下早已没有 flutter 目录，Flutter 方案随 M6a 原生重构作废，历史计划见 `dev` 分支 `docs/superpowers/plans/2026-08-12-opi-ime-android-m4.md` 头部的订正注记）。
 3. **订正（2026-10-11）：release 变体已实测构建多次**（`BUILD SUCCESSFUL`，并实机安装运行），且成为 dist 的**分发口径** —— ⚠️ 关键差别：**`assembleDebug` 的 Rust 是 debug 编译**（cargokit 的 `builder.dart` 只在非 debug 时加 `--release`），同一按键实测 **46–239ms（debug） vs 23–83ms（release）**，3–20×。首次构建要拉 `lint-gradle` 工件，撞阿里云镜像 TLS 抖动**重试即可**。出处与完整实测表：[`docs/performance.md`](../performance.md)。
 
 release APK 的签名（可随时用下面的命令复核，CI 里也钉了这个指纹）：
