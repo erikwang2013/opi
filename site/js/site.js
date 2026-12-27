@@ -306,6 +306,7 @@
   const detectOS = () => {
     const ua = navigator.userAgent || '';
     const platform = String(navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
+    if (/openharmony|harmonyos/i.test(ua)) return 'harmony';
     if (/android/i.test(ua)) return 'android';
     if (/iphone|ipad|ipod/i.test(ua)) return 'ios';
     if (/win/i.test(platform)) return 'windows';

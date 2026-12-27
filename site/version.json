@@ -83,6 +83,13 @@
         "size": 32299008,
         "sha256": "b6cd7b7d6372633290302adfa67440fc79f7e36f0d39ab49184356a344c183a0"
       }
+    },
+    "harmony": {
+      "normal": {
+        "url": "https://opi.erik.xyz/download/v1.31.19/normal/opi-1.31.19-harmonyos-unsigned.hap",
+        "size": 80074711,
+        "sha256": "c396c3700c4bec9c9bca4ccf8c85b75ba2f451a37172cd7fac0bc28a558dffa2"
+      }
     }
   },
   "components": {
