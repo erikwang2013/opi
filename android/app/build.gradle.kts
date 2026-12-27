@@ -252,6 +252,9 @@ val buildAsrNative by tasks.registering {
                     "-I${toolchain.resolve("sysroot/usr/include/$triple")}",
                 "PATH" to "${toolchain.resolve("bin")}${File.pathSeparator}${System.getenv("PATH").orEmpty()}",
             )
+            // sherpa-rs-sys 的 build.rs 往 target/<triple>/release/deps 拷动态库时不会先建
+            // 目录；全新 target 上 cargo 1.101 执行首个构建脚本时 deps/ 可能尚未创建。
+            cargoOut.resolve("$triple/release/deps").mkdirs()
             run(
                 listOf(
                     "cargo", "build", "-p", "opi-asr", "--release", "--target", triple,

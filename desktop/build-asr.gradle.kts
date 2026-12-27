@@ -14,6 +14,10 @@ val asrFromCargo = file("../target/release")
 val buildOpiAsr = tasks.register<Exec>("buildOpiAsr") {
     onlyIf { !asrLibOverride.isPresent }
     workingDir = projectDir.parentFile
+    // sherpa-rs-sys 的 build.rs 会把动态库拷进 target/release/deps，但不会先建这个目录；
+    // cargo 1.101 在全新的 target 上首个构建脚本跑得比 deps/ 创建还早 → fs::copy 失败。
+    // 先补目录（本地与 CI 同样可能踩）。
+    doFirst { File(asrFromCargo, "deps").mkdirs() }
     commandLine("cargo", "build", "--release", "--locked", "-p", "opi-asr")
 }
 val asrLibDir = asrLibOverride.map { file(it) }.orElse(asrFromCargo)

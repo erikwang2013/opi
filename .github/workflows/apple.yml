@@ -175,6 +175,9 @@ jobs:
           cargo build --release -p opi_ffi --target aarch64-apple-darwin
           cargo build --release -p opi_ffi --target x86_64-apple-darwin
           # 语音：sherpa-rs 在 macOS 动态链接，两个 arch 的 .dylib 由脚本 lipo。
+          # sherpa-rs-sys 的 build.rs 拷库到 target/<triple>/release/deps 前不建目录；
+          # 全新 target 上 cargo 1.101 的首个构建脚本可能跑在 deps/ 创建之前。
+          mkdir -p target/aarch64-apple-darwin/release/deps target/x86_64-apple-darwin/release/deps
           cargo build --release -p opi-asr --target aarch64-apple-darwin
           cargo build --release -p opi-asr --target x86_64-apple-darwin
 

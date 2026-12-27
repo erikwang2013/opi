@@ -66,6 +66,8 @@ export BINDGEN_EXTRA_CLANG_ARGS="--target=aarch64-linux-ohos --sysroot=$SYSROOT 
 cd "$ROOT"
 cargo build -p opi_ffi --release --target "$TARGET"
 # download-binaries 的 dist.json 没有 OHOS 目标，必须显式关掉后走 SHERPA_LIB_PATH。
+# sherpa-rs-sys 的 build.rs 拷库到 target/<triple>/release/deps 前不建目录。
+mkdir -p "$ROOT/target/$TARGET/release/deps"
 # cdylib 自己没有 RUNPATH：加 $ORIGIN，让它和同目录的 sherpa/onnxruntime 互相解析，
 # 不依赖加载器是否继承主库的搜索路径。
 SHERPA_LIB_PATH="$SHERPA_DIR" \
