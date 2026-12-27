@@ -217,6 +217,21 @@ fn truncated_index_rejected() {
 }
 
 #[test]
+fn unsorted_word_index_rejected() {
+    let mut bytes = serialize_with_extras(&sample(), true, &[]);
+    let v = format::validate(&bytes).expect("合法文件先通过");
+    let start = v.word_index.expect("word index");
+    // 交换首尾两条索引 → 指向的词不再非降（今天…回家 → 回家…今天）。
+    let first = u32::from_le_bytes(bytes[start..start + 4].try_into().unwrap());
+    let last_off = start + (v.count - 1) * 4;
+    let last = u32::from_le_bytes(bytes[last_off..last_off + 4].try_into().unwrap());
+    bytes[start..start + 4].copy_from_slice(&last.to_le_bytes());
+    bytes[last_off..last_off + 4].copy_from_slice(&first.to_le_bytes());
+    reseal(&mut bytes);
+    assert_eq!(format::validate(&bytes).unwrap_err(), FormatError::Unsorted);
+}
+
+#[test]
 fn oversized_tail_lengths_do_not_panic() {
     // count 巨大：table_end 的 checked 算术必须先拒绝。
     let mut count_bytes = serialize_with_extras(&sample(), false, &[]);

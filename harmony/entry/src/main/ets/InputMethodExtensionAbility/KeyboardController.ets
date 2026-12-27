@@ -23,6 +23,7 @@ import * as AssociationGuard from './AssociationGuard';
 import { bracketPairing } from './BracketPairing';
 import * as ClipSync from './ClipSync';
 import * as AsrVoice from './AsrVoice';
+import { sendEnterToEditor } from './EnterKey';
 
 export class KeyboardController {
   private static instance: KeyboardController = new KeyboardController();
@@ -223,11 +224,11 @@ export class KeyboardController {
       if (!bracketPairing.backspace(this.client)) { this.deleteForward(1); }
       return;
     }
+    if (keyval === OpiEngine.KEY_RETURN) { sendEnterToEditor(this.client); return; }
     // 数字/符号模式的可打印键走这里；上界 0xFFFF 把特殊键（0x1_00xx）挡在外面。
     if (keyval >= 0x20 && keyval <= 0xFFFF) {
       this.insertText(String.fromCharCode(keyval), true);
     }
-    // 空缓冲的 ↵ 也落到这里：KEY_RETURN > 0xFFFF，两个分支都不接 ⇒ 既存死键（补法见 tapEnter）。
   }
 
   /** 面板上的字符键。英文 pro 关时直提（不经过引擎），其余走统一路由。 */
@@ -272,7 +273,7 @@ export class KeyboardController {
     }
   }
 
-  /** 回车：缓冲非空提交首候选；空缓冲是既存缺口（可用 getEditorAttributeSync + sendKeyFunction 补，需真机；别退化成上屏 '\n'）。 */
+  /** 回车：缓冲非空提交首候选；空缓冲/英文模式经 sendEnterToEditor 把回车交还宿主。 */
   tapEnter(): void {
     this.pressKey(OpiEngine.KEY_RETURN, 0);
   }

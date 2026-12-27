@@ -95,7 +95,7 @@ impl Engine {
                 Scheme::Nine | Scheme::Fourteen => {
                     // 多字组合（2026-10-23）：选中的组合覆盖**整个**输入 ⇒ 整段消耗，
                     // 不按「第一个字」的回退留后缀键（同全键盘那条 `composition::covers`）。
-                    let composed = matches!(self.scheme(), Scheme::Nine)
+                    let composed = matches!(self.scheme(), Scheme::Nine | Scheme::Fourteen)
                         && self.active_pin().is_none()
                         && selected.chars().count() > 1
                         && !buffer.contains('\'')
@@ -103,7 +103,7 @@ impl Engine {
                             self.active_dict(),
                             &self.learner,
                             self.user_boost,
-                            Scheme::Nine,
+                            self.scheme(),
                             &buffer,
                             selected,
                         );

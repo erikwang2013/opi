@@ -108,7 +108,7 @@ internal fun parseTransferEvent(m: Map<String, JVal>): TransferEvent? {
 
 private const val MAX_TRANSFER_STATUS = 24
 
-private val TransferUi.terminal: Boolean
+internal val TransferUi.terminal: Boolean
     get() = state == TransferState.DONE ||
         state == TransferState.FAILED ||
         state == TransferState.CANCELED
@@ -174,6 +174,9 @@ internal data class TransferUiState(val items: List<TransferUi> = emptyList()) {
             if (current.terminal) current else current.copy(state = TransferState.CANCELED)
         }
     }
+
+    /** 清掉已结束（完成/失败/取消）的记录；进行中与等待应答的保留。 */
+    fun clearFinished(): TransferUiState = copy(items = items.filterNot { it.terminal })
 
     /** 接受/拒绝的即时回显（真正的事件由内核随后异步发出）。 */
     fun mark(id: String, state: TransferState, error: String? = null): TransferUiState =

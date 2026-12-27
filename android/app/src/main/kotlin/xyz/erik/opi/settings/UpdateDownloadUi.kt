@@ -94,19 +94,21 @@ internal fun UpdateDownloadControls(
                 Text(
                     when (s.shaOk) {
                         true -> "SHA-256 校验通过"
-                        null -> "清单未提供 SHA-256（未校验）"
+                        null -> "清单未提供 SHA-256（未校验，已阻止安装）"
                         false -> "SHA-256 校验失败（文件不会保留）"
                     },
                     fontSize = 11.sp, color = if (s.shaOk == true) accent else dim,
                 )
                 Row {
-                    Text(
-                        if (s.fileName.endsWith(".apk", ignoreCase = true)) "安装" else "打开文件",
-                        fontSize = 12.sp, color = accent, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable {
-                            UpdateDownloader.open(context, s)?.let(onNote)
-                        }.padding(end = 16.dp),
-                    )
+                    if (s.shaOk == true) {
+                        Text(
+                            if (s.fileName.endsWith(".apk", ignoreCase = true)) "安装" else "打开文件",
+                            fontSize = 12.sp, color = accent, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clickable {
+                                UpdateDownloader.open(context, s)?.let(onNote)
+                            }.padding(end = 16.dp),
+                        )
+                    }
                     Text(
                         "取消", fontSize = 12.sp, color = dim,
                         modifier = Modifier.clickable { UpdateDownloader.cancel(context) },

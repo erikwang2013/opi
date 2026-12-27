@@ -81,6 +81,10 @@ pub(crate) fn build_parts(dict: &OpDict) -> (Vec<u8>, Vec<u8>, Vec<u8>, Vec<&Raw
             !e.pinyin.is_empty(),
             "serialize: pinyin 为空（parse 会拒收）"
         );
+        assert!(
+            e.pinyin.is_ascii(),
+            "serialize: pinyin 必须是 ASCII（parse 会拒收）"
+        );
         assert!(!e.word.is_empty(), "serialize: word 为空（parse 会拒收）");
         let po = pinyin_blob.len() as u32;
         pinyin_blob.extend_from_slice(e.pinyin.as_bytes());
@@ -189,6 +193,11 @@ pub fn validate(data: &[u8]) -> Result<Validated, FormatError> {
         }
         let pinyin = std::str::from_utf8(&data[pinyin_start + po..pinyin_start + po + pl])
             .map_err(|_| FormatError::BadOffsets)?;
+        // 词库拼音键必须是 ASCII：`scheme::matches_segmented` 按字节切段（分词键），
+        // 非 ASCII 拼音会在多字节字符中间切开 panic。坏文件 → Err 是格式契约。
+        if !pinyin.is_ascii() {
+            return Err(FormatError::BadOffsets);
+        }
         std::str::from_utf8(&data[word_start + wo..word_start + wo + wl])
             .map_err(|_| FormatError::BadOffsets)?;
         if let Some(p) = prev
@@ -197,6 +206,26 @@ pub fn validate(data: &[u8]) -> Result<Validated, FormatError> {
             return Err(FormatError::Unsorted);
         }
         prev = Some(pinyin);
+    }
+    // word index 的读取端按词字节序做二分（loader_word_index.rs）；只校验下标范围不够
+    // —— 乱序索引会让前缀查询静默漏结果，这里核一遍有序性。
+    if let Some(index_start) = tail_info.word_index {
+        let mut prev_word: Option<&[u8]> = None;
+        for i in 0..count {
+            let off = index_start + i * 4;
+            let idx = u32::from_le_bytes(data[off..off + 4].try_into().unwrap()) as usize;
+            let rec = HEADER_LEN + idx * ENTRY_LEN;
+            let row = &data[rec..rec + ENTRY_LEN];
+            let wo = u32::from_le_bytes(row[5..9].try_into().unwrap()) as usize;
+            let wl = row[9] as usize;
+            let word = &data[word_start + wo..word_start + wo + wl];
+            if let Some(prev) = prev_word
+                && prev > word
+            {
+                return Err(FormatError::Unsorted);
+            }
+            prev_word = Some(word);
+        }
     }
     Ok(Validated {
         count,
@@ -391,6 +420,28 @@ mod tests {
         let mut bytes = serialize(&sample());
         bytes[11] = 0xFF; // 第一条 pinyin_blob_off 越界（校验和重算后仍应被拒绝）
         let sum = crate::checksum::fnv1a64(&bytes[11..bytes.len() - 8]);
+        let tail = bytes.len() - TRAILER_LEN;
+        bytes[tail..].copy_from_slice(&sum.to_le_bytes());
+        assert_eq!(parse(&bytes).unwrap_err(), FormatError::BadOffsets);
+    }
+
+    /// 非 ASCII 拼音（等长替换 "ni" → "é"）必须被 validate 拒绝：分词匹配按字节切段，
+    /// 放过去会在多字节字符中间切开 panic。
+    #[test]
+    fn non_ascii_pinyin_rejected() {
+        let mut bytes = serialize(&OpDict {
+            entries: vec![RawEntry {
+                pinyin: "ni".into(),
+                word: "你".into(),
+                freq: 1,
+            }],
+            pinyin_total: 2,
+        });
+        let pos = HEADER_LEN + ENTRY_LEN; // 单条：pinyin blob 紧随 11+14 字节表
+        assert_eq!(&bytes[pos..pos + 2], b"ni");
+        bytes[pos] = 0xC3; // 'é' 的 UTF-8 两字节
+        bytes[pos + 1] = 0xA9;
+        let sum = crate::checksum::fnv1a64(&bytes[HEADER_LEN..bytes.len() - TRAILER_LEN]);
         let tail = bytes.len() - TRAILER_LEN;
         bytes[tail..].copy_from_slice(&sum.to_le_bytes());
         assert_eq!(parse(&bytes).unwrap_err(), FormatError::BadOffsets);

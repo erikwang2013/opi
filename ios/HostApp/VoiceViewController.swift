@@ -66,6 +66,7 @@ final class VoiceViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        VoiceResultChannel.restoreClipboardIfConsumed()
         guard autoStart, !didAutoStart else { return }
         didAutoStart = true
         beginRecordingIfReady()

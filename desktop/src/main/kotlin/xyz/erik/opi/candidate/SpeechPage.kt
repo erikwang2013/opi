@@ -36,9 +36,13 @@ private val ErrorRed = Color(0xFFB3261E)
 @Composable
 internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (String) -> Unit) {
     val userRoot = remember { speechModelRoot() }
-    // 模型下载完成即自动启用语音（用户不用再回设置拨一次开关）。
+    // 模型下载完成即自动启用语音（用户不用再回设置拨一次开关）；只消费一次 ——
+    // 否则切走再回本页时 LaunchedEffect 重跑，会把用户刚关掉的开关又打开。
     LaunchedEffect(SpeechModels.state.phase) {
-        if (SpeechModels.state.phase == DownloadPhase.DONE && !s.speechEnabled) {
+        if (SpeechModels.state.phase == DownloadPhase.DONE &&
+            SpeechModels.consumePendingAutoEnable() &&
+            !s.speechEnabled
+        ) {
             apply(s.copy(speechEnabled = true))
         }
     }

@@ -31,6 +31,7 @@ import xyz.erik.opi.clip.ClipTransfer
 import xyz.erik.opi.clip.TransferActivity
 import xyz.erik.opi.clip.TransferPhase
 import xyz.erik.opi.clip.formatTransferBytes
+import xyz.erik.opi.clip.isFinished
 import xyz.erik.opi.clip.openSavedFolder
 import xyz.erik.opi.clip.transferSaveSubdirError
 import xyz.erik.opi.i18n.Text
@@ -153,6 +154,9 @@ internal fun TransferSettingsSection(toast: (String) -> Unit) {
         for (transfer in ClipRuntime.transfers) {
             TransferRecord(transfer) { folderNote = it }
             HorizontalDivider()
+        }
+        if (ClipRuntime.transfers.any { it.phase.isFinished }) {
+            TextButton(onClick = { ClipRuntime.clearFinishedTransfers() }) { Text("清除已结束") }
         }
     }
     if (folderNote.isNotEmpty()) {

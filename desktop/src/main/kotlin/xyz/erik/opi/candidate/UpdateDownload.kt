@@ -215,7 +215,8 @@ internal class UpdateDownloader(
                 state = DownloadState.Done(kind, version, target, hit.shaOk)
                 return@withContext
             }
-            val part = File(dir, "${target.name}.part")
+            // 每个 job 用唯一临时名：取消后立刻重下时，旧 job 的 finally 只删自己的 .part。
+            val part = File(dir, "${target.name}.${java.util.UUID.randomUUID()}.part")
             part.delete()
             var ok = false
             try {
@@ -269,7 +270,7 @@ internal class UpdateDownloader(
                     ok = true
                     state = DownloadState.Done(kind, version, target, shaOk)
                 } finally {
-                    conn = null
+                    if (conn === c) conn = null
                     c.disconnect()
                 }
             } finally {

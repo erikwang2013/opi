@@ -4,7 +4,7 @@
 >
 > - **括号自动配对已接**：开括号插入后把光标回移一格，闭括号跳过，空配对一次退格删两边；密码框与选区不参与。仍需真机验收。
 > - **候选窗 512**：平铺候选一次取回 512 条（旧 64 翻不到 `yi` 的「壹」，第 79 位）；9 键左列读数仍截 64。
-> - **用户词仍为内存态**：fcitx5/macOS 的 `opi_user_words.json` 持久化本版没有接到 iOS，扩展重启后学习丢失。
+> - **用户词已落盘**：学习词持久化在扩展容器（`UserWordsStore`），重启保留；与宿主 App 同步仍未接（见下文 L2）。
 
 > ## 这份文档的性质：**起点与契约，不是可用实现**
 >
@@ -175,7 +175,7 @@ xcodebuild -create-xcframework \
 
 `RequestsOpenAccess = true`（2026-10-20 起）：自有贴纸要写 `UIPasteboard` 才能被宿主粘贴，
 无完全访问时这一步会被系统拒绝；用户须在设置里手动允许，系统会展示隐私警告页。
-OPI 仍然不联网；用户词只存在扩展内存里（没有落盘），扩展退出即丢，宿主 App 也看不到。
+OPI 仍然不联网；用户词落在扩展容器里（`UserWordsStore`，重启保留），宿主 App 仍看不到（未接 App Group 同步）。
 
 **先做格式检查，再做逐键比对：**
 ```bash
@@ -413,7 +413,7 @@ appex 的 `scenes/`）；选中后**整页背景**铺该主题插画、配色取
 | # | 限制 | 说明 |
 |---|---|---|
 | L1 | **符号面板只拿得到 common 块** | `KeyboardViewController` 调的是 `layout.setSymbols(engine.commonSymbols())`，而 `commonSymbols()` 只遍历 `opi_symbol_blocks()` —— 那个出口**只回 common 块**，当前数据表里只有 CJK 符号块是 common ⇒ **非 common 块里的条目（含 emoji）在 iOS 上够不到**。缺口在 UI 上**没有症状**（面板照样有内容，只是少）。`searchSymbols(keyword:)`（包装 `opi_search_symbols`）现在只被**表情搜索**调用（`KeyboardViewController.runEmojiSearch`），符号面板本身仍只拿 common 块。**别把「表情能搜全表」读成「符号面板能拿到全部符号」。** |
-| L2 | **用户词不与宿主 App 同步** | 当前 `RequestsOpenAccess = true`（为贴纸剪贴板），但用户词只在扩展内存里，没有落盘；App 里做的词库管理看不到键盘攒的词。要跨重启保留或与宿主同步，需先做持久化并显式接 App Group 共享容器。 |
+| L2 | **用户词不与宿主 App 同步** | 扩展侧已持久化到扩展容器（`UserWordsStore`，重启保留），但未接 App Group，宿主 App 里做的词库管理看不到键盘攒的词；与宿主同步仍需共享容器。 |
 | L3 | **无障碍未接** | 每个键都没有 `accessibilityLabel`（⇧ / ⌫ / 回车 / 🌐 这类符号键尤其需要），VoiceOver 读不出来。已知缺口。 |
 | L4 | **键盘高度是拍的** | `viewWillAppear` 里写死 264pt（`priority = .defaultHigh`），**没按内容算、没处理旋转**。真机上要改。 |
 | L5 | **⇧ 三态高亮 UI 未接** | 出口（`opi_shift_state`）与 Swift 包装（`OpiEngine.shiftState()`）都已就绪，**UI 没读**。所以也仍然没有会漂移的镜像。 |
@@ -422,7 +422,7 @@ appex 的 `scenes/`）；选中后**整页背景**铺该主题插画、配色取
 | L8 | **繁体库不放就回落简体** | `trad.opid` 是可选资源；缺了不报错，繁体模式静默用简体库。 |
 | L9 | **长按 ⇧ → Lock 走的是另一套机制** | 软键盘长按 → `stateLongPressed`，与桌面轨的 `LONG_PRESSED` 键状态位不是同一条路。 |
 | L10 | **候选栏空态没有小欧** | 其他端（Android 候选栏、Windows 候选窗、鸿蒙）在「打不出候选」时会显示小欧 + 提示；iOS 的 `KeyboardLayout.updateCandidates(_:)` 在空数组时先清空子视图再 `return` ⇒ **纯空白**。接它只能走位图（`ios/README.md` §6 明文禁止第三份 CoreGraphics 几何），而 iOS 现在连 `.xcassets` 都没有。**本版没做。** |
-| L12 | **键盘内没有语音输入** | Apple 不允许任何键盘扩展访问麦克风，Full Access 也不授予；因此小欧 iOS 键盘不放假话筒。2026-10-31 用户裁决 v1 只提示使用系统听写（设置 → 通用 → 键盘 → 启用听写）；Android / 桌面 / 鸿蒙的本地语音仍在开发，尚未发布。 |
+| L12 | **键盘内没有语音输入** | Apple 不允许任何键盘扩展访问麦克风，Full Access 也不授予；因此小欧 iOS 键盘不放假话筒。2026-10-31 用户裁决 v1 只提示使用系统听写（设置 → 通用 → 键盘 → 启用听写）；Android / 桌面 / 鸿蒙已发布本地语音（鸿蒙真机未验收）。 |
 | L11 | **自定义短语：没有 UI（2026-10-24）** | C ABI 有中文套出口，`ios/OpiEngine.swift` 也包了 `customPhrasesEnabled` / `exportCustomPhrases` / `setCustomPhrases`，但**没有英文套包装、没有设置页、没有宿主文件装载**（`ios/` 下没有任何 `*Phrase*` 文件）⇒ 用户在 iOS 上配不了，重启也没有表可装。别把 Android / macOS 的「自定义短语」入口读成 iOS 也有。 |
 
 ---

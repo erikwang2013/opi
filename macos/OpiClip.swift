@@ -87,7 +87,7 @@ final class OpiClipService {
         let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if let error = Self.deviceNameError(name) { return error }
         let wasRunning = withLock { running }
-        if wasRunning { runner.stop() }
+        if wasRunning { abortActiveTransfers("设备名已更改，传输已重启"); runner.stop() }
         OpiSettingsStore.set("DeviceName", name)
         if wasRunning {
             runner.start(configJSON: Self.configJSON(deviceName: Self.localDeviceName()))
@@ -142,6 +142,7 @@ final class OpiClipService {
 
     private func stopIfIdle() {
         guard !enabled, !transferEnabled else { return }
+        abortActiveTransfers("传输服务已停止")
         runner.stop()
         withLock {
             peersCache = []
@@ -317,6 +318,38 @@ final class OpiClipService {
             errorText = message
             return true
         }
+        if changed {
+            notifyMain()
+            if nowRunning {
+                // 内核（重）启动后推一次持久化的定向路由，避免退回广播。
+                DispatchQueue.main.async { [weak self] in self?.applyPersistedTextRoutes() }
+            }
+        }
+    }
+
+    /// 启动后按持久化设置推定向路由（onlySelected 且无选中设备 → 占位 id 阻断广播）。
+    func applyPersistedTextRoutes() {
+        guard UserDefaults.standard.bool(forKey: "OpiClipOnlySelected") else { return }
+        let peer = UserDefaults.standard.string(forKey: "OpiClipSelectedPeer") ?? ""
+        setTextRoutes(peerId: peer.isEmpty ? "00000000000000000000000000000000" : peer)
+    }
+
+    /// 停止/重建内核前：未完成传输标失败并释放安全作用域 URL（旧句柄丢了，等不到终态事件）。
+    func abortActiveTransfers(_ reason: String) {
+        var changed = false
+        withLock {
+            for i in transferCache.indices where !transferCache[i].state.isFinished {
+                transferCache[i].state = .failed
+                transferCache[i].message = reason
+                changed = true
+            }
+        }
+        let releases = withLock { () -> [[URL]] in
+            let values = Array(transferAccessCache.values)
+            transferAccessCache.removeAll()
+            return values
+        }
+        releases.flatMap { $0 }.forEach { $0.stopAccessingSecurityScopedResource() }
         if changed { notifyMain() }
     }
 

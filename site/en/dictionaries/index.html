@@ -70,10 +70,10 @@
     <p>The emoji panel's common subset is adapted from <a href="https://github.com/hfg-gmuend/openmoji" target="_blank" rel="noopener">OpenMoji</a> and distributed under <strong>CC BY-SA 4.0</strong> (credit the OpenMoji project and contributors). Kaomoji come from rime_kaomoji_dict (MIT, Copyright (c) 2023 aoguai).</p>
 
     <h2>2. Optional imported dictionaries (not bundled)</h2>
-    <p>These dictionaries are downloaded, converted and imported by the user. The project repository does not contain them and does not download them at build time. Truncated 200k-entry files are available for direct import:</p>
+    <p>These dictionaries are downloaded, converted and imported by the user. The project repository does not contain them, does not download them at build time, and does not currently host prebuilt files:</p>
     <ul>
-      <li><a href="../../download/v1.31.7/normal/opi-1.31.7-custom-pinyin-200k.tsv" download>CustomPinyinDictionary 200k</a> (about 2.9 MB)</li>
-      <li><a href="../../download/v1.31.7/normal/opi-1.31.7-rime-wanxiang-200k.tsv" download>rime-wanxiang 200k</a> (about 4.9 MB)</li>
+      <li>CustomPinyinDictionary 200k truncated file (about 2.9 MB; convert it yourself per upstream instructions)</li>
+      <li>rime-wanxiang 200k truncated file (about 4.9 MB; convert it yourself per upstream instructions)</li>
     </ul>
     <table>
       <thead><tr><th>Data</th><th>Upstream</th><th>License and obligations</th></tr></thead>
@@ -86,7 +86,7 @@
 
     <h2>3. Import limits per client</h2>
     <ul>
-      <li><strong>Android / macOS:</strong> at most <strong>8 MiB / 200,000 entries</strong> per file. Android also limits active imports to 8 files and 500,000 entries in total. Use the 200k files above; full-size dictionaries are rejected.</li>
+      <li><strong>Android / macOS:</strong> at most <strong>8 MiB / 200,000 entries</strong> per file. Android also limits active imports to 8 files and 500,000 entries in total. Use 200k-entry files; full-size dictionaries are rejected.</li>
       <li><strong>Linux (fcitx5) / Windows (TSF):</strong> dictionaries are scanned directly from the dictionary directory, with <strong>no</strong> 8 MiB / 200k limit, so full-size files work.</li>
       <li><strong>iOS / HarmonyOS:</strong> no dictionary import entry yet.</li>
     </ul>

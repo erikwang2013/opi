@@ -46,6 +46,8 @@ env:
 jobs:
   hap:
     name: assembleHap (unsigned, ${{ inputs.tier || 'normal' }})
+    # 自托管 runner 不跑 fork PR 的代码（PR 可改 harmony/** 与 prepare 脚本）。
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, linux, harmony]
     timeout-minutes: 60
     steps:

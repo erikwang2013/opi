@@ -9,6 +9,7 @@
 import { BusinessError } from '@kit.BasicServicesKit';
 import * as ClipSync from './ClipSync';
 import * as TransferSync from './TransferSync';
+import * as SettingsStore from './SettingsStore';
 import { t } from './I18n';
 import { KeyboardController } from './KeyboardController';
 import { Palette, paletteFor, sceneKeyBg } from './Palette';
@@ -38,6 +39,9 @@ export struct TransferPanel {
   private ctrl: KeyboardController = KeyboardController.getInstance();
 
   aboutToAppear(): void {
+    const saved: SettingsStore.ImeSettings = SettingsStore.load();
+    if (saved.clipSelectedPeer.length > 0) { this.selectedId = saved.clipSelectedPeer; }
+    this.onlySelected = saved.clipOnlySelected;
     this.refresh();
     this.applyRoutes();
     this.timer = setInterval((): void => {
@@ -46,6 +50,9 @@ export struct TransferPanel {
   }
 
   private applyRoutes(): void {
+    if (this.onlySelected && this.selectedId.length === 0) {
+      return; // 不把「只发选中设备」退化成空串（空串 = 全部已配对设备）
+    }
     TransferSync.setTextRoutes(this.onlySelected ? this.selectedId : '');
   }
 
@@ -83,7 +90,7 @@ export struct TransferPanel {
         break;
       }
     }
-    if (!stillThere) {
+    if (!stillThere && !this.onlySelected) {
       this.selectedId = '';
       for (let i = 0; i < peers.length; i++) {
         if (peers[i].trusted && peers[i].connected) {
@@ -253,6 +260,7 @@ export struct TransferPanel {
     .onClick((): void => {
       if (peer.trusted && peer.connected) {
         this.selectedId = peer.instanceId;
+        SettingsStore.saveClipSelectedPeer(peer.instanceId);
         this.openNote = '';
         this.applyRoutes();
       }
@@ -369,7 +377,12 @@ export struct TransferPanel {
               }.layoutWeight(1).alignItems(HorizontalAlign.Start)
               Toggle({ type: ToggleType.Switch, isOn: this.onlySelected })
                 .onChange((on: boolean): void => {
+                  if (on && this.selectedId.length === 0) {
+                    this.message = t('先选择一台设备，再开启定向收发');
+                    return;
+                  }
                   this.onlySelected = on;
+                  SettingsStore.saveClipOnlySelected(on);
                   this.applyRoutes();
                 })
             }
@@ -447,6 +460,16 @@ export struct TransferPanel {
           ForEach(this.transfers, (item: ClipTransfer): void => {
             this.TransferCard(item)
           }, (item: ClipTransfer): string => `${item.id}-${item.phase}-${item.transferredBytes}`)
+          if (this.transfers.length > 0 && TransferSync.hasFinished()) {
+            Row() {
+              this.MiniButton(t('清除已结束'), false, (): void => {
+                TransferSync.clearFinished();
+                this.openNote = '';
+                this.refresh();
+              })
+            }
+            .width('100%').justifyContent(FlexAlign.End).padding({ left: 14, right: 14, top: 4 })
+          }
 
           if (this.openNote.length > 0) {
             Text(this.openNote)

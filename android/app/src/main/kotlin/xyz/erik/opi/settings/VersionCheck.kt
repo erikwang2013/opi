@@ -100,8 +100,8 @@ internal fun parseReleaseJson(
 ): RemoteRelease? {
     val version = jsonString(text, "version") ?: jsonString(text, "latest")
     val v = version?.trim()?.removePrefix("v")?.takeIf { it.isNotEmpty() } ?: return null
-    val download = jsonString(text, "download")?.takeIf { it.startsWith("https://") }
-        ?: OPI_DOWNLOAD_URL
+    // 「前往下载」目标固定为官网常量，**不读**端点里的 download 字段（不拿网络数据决定跳转地址）。
+    val download = OPI_DOWNLOAD_URL
     val packages = jsonObjectAt(text, "packages")
     val platformObj = packages?.let { jsonObjectAt(it, platform) }
         ?: packages?.let { jsonObjectAt(it, "android-universal") }

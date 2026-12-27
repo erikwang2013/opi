@@ -102,17 +102,19 @@ internal fun UpdateDownloadSection(
             Text(
                 when (state.shaOk) {
                     true -> "SHA-256 校验通过"
-                    null -> "清单未提供 SHA-256（未校验）"
+                    null -> "清单未提供 SHA-256（未校验，已阻止打开；请等清单补全校验值后重下）"
                     false -> "SHA-256 校验失败（文件不会保留）"
                 },
                 fontSize = 11.sp, color = if (state.shaOk == true) Teal else Muted,
             )
             Row {
-                Text(
-                    "打开文件", fontSize = 12.sp, color = SymAccent,
-                    modifier = Modifier.clickable { downloader.openFile(state.file)?.let { note = it } }
-                        .padding(end = 14.dp),
-                )
+                if (state.shaOk == true) {
+                    Text(
+                        "打开文件", fontSize = 12.sp, color = SymAccent,
+                        modifier = Modifier.clickable { downloader.openFile(state.file)?.let { note = it } }
+                            .padding(end = 14.dp),
+                    )
+                }
                 Text(
                     "打开所在文件夹", fontSize = 12.sp, color = SymAccent,
                     modifier = Modifier.clickable { downloader.openFolder(state.file)?.let { note = it } },

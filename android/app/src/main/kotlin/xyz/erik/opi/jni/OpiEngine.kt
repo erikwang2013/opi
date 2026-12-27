@@ -21,8 +21,22 @@ import xyz.erik.opi.keyboard.SymbolApi
  * 实现 OpiEngineApi/SymbolApi 以便 EngineController/SymbolCatalog 在 JVM 测试中注入假实现。
  */
 object OpiEngine : OpiEngineApi, SymbolApi {
+    /** 类初始化时的 native 加载错误；非 null 说明 libopi_ffi.so 不可用。 */
+    @Volatile
+    var loadError: Throwable? = null
+        private set
+
+    val nativeAvailable: Boolean get() = loadError == null
+
     init {
-        System.loadLibrary("opi_ffi")
+        // 类初始化必须成功：init 里抛 UnsatisfiedLinkError（so 缺失/ABI 不匹配）会让
+        // 之后每次访问本对象都变成 NoClassDefFoundError，Service 构造期就崩、连
+        // EngineLoader 的降级都到不了。记下错误，让调用方的 catch(Throwable) 能接住。
+        try {
+            System.loadLibrary("opi_ffi")
+        } catch (t: Throwable) {
+            loadError = t
+        }
     }
 
     /** load(path: String?) -> Boolean。null/空串 → 内置回退词库；坏路径 → false。 */

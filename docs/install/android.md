@@ -841,7 +841,7 @@ Silero VAD），官方 Hugging Face 优先、本站组件目录兜底，逐文�
 提示。录音开始/结束与编辑器切换会做 generation 校验，避免把结果上屏到错误输入框。
 **验证**：Rust 单测/真实 wav、Android JVM 单测、release APK 含 `libopi_asr.so` +
 sherpa/onnxruntime；**真机录音、权限弹窗与不同 ROM 的省电策略仍【未验证】**。
-iOS 键盘无麦克风，鸿蒙未接语音。
+iOS 键盘无麦克风；鸿蒙已接本地语音（真机未验收）。
 
 ---
 
@@ -955,7 +955,7 @@ adb shell settings get secure enabled_input_methods         # 已启用的输入
 - 现状：`engine/EngineController.kt` 的 `const val fetchLimit = 512`，`refresh()` 里 `api.candidates(fetchLimit)` 一次取这么多条，翻页（每页 `pageSize`）纯客户端做，**引擎侧没有 offset**。
 - 这修的是真实可达性：26 键 `yi` 的「壹」在第 79 位、9 键 `94` 在第 155 位，旧窗口 64 翻不到，512 可以。9 键左列**读数**仍截 64（控制 UI 成本），与候选取回窗口是两件事。
 - 仍不是全量：桌面 26 键前缀池 9216、9/14 键 2048（`dictionary.rs` 的 `PREFIX_MATCH_CAP` / `SCHEME_MATCH_CAP`），所以 512 之后的候选在 Android 上仍不可达 —— 这是端侧窗口，不是引擎候选被截断。
-- macOS 自 2026-10-20 改走 `candidatesPage()` / `selectPage()`，不再有 64 条上限；iOS 与鸿蒙本来就走分页出口，从不由前端给 limit。
+- macOS 自 2026-10-20 改走 `candidatesPage()` / `selectPage()`，不再有 64 条上限；鸿蒙走分页出口；iOS 仍用全量 `opi_candidates` / `opi_select`（硬件翻页键不再送进路由，避免页内下标错位）。
 - 【未验证】真机上的翻页手感与「512 条之后是否还需要」没有实测；本条是源码与候选契约取证。
 
 ### 6.2 本机验证不了、且确实没验过的

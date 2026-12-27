@@ -83,7 +83,7 @@
   const buildMemory = () => {
     if (memoryBuilt || !memoryTimeline) return;
     memoryBuilt = true;
-    const source = $$('.release-latest, .release-item a', $('.release-board') || document);
+    const source = $$('.release-latest a, .release-item a', $('.release-board') || document);
     const rows = source.map((item) => ({
       version: $('.release-version', item)?.textContent?.trim() || '',
       date: $('.release-date', item)?.textContent?.trim() || '',

@@ -204,7 +204,8 @@ internal fun checkForUpdate(
             val pkg = pickPackages(point.packages, packageKeys)
             UpdateCheck.Available(
                 latest = point.version,
-                download = point.download ?: UPDATE_DOWNLOAD_URL,
+                // 下载页地址固定为官网常量：不拿网络数据决定跳转去向（与首页兜底同口径）。
+                download = UPDATE_DOWNLOAD_URL,
                 full = pkg?.full,
                 normal = pkg?.normal,
                 basic = pkg?.basic,

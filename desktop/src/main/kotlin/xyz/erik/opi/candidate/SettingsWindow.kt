@@ -264,7 +264,11 @@ fun SettingsWindow() {
                     throw e
                 } catch (t: Throwable) {
                     // 磁盘满/权限/子进程异常：设置窗继续活着，状态行说人话，栈进崩溃日志。
+                    // 未落盘的乐观值必须回滚 —— 状态栏只读 settings.ini，留着 UI 会与真实行为分叉。
                     logStatusBarCrash("设置保存", t)
+                    s = withContext(Dispatchers.IO) {
+                        runCatching { loadSettings() }.getOrDefault(s)
+                    }
                     status = "保存失败：${t.javaClass.simpleName}（详见状态栏崩溃日志）"
                 }
             }

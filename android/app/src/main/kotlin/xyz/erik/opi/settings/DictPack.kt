@@ -83,7 +83,9 @@ internal object DictPack {
                     store.seedBundled("kangxi") {
                         File(app.filesDir, "kangxi.tsv").inputStream()
                     }
-                    store.loadAll()
+                    store.loadAll(
+                        DictStore.parseDisabled(ImePreferences.from(app).disabledDicts),
+                    )
                 }
                 EngineLoader.io.execute { EngineLoader.load(app) }
                 main.post {

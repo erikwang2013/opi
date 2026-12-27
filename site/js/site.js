@@ -58,7 +58,7 @@
     if (!id || id === activeId) return;
     activeId = id;
     navLinks.forEach((link) => {
-      if (link.hash === `#${id}`) link.setAttribute('aria-current', 'page');
+      if (link.hash === `#${id}`) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
     dots.forEach((dot) => {
@@ -297,7 +297,8 @@
 
   // Keep the active dot honest when arriving with a hash (e.g. /#download).
   if (location.hash) {
-    const target = document.querySelector(location.hash);
+    let target = null;
+    try { target = document.querySelector(location.hash); } catch (_) { target = null; }
     if (target && target.id) setActive(target.id);
   }
 
@@ -313,7 +314,10 @@
     return '';
   };
   const currentOS = detectOS();
-  const currentCard = currentOS && document.querySelector(`.download-card.is-primary[data-os="${currentOS}"]`);
+  const currentCard = currentOS && (
+    document.querySelector(`.download-card[data-os="${currentOS}"]`) ||
+    document.querySelector(`.os-cta[data-os="${currentOS}"]`)?.closest('.download-card')
+  );
   if (currentCard) {
     currentCard.classList.add('is-current-os');
     const badge = document.createElement('span');
@@ -364,7 +368,7 @@
   const script = [...document.scripts].find((s) => s.src.endsWith('site.js'));
   if (!script) return;
   const url = new URL('../version.json', script.src);
-  const fmt = (bytes) => (bytes / 1048576 >= 10 ? `${Math.round(bytes / 1048576)} MB` : `${(bytes / 1048576).toFixed(1)} MB`);
+  const fmt = (bytes) => (bytes / 1_000_000 >= 10 ? `${Math.round(bytes / 1_000_000)} MB` : `${(bytes / 1_000_000).toFixed(1)} MB`);
   fetch(url, { cache: 'no-store' })
     .then((r) => (r.ok ? r.json() : null))
     .then((v) => {
@@ -379,40 +383,6 @@
         if (size) el.textContent = fmt(size);
       });
 
-      // 网盘说明：每个平台/档位的包名、内容说明与体积（2026-11-01 用户要求）。
-      const list = document.querySelector('[data-netdisk]');
-      if (list && v.packages) {
-        const zh = document.documentElement.lang.startsWith('zh');
-        const tiers = [
-          ['full', zh ? '完整包' : 'Full',
-            zh ? '语音引擎 + 两套模型 + 全部词库' : 'Engine + both models + all dictionaries'],
-          ['normal', zh ? '普通包' : 'Normal',
-            zh ? '全部词库；语音引擎随包，模型按需下载' : 'All dictionaries; speech engine bundled, models on demand'],
-          ['basic', zh ? '基础包' : 'Basic',
-            zh ? 'app + 拼音主词库；扩展词库与语音模型按需下载' : 'App + core pinyin; extras and speech models on demand'],
-        ];
-        const platforms = [
-          ['android', 'Android · APK'],
-          ['windows-x64', 'Windows · EXE'],
-          ['linux-amd64', 'Linux · DEB'],
-          ['linux-x86_64', 'Linux · RPM'],
-          ['macos-universal', 'macOS · PKG'],
-          ['ios', 'iOS · IPA'],
-          ['harmony', 'HarmonyOS · HAP'],
-        ];
-        const items = [];
-        for (const [key, label] of platforms) {
-          for (const [tier, tierLabel, desc] of tiers) {
-            const size = v.packages?.[key]?.[tier]?.size;
-            if (!size) continue;
-            items.push(`<li><strong>${label} · ${tierLabel}</strong><span>${desc}</span><span class="netdisk-size">${fmt(size)}</span></li>`);
-          }
-        }
-        if (items.length) {
-          list.innerHTML = items.join('');
-          list.hidden = false;
-        }
-      }
     })
     .catch(() => {});
 })();

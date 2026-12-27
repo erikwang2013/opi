@@ -422,6 +422,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
+          TIER: ${{ inputs.tier || 'normal' }}
         run: |
-          gh release upload "$TAG" dist/*.deb dist/*.rpm \
+          set -euo pipefail
+          # 站点/version.json 链接的是规范名（opi-<ver>-linux-amd64[-tier].deb /
+          opi-<ver>-linux-x86_64[-tier].rpm），不是 nfpm 的原始名；先补一份规范名再上传。
+          V="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          [ -n "$V" ] || { echo "::error::Cargo.toml 取不到版本号"; exit 1; }
+          suffix=""; [ "$TIER" = normal ] || suffix="-$TIER"
+          shopt -s nullglob
+          for f in dist/opi_*.deb dist/opi-*.rpm; do
+            ext="${f##*.}"
+            arch="amd64"; [ "$ext" = rpm ] && arch="x86_64"
+            cp -f "$f" "dist/opi-$V-linux-$arch$suffix.$ext"
+          done
+          gh release upload "$TAG" dist/opi-"$V"-linux-*.deb dist/opi-"$V"-linux-*.rpm \
             --repo "$GITHUB_REPOSITORY" --clobber

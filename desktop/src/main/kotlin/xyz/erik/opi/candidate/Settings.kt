@@ -126,7 +126,7 @@ data class OpSettings(
     /** 接收文件的默认目录（绝对路径）；空串 = Downloads/opi。键 `TransferSaveDir`。 */
     val transferSaveDir: String = "",
     /**
-     * 语音输入总开关（2026-11-02；键 `SpeechEnabled`）：**默认 false**。
+     * 语音输入总开关（2026-11-02；键 `SpeechEnabled`）：**默认 true**（三档一致）。
      * 关着时状态栏话筒仍在（用户要求「符号后加话筒」），点击只提示去设置开启 ——
      * 不开麦、不加载模型。
      */

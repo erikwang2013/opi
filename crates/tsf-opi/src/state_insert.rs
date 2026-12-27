@@ -63,14 +63,14 @@ impl TsfSharedState {
         match unsafe { pic.RequestEditSession(tid, &session, TF_ES_SYNC | TF_ES_READWRITE) } {
             Ok(hr) if hr.is_ok() => true,
             Ok(hr) => {
+                // 只有成功码（含 TF_S_ASYNC = 已排队）才算成功；TF_E_SYNCHRONOUS
+                // （同步编辑会话建立不起来）与 TS_E_READONLY 等错误码既没插入也没排队，
+                // 返回 false 让上层知道文本没落地（别谎报成功、还清掉缓冲）。
                 tlog!(
-                    "tsf-opi: RequestEditSession async hr=0x{:08X}，保留引用待异步回调",
+                    "tsf-opi: RequestEditSession 失败 hr=0x{:08X}（未插入、未排队）",
                     hr.0
                 );
-                // 这一支就是 TF_E_SYNCHRONOUS：按 TSF 文档是"转为异步排队"，
-                // DoEditSession 在**本次调用返回之后**才被回调。keepalive 已在
-                // 调用前无条件存了一份，这里不再重复。
-                true
+                false
             }
             Err(e) => {
                 tlog!("tsf-opi: RequestEditSession 失败: {e}");

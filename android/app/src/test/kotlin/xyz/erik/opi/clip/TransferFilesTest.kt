@@ -4,8 +4,10 @@
 package xyz.erik.opi.clip
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** 宿主侧文件清单/限额（纯 JVM）：JSON 字段、路径/MIME、128 条目/2 GiB/8 GiB 前置拒绝。 */
@@ -99,6 +101,35 @@ class TransferFilesTest {
         assertEquals("image/jpeg", mimeForName("photo.JPG"))
         assertEquals("application/pdf", mimeForName("doc.pdf"))
         assertEquals("application/octet-stream", mimeForName("data.unknown"))
+    }
+
+    @Test
+    fun clearFinishedTransfersDropsTerminalRecordsAndKeepsActiveOnes() {
+        assertFalse(TransferPhase.OFFERED.isFinished)
+        assertFalse(TransferPhase.ACTIVE.isFinished)
+        assertTrue(TransferPhase.COMPLETED.isFinished)
+        assertTrue(TransferPhase.FAILED.isFinished)
+        assertTrue(TransferPhase.CANCELED.isFinished)
+
+        fun record(id: String, phase: TransferPhase) = ClipTransfer(
+            id = id,
+            instanceId = "peer",
+            peerName = "peer",
+            outgoing = true,
+            files = emptyList(),
+            totalBytes = 0,
+            phase = phase,
+        )
+
+        val list = mutableListOf(
+            record("waiting", TransferPhase.OFFERED),
+            record("active", TransferPhase.ACTIVE),
+            record("done", TransferPhase.COMPLETED),
+            record("failed", TransferPhase.FAILED),
+            record("canceled", TransferPhase.CANCELED),
+        )
+        list.clearFinishedTransfers()
+        assertEquals(listOf("waiting", "active"), list.map { it.id })
     }
 
     @Test

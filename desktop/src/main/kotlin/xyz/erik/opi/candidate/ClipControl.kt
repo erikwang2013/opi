@@ -57,6 +57,8 @@ internal sealed interface ClipCommand {
     data class SendFiles(val peer: String, val filesJson: String) : ClipCommand
     data class RespondTransfer(val id: String, val accept: Boolean, val saveDir: String?) : ClipCommand
     data class CancelTransfer(val id: String) : ClipCommand
+    /** 清掉已结束（完成/失败/取消）的传输记录。 */
+    data object ClearFinishedTransfers : ClipCommand
 }
 
 private fun writeJson(socket: Socket, json: String) {
@@ -66,6 +68,18 @@ private fun writeJson(socket: Socket, json: String) {
 
 private fun replyError(socket: Socket, message: String) {
     writeJson(socket, "{\"ok\":false,\"error\":${jsonString(message)}}")
+}
+
+/** 按字节有界读一行（最多 CLIP_CONTROL_MAX_LINE+1 字节，返回该长度数组表示超限）。 */
+private fun readBoundedLine(input: java.io.InputStream): ByteArray {
+    val buf = ByteArray(CLIP_CONTROL_MAX_LINE + 1)
+    var n = 0
+    while (n < buf.size) {
+        val b = input.read()
+        if (b < 0 || b == '\n'.code) break
+        buf[n++] = b.toByte()
+    }
+    return if (n == buf.size) buf else buf.copyOf(n)
 }
 
 /**
@@ -135,15 +149,17 @@ internal class ClipControlServer(
 
     private fun handle(socket: Socket) {
         socket.soTimeout = CLIP_CONTROL_READ_MS
-        val line = try {
-            BufferedReader(InputStreamReader(socket.getInputStream(), Charsets.UTF_8)).readLine()
+        // 有界读一行：不能用 readLine()（对端不发换行就一直涨内存，token 校验还在读完之后）。
+        val bytes = try {
+            readBoundedLine(socket.getInputStream())
         } catch (_: Exception) {
             return
-        } ?: return
-        if (line.length > CLIP_CONTROL_MAX_LINE) {
+        }
+        if (bytes.size > CLIP_CONTROL_MAX_LINE) {
             replyError(socket, "控制请求过大")
             return
         }
+        val line = String(bytes, Charsets.UTF_8)
         val m = parseLine(line) ?: run {
             replyError(socket, "控制请求不是合法 JSON")
             return
@@ -225,6 +241,10 @@ internal class ClipControlServer(
                 enqueue(ClipCommand.CancelTransfer(id))
                 writeJson(socket, "{\"ok\":true}")
             }
+            "clear_finished_transfers" -> {
+                enqueue(ClipCommand.ClearFinishedTransfers)
+                writeJson(socket, "{\"ok\":true}")
+            }
             "text_routes" -> {
                 val send = routeArg(m, "send")
                     ?: return replyError(socket, "send 必须为空或 32 位十六进制")
@@ -277,9 +297,8 @@ private fun readClipEndpoint(): ClipEndpoint? {
 }
 
 internal object ClipClient {
-    /** 发送一条带 token 的请求；失败（宿主没起/超时）→ null。 */
-    private fun request(body: String): String? {
-        val ep = readClipEndpoint() ?: return null
+    /** 发送一条带 token 的请求；失败（宿主没起/超时）→ null。端点只用调用方这一份快照。 */
+    private fun request(ep: ClipEndpoint, body: String): String? {
         return try {
             Socket().use { s ->
                 s.connect(InetSocketAddress(InetAddress.getLoopbackAddress(), ep.port), 600)
@@ -293,21 +312,22 @@ internal object ClipClient {
         }
     }
 
-    private fun command(token: String, fields: String): Boolean {
+    private fun command(ep: ClipEndpoint, fields: String): Boolean {
         val answer = request(
-            "{\"token\":${jsonString(token)},\"cmd\":$fields}",
+            ep,
+            "{\"token\":${jsonString(ep.token)},\"cmd\":$fields}",
         ) ?: return false
         return (parseLine(answer)?.get("ok")) == JVal.JBool(true)
     }
 
     private fun command(fields: String): Boolean {
         val ep = readClipEndpoint() ?: return false
-        return command(ep.token, fields)
+        return command(ep, fields)
     }
 
     fun status(): ClipStatus? {
         val ep = readClipEndpoint() ?: return null
-        return request("{\"token\":${jsonString(ep.token)},\"cmd\":\"status\"}")
+        return request(ep, "{\"token\":${jsonString(ep.token)},\"cmd\":\"status\"}")
             ?.let(::parseClipStatus)
     }
 
@@ -341,6 +361,8 @@ internal object ClipClient {
 
     fun cancelTransfer(id: String): Boolean =
         command("\"cancel_transfer\",\"id\":${jsonString(id)}")
+
+    fun clearFinishedTransfers(): Boolean = command("\"clear_finished_transfers\"")
 
     fun stop(): Boolean = command("\"stop\"")
 }

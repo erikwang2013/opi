@@ -1,92 +1,85 @@
 {
   "download": "https://opi.erik.xyz/download",
-  "version": "1.31.18",
+  "version": "1.31.19",
   "packages": {
     "windows-x64": {
       "full": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/full/opi-1.31.18-windows-x64-full-setup.exe",
-        "size": 460909956,
+        "url": "https://opi.erik.xyz/download/v1.31.19/full/opi-1.31.19-windows-x64-full-setup.exe",
+        "size": null,
         "sha256": null
       },
       "normal": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/normal/opi-1.31.18-windows-x64-setup.exe",
-        "size": 72019744,
+        "url": "https://opi.erik.xyz/download/v1.31.19/normal/opi-1.31.19-windows-x64-setup.exe",
+        "size": null,
         "sha256": null
       },
       "basic": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/basic/opi-1.31.18-windows-x64-basic-setup.exe",
-        "size": 70315707,
+        "url": "https://opi.erik.xyz/download/v1.31.19/basic/opi-1.31.19-windows-x64-basic-setup.exe",
+        "size": null,
         "sha256": null
       }
     },
     "linux-amd64": {
       "full": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/full/opi-1.31.18-linux-amd64-full.deb",
-        "size": 491707908,
+        "url": "https://opi.erik.xyz/download/v1.31.19/full/opi-1.31.19-linux-amd64-full.deb",
+        "size": null,
         "sha256": null
       },
       "normal": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/normal/opi-1.31.18-linux-amd64.deb",
-        "size": 103009182,
+        "url": "https://opi.erik.xyz/download/v1.31.19/normal/opi-1.31.19-linux-amd64.deb",
+        "size": null,
         "sha256": null
       },
       "basic": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/basic/opi-1.31.18-linux-amd64-basic.deb",
-        "size": 97165034,
+        "url": "https://opi.erik.xyz/download/v1.31.19/basic/opi-1.31.19-linux-amd64-basic.deb",
+        "size": null,
         "sha256": null
       }
     },
     "linux-x86_64": {
       "full": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/full/opi-1.31.18-linux-x86_64-full.rpm",
-        "size": 491746856,
+        "url": "https://opi.erik.xyz/download/v1.31.19/full/opi-1.31.19-linux-x86_64-full.rpm",
+        "size": null,
         "sha256": null
       },
       "normal": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/normal/opi-1.31.18-linux-x86_64.rpm",
-        "size": 103043514,
+        "url": "https://opi.erik.xyz/download/v1.31.19/normal/opi-1.31.19-linux-x86_64.rpm",
+        "size": null,
         "sha256": null
       },
       "basic": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/basic/opi-1.31.18-linux-x86_64-basic.rpm",
-        "size": 97201613,
+        "url": "https://opi.erik.xyz/download/v1.31.19/basic/opi-1.31.19-linux-x86_64-basic.rpm",
+        "size": null,
         "sha256": null
       }
     },
     "android": {
       "full": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/full/opi-1.31.18-android-universal-full.apk",
-        "size": 470776250,
+        "url": "https://opi.erik.xyz/download/v1.31.19/full/opi-1.31.19-android-universal-full.apk",
+        "size": null,
         "sha256": null
       },
       "normal": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/normal/opi-1.31.18-android-universal.apk",
-        "size": 82660610,
+        "url": "https://opi.erik.xyz/download/v1.31.19/normal/opi-1.31.19-android-universal.apk",
+        "size": null,
         "sha256": null
       },
       "basic": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/basic/opi-1.31.18-android-universal-basic.apk",
-        "size": 65033681,
+        "url": "https://opi.erik.xyz/download/v1.31.19/basic/opi-1.31.19-android-universal-basic.apk",
+        "size": null,
         "sha256": null
       }
     },
     "macos-universal": {
       "normal": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/normal/opi-1.31.18-macos-universal.pkg",
-        "size": 48091760,
+        "url": "https://opi.erik.xyz/download/v1.31.19/normal/opi-1.31.19-macos-universal.pkg",
+        "size": null,
         "sha256": null
       }
     },
     "ios": {
       "normal": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/normal/opi-1.31.18-ios-unsigned.ipa",
-        "size": 32297676,
-        "sha256": null
-      }
-    },
-    "harmony": {
-      "normal": {
-        "url": "https://opi.erik.xyz/download/v1.31.18/normal/opi-1.31.18-harmonyos-unsigned.hap",
+        "url": "https://opi.erik.xyz/download/v1.31.19/normal/opi-1.31.19-ios-unsigned.ipa",
         "size": null,
         "sha256": null
       }
@@ -95,33 +88,33 @@
   "components": {
     "dicts": {
       "url": "https://opi.erik.xyz/download/components/dicts/opi-dicts.zip",
-      "size": null,
-      "sha256": null
+      "size": 25184625,
+      "sha256": "56ef3c1cf907a79fb83d1d5235b4979b2eb21e3b949cce5b70b0dc2fd39189a1"
     },
     "asr": {
       "url": "https://opi.erik.xyz/download/components/asr/opi-asr-models.zip",
-      "size": null,
-      "sha256": null
+      "size": 615698561,
+      "sha256": "ab08782b1ab2263e84bd9ac131d27d04b4f7eed56409118797ad457a4522bab8"
     },
     "asr-engine-android-arm64-v8a": {
       "url": "https://opi.erik.xyz/download/components/asr/engine/opi-asr-engine-android-arm64-v8a.zip",
-      "size": null,
-      "sha256": null
+      "size": 7604080,
+      "sha256": "c916809193e3a5cc2393b188e08f0d68cb2adf863bc876651e517e378045608d"
     },
     "asr-engine-android-x86_64": {
       "url": "https://opi.erik.xyz/download/components/asr/engine/opi-asr-engine-android-x86_64.zip",
-      "size": null,
-      "sha256": null
+      "size": 8343112,
+      "sha256": "657153a8faf2cd78365f54b7e20cb6f283b2092f2b304fe0d1d072cc396190db"
     },
     "asr-engine-linux-x86_64": {
       "url": "https://opi.erik.xyz/download/components/asr/engine/opi-asr-engine-linux-x86_64.zip",
-      "size": null,
-      "sha256": null
+      "size": 7886802,
+      "sha256": "e349246f648df0e5c2d598fbcc8b045fabf57573d74f6a674f113155d89078aa"
     },
     "asr-engine-windows-x64": {
       "url": "https://opi.erik.xyz/download/components/asr/engine/opi-asr-engine-windows-x64.zip",
-      "size": null,
-      "sha256": null
+      "size": 5964362,
+      "sha256": "c8b5cac2afe1118bffa71378b27efe4368270e9b2912e720451aad6bbcf4c931"
     }
   }
 }

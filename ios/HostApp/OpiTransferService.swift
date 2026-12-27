@@ -105,7 +105,7 @@ final class OpiTransferService {
     let runner = OpiClipRunner()
     private let lock = NSLock()
     private var peersCache: [HostPeerInfo] = []
-    private var transfersCache: [HostTransfer] = []
+    var transfersCache: [HostTransfer] = []
     private var pendingCache: [HostPairingInfo] = []
     private var accessCache: [String: [URL]] = [:]
     private var runningCache = false
@@ -137,7 +137,7 @@ final class OpiTransferService {
         let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if let error = opiTransferDeviceNameError(name) { return error }
         let wasRunning = withLock { runningCache }
-        if wasRunning { runner.stop() }
+        if wasRunning { abortActiveTransfers("设备名已更改，传输已重启"); runner.stop() }
         UserDefaults.standard.set(name, forKey: "DeviceName")
         if wasRunning {
             runner.start(configJSON: Self.configJSON(deviceName: opiTransferLocalDeviceName()))
@@ -155,13 +155,13 @@ final class OpiTransferService {
     }
 
     func stop() {
+        abortActiveTransfers("传输服务已停止")
         runner.stop()
         withLock {
             peersCache = []
             pendingCache = []
             runningCache = false
         }
-        releaseAllAccess()
         notifyMain()
     }
 
@@ -447,11 +447,11 @@ final class OpiTransferService {
         }
     }
 
-    private func notifyMain() {
+    func notifyMain() {
         DispatchQueue.main.async { [weak self] in self?.onChange?() }
     }
 
-    private func releaseAllAccess() {
+    func releaseAllAccess() {
         let all = withLock { () -> [[URL]] in
             let values = Array(accessCache.values)
             accessCache.removeAll()

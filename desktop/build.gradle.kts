@@ -50,7 +50,7 @@ kotlin {
 // jpackage 的包版本与设置窗标题栏都从这里取。**此前设置窗里写死过一份**
 // （"1.4.0"），到 1.6.0 就成了摆在用户眼前的假话 —— 两处写死是漂移的充分条件，
 // 生成一个常量是把它压成一处的最短路径（同 android 侧 versionName 的单一来源约定）。
-val opiAppVersion = "1.31.18"
+val opiAppVersion = "1.31.19"
 
 
 val generateOpiVersionSource by tasks.registering {
@@ -226,7 +226,8 @@ val copyBundledDicts by tasks.registering(Copy::class) {
         check(kangxi.isFile) { "找不到康熙字典词库源: ${kangxi.path}（python3 scripts/gen_kangxi_dict.py）" }
         check(highFreq.isFile) { "找不到高频词库源: ${highFreq.path}（data/raw/high_freq.tsv 被误删？）" }
     }
-    from(kangxi)
+    // 基础包只带拼音主词库 + 高频词库；康熙属于扩展词库（Android/Linux 基础包同样裁掉）。
+    if (providers.gradleProperty("opiPackageTier").getOrElse("normal") != "basic") { from(kangxi) }
     from(highFreq)
     into(layout.buildDirectory.dir("generated/opiResources"))
 }

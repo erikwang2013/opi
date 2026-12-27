@@ -11,8 +11,10 @@ use std::sync::mpsc::{Receiver, SyncSender, TrySendError, sync_channel};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 
-/// Upper bound for one `poll_event` JSON. Text fields are capped separately.
-pub const MAX_EVENT_BYTES: usize = 64 * 1024;
+/// Upper bound for one `poll_event` JSON. Text fields are capped separately
+/// (`MAX_TEXT_BYTES` = 32 KiB); JSON escaping can expand a text field up to 6×
+/// (`"`/`\` 2×, control chars 6×), so the event cap must leave room for that.
+pub const MAX_EVENT_BYTES: usize = 256 * 1024;
 /// One `feed_pcm` call may carry at most 8 s of 16 kHz PCM16.
 pub const MAX_FEED_BYTES: usize = 256 * 1024;
 const FEED_QUEUE: usize = 32;
@@ -158,7 +160,12 @@ impl Asr {
     pub fn cancel(&self) -> Result<(), AsrError> {
         self.cancel.store(true, Ordering::SeqCst);
         lock(&self.events).clear();
-        self.send(Command::Cancel)
+        // 非阻塞：队列满（worker 正在识别）时不能把取消调用堵在 sync_channel 上；
+        // 取消位已置，排队的 Feed 回放时会自行早退，下次 start 会复位状态。
+        match self.tx.try_send(Command::Cancel) {
+            Ok(()) | Err(TrySendError::Full(_)) => Ok(()),
+            Err(TrySendError::Disconnected(_)) => Err(AsrError::State("worker stopped".into())),
+        }
     }
 
     pub fn poll_event(&self) -> Option<AsrEvent> {
@@ -188,7 +195,15 @@ impl Asr {
 
 impl Drop for Asr {
     fn drop(&mut self) {
-        let _ = self.tx.send(Command::Shutdown);
+        // 先置取消位让排队的 Feed 秒退，再送 Shutdown（队列满时不能阻塞 send，
+        // 否则 Drop 会卡在识别时长上）；取消位置位后排队 Feed 都会早退，队列很快腾位。
+        self.cancel.store(true, Ordering::SeqCst);
+        loop {
+            match self.tx.try_send(Command::Shutdown) {
+                Ok(()) | Err(TrySendError::Disconnected(_)) => break,
+                Err(TrySendError::Full(_)) => std::thread::yield_now(),
+            }
+        }
         if let Some(handle) = lock(&self.join).take() {
             let _ = handle.join();
         }

@@ -209,12 +209,9 @@ internal object ClipRuntime {
         }
         current.sendFiles(peerId, filesJson) { id ->
             main.post {
-                if (id == null) {
-                    stage.deleteRecursively()
-                    transferMessage = "发送失败"
-                } else {
-                    staged[id] = stage
-                }
+                if (ClipRuntime.bridge !== current) stage.deleteRecursively()
+                else if (id == null) { stage.deleteRecursively(); transferMessage = "发送失败" }
+                else { staged[id] = stage }
             }
         }
     }
@@ -257,19 +254,31 @@ internal object ClipRuntime {
             transferMessage = "无法创建接收目录"
             return
         }
-        current.respondTransfer(transferId, accept, dir)
-        // 内核的接收答复没有同步返回值；先乐观切状态，后续 progress/终态事件会覆盖。
-        val index = transfers.indexOfFirst { it.id == transferId }
-        if (index >= 0 && transfers[index].phase == TransferPhase.OFFERED) {
-            transfers[index] = transfers[index].copy(
-                phase = if (accept) TransferPhase.ACTIVE else TransferPhase.CANCELED,
-                savedDir = if (accept) dir else null,
-            )
+        // 内核答复成功后才乐观切状态；失败要回滚并删掉刚建的入站暂存目录。
+        current.respondTransfer(transferId, accept, dir) { ok ->
+            main.post {
+                if (ok) {
+                    val index = transfers.indexOfFirst { it.id == transferId }
+                    if (index >= 0 && transfers[index].phase == TransferPhase.OFFERED) {
+                        transfers[index] = transfers[index].copy(
+                            phase = if (accept) TransferPhase.ACTIVE else TransferPhase.CANCELED,
+                            savedDir = if (accept) dir else null,
+                        )
+                    }
+                } else {
+                    if (accept) runCatching { File(dir).deleteRecursively() }; transferMessage = "答复传输失败"
+                }
+            }
         }
     }
 
     fun cancelTransfer(transferId: String) {
         bridge?.cancelTransfer(transferId)
+    }
+
+    /** 清掉已结束（完成/失败/取消）的传输记录；进行中与待接收的保留。 */
+    fun clearFinishedTransfers() {
+        transfers.clearFinishedTransfers()
     }
 
     private fun pruneStaleStaging(root: File) {
@@ -463,11 +472,7 @@ internal object ClipRuntime {
                 return
             }
             if (ClipRuntime.transfers.size >= MAX_TRANSFERS) {
-                val terminal = ClipRuntime.transfers.indexOfFirst {
-                    it.phase == TransferPhase.COMPLETED ||
-                        it.phase == TransferPhase.FAILED ||
-                        it.phase == TransferPhase.CANCELED
-                }
+                val terminal = ClipRuntime.transfers.indexOfFirst { it.phase.isFinished }
                 ClipRuntime.transfers.removeAt(if (terminal >= 0) terminal else 0)
             }
             ClipRuntime.transfers.add(transfer)

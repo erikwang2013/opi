@@ -127,27 +127,25 @@ class ImeState(
      * 不动引擎的 scheme/mode —— 它是浏览式查字，不是输入方案。
      */
     fun selectInputMode(m: InputMode) {
+        transientEnglishFrom = null // 用户明确选模式 = 结束临时英文态，离开字段不再还原
+        if (m.panel) { // 生僻字面板：只切视图，不写 inputMode/落盘（否则重启丢掉原方案）
+            commitPendingBuffer()
+            view = View.RARE
+            return
+        }
         leaveEnglishProFor(m.engineMode)
         // 切到英文 ⇒ pending **按拼音原样上屏**（2026-10-10 用户裁决「拼音输入的时候切换
         // 英文，就默认是拼音，不要是候选词」；与 [英文] 底行键、中繁→英循环腿同语义——
         // 三处共用 [commitPendingAsPinyin]）。其余模式照旧「有候选选首候选」：那是输入模式
         // 面板「明确换布局」的既有语义，用户裁决只点名了英文。
-        if (m.engineMode == EngineMode.ENGLISH) {
-            commitPendingAsPinyin()
-        } else {
-            commitPendingBuffer()
-        }
+        if (m.engineMode == EngineMode.ENGLISH) commitPendingAsPinyin() else commitPendingBuffer()
         inputMode = m
-        if (m.panel) {
-            view = View.RARE
-        } else {
-            if (m.engineMode == EngineMode.PINYIN || m.engineMode == EngineMode.TRADITIONAL) {
-                lastChineseMode = m
-            }
-            controller.switchScheme(m.scheme)
-            if (controller.mode != m.engineMode) controller.switchMode(m.engineMode)
-            view = View.QWERTY
+        if (m.engineMode == EngineMode.PINYIN || m.engineMode == EngineMode.TRADITIONAL) {
+            lastChineseMode = m
         }
+        controller.switchScheme(m.scheme)
+        if (controller.mode != m.engineMode) controller.switchMode(m.engineMode)
+        view = View.QWERTY
         persist()
     }
 
@@ -171,6 +169,7 @@ class ImeState(
      * ⚠️ 「输入模式」面板仍先 commit 再换（明确换布局），别顺手统一。
      */
     fun cycleMode() {
+        transientEnglishFrom = null // 用户明确切模式 = 结束临时英文态
         when (controller.mode) {
             EngineMode.PINYIN ->
                 controller.switchLanguage(EngineMode.TRADITIONAL, controller.inputScheme)
@@ -226,6 +225,7 @@ class ImeState(
      * （2026-10-19 输入重置），见 [cycleMode]。
      */
     private fun switchLanguageKeepingBuffer(m: InputMode) {
+        transientEnglishFrom = null // 用户明确切语言/模式 = 结束临时英文态
         leaveEnglishProFor(m.engineMode)
         inputMode = m
         if (m.engineMode == EngineMode.PINYIN || m.engineMode == EngineMode.TRADITIONAL) {

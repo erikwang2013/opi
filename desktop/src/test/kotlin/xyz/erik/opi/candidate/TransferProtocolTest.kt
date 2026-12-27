@@ -251,6 +251,30 @@ class TransferProtocolTest {
     }
 
     @Test
+    fun `clearFinished drops terminal records and keeps waiting and active ones`() {
+        var state = TransferUiState()
+        state = state.apply(TransferEvent.Offer(PID, "1111", 1, 1, outgoing = false))
+        state = state.apply(TransferEvent.Offer(PID, TID, 1, 2, outgoing = true))
+        state = state.apply(TransferEvent.Progress(PID, TID, 1, 2, outgoing = true))
+        state = state.apply(TransferEvent.Offer(PID, "2222", 1, 3, outgoing = true))
+        state = state.apply(TransferEvent.Completed(PID, "2222", 1, 3, true, null))
+        state = state.apply(TransferEvent.Offer(PID, "3333", 1, 4, outgoing = true))
+        state = state.apply(TransferEvent.Failed(PID, "3333", "peer closed", true))
+        state = state.apply(TransferEvent.Offer(PID, "4444", 1, 5, outgoing = true))
+        state = state.apply(TransferEvent.Canceled(PID, "4444", true))
+
+        assertEquals(5, state.items.size)
+        val cleared = state.clearFinished()
+        assertEquals(listOf("1111", TID), cleared.items.map { it.id })
+        assertEquals(
+            setOf(TransferState.WAITING, TransferState.ACTIVE),
+            cleared.items.map { it.state }.toSet(),
+        )
+        assertEquals("没有可清项时保持不变", cleared, cleared.clearFinished())
+        assertEquals("原表不被就地修改", 5, state.items.size)
+    }
+
+    @Test
     fun `status snapshot carries transfers`() {
         val transfers = listOf(
             TransferUi(TID, PID, false, 3, 100, 40, TransferState.ACTIVE),

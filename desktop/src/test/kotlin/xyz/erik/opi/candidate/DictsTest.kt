@@ -271,4 +271,18 @@ class DictsTest {
         assertTrue("源回来了就种得下", seedBundledDict("kangxi", dir) { seedStream() })
         assertTrue(Files.isRegularFile(dir.resolve("kangxi.tsv")))
     }
+
+    @Test
+    fun `seedBundledDict failed copy leaves no partial target or marker`() {
+        val dir = Files.createTempDirectory("opi-seed")
+        val broken = object : java.io.InputStream() {
+            override fun read(): Int = throw java.io.IOException("boom")
+        }
+        assertFalse("拷贝失败：不种", seedBundledDict("kangxi", dir) { broken })
+        assertFalse("失败不得留下半截目标", Files.exists(dir.resolve("kangxi.tsv")))
+        assertFalse("失败不得打标记", Files.exists(dir.resolve(".seeded-kangxi")))
+        assertEquals("失败后不留临时文件", emptyList<String>(), Files.list(dir).use { s ->
+            s.map { it.fileName.toString() }.filter { it.endsWith(".tmp") }.toList()
+        })
+    }
 }

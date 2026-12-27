@@ -187,10 +187,8 @@ internal class ClipService {
                 transfers.respond(cmd.id, cmd.accept, cmd.saveDir)
                 publishSnapshot()
             }
-            is ClipCommand.CancelTransfer -> {
-                transfers.cancel(cmd.id)
-                publishSnapshot()
-            }
+            is ClipCommand.CancelTransfer -> { transfers.cancel(cmd.id); publishSnapshot() }
+            is ClipCommand.ClearFinishedTransfers -> { transfers.clearFinished(); publishSnapshot() }
         }
     }
     /** 改名要在已运行时重建内核：beacon/握手里的名字是启动时快照。 */

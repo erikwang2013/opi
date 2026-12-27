@@ -206,8 +206,8 @@ fun StatusBarApp(symbolCommit: (String) -> String?) {
     // 语音总开关/引擎跟随输入模式（英文 26 键且 Pro = Whisper，其余 = SenseVoice）。
     LaunchedEffect(s.speechEnabled, mode, imeState.englishPro, imeState.im) {
         val lang = if (mode == "en26" && imeState.englishPro) SpeechLanguage.EN else SpeechLanguage.ZH
-        // 完整包模型随包：开关没拨也直接可用；普通包下载完成后由语音页自动拨开。
-        SpeechHost.setConfig(s.speechEnabled || bundledJar(), lang)
+        // 开关是用户的明确裁决（三档默认 true；完整包也一样 —— 关掉就是关掉）。
+        SpeechHost.setConfig(s.speechEnabled, lang)
         if (imeState.im == "opi") SpeechHost.warm() // 切回 opi 时预热；按值触发，不随轮询重复
     }
     // Windows 整体缩一档 + 胶囊圆角（2026-10-24 用户报障「win端的状态栏整体大了，

@@ -18,7 +18,7 @@ import * as SettingsStore from './SettingsStore';
 import { ClipPeer } from './ClipTypes';
 import {
   ClipTransfer, MAX_TRANSFER_RECORDS, TransferEvent, TransferPhase, formatTransferBytes,
-  parseTransferEvent, transferFilesJson
+  isFinishedPhase, parseTransferEvent, transferFilesJson
 } from './TransferProtocol';
 import { PreparedTransfer, TransferKind, cleanupStage, prepare, pruneStaging } from './TransferFiles';
 
@@ -77,6 +77,22 @@ function cancelActive(): void {
 
 export function list(): ClipTransfer[] { return transfers; }
 export function feedback(): string { return message; }
+export function hasFinished(): boolean {
+  for (let i = 0; i < transfers.length; i++) {
+    if (isFinishedPhase(transfers[i].phase)) {
+      return true;
+    }
+  }
+  return false;
+}
+/** 清掉已结束（完成/失败/取消）的传输记录；进行中与待接收的保留。 */
+export function clearFinished(): void {
+  for (let i = transfers.length - 1; i >= 0; i--) {
+    if (isFinishedPhase(transfers[i].phase)) {
+      transfers.splice(i, 1);
+    }
+  }
+}
 export function hasTrustedPeer(): boolean {
   const peers: ClipPeer[] = ClipSync.peerList();
   for (let i = 0; i < peers.length; i++) {
@@ -356,9 +372,7 @@ function pruneIfNeeded(): void {
     return;
   }
   for (let i = 0; i < transfers.length; i++) {
-    const phase: TransferPhase = transfers[i].phase;
-    if (phase === TransferPhase.Completed || phase === TransferPhase.Failed
-      || phase === TransferPhase.Canceled) {
+    if (isFinishedPhase(transfers[i].phase)) {
       transfers.splice(i, 1);
       return;
     }

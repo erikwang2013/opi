@@ -317,6 +317,21 @@ fn selecting_a_composition_consumes_the_whole_buffer() {
     assert_eq!(r.engine().pending_text(), "", "组合不是逐字确认");
 }
 
+/// 14 键的多字组合同样整段消耗（判据曾写死 Scheme::Nine，14 键会落进
+/// digit_tail_to_keep，缓冲留半截、文本卡在待确认区）。
+#[test]
+fn fourteen_key_composition_selection_consumes_the_whole_buffer() {
+    let mut r = KeyRouter::new(engine());
+    r.engine_mut().set_scheme(Scheme::Fourteen);
+    type_str(r.engine_mut(), "tabcgubzgebg");
+    let cands = r.engine().candidates(usize::MAX);
+    let idx = index_of(&cands, "厌蠢症");
+    let committed = r.select(idx);
+    assert_eq!(committed, "厌蠢症");
+    assert_eq!(r.engine().buffer(), "", "整段消耗（不留下半截拼音）");
+    assert_eq!(r.engine().pending_text(), "", "组合不是逐字确认");
+}
+
 // ---- 显示层自动分词（全键盘）----
 
 #[test]

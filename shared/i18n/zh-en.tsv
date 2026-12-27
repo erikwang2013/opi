@@ -36,6 +36,7 @@
 删除学习到的用户词与本地缓存（不可恢复）；不影响已导入的词库。	Deletes learned user words and the local cache (irreversible); imported dictionaries are not affected.
 将删除所有学习到的用户词，确定吗？	Delete all learned user words? This cannot be undone.
 清除	Clear
+清除已结束	Clear finished
 取消	Cancel
 删除	Delete
 保存	Save
@@ -247,7 +248,6 @@ GitHub 项目	GitHub project
 打开符号页	Open symbols
 打开表情页	Open emoji
 外观	Appearance
-常用	General
 按键	Keys
 高级	Advanced
 符号与表情	Symbols & emoji
@@ -726,3 +726,12 @@ IP 格式不正确	Invalid IP address
 正在发现局域网设备…两边都开启本功能即可自动发现；	Discovering LAN devices… enable this feature on both devices for automatic discovery;
 若路由器拦截广播，可用下方「手动连接」输入对方 IP。	If the router blocks broadcasts, use Manual connect below and enter the peer IP.
 Windows 请确认安装器添加的程序级防火墙规则未被禁用。	On Windows, make sure the installer's program-scoped firewall rule is enabled.
+已完成	Done
+已取消	Canceled
+失败	Failed
+打开文件夹	Open folder
+保存名称	Save name
+保存目录	Save folder
+设备名已保存	Device name saved
+跨设备传输	Cross-device transfer
+只和选中设备收发文本/剪贴板	Send/receive text/clipboard with selected device only

@@ -67,6 +67,8 @@ check ios/Info.plist CFBundleShortVersionString \
   "$(plist_str ios/Info.plist CFBundleShortVersionString)" "$v"
 check macos/Info.plist CFBundleShortVersionString \
   "$(plist_str macos/Info.plist CFBundleShortVersionString)" "$v"
+check macos/Info.plist CFBundleVersion \
+  "$(plist_str macos/Info.plist CFBundleVersion)" "$v"
 # 真正的 AppVersion 由 CI 从 Cargo.toml 传进来；这里守的是文件头那句用法示例
 # （发版清单里的一格，历史上有过漂移）。
 check scripts/windows/opi.iss 'ISCC /DAppVersion 示例' \
@@ -92,8 +94,68 @@ for page in site/index.html site/en/index.html; do
   fi
 done
 
+# 发布包/组件必须都带 64 位十六进制 sha256：应用内更新与桌面安装都以它做完整性校验，
+# null 会被客户端拒绝安装/打开（sha 的值由发布流程按实际产物回填）。
+if ! python3 - <<'PY'
+import json, sys
+from pathlib import Path
+v = json.load(open('site/version.json'))
+site = Path('site')
+bad = []
+for k, tiers in v.get('packages', {}).items():
+    for t, p in tiers.items():
+        sha = p.get('sha256')
+        if isinstance(sha, str) and len(sha) == 64:
+            continue
+        # 新版本刚 bump、产物尚未构建并回填时允许 null（客户端缺 SHA 会拒绝安装/打开，
+        # 不会静默放行）；本地 download 文件已在却缺 sha 才算错。
+        rel = p.get('url', '').split('/download/', 1)[-1]
+        if sha is None and not (site / 'download' / rel).exists():
+            continue
+        bad.append(f'packages.{k}.{t}')
+for k, c in v.get('components', {}).items():
+    if not (isinstance(c.get('sha256'), str) and len(c['sha256']) == 64):
+        bad.append(f'components.{k}')
+if bad:
+    print('!! site/version.json 缺少 sha256: ' + ', '.join(bad), file=sys.stderr)
+    sys.exit(1)
+PY
+then
+  fail=1
+fi
+
+# 站点里所有指向 download/ 的相对链接必须有对应文件（防官网 404：HAP/TSV 踩过）。
+if ! V="$v" python3 - <<'PY'
+from pathlib import Path
+import os, re, sys
+site = Path('site')
+cur = os.environ.get('V', '')
+pending = site / 'download' / f'v{cur}'
+bad = []
+for page in site.rglob('*.html'):
+    text = page.read_text(encoding='utf-8', errors='ignore')
+    for m in re.finditer(r'(?:href|src)="([^"#?]+)"', text):
+        u = m.group(1)
+        if 'download/' not in u or u.startswith('http') or u.startswith('//'):
+            continue
+        rel = u.split('download/', 1)[1]
+        # 当前版本目录尚未发布/拷入磁盘 = 新版本发布中（产物由 CI 构建后回填）。
+        if cur and rel.startswith(f'v{cur}/') and not pending.exists():
+            continue
+        if not (site / 'download' / rel).exists():
+            bad.append(f'{page}: {u}')
+if bad:
+    print('!! 站点下载链接指向不存在的文件：', file=sys.stderr)
+    for b in bad:
+        print('   ' + b, file=sys.stderr)
+    sys.exit(1)
+PY
+then
+  fail=1
+fi
+
 [ "$fail" = 0 ] || {
-  echo "版本不一致（真源 Cargo.toml=$v）—— 上面带 !! 的每一处都要一起动" >&2
+  echo "版本不一致或无产物（真源 Cargo.toml=$v）—— 上面带 !! 的每一处都要一起动" >&2
   exit 1
 }
 echo "版本 $v：各端版本位一致（鸿蒙 versionCode=$want_code）" >&2

@@ -244,12 +244,17 @@ internal object SpeechModels {
     var state by mutableStateOf(ModelDownloadState())
         private set
 
+    /** 下载完成后“自动启用语音”的一次性标记：语音页消费一次即清，重进页面不再触发。 */
+    @Volatile var pendingAutoEnable: Boolean = false
+        private set
+
     @Volatile private var cancelled = false
+    @Volatile private var activeConn: HttpURLConnection? = null
     private var worker: Thread? = null
 
     @Synchronized
     fun start(engine: SpeechEngine, root: Path) {
-        if (state.phase == DownloadPhase.RUNNING) return
+        if (worker?.isAlive == true) return
         cancelled = false
         state = ModelDownloadState(
             phase = DownloadPhase.RUNNING,
@@ -263,8 +268,18 @@ internal object SpeechModels {
         }
     }
 
+    /** 取走一次“下载完成、该自动启用语音”的标记。 */
+    fun consumePendingAutoEnable(): Boolean {
+        val pending = pendingAutoEnable
+        pendingAutoEnable = false
+        return pending
+    }
+
     fun cancel() {
+        if (state.phase != DownloadPhase.RUNNING) return
         cancelled = true
+        activeConn?.disconnect()
+        state = state.copy(phase = DownloadPhase.IDLE, message = "已取消下载")
     }
 
     private fun runDownload(engine: SpeechEngine, root: Path) {
@@ -276,35 +291,46 @@ internal object SpeechModels {
                 checkCancelled()
                 val target = if (spec === VAD_FILE) vadPath(root) else engine.dir(root).resolve(spec.name)
                 ensurePrivateDir(target.parent)
+                if (cancelled) return
                 state = state.copy(message = "检查 ${spec.name}…")
                 if (fileMatches(target, spec) && sha256(target) == spec.sha256) {
                     done += spec.size
+                    if (cancelled) return
                     state = state.copy(done = done)
                     continue
                 }
                 Files.deleteIfExists(target)
+                if (cancelled) return
                 state = state.copy(message = "下载 ${spec.name}…")
                 downloadVerified(spec, target, engine) { fileBytes ->
-                    state = state.copy(done = done + fileBytes, message = "下载 ${spec.name}…")
+                    if (!cancelled) state = state.copy(done = done + fileBytes, message = "下载 ${spec.name}…")
                 }
                 done += spec.size
+                if (cancelled) return
                 state = state.copy(done = done)
             }
+            checkCancelled()
             // 清单最后写：有它 = 这一组文件都验过了。Rust 的 load_model 以它为入口。
             val dir = engine.dir(root)
             writeTextAtomically(dir.resolve("manifest.json"), manifestJson(engine.model().files))
+            pendingAutoEnable = true
             state = state.copy(
                 phase = DownloadPhase.DONE,
                 done = state.total,
                 message = "下载完成，SHA-256 校验通过",
             )
         } catch (_: DownloadCancelled) {
+            if (!cancelled) return
             state = state.copy(phase = DownloadPhase.IDLE, message = "已取消下载")
         } catch (t: Throwable) {
-            state = state.copy(
-                phase = DownloadPhase.ERROR,
-                message = "下载失败：${t.message ?: t.javaClass.simpleName}",
-            )
+            if (cancelled) {
+                state = state.copy(phase = DownloadPhase.IDLE, message = "已取消下载")
+            } else {
+                state = state.copy(
+                    phase = DownloadPhase.ERROR,
+                    message = "下载失败：${t.message ?: t.javaClass.simpleName}",
+                )
+            }
         }
     }
 
@@ -353,6 +379,7 @@ internal object SpeechModels {
                     instanceFollowRedirects = true
                     setRequestProperty("User-Agent", "opi-desktop/1.0")
                 }
+                activeConn = conn
                 try {
                     val code = conn.responseCode
                     if (code != HttpURLConnection.HTTP_OK) error("HTTP $code")
@@ -374,6 +401,7 @@ internal object SpeechModels {
                         }
                     }
                 } finally {
+                    if (activeConn === conn) activeConn = null
                     conn.disconnect()
                 }
                 if (total != spec.size) error("大小不符：期望 ${spec.size}，收到 $total")

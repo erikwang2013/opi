@@ -174,6 +174,9 @@ impl Engine {
     /// "ni" 拿 9 键规则去套，凑出一堆不相关的候选）。清掉 = 明确的重新开始。
     pub fn set_scheme(&mut self, scheme: Scheme) {
         self.dismiss_association(); // 换方案 = 联想态结束
+        self.pending_segments.clear(); // 换方案 = 旧方案的逐字态作废
+        self.after_digit = false;
+        self.symbol_browse.exit();
         self.composer.set_scheme(scheme);
         self.composer.clear();
         self.last_commit.clear(); // 换方案 = 新的输入上下文（误选撤销不跨方案）
@@ -354,6 +357,7 @@ impl Engine {
         // 逐字态清空（2026-10-17）：宿主切换前会先 commitPendingBuffer（走 input_space
         // 冲刷），能走到这里的只有直调引擎的换模式口 —— 旧模式的拼音不该跨模式复活。
         self.pending_segments.clear();
+        self.symbol_browse.exit();
         self.last_commit.clear(); // 切模式 = 新的输入上下文（误选撤销不跨模式）
         self.fullwidth = mode.default_fullwidth();
         self.quotes.reset();
@@ -389,19 +393,20 @@ impl Engine {
         } else {
             Mode::Symbol
         };
-        let pending = if self.composer.session().buffer.is_empty() {
-            String::new()
-        } else {
-            let cands = self.candidates(DEFAULT_TOP_N);
-            if cands.is_empty() {
-                self.composer.clear();
+        let pending =
+            if self.composer.session().buffer.is_empty() && self.pending_segments.is_empty() {
                 String::new()
             } else {
-                // 与 input_space 同一条收尾；符号模式下 select_from 顺带回拼音，
-                // 下面的 switch_mode(target) 此时是幂等的
-                self.select_from(&cands, 0)
-            }
-        };
+                let cands = self.candidates(DEFAULT_TOP_N);
+                if cands.is_empty() {
+                    self.composer.clear();
+                    self.take_pending_text()
+                } else {
+                    // 与 input_space 同一条收尾；符号模式下 select_from 顺带回拼音，
+                    // 下面的 switch_mode(target) 此时是幂等的
+                    self.select_from(&cands, 0)
+                }
+            };
         self.switch_mode(target);
         pending
     }
@@ -459,6 +464,9 @@ impl Engine {
     /// 切回来时下一次 `candidates()` 会重算。
     pub fn switch_language(&mut self, mode: Mode, scheme: Scheme) {
         self.dismiss_association(); // 换模式+方案 = 联想态结束
+        self.pending_segments.clear();
+        self.after_digit = false;
+        self.symbol_browse.exit();
         self.last_commit.clear(); // 换模式+方案 = 新的输入上下文（同 switch_mode）
         self.fullwidth = mode.default_fullwidth();
         self.quotes.reset();

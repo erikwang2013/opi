@@ -33,6 +33,17 @@ internal data class TransferEntry(
 
 internal enum class TransferPhase { OFFERED, ACTIVE, COMPLETED, FAILED, CANCELED }
 
+/** 终态：完成 / 失败 / 取消。淘汰旧记录与「清除已结束」都看这一条。 */
+internal val TransferPhase.isFinished: Boolean
+    get() = this == TransferPhase.COMPLETED ||
+        this == TransferPhase.FAILED ||
+        this == TransferPhase.CANCELED
+
+/** 清掉已结束的传输记录；进行中与待接收的保留。 */
+internal fun MutableList<ClipTransfer>.clearFinishedTransfers() {
+    removeAll { it.phase.isFinished }
+}
+
 /** 传输面板的一行（由 transfer_* 事件驱动）。 */
 internal data class ClipTransfer(
     val id: String,

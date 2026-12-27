@@ -333,6 +333,15 @@ internal fun TransferPage(
                 onOpen = { open(t) },
             )
         }
+        if (items.any { it.terminal }) {
+            Spacer(Modifier.height(4.dp))
+            ClipButton("清除已结束", enabled = status.running) {
+                scope.launch {
+                    val ok = withContext(Dispatchers.IO) { ClipClient.clearFinishedTransfers() }
+                    if (!ok) report("清除命令未送达宿主")
+                }
+            }
+        }
     }
 
     picker?.let { mode ->

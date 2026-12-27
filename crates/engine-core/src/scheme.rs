@@ -245,7 +245,7 @@ impl Scheme {
                 // 已验过音节边界）；开头/连续 `'` 的空段不是有效输入。
                 return i + 1 == segs.len();
             }
-            if rest.len() < seg.len() {
+            if rest.len() < seg.len() || !rest.is_char_boundary(seg.len()) {
                 return false;
             }
             let (head, tail) = rest.split_at(seg.len());

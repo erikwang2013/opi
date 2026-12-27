@@ -179,8 +179,16 @@ internal class ClipBridge(
         }
     }
 
-    fun respondTransfer(transferId: String, accept: Boolean, saveDir: String) =
-        call({ api.respondTransfer(handle, transferId, accept, saveDir) }, refresh = false)
+    fun respondTransfer(
+        transferId: String,
+        accept: Boolean,
+        saveDir: String,
+        onResult: (Boolean) -> Unit = {},
+    ) = call(
+        { api.respondTransfer(handle, transferId, accept, saveDir) },
+        refresh = false,
+        onResult = onResult,
+    )
 
     fun cancelTransfer(transferId: String) =
         call({ api.cancelTransfer(handle, transferId) }, refresh = false)
@@ -268,13 +276,20 @@ internal class ClipBridge(
         }
     }
 
-    private fun call(block: () -> Boolean, refresh: Boolean) {
-        if (!started) return
+    private fun call(block: () -> Boolean, refresh: Boolean, onResult: (Boolean) -> Unit = {}) {
+        if (!started) {
+            onResult(false)
+            return
+        }
         worker.post(0) {
-            if (!started || handle == 0L) return@post
+            if (!started || handle == 0L) {
+                onResult(false)
+                return@post
+            }
             val ok = runCatching(block).getOrElse { failFrom(it); false }
             if (!ok) fail(lastError())
             if (refresh) publishPeers()
+            onResult(ok)
         }
     }
 

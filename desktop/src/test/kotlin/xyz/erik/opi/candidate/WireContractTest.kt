@@ -161,6 +161,15 @@ class WireContractTest {
         assertEquals("\"\"", jsonString(""))
     }
 
+    /** 编解码必须互逆：0x00–0x1F 全控制字符（含 `\b` `\f`）喂回 parseLine 要原样复原。 */
+    @Test
+    fun controlCharactersRoundTripThroughJsonStringAndParseLine() {
+        val controls = (0..0x1F).map { it.toChar() }.joinToString("")
+        val line = """{"text":${jsonString(controls)},"type":"commit_text"}"""
+        val parsed = parseLine(line)!!
+        assertEquals(controls, (parsed["text"] as JVal.JStr).v)
+    }
+
     /** 复用同一个 server，喂若干行（坏行场景要保持模型已被 show 初始化过）。 */
     private fun feedInto(model: CandidateModel, vararg lines: String) {
         val server = PipeServer(model)

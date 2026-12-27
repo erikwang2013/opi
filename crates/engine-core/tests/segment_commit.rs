@@ -15,8 +15,9 @@
 //! · 依次确认，直到最后一次选择把后缀吃完 ⇒ **整串一次性提交**；
 //! · ⌫：缓冲非空先退缓冲；缓冲空再按一次 ⇒ **撤销上一个已确认的字**（它的拼音回到缓冲）。
 
+use engine_core::keys::{KEY_BACK_SPACE, KEY_SPACE};
 use engine_core::symbols::SymbolEngine;
-use engine_core::{Engine, InMemoryDictionary};
+use engine_core::{Engine, InMemoryDictionary, KeyAction, KeyRouter};
 
 fn dict(entries: &[(&str, &str, u32)]) -> InMemoryDictionary {
     let mut d = InMemoryDictionary::new();
@@ -185,4 +186,49 @@ fn prefix_extension_does_not_suppress_per_char_fallback() {
     assert_eq!(pick(&mut e, "中"), "", "中间确认不得提交到输入框");
     assert_eq!(e.pending_text(), "中", "确认的字留在候选区");
     assert_eq!(e.buffer(), "guo", "缓冲只剩后缀接着编");
+}
+
+// ---------- 路由层空缓冲判据必须算上逐字待确认 ----------
+
+/// 逐字态把缓冲退空后，再按退格应回滚最后一个已确认的字，而不是直通给应用删文档。
+#[test]
+fn router_backspace_restores_pending_when_buffer_is_empty() {
+    let mut r = KeyRouter::new(chars_only());
+    for c in "zhongguo".chars() {
+        r.engine_mut().input_key(c);
+    }
+    let cands = r.engine().candidates(usize::MAX);
+    let idx = cands.iter().position(|c| c.text == "中").expect("中");
+    assert_eq!(r.select(idx), "");
+    assert_eq!(r.engine().pending_text(), "中");
+    assert_eq!(r.engine().buffer(), "guo");
+    for _ in 0..3 {
+        assert_eq!(r.key_event(KEY_BACK_SPACE, 0), KeyAction::EngineHandled);
+    }
+    assert_eq!(r.engine().buffer(), "");
+    assert_eq!(r.engine().pending_text(), "中");
+    assert_eq!(r.key_event(KEY_BACK_SPACE, 0), KeyAction::EngineHandled);
+    assert_eq!(r.engine().pending_text(), "", "第四次退格撤销待确认字");
+    assert_eq!(r.engine().buffer(), "zhong", "它的拼音回到缓冲");
+}
+
+/// 缓冲空但有待确认片段时，空格必须冲刷待确认文本，不能当成空缓冲直出空格。
+#[test]
+fn router_space_flushes_pending_when_buffer_is_empty() {
+    let mut r = KeyRouter::new(chars_only());
+    for c in "zhongguo".chars() {
+        r.engine_mut().input_key(c);
+    }
+    let cands = r.engine().candidates(usize::MAX);
+    let idx = cands.iter().position(|c| c.text == "中").expect("中");
+    assert_eq!(r.select(idx), "");
+    for _ in 0..3 {
+        r.key_event(KEY_BACK_SPACE, 0);
+    }
+    assert_eq!(r.engine().buffer(), "");
+    assert_eq!(
+        r.key_event(KEY_SPACE, 0),
+        KeyAction::Input("中".to_string())
+    );
+    assert_eq!(r.engine().pending_text(), "");
 }

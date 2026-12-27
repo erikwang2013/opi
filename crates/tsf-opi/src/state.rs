@@ -40,7 +40,7 @@
 
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicIsize, AtomicU32, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, Weak};
 
 use windows::Win32::UI::TextServices::{ITfContext, ITfEditSession, ITfThreadMgr};
 use windows::core::Interface;
@@ -381,7 +381,10 @@ impl TsfSharedState {
 /// 本机跑不了；直插文本由 `tsf_timer.rs` 的 message-only 窗口即时落地。
 pub struct SharedAction {
     engine: Arc<EngineShared>,
-    sink: OnceLock<Arc<dyn TsfSink>>,
+    /// **Weak**：sink（CandidateSink → CandidateClient → Arc<SharedAction>）反向持着
+    /// 本对象 —— 存强引用会成环，服务释放后 sink 永不析构、读/写线程泄漏，DllCanUnloadNow
+    /// 还会放宿主卸 DLL。弱引用在刷新时 upgrade，服务活着就有 sink，服务没了跳过即可。
+    sink: OnceLock<Weak<dyn TsfSink>>,
 }
 
 impl SharedAction {
@@ -396,13 +399,15 @@ impl SharedAction {
     /// 已填过 → false：那只可能是重复初始化，覆盖会把正在用的一份换掉
     /// （读线程可能正读着它）。返回 false 让调用方看得见，不静默。
     pub fn attach_sink(&self, sink: Arc<dyn TsfSink>) -> bool {
-        self.sink.set(sink).is_ok()
+        self.sink.set(Arc::downgrade(&sink)).is_ok()
     }
 
-    /// 动作改变了引擎状态 → 让候选窗跟上（翻页后换页）。sink 未回填 → 跳过：
-    /// 只有启动那一瞬，那时也还没窗口。
+    /// 动作改变了引擎状态 → 让候选窗跟上（翻页后换页）。sink 未回填/已释放 → 跳过：
+    /// 只有启动那一瞬、或服务已销毁。
     fn refresh(&self) {
-        let Some(sink) = self.sink.get() else { return };
+        let Some(sink) = self.sink.get().and_then(Weak::upgrade) else {
+            return;
+        };
         // 锁内只抓快照；管道写在锁外 —— 本函数跑在读线程上，持锁写管道会让
         // 按键线程的 `input_key` 等它，候选窗一卡宿主 UI 就跟着卡。
         let snapshot = match self.engine.lock_logic() {

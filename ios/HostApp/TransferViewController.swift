@@ -8,7 +8,7 @@ import UIKit
 import UniformTypeIdentifiers
 final class TransferViewController: UIViewController, UIDocumentPickerDelegate {
 
-    private enum PickerKind {
+    enum PickerKind {
         case files
         case folder
         case media
@@ -16,7 +16,7 @@ final class TransferViewController: UIViewController, UIDocumentPickerDelegate {
     let service = OpiTransferService.shared
     private let scroll = UIScrollView()
     private let stack = UIStackView()
-    private var selectedPeerId: String?
+    var selectedPeerId: String?
     private var lastOfferedId: String?
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -33,12 +33,12 @@ final class TransferViewController: UIViewController, UIDocumentPickerDelegate {
             guard let self, self.isViewLoaded, self.view.window != nil else { return }
             self.presentOffer(transfer)
         }
-        service.start()
+        service.start(); restoreRoutingState()
         reload()
     }
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        service.start()
+        service.start(); restoreRoutingState()
         reload()
     }
     private func buildScroll() {
@@ -69,6 +69,7 @@ final class TransferViewController: UIViewController, UIDocumentPickerDelegate {
     }
     // MARK: - 重画
     func reload() {
+        if hasActiveTextInput() { return }
         stack.arrangedSubviews.forEach {
             stack.removeArrangedSubview($0)
             $0.removeFromSuperview()
@@ -109,6 +110,8 @@ final class TransferViewController: UIViewController, UIDocumentPickerDelegate {
             if let error = self.service.setDeviceName(field.text ?? "") {
                 self.alert(error)
             } else {
+                field.resignFirstResponder()
+                OpiTransferRoutingState.shared.apply(to: self.service)
                 self.reload()
             }
         }
@@ -159,9 +162,12 @@ final class TransferViewController: UIViewController, UIDocumentPickerDelegate {
         var views: [UIView] = [makeLabel("发送", style: .headline)]
         let sendable = service.peers.filter { $0.trusted && $0.connected }
         if let selected = selectedPeerId, !sendable.contains(where: { $0.id == selected }) {
-            selectedPeerId = nil
-            OpiTransferRoutingState.shared.peerId = ""
-            OpiTransferRoutingState.shared.apply(to: service)
+            // 只和选中设备收发时保留目标（离线期间不改发别人，也不退化成广播）。
+            if !OpiTransferRoutingState.shared.onlySelected {
+                selectedPeerId = nil
+                OpiTransferRoutingState.shared.peerId = ""
+                OpiTransferRoutingState.shared.apply(to: service)
+            }
         }
         let targetName = sendable.first { $0.id == selectedPeerId }?.name ?? ""
         let target = makeButton(
@@ -295,7 +301,7 @@ final class TransferViewController: UIViewController, UIDocumentPickerDelegate {
         let notes = [
             "只与已配对/已信任设备通信；未配置 App Group 时，本页与键盘扩展的信任表各自独立。",
             "单次最多 128 个条目（含文件夹）、单文件 2 GiB、总计 8 GiB；选完即前置校验。",
-            "文本与剪贴板走内核的剪贴板通道，发给所有已信任设备，不会自动粘贴。",
+            "文本与剪贴板默认发给所有已信任设备；开启「只和选中设备收发」后只与选中设备互通，不会自动粘贴。",
             "接收保存到 App 的 Documents/opi/<传输 ID 前 8 位>；可在「文件」App 的"
                 + "「我的 iPhone/小欧输入法」查看，完成后用系统分享打开。",
             "iOS 会在 App 退到后台后挂起：请保持本页在前台，否则传输可能中断。",
@@ -329,31 +335,6 @@ final class TransferViewController: UIViewController, UIDocumentPickerDelegate {
                                     width: 1, height: 1)
         }
         present(alert, animated: true)
-    }
-    private func showPicker(_ kind: PickerKind) {
-        guard selectedPeerId != nil else {
-            alert("请先选择一台已配对且在线的设备")
-            return
-        }
-        let types: [UTType]
-        switch kind {
-        case .files: types = [.item]
-        case .folder: types = [.folder]
-        case .media: types = [.image, .movie, .audio]
-        }
-        let picker = UIDocumentPickerViewController(
-            forOpeningContentTypes: types, asCopy: false)
-        picker.allowsMultipleSelection = true
-        picker.delegate = self
-        present(picker, animated: true)
-    }
-    func documentPicker(_ controller: UIDocumentPickerViewController,
-                        didPickDocumentsAt urls: [URL]) {
-        guard !urls.isEmpty, let peerId = selectedPeerId else { return }
-        if let error = service.sendFiles(urls, to: peerId) {
-            alert(error)
-        }
-        reload()
     }
     private func sendTextTapped() {
         let box = UIAlertController(

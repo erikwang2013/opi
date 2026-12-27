@@ -23,6 +23,12 @@ export enum TransferPhase {
   Canceled = 4,
 }
 
+/** 终态：完成 / 失败 / 取消。淘汰旧记录与「清除已结束」都看这一条。 */
+export function isFinishedPhase(phase: TransferPhase): boolean {
+  return phase === TransferPhase.Completed || phase === TransferPhase.Failed
+    || phase === TransferPhase.Canceled;
+}
+
 export interface TransferFileInfo {
   relativePath: string;
   size: number;

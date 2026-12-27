@@ -46,6 +46,7 @@ const TABLE: string = `设置\tSettings
 确认清除全部用户词？\tClear all user words?
 取消\tCancel
 清除\tClear
+清除已结束\tClear finished
 键盘布局与输入方案\tKeyboard layout and input scheme
 繁体模式\tTraditional Chinese
 中文输入使用繁体词库\tUse traditional Chinese dictionaries for Chinese input
@@ -181,7 +182,16 @@ GitHub 项目\tGitHub project
 写入内置模型失败\tFailed to write the built-in model
 内置模型校验失败\tBuilt-in model verification failed
 内置模型大小不符\tBuilt-in model size mismatch
-清单写入不完整\tManifest write incomplete`;
+清单写入不完整\tManifest write incomplete
+已完成\tDone
+已取消\tCanceled
+失败\tFailed
+打开文件夹\tOpen folder
+保存名称\tSave name
+保存目录\tSave folder
+设备名已保存\tDevice name saved
+跨设备传输\tCross-device transfer
+只和选中设备收发文本/剪贴板\tSend/receive text/clipboard with selected device only`;
 
 function parseTable(text: string): Map<string, string> {
   const map: Map<string, string> = new Map<string, string>();

@@ -176,6 +176,7 @@ export function start(ctx: common.Context): void {
   lastError = '';
   readLimited = false;
   idlePolls = 0;
+  applySavedTextRoutes();
   const createdAdapter: ClipboardAdapter = new ClipboardAdapter(
     (text: string): void => {
       // 自动剪贴板只属于「跨设备剪贴板」开关；只开传输时不得把本机复制内容广播出去。
@@ -205,6 +206,20 @@ export function ensureStarted(): boolean {
     start(activeCtx);
   }
   return handle !== 0;
+}
+
+/** 会话启动时推一次持久化的定向路由；onlySelected 且无选中设备时用占位 id 防广播。 */
+function applySavedTextRoutes(): void {
+  if (handle === 0) {
+    return;
+  }
+  const s: SettingsStore.ImeSettings = SettingsStore.load();
+  if (!s.clipOnlySelected) {
+    return;
+  }
+  const target: string = s.clipSelectedPeer.length > 0
+    ? s.clipSelectedPeer : '00000000000000000000000000000000';
+  opiime.clipSetTextRoutes(handle, target, target);
 }
 
 /** 输入会话结束：延迟到当前回调之后停止（Rust stop 会 join 后台线程，最多约 3 秒）。 */

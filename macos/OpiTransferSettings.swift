@@ -15,7 +15,7 @@ extension OpiSettingsWindow {
     func buildTransfer() {
         let clip = OpiClipService.shared
         clip.onChange = { [weak self] in
-            guard let self, self.page == .transfer else { return }
+            guard let self, self.page == .transfer, !self.transferFieldFocused() else { return }
             self.rebuildPage()
         }
 
@@ -121,7 +121,9 @@ extension OpiSettingsWindow {
         for (index, peer) in sendable.enumerated() {
             target.menu?.item(at: index)?.representedObject = peer.id
         }
-        if let previousTarget, let index = sendable.firstIndex(where: { $0.id == previousTarget }) {
+        let persistedTarget = previousTarget
+            ?? UserDefaults.standard.string(forKey: "OpiClipSelectedPeer")
+        if let persistedTarget, let index = sendable.firstIndex(where: { $0.id == persistedTarget }) {
             target.selectItem(at: index)
         }
         target.isEnabled = !sendable.isEmpty
@@ -147,7 +149,7 @@ extension OpiSettingsWindow {
         sendButton("发送剪贴板", y: y, x: 130, w: 120,
                    action: #selector(transferSendClipboard(_:)), enabled: clip.isTransferEnabled)
         y += 42
-        note("文本与剪贴板走内核的剪贴板通道，会发给**所有**已信任设备（没有定向文本接口）；"
+        note("文本与剪贴板默认发给所有已信任设备；勾选「只和选中设备收发」后只与选中设备互通。"
              + "文件/文件夹使用传输通道，只发给上面选中的设备。",
              y: y, height: 34)
         y += 42
@@ -291,7 +293,15 @@ extension OpiSettingsWindow {
         rebuildPage()
     }
 
+    /// 正在编辑名称/目录输入框时跳过 onChange 的整页重建（否则进度事件会清掉输入与焦点）。
+    private func transferFieldFocused() -> Bool {
+        host?.firstResponder is NSText
+    }
+
     @objc func transferTargetChanged(_ sender: NSPopUpButton) {
+        if let peer = sender.selectedItem?.representedObject as? String {
+            UserDefaults.standard.set(peer, forKey: "OpiClipSelectedPeer")
+        }
         applyTextRoutes()
     }
 
@@ -302,10 +312,14 @@ extension OpiSettingsWindow {
 
     private func applyTextRoutes() {
         let only = UserDefaults.standard.bool(forKey: "OpiClipOnlySelected")
-        let peer = only
-            ? (transferTargetPopup?.selectedItem?.representedObject as? String ?? "")
-            : ""
-        OpiClipService.shared.setTextRoutes(peerId: peer)
+        guard only else {
+            OpiClipService.shared.setTextRoutes(peerId: "")
+            return
+        }
+        let peer = UserDefaults.standard.string(forKey: "OpiClipSelectedPeer") ?? ""
+        // 未选设备时用占位 id 阻断（空串 = 全部已配对设备，不能拿来「关闭」）。
+        OpiClipService.shared.setTextRoutes(
+            peerId: peer.isEmpty ? "00000000000000000000000000000000" : peer)
     }
 
     @objc func transferPickFiles(_ sender: Any?) {

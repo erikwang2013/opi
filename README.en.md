@@ -22,8 +22,8 @@ Chinese name **小欧** (also the project pet), English name **opi**. A multi-pl
 Three package tiers:
 
 - **Full**: speech engine, SenseVoice/Whisper models and all dictionaries included.
-- **Normal**: all dictionaries included; speech engine and models download in Settings.
-- **Basic**: app code plus the core pinyin dictionary; extended dictionaries, engine and models download in Settings.
+- **Normal**: all dictionaries and the speech engine included; models download in Settings.
+- **Basic**: app code plus the core pinyin dictionary and speech engine; extended dictionaries and models download in Settings.
 
 On Linux, add OPI to the fcitx5 input-method group after installing; see [Linux guide §4](docs/install/linux.md).
 

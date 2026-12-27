@@ -140,6 +140,8 @@ private class JParse(private val s: String) {
                         '"' -> sb.append('"')
                         '\\' -> sb.append('\\')
                         '/' -> sb.append('/')
+                        'b' -> sb.append('\b')
+                        'f' -> sb.append('\u000C')
                         'n' -> sb.append('\n')
                         't' -> sb.append('\t')
                         'r' -> sb.append('\r')

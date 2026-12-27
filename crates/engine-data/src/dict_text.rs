@@ -130,12 +130,18 @@ pub fn parse_report(text: &str) -> Parsed {
 }
 
 /// 3 列词频：整数直接取；`NN.NN%` 按 round(percent × 1000)。
+/// `inf%`/`1e309%`/`nan%`/负值不能静默饱和成 `u32::MAX`/0 —— 按坏行处理。
 fn parse_freq(s: &str) -> Option<u32> {
     if let Ok(n) = s.parse::<u32>() {
         return Some(n);
     }
     let pct = s.strip_suffix('%')?;
-    Some((pct.parse::<f64>().ok()? * 1000.0).round() as u32)
+    let value = pct.parse::<f64>().ok()?;
+    let scaled = (value * 1000.0).round();
+    if !scaled.is_finite() || scaled < 0.0 || scaled > u32::MAX as f64 {
+        return None;
+    }
+    Some(scaled as u32)
 }
 
 /// 读一份导入词库文本（tsv / dict.yaml）并装成 [`InMemoryDictionary`]（M3 2a）。
@@ -275,5 +281,15 @@ mod tests {
     fn load_extra_dict_missing_file_is_err_not_panic() {
         let p = tmp("nope.tsv");
         assert!(load_extra_dict(&p).is_err());
+    }
+
+    #[test]
+    fn parse_freq_rejects_non_finite_and_negative_percentages() {
+        assert_eq!(parse_freq("100"), Some(100));
+        assert_eq!(parse_freq("50%"), Some(50_000));
+        assert_eq!(parse_freq("inf%"), None);
+        assert_eq!(parse_freq("1e309%"), None);
+        assert_eq!(parse_freq("nan%"), None);
+        assert_eq!(parse_freq("-5%"), None);
     }
 }

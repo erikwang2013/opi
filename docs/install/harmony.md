@@ -4,7 +4,7 @@
 >
 > - **括号自动配对已接**：`insertTextSync` 提交成对括号后 `moveCursorSync(CURSOR_LEFT)` 回移一格；闭括号跳过，空配对一次退格删两边。方向按内容判断，不假设宿主方向。
 > - **平铺候选 512**：一次取回 512 条，旧 64 翻不到的后排精确单字可达；9 键左列读数仍截 64。
-> - **用户词仍为内存态**：fcitx5/macOS 的 `opi_user_words.json` 持久化本版没有接到鸿蒙，扩展重启后学习丢失。
+> - **用户词已落盘**：`UserWordStore.ets` 持久化在扩展目录（重启保留）；导入/导出未接（见 §7 G4）。
 > - 以上均为源码层与本地 HAP 构建证据，真机仍未验收。
 
 > ## ✅ 2026-10-19 订正：**工程已可构建（unsigned HAP）**
@@ -865,11 +865,11 @@ comm -23 \
 | G2 | ~~**词库是内置回退库**~~ **2026-10-20 已补** | 三张完整表随包（rawfile → `filesDir` → 绝对路径）；只有拷贝/装载失败时才退回 `opi_load('')` 并置 DEGRADED。**真机上的拷贝路径未验证**（见 0.6 第 6 条）。 |
 | G5 | **繁体：桥接已补，真机未验** | 26 键三态循环、9/14/笔画「繁」键已有；`opi_load_trad` 已桥接并在启动时调用，`trad.opid` 自 2026-10-21 起随包。真机上的繁体切换与词典装载仍未验收。 |
 | G3 | **符号页已补；引擎分块出口仍未桥** | 符号页由 rawfile `symbol_categories.tsv` 驱动（8×4/页 + 页头 ‹ › 翻页 + 分类条，点格直接 `insertText`），生僻字面板由 `rare_index.tsv` 驱动（214 部首 → 笔画数 → 字表）。`opi_symbol_blocks` / `opi_symbols_in_block` 仍未桥，但本路径不依赖它们。与 Android 的差异：翻页是按钮不是左右滑；无「常用/全部」Tab。 |
-| G4 | **无用户词持久化** | 清除/删除已桥接（`clearUserWords` / `removeUserWord`），但导入/导出未接，也没有落盘；扩展重启后学习丢失。 |
+| G4 | **用户词持久化已接** | `UserWordStore.ets` 落盘在扩展目录，重启保留；清除/删除已桥接，导入/导出仍未接。 |
 | G7 | **深色/长辈模式是手动开关，不跟系统** | 键盘模式面板里有「暗光模式」「长辈模式」两个 chip，作用于皮肤色板与字号；**没有**读系统主题，也**没有持久化**（进程重启回默认）。 |
 | G8 | **Android JNI 出口在鸿蒙目标下是死重量** | `jni.rs` 照编，要拆得改 `crates/**`，不在本轮边界内。 |
 | G9 | ~~**⇧ 的 LOCK 态用户按不出来**~~ **2026-10-20 已补** | 26 键 ⇧ 已绑 `LongPressGesture`（500 ms）→ `KeyboardController.tapShiftLongPress()`，OFF → SINGLE → LOCK 三态可走。**真机手势未验证**（本机无设备）。 |
-| G10 | **空缓冲下 ↵ 是死键** | 引擎返回 PassThrough（「这个回车归应用」），而 `handlePassThrough` 只接退格/Delete 与可打印段 ⇒ 什么都不发生。修它要 IME Kit 的「把按键交给应用」接口，**那个接口叫什么本机查不到**，所以只把缺口写在 `tapEnter` 的注释里，**没有凭记忆补一个 API 名**。 |
+| G10 | ~~**空缓冲下 ↵ 是死键**~~ **已补** | `EnterKey.ets` 用 `getEditorAttributeSync().enterKeyType` + `sendKeyFunction` 把回车交还宿主（API 19 异步形态）；真机未验证。 |
 | G12 | **全角/符号开关：能力到了桥，UI 没接** | `OpiEngine.toggleFullwidth()` / `fullwidthState()` / `toggleSymbol()` **从 ArkTS 可以调到**，但没有任何键绑 `toggleSymbol()`，`publish()` 推的七样里也**没有 fullwidth** ⇒ 用户看不出状态变了。做的时候回到 `opi_ffi.h` 里那四条契约，**特别是第 1 条**（只有 `opi_switch_mode` 与 `opi_toggle_symbol` 会改全角，后者最易漏）。 |
 | G13 | **无中文标点开关** | 中文标点表**默认开**，所以 `，` `。` 照常出得来（与 G3 说的「缺能提交符号的 UI」**不是同一件事**）；缺的是**关掉它 / 读它** —— 用户没有任何入口切回半角 ASCII。 |
 

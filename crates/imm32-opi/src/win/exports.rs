@@ -200,7 +200,10 @@ pub extern "system" fn ImeToAsciiEx(
         let cap = (*trans).uMsgCount as usize;
         let n = msgs.len().min(cap);
         for (i, m) in msgs.into_iter().take(n).enumerate() {
-            (*trans).TransMsg[i] = m;
+            // TRANSMSGLIST.TransMsg 在 windows crate 里是 [TRANSMSG; 1]；宿主按 uMsgCount
+            // 给了足够空间，必须用指针写 —— 下标 i>=1 会触发 Rust 数组越界 panic，被
+            // 外层 catch_unwind 吞成 0，应用收不到任何 WM_IME_COMPOSITION。
+            std::ptr::write((*trans).TransMsg.as_mut_ptr().add(i), m);
         }
         n as u32
     }))

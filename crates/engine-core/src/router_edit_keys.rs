@@ -20,9 +20,10 @@ use crate::router::{KeyAction, KeyRouter, PAGE_SIZE, commit_or_handled};
 pub(crate) const HOLD_LIMIT: usize = 8;
 
 impl KeyRouter {
-    /// 退格：缓冲非空 → 引擎删（引擎按码点删）；空缓冲 → 直通。
+    /// 退格：缓冲非空 → 引擎删（引擎按码点删）；空缓冲但有逐字确认的待确认片段 →
+    /// 引擎回滚最后一段；两者皆空 → 直通。
     pub(crate) fn handle_backspace(&mut self) -> KeyAction {
-        if self.buffer().is_empty() {
+        if self.buffer().is_empty() && self.pending_text().is_empty() {
             KeyAction::PassThrough
         } else {
             self.engine.backspace();
@@ -31,10 +32,10 @@ impl KeyRouter {
         }
     }
 
-    /// 空格：缓冲非空 → 引擎提交；空缓冲 → 出 " "（镜像 `handleSpace`；空格**不宽化**，
-    /// 见 `Engine::fullwidthize` 头注）。
+    /// 空格：缓冲或逐字待确认非空 → 引擎提交；两者皆空 → 出 " "（镜像 `handleSpace`；
+    /// 空格**不宽化**，见 `Engine::fullwidthize` 头注）。
     pub(crate) fn handle_space(&mut self) -> KeyAction {
-        if self.buffer().is_empty() {
+        if self.buffer().is_empty() && self.pending_text().is_empty() {
             KeyAction::Input(" ".to_string())
         } else {
             // 翻页后空格 = **当前页**首条（页码在本层，引擎不知道）
@@ -46,10 +47,14 @@ impl KeyRouter {
 
     /// 回车：缓冲非空 → **按引擎的判据**（`Engine::enter_action`；五笔读「回车行为」
     /// 设置位：选首候选 / 清空 / 上屏原文 —— 三处宿主的同一语义见 `engine_enter.rs`）；
-    /// 空缓冲 → 直通（镜像 `handleEnter`）。
+    /// 缓冲空但有逐字待确认 → 冲刷待确认文本；两者皆空 → 直通（镜像 `handleEnter`）。
     pub(crate) fn handle_enter(&mut self) -> KeyAction {
-        if self.buffer().is_empty() {
+        if self.buffer().is_empty() && self.pending_text().is_empty() {
             KeyAction::PassThrough
+        } else if self.buffer().is_empty() {
+            let out = self.engine.input_space_at(self.page() * PAGE_SIZE);
+            self.reset_page_if_buffer_changed();
+            commit_or_handled(out)
         } else {
             match self.engine.enter_action() {
                 EnterAction::SelectFirst => commit_or_handled(self.select(0)),

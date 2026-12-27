@@ -177,10 +177,15 @@ pub unsafe extern "C" fn opi_asr_poll_event(handle: *mut Asr, buf: *mut c_char, 
         };
         let json = match serde_json::to_string(&event) {
             Ok(json) if json.len() <= MAX_EVENT_BYTES => json,
-            _ => return ERR_IO,
+            _ => {
+                // 序列化失败/超上限也不能丢事件：放回队列，让调用方重试（而不是静默吞掉）。
+                asr.return_event(event);
+                return ERR_IO;
+            }
         };
         let written = unsafe { write_c_string(&json, buf, cap) };
-        if written == ERR_EVENT_TOO_SMALL {
+        if written < 0 {
+            // ERR_EVENT_TOO_SMALL / ERR_ARGUMENT 都把事件放回，事件不丢。
             asr.return_event(event);
         }
         written

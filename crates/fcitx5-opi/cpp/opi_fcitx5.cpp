@@ -344,11 +344,14 @@ void OpiEngine::keyEventImpl(const fcitx::InputMethodEntry & /*entry*/,
     // 此处不合成该位 —— 恒为 0，Rust 侧 handle_shift 的长按分支（→
     // shift_long_press）在 fcitx5 桌面端不可达，需 B3 另行决定入口。见 README。
     const OpiKeyEventResult result = opi_fcitx5_key_event(keyEvent.key().sym(), states);
+    // take() 是唯一释放 Rust 分配缓冲的地方：先在 switch 外统一取走，避免
+    // action==2 且 inputContext()==null 时既不提交也不释放（每次泄漏一条）。
+    const std::string committed = take(result.text);
     switch (result.action) {
     case 2: // Commit：提交文本并消费按键
         // commitString 是 InputContext 的成员（inputcontext.h:177），不是引擎的。
         if (auto *ic = keyEvent.inputContext()) {
-            ic->commitString(take(result.text));
+            ic->commitString(committed);
         }
         keyEvent.filterAndAccept();
         break;
@@ -357,9 +360,6 @@ void OpiEngine::keyEventImpl(const fcitx::InputMethodEntry & /*entry*/,
         break;
     default: // 0 PassThrough：不拦截，交客户端应用处理
         break;
-    }
-    if (result.action != 2) {
-        opi_ffi_free_string_utf8(result.text);
     }
     // 抬起事件不改引擎状态：路由的 released 分支只回放按下时记下的结论
     // （last_printable），缓冲/候选/模式/页码全不动（门禁：

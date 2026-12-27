@@ -117,19 +117,28 @@ internal object AsrRuntime {
     fun start() {
         val context = appContext ?: return
         val whisper = whisperPref?.invoke() ?: false
+        val gen = generation.begin()
+        segmentsSeen = 0
+        request = Request.RUN
+        uiState = AsrUiState(AsrPhase.PREPARING, "正在准备本地语音模型…")
+        // 引擎落盘 + dlopen + 模型门都挪到 worker：首次点话筒时主线程不再卡住（可 ANR）。
+        worker.execute { prepareSession(context, gen, whisper) }
+    }
+
+    /** 只在 [worker] 上跑：引擎持久化/加载与权限/模型门；结果回主线程。 */
+    private fun prepareSession(context: Context, gen: Int, whisper: Boolean) {
         val pack = AsrModels.selected(context, whisper)
         AsrEngine.persistBundled(context)
+        if (!generation.isCurrent(gen)) return
         if (!AsrNative.ensureLoaded(context)) {
             val modelsReady = AsrModels.packReady(context, pack) || AsrBundled.ready(context, pack)
             val loadError = AsrNative.lastLoadError
-            uiState = AsrUiState(
-                AsrPhase.MODEL_MISSING,
-                when {
-                    loadError != null -> "语音引擎已下载但加载失败：$loadError"
-                    modelsReady -> "语音引擎未下载（语音模型已就绪）。打开「设置 → 语音」下载语音引擎后重试。"
-                    else -> "语音引擎尚未下载。打开「设置 → 语音」下载语音引擎与模型后重试。"
-                },
-            )
+            val message = when {
+                loadError != null -> "语音引擎已下载但加载失败：$loadError"
+                modelsReady -> "语音引擎未下载（语音模型已就绪）。打开「设置 → 语音」下载语音引擎后重试。"
+                else -> "语音引擎尚未下载。打开「设置 → 语音」下载语音引擎与模型后重试。"
+            }
+            main.post { if (generation.isCurrent(gen)) uiState = AsrUiState(AsrPhase.MODEL_MISSING, message) }
             return
         }
         val gate = asrGate(
@@ -139,25 +148,16 @@ internal object AsrRuntime {
         )
         when (gate) {
             AsrGate.UNSUPPORTED -> return
-            AsrGate.NEED_PERMISSION -> {
-                uiState = AsrUiState(
-                    AsrPhase.PERMISSION_DENIED,
-                    "需要麦克风权限才能语音输入",
-                )
+            AsrGate.NEED_PERMISSION -> main.post {
+                if (!generation.isCurrent(gen)) return@post
+                uiState = AsrUiState(AsrPhase.PERMISSION_DENIED, "需要麦克风权限才能语音输入")
                 AsrPermissionActivity.start(context)
-                return
             }
-            AsrGate.MODEL_MISSING -> {
-                uiState = AsrUiState(AsrPhase.MODEL_MISSING, whisper = whisper)
-                return
+            AsrGate.MODEL_MISSING -> main.post {
+                if (generation.isCurrent(gen)) uiState = AsrUiState(AsrPhase.MODEL_MISSING, whisper = whisper)
             }
-            AsrGate.READY -> Unit
+            AsrGate.READY -> if (generation.isCurrent(gen)) runSession(context, gen, whisper)
         }
-        val gen = generation.begin()
-        segmentsSeen = 0
-        request = Request.RUN
-        uiState = AsrUiState(AsrPhase.PREPARING, "正在准备本地语音模型…")
-        worker.execute { runSession(context, gen, whisper) }
     }
 
     /** 锁定录音 → 停止收音并等待 final。只对进行中的会话生效。 */

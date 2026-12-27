@@ -193,3 +193,12 @@ fn wubi_matches_like_plain_prefix() {
     assert_eq!(Scheme::Wubi.code(), 5);
     assert_eq!(Scheme::from_name("五笔"), Some(Scheme::Wubi));
 }
+
+/// 分词匹配按字节切段：非 ASCII 拼音（异常 .opid / 公共 insert）不得在多字节字符
+/// 中间切开 panic（validate 也拒绝非 ASCII 拼音，双保险）。
+#[test]
+fn segmented_match_rejects_non_ascii_without_panicking() {
+    assert!(!Scheme::Nine.matches("6'", "你"));
+    assert!(!Scheme::Nine.matches("ni'6", "nié"));
+    assert!(!Scheme::Fourteen.matches("b'", "你"));
+}

@@ -41,11 +41,14 @@ const KEY_CLIP_DEVICE_NAME: string = 'clip_device_name';
 const KEY_TRANSFER_SAVE_SUBDIR: string = 'transfer_save_subdir';
 /** 跨设备传输（文件/文件夹/媒体/文本）：默认关闭，与剪贴板共用内核与输入会话生命周期。 */
 const KEY_TRANSFER: string = 'transfer_enabled';
+/** 跨设备传输定向路由：只和选中设备收发 + 选中的设备实例 ID（跨会话恢复）。 */
+const KEY_CLIP_ONLY_SELECTED: string = 'clip_only_selected';
+const KEY_CLIP_SELECTED_PEER: string = 'clip_selected_peer';
 /** 9 键左列末格的自定义标点（与 Android `nine_custom_punct` 同键名）。 */
 const KEY_CUSTOM_PUNCT: string = 'nine_custom_punct';
 /** 设置/关于页界面语言：0=中文，1=英文（与 Android `ui_language` 同语义）。 */
 const KEY_UI_LANGUAGE: string = 'ui_language';
-/** 本地语音输入：默认关闭；开启后工具条出现麦克风，会话开始预热。 */
+/** 本地语音输入：默认开启（缺省 true）；开启后工具条出现麦克风，会话开始预热。 */
 const KEY_VOICE: string = 'voice_enabled';
 
 let store: preferences.Preferences | null = null;
@@ -70,6 +73,8 @@ export class ImeSettings {
   clipDeviceName: string = '';
   transferSaveSubdir: string = '';
   transferEnabled: boolean = false;
+  clipOnlySelected: boolean = false;
+  clipSelectedPeer: string = '';
   /** 0=中文，1=英文。 */
   lang: number = 0;
   voiceEnabled: boolean = true;
@@ -151,6 +156,8 @@ export function load(): ImeSettings {
   s.clipDeviceName = readString(KEY_CLIP_DEVICE_NAME, '');
   s.transferSaveSubdir = readString(KEY_TRANSFER_SAVE_SUBDIR, '');
   s.transferEnabled = readBool(KEY_TRANSFER, false);
+  s.clipOnlySelected = readBool(KEY_CLIP_ONLY_SELECTED, false);
+  s.clipSelectedPeer = readString(KEY_CLIP_SELECTED_PEER, '');
   s.lang = readNumber(KEY_UI_LANGUAGE, 0);
   s.voiceEnabled = readBool(KEY_VOICE, true);
   return s;
@@ -242,6 +249,30 @@ export function saveTransferSaveSubdir(value: string): void {
     flush();
   } catch (e) {
     console.error(`[opi] 保存接收目录失败：${e}`);
+  }
+}
+
+export function saveClipOnlySelected(value: boolean): void {
+  if (store === null) {
+    return;
+  }
+  try {
+    store.putSync(KEY_CLIP_ONLY_SELECTED, value);
+    flush();
+  } catch (e) {
+    console.error(`[opi] 保存定向路由开关失败：${e}`);
+  }
+}
+
+export function saveClipSelectedPeer(value: string): void {
+  if (store === null) {
+    return;
+  }
+  try {
+    store.putSync(KEY_CLIP_SELECTED_PEER, value);
+    flush();
+  } catch (e) {
+    console.error(`[opi] 保存选中设备失败：${e}`);
   }
 }
 

@@ -119,8 +119,9 @@ extension KeyboardViewController {
         case .keyboardReturnOrEnter: return OpiKey.ret
         case .keyboardTab: return OpiKey.tab
         case .keyboardEscape: return OpiKey.escape
-        case .keyboardPageUp: return OpiKey.pageUp
-        case .keyboardPageDown: return OpiKey.pageDown
+        // PageUp/PageDown 不送进路由：iOS 候选 UI 用全局 opi_candidates/opi_select，
+        // 而路由的 Page 键会把引擎内部页码改掉（数字/空格/回车按页内下标选词）⇒ 选到
+        // 看不见的候选。iOS 未接分页 ABI，这里整键交回宿主（默认滚动）。
         case .keyboardLeftShift, .keyboardRightShift: return OpiKey.shift
         case .keyboardUpArrow: return OpiKey.up
         case .keyboardDownArrow: return OpiKey.down

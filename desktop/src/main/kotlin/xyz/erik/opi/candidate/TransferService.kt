@@ -36,6 +36,11 @@ internal class TransferService(
         state = TransferUiState()
     }
 
+    /** 清掉已结束（完成/失败/取消）的记录；进行中与等待应答的保留。 */
+    fun clearFinished() {
+        state = state.clearFinished()
+    }
+
     fun apply(event: TransferEvent) {
         state = state.apply(event)
     }

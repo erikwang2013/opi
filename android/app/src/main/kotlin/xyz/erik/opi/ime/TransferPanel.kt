@@ -39,6 +39,7 @@ import xyz.erik.opi.clip.TransferPhase
 import xyz.erik.opi.clip.TransferActivity
 import xyz.erik.opi.clip.formatTransferBytes
 import xyz.erik.opi.clip.hasTrustedTarget
+import xyz.erik.opi.clip.isFinished
 import xyz.erik.opi.i18n.Text
 import xyz.erik.opi.keyboard.LocalKeyboardPalette
 
@@ -177,6 +178,9 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                 SectionTitle("传输记录")
                 for (transfer in ClipRuntime.transfers) {
                     TransferCard(transfer) { folderNote = it }
+                }
+                if (ClipRuntime.transfers.any { it.phase.isFinished }) {
+                    TextButton(onClick = { ClipRuntime.clearFinishedTransfers() }) { Text("清除已结束") }
                 }
             }
             if (folderNote.isNotEmpty()) Hint(folderNote, accent = true)

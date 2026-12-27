@@ -27,6 +27,7 @@ class TransferActivity : Activity() {
 
     private var mode = MODE_FILES
     private var peerId = ""
+    @Volatile private var destroyed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,6 +59,11 @@ class TransferActivity : Activity() {
                 },
             )
         }
+    }
+
+    override fun onDestroy() {
+        destroyed = true
+        super.onDestroy()
     }
 
     private fun launchPicker(intent: Intent) {
@@ -95,11 +101,11 @@ class TransferActivity : Activity() {
         } catch (t: Throwable) {
             runOnUiThread {
                 Toast.makeText(
-                    this,
+                    applicationContext,
                     "无法发送：${t.message ?: t.javaClass.simpleName}",
                     Toast.LENGTH_LONG,
                 ).show()
-                finish()
+                if (!destroyed) finish()
             }
         }
     }
@@ -223,6 +229,7 @@ class TransferActivity : Activity() {
             dest.outputStream().use { sink ->
                 val buffer = ByteArray(64 * 1024)
                 while (true) {
+                    if (destroyed) throw IllegalStateException("已取消")
                     val read = source.read(buffer)
                     if (read < 0) break
                     written += read
@@ -275,8 +282,12 @@ class TransferActivity : Activity() {
 
     private fun send(filesJson: String, stage: File, message: String) {
         runOnUiThread {
+            if (destroyed) {
+                stage.deleteRecursively()
+                return@runOnUiThread
+            }
             ClipRuntime.sendStagedFiles(peerId, filesJson, stage)
-            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show()
             finish()
         }
     }

@@ -64,25 +64,18 @@ use std::thread;
 use std::time::Duration;
 
 use engine_core::composer::Mode;
-use windows::Win32::Foundation::{CloseHandle, HANDLE};
+use windows::Win32::Foundation::CloseHandle;
 use windows::Win32::Storage::FileSystem::{
     CreateFileW, FILE_GENERIC_READ, FILE_GENERIC_WRITE, FILE_SHARE_MODE, FILE_SHARE_READ,
-    FILE_SHARE_WRITE, OPEN_EXISTING, ReadFile, WriteFile,
+    FILE_SHARE_WRITE, OPEN_EXISTING, ReadFile,
 };
 use windows::Win32::System::Pipes::{
     PIPE_NOWAIT, PIPE_READMODE_BYTE, PeekNamedPipe, SetNamedPipeHandleState,
 };
 use windows::core::{PCWSTR, w};
 
+use crate::candidate_pipe::{PipeHandle, disconnect, write_all};
 use crate::candidate_queue::{SendClass, SendQueue};
-
-/// 管道句柄的 Send+Sync 包装：windows-rs 的 HANDLE 是裸指针（非 Sync），
-/// 而读写跨线程使用（按键线程写 + 读线程阻塞读），此处显式承诺线程安全。
-/// 句柄自身不可拷贝到别的进程，跨线程共享同一连接是安全的。
-#[derive(Clone, Copy, PartialEq, Eq)]
-struct PipeHandle(HANDLE);
-unsafe impl Send for PipeHandle {}
-unsafe impl Sync for PipeHandle {}
 
 /// 新版 TSF 客户端管道（旧版仍连 `\\.\pipe\opi`，见文件头「热升级隔离」）。
 const PIPE_NAME: PCWSTR = w!(r"\\.\pipe\opi-v2");
@@ -114,22 +107,6 @@ pub trait CandidateAction: Send + Sync {
     }
 }
 
-/// 断开连接：仅当 `handle` 仍是当前持有的那个才关句柄并清空 conn
-/// （写线程可能已换过句柄，关错就断了别人的连接）。返回 false = 锁中毒，
-/// 调用方（读线程）应退出。
-fn disconnect(conn: &Mutex<Option<PipeHandle>>, handle: PipeHandle) -> bool {
-    match conn.lock() {
-        Ok(mut guard) => {
-            if *guard == Some(handle) {
-                unsafe { CloseHandle(handle.0) }.ok();
-                *guard = None;
-            }
-            true
-        }
-        Err(_) => false,
-    }
-}
-
 /// named pipe 客户端：惰性连接 + 写消息 + 读线程解析候选窗回复。
 pub struct CandidateClient {
     /// 当前连接句柄（None = 未连接）。Arc 共享给读线程。
@@ -148,6 +125,7 @@ pub struct CandidateClient {
     queue: Arc<SendQueue>,
     /// writer 线程句柄：Drop 时 join，保证卸载后不再有 WriteFile 在飞。
     writer: Mutex<Option<thread::JoinHandle<()>>>,
+    reader: Mutex<Option<thread::JoinHandle<()>>>,
     action: Arc<dyn CandidateAction>,
 }
 
@@ -161,6 +139,7 @@ impl CandidateClient {
             active: Arc::new(AtomicBool::new(false)),
             queue: Arc::new(SendQueue::new()),
             writer: Mutex::new(None),
+            reader: Mutex::new(None),
             action,
         };
         client.spawn_reader();
@@ -275,7 +254,7 @@ impl CandidateClient {
         let active = Arc::clone(&self.active);
         let queue = Arc::clone(&self.queue);
         let action = Arc::clone(&self.action);
-        thread::spawn(move || {
+        let handle = thread::spawn(move || {
             let mut buf = vec![0u8; READ_BUF];
             let mut pending: Vec<u8> = Vec::new(); // '\n' 分帧残留（跨读合并）
             loop {
@@ -380,6 +359,9 @@ impl CandidateClient {
                 }
             }
         });
+        if let Ok(mut slot) = self.reader.lock() {
+            *slot = Some(handle);
+        }
     }
 
     /// 写线程（构造时启动一次）：从有界队列取帧、惰性连接、`WriteFile`。
@@ -434,26 +416,13 @@ impl Drop for CandidateClient {
         // 取走句柄（PipeHandle 是 Copy，take() 留 None）：读线程下一次轮询看到
         // 句柄为 None 或 stop 置位就退出（不会再有阻塞中的 ReadFile）。
         self.disconnect();
+        // 读/写线程都 join 完再返回，否则 DllCanUnloadNow 放行卸载时线程还在 DLL 里跑。
         let writer = self.writer.lock().ok().and_then(|mut g| g.take());
-        if let Some(writer) = writer {
-            writer.join().ok();
+        let reader = self.reader.lock().ok().and_then(|mut g| g.take());
+        for handle in [writer, reader].into_iter().flatten() {
+            handle.join().ok();
         }
     }
-}
-
-/// 写一段完整帧（仅 writer 线程调用；帧间串行由单写线程保证）。
-/// 部分写循环（0.62 的 WriteFile 是切片签名）。
-fn write_all(handle: PipeHandle, bytes: &[u8]) -> bool {
-    let mut done = 0usize;
-    while done < bytes.len() {
-        let mut written = 0u32;
-        let ok = unsafe { WriteFile(handle.0, Some(&bytes[done..]), Some(&mut written), None) };
-        if ok.is_err() || written == 0 {
-            return false;
-        }
-        done += written as usize;
-    }
-    true
 }
 
 /// 解析一行并分发到 `CandidateAction`（未知 type 忽略）。返回应答行 = ctl 请求。

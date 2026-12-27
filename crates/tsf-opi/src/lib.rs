@@ -95,6 +95,10 @@ pub mod langbar_icon;
 #[cfg(target_os = "windows")]
 pub mod candidate_io;
 
+/// Windows 目标专属：候选管道的句柄包装/断开/写帧（从 `candidate_io.rs` 拆出守 500 行）。
+#[cfg(target_os = "windows")]
+pub mod candidate_pipe;
+
 /// Windows 目标专属：候选窗接缝的生产实现（`TsfSink` → show/hide/position）。
 /// 从 `candidate_io.rs` 拆出守 500 行（那边 = 管道，这里 = 事件映射）。
 #[cfg(target_os = "windows")]

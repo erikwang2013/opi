@@ -144,21 +144,46 @@ internal object DictPack {
     private fun extract(zip: File, dir: Path) {
         val allowed = FILES.toSet()
         val names = mutableSetOf<String>()
-        ZipInputStream(zip.inputStream().buffered()).use { zin ->
-            while (true) {
-                val entry = zin.nextEntry ?: break
-                val name = entry.name.substringAfterLast('/')
-                if (entry.isDirectory || name !in allowed || entry.name.contains("..")) {
+        // 先解到临时目录，全部校验齐了再逐个原子改名：中途失败不会留下截断的正式文件
+        // （installed() 只看文件存在，半截文件会被当成已装好、download() 也拒绝重试）。
+        val tmp = Files.createTempDirectory(dir, "dicts-extract-")
+        try {
+            ZipInputStream(zip.inputStream().buffered()).use { zin ->
+                while (true) {
+                    val entry = zin.nextEntry ?: break
+                    val name = entry.name.substringAfterLast('/')
+                    if (entry.isDirectory || name !in allowed || entry.name.contains("..")) {
+                        zin.closeEntry()
+                        continue
+                    }
+                    Files.copy(
+                        zin,
+                        tmp.resolve(name),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    )
+                    names += name
                     zin.closeEntry()
-                    continue
                 }
-                Files.copy(zin, dir.resolve(name), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
-                names += name
-                zin.closeEntry()
             }
+            val missing = allowed - names
+            if (missing.isNotEmpty()) error("词库包缺文件：${missing.joinToString()}")
+            for (name in FILES) {
+                val src = tmp.resolve(name)
+                val dst = dir.resolve(name)
+                try {
+                    Files.move(
+                        src,
+                        dst,
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                    )
+                } catch (_: Exception) {
+                    Files.move(src, dst, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+                }
+            }
+        } finally {
+            runCatching { tmp.toFile().deleteRecursively() }
         }
-        val missing = allowed - names
-        if (missing.isNotEmpty()) error("词库包缺文件：${missing.joinToString()}")
     }
 
     private fun sha256(file: File): String {
