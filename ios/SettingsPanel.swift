@@ -40,8 +40,8 @@ final class SettingsPanel: UIView {
     }
 
     private let header = KeyboardPanelHeader(
-        title: OpiText.t("设置"), hint: OpiText.t("改动立即生效"),
-        backTitle: "‹ " + OpiText.t("返回")
+        title: OpiText.t("Settings"), hint: OpiText.t("Changes apply immediately"),
+        backTitle: "‹ " + OpiText.t("Back")
     )
     private let scroll = UIScrollView()
     private let stack = UIStackView()
@@ -164,56 +164,56 @@ final class SettingsPanel: UIView {
         resolvePairs()
 
         stack.addArrangedSubview(languageRow)
-        addSection("常用")
-        addSwitchRow("学习", detail: "根据选词学习用户词频", tag: .learn, isOn: settings.learn)
-        addSwitchRow("模糊音", detail: "总开关；开 = 全选，关 = 逐组不生效",
+        addSection("Common")
+        addSwitchRow("Learning", detail: "Learn word frequencies from your choices", tag: .learn, isOn: settings.learn)
+        addSwitchRow("Fuzzy pinyin", detail: "Master switch; on = all pairs, off = per-pair selection disabled",
                      tag: .fuzzy, isOn: settings.fuzzy)
         addPairChips()
-        addSwitchRow("拼音纠错", detail: "允许常见误拼自动纠正",
+        addSwitchRow("Typo correction", detail: "Auto-correct common typos",
                      tag: .correction, isOn: settings.correction)
-        addSwitchRow("简拼", detail: "只用声母也能出候选", tag: .jianpin, isOn: settings.jianpin)
-        addSwitchRow("智能联想", detail: "提交后联想常用续接词句（默认关闭）",
+        addSwitchRow("Abbreviated pinyin", detail: "Initials-only input also produces candidates", tag: .jianpin, isOn: settings.jianpin)
+        addSwitchRow("Smart association", detail: "Suggest common continuations after commit (off by default)",
                      tag: .association, isOn: settings.association)
 
-        addSection("用户词库")
+        addSection("User dictionary")
         stack.addArrangedSubview(userWordsSection)
-        addNote("用户词只存在于本次键盘进程；iOS 端不落盘（无导入/导出）。")
+        addNote("User words are stored in this app's container; import/export is not supported.")
 
-        addSection("按键")
+        addSection("Keys")
         addSwitchRow(
-            "中文标点", detail: "关闭后标点键输出英文标点",
+            "Chinese punctuation", detail: "When off, punctuation keys output ASCII punctuation",
             tag: .chinesePunct, isOn: settings.chinesePunct
         )
         addLayoutChips()
-        addNote("双拼布局只在输入模式选「拼音双拼」时生效。")
-        addNav("键盘模式（单手 / 暗光 / 长辈）") { [weak self] in
+        addNote("Shuangpin layouts apply only when the input mode is Pinyin Shuangpin.")
+        addNav("Keyboard modes (one-handed / dark / elder)") { [weak self] in
             self?.onOpenKeyboardModes?()
         }
 
-        addSection("五笔（86 码表）")
+        addSection("Wubi (86 table)")
         stack.addArrangedSubview(wubiSection)
 
-        addSection("外观")
-        addNav("皮肤（12 款色板）") { [weak self] in self?.onOpenSkin?() }
-        addSwitchRow("暗光模式", detail: nil, tag: .dark, isOn: modes.dark)
-        addSwitchRow("长辈模式", detail: "更大字号与高对比配色", tag: .elder, isOn: modes.elder)
+        addSection("Appearance")
+        addNav("Skins (12 palettes)") { [weak self] in self?.onOpenSkin?() }
+        addSwitchRow("Dark mode", detail: nil, tag: .dark, isOn: modes.dark)
+        addSwitchRow("Elder mode", detail: "Larger text and higher-contrast colors", tag: .elder, isOn: modes.elder)
 
-        addSection("跨设备剪贴板")
+        addSection("Cross-device clipboard")
         stack.addArrangedSubview(clipboardSection)
 
-        addSection("符号与表情")
+        addSection("Symbols & emoji")
         addSwitchRow(
-            "表情页显示「自有」贴纸", detail: "Android/桌面同款开关，缺省隐藏",
+            "Show own stickers on the emoji page", detail: "Same switch as Android/desktop; hidden by default",
             tag: .showOwn, isOn: settings.showOwn
         )
-        addNote("自有贴纸点按会复制图片到剪贴板；iOS 键盘扩展不能直接往宿主文本框插图片。")
+        addNote("Tapping own stickers copies the image to the clipboard; iOS keyboard extensions cannot insert images into the host text field.")
 
-        addSection("关于")
+        addSection("About")
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
-            as? String ?? "未知"
+            as? String ?? "Unknown"
         addNote("小欧输入法 v\(version) · MIT · © 2026 erik.xyz")
         stack.addArrangedSubview(updateView)
-        addNav("关于与链接（主页 / 项目 / 博客 / 隐私政策）") { [weak self] in self?.onOpenAbout?() }
+        addNav("About and links (home / project / blog / privacy policy)") { [weak self] in self?.onOpenAbout?() }
         addNote(
             "设置只保存在键盘扩展自己的容器里。宿主 App 与键盘扩展没有配置 App Group，"
                 + "因此宿主 App 不会读取或修改这些设置 —— 真实情况如此，不假装同步。"
@@ -276,7 +276,7 @@ final class SettingsPanel: UIView {
 
     private func addPairChips() {
         guard !fuzzyNames.isEmpty else {
-            addNote("引擎未装载，逐组模糊音暂不可用（总开关仍会保存，装载后生效）。")
+            addNote("Engine not loaded; per-pair fuzzy pinyin is unavailable (the master switch is saved and applies once loaded).")
             return
         }
         addChipRows(fuzzyNames, perRow: 4) { [weak self] name in
@@ -491,6 +491,6 @@ final class SettingsPanel: UIView {
             ? palette.accent
             : palette.barDimFg.withAlphaComponent(0.35)).cgColor
         b.accessibilityTraits = selected ? [.button, .selected] : .button
-        b.accessibilityLabel = OpiText.t(title) + (selected ? OpiText.t("，已选中") : "")
+        b.accessibilityLabel = OpiText.t(title) + (selected ? OpiText.t(", selected") : "")
     }
 }

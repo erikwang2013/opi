@@ -47,9 +47,9 @@ import xyz.erik.opi.BuildConfig
  * 并把「读不到」如实写出来，不编一个引擎版本。
  */
 internal const val ABOUT_INTRO =
-    "小欧输入法（opi）是一款回归本质、人人可用的多端输入法。" +
-        "Open People Input 开放、纯粹、跨端，" +
-        "致力于为每一位用户提供不被干扰、不被窥探、不被绑架的输入体验。"
+    "opi (Open People Input) is a back-to-basics, multi-platform input method for everyone." +
+        "Open People Input is open, simple and cross-platform," +
+        "dedicated to an input experience free from interruption, surveillance and lock-in."
 
 /** 项目地址（同 `scripts/nfpm.yaml` 的 `homepage`；锁步门禁 `AboutSectionTest`）。 */
 internal const val ABOUT_PROJECT_URL = "https://github.com/erikwang2013/opi"
@@ -77,16 +77,16 @@ internal fun AboutSection(toast: (String) -> Unit) {
     LaunchedEffect(Unit) { check(false) }
     HorizontalDivider()
     ListItem(
-        headlineContent = { Text("关于") },
+        headlineContent = { Text("About") },
         supportingContent = { Text(ABOUT_INTRO) },
     )
     ListItem(
-        headlineContent = { Text("版本") },
+        headlineContent = { Text("Version") },
         supportingContent = {
             Column {
                 Text("v${BuildConfig.VERSION_NAME}")
                 Text(
-                    "引擎随本 App 一起打包（libopi_ffi.so），没有独立的版本出口，App 内读不到" +
+                    "The engine ships with this app (libopi_ffi.so) and exposes no separate version to the app." +
                         " —— 只有上面的 App 版本。",
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -94,7 +94,7 @@ internal fun AboutSection(toast: (String) -> Unit) {
         },
     )
     ListItem(
-        headlineContent = { Text("更新") },
+        headlineContent = { Text("Update") },
         supportingContent = {
             Column {
                 Text(updateStatusText(update, BuildConfig.VERSION_NAME))
@@ -110,28 +110,28 @@ internal fun AboutSection(toast: (String) -> Unit) {
                 }
                 if (update != UpdateState.Checking) {
                     TextButton(onClick = { scope.launch { check(true) } }) {
-                        Text("检测更新")
+                        Text("Check for updates")
                     }
                 }
             }
         },
     )
     ListItem(
-        headlineContent = { Text("版权") },
+        headlineContent = { Text("Copyright") },
         supportingContent = {
-            Text("© 2026 erik.xyz · 代码按 MIT 许可（全文见仓库 LICENSE）；词库数据与代码分开授权")
+            Text("© 2026 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code")
         },
     )
     ListItem(
-        headlineContent = { Text("表情数据") },
+        headlineContent = { Text("Emoji data") },
         supportingContent = {
-            Text("Emoji 取自 OpenMoji（CC BY-SA 4.0）；颜文字取自 rime_kaomoji_dict（MIT）；小欧贴纸/图标为项目专有资产，商业使用需授权")
+            Text("Emoji from OpenMoji (CC BY-SA 4.0); kaomoji from rime_kaomoji_dict (MIT); opi stickers/icons are proprietary project assets and require a license for commercial use")
         },
     )
-    LinkItem("官网主页", ABOUT_HOME_URL, toast)
-    LinkItem("GitHub 项目", ABOUT_PROJECT_URL, toast)
-    LinkItem("博客", ABOUT_BLOG_URL, toast)
-    LinkItem("隐私政策", ABOUT_PRIVACY_URL, toast)
+    LinkItem("Homepage", ABOUT_HOME_URL, toast)
+    LinkItem("GitHub project", ABOUT_PROJECT_URL, toast)
+    LinkItem("Blog", ABOUT_BLOG_URL, toast)
+    LinkItem("Privacy policy", ABOUT_PRIVACY_URL, toast)
     // 开源致谢（2026-11-02）：文案在 `Credits.kt`，键盘内关于面板读同一份。
     ListItem(
         modifier = Modifier.clickable { creditsOpen = !creditsOpen },
@@ -150,7 +150,7 @@ internal fun AboutSection(toast: (String) -> Unit) {
                 Text("点击展开：Rust/crate、词库数据、平台框架、表情、语音与 LocalSend 致谢")
             }
         },
-        trailingContent = { TextButton(onClick = { creditsOpen = !creditsOpen }) { Text(if (creditsOpen) "收起" else "展开") } },
+        trailingContent = { TextButton(onClick = { creditsOpen = !creditsOpen }) { Text(if (creditsOpen) "Collapse" else "展开") } },
     )
 }
 
@@ -163,7 +163,7 @@ internal fun AboutSection(toast: (String) -> Unit) {
 private fun LinkItem(label: String, url: String, toast: (String) -> Unit) {
     val context = LocalContext.current
     ListItem(
-        modifier = Modifier.clickable(role = Role.Button, onClickLabel = "打开链接") {
+        modifier = Modifier.clickable(role = Role.Button, onClickLabel = "Open link") {
             openExternal(context, url, toast)
         },
         headlineContent = { Text(label) },

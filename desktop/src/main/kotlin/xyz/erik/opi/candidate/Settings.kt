@@ -381,8 +381,15 @@ internal fun reloadAddonConfig(name: String, legacyRemote: Boolean): Boolean {
     )
     for (cmd in calls) {
         try {
-            val proc = ProcessBuilder(cmd).redirectErrorStream(true).start()
-            if (proc.waitFor() == 0) return true
+            val proc = ProcessBuilder(cmd)
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.DISCARD)
+                .start()
+            if (proc.waitFor(2, java.util.concurrent.TimeUnit.SECONDS)) {
+                if (proc.exitValue() == 0) return true
+            } else {
+                proc.destroyForcibly()
+            }
         } catch (_: Exception) {
             // 这条工具没有/起不来 → 试下一条
         }

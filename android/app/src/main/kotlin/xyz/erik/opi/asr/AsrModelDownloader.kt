@@ -67,7 +67,7 @@ internal object AsrModelDownloader {
                 }
             } catch (t: Throwable) {
                 Log.w(TAG, "model download failed", t)
-                val message = t.message ?: "下载失败"
+                val message = t.message ?: "Download failed"
                 main.post {
                     state = AsrDownloadState.Failed(packId, message)
                     running.set(false)

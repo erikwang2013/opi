@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -198,14 +199,15 @@ internal fun rememberCandidateBarSize(model: CandidateModel, fontScale: Float = 
     // 页码这些**每键都一样**的标签会在下一键前被挤出 ⇒ 每键重排十几次。
     // 64 条足够盖住一整页 + 常驻标签；候选文本变了自然 miss 换入，无需手动失效。
     val measurer = rememberTextMeasurer(cacheSize = 64)
-    // 每键重组合都会走到这里；AWT 的 screenSize 只查一次（分辨率变化要重启进程才跟）。
-    val screenMax = remember {
-        (Toolkit.getDefaultToolkit().screenSize.width - 80)
-            .coerceAtLeast(BAR_MIN_WIDTH.toInt()).toFloat()
+    // 宽度上限按 caret 所在显示器算（没收到 caret 时按主屏），随位置/分辨率更新。
+    val screenMax = remember(model.positioned, model.x, model.y) {
+        val bounds = if (model.positioned) screenBoundsForPoint(model.x, model.y)
+        else java.awt.Rectangle(Toolkit.getDefaultToolkit().screenSize)
+        (bounds.width - 80).coerceAtLeast(BAR_MIN_WIDTH.toInt()).toFloat()
     }
     return remember(
         model.buffer, model.candidates, model.page, model.pageCount, model.mode, density,
-        fontScale,
+        fontScale, screenMax,
     ) {
         // 高度固定 = PANEL_DESIGN_SIZE.height ⇒ 真实运行期的窗口系数恒为 1；这里用
         // fontSizeFor 而不是裸乘，是为了与面板的 MIN 下限/缩放口径逐字一致。
@@ -265,6 +267,14 @@ internal fun virtualScreenBounds(): java.awt.Rectangle {
     val screens = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices
     return screens.map { it.defaultConfiguration.bounds }
         .reduceOrNull { a, b -> a.union(b) }
+        ?: java.awt.Rectangle(Toolkit.getDefaultToolkit().screenSize)
+}
+
+/** 包含 (x, y) 的显示器边界；不在任何屏上时退回主屏。 */
+internal fun screenBoundsForPoint(x: Int, y: Int): java.awt.Rectangle {
+    val screens = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices
+    return screens.firstOrNull { it.defaultConfiguration.bounds.contains(x, y) }
+        ?.defaultConfiguration?.bounds
         ?: java.awt.Rectangle(Toolkit.getDefaultToolkit().screenSize)
 }
 
@@ -332,6 +342,8 @@ internal fun CandidatePanel(
     // 「次要文字」没有独立角色：用 fg 降透明度，深底/浅底皮肤都自动成立。
     val dim = palette.fg.copy(alpha = 0.62f)
     val scroll = rememberScrollState()
+    // 翻页/新输入时把横向偏移归零，否则新一页可能从旧偏移处开始、前面候选被藏住。
+    LaunchedEffect(model.page, model.buffer) { scroll.scrollTo(0) }
     val scene = remember(palette) { ScenePalette(base = palette.bg, ink = palette.fg, accent = palette.accent) }
     // 30Hz 定时器（见 StatusBarScene.kt）：窗隐藏时连定时器一起停。
     val phase = rememberScenePhase(animate = theme != null && model.visible)

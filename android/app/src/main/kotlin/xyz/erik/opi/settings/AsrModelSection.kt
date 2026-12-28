@@ -38,8 +38,8 @@ import xyz.erik.opi.asr.AsrModels
 internal fun AsrModelSection(prefs: ImePreferences) {
     if (!AsrModels.abiSupported()) {
         ListItem(
-            headlineContent = { Text("离线语音输入") },
-            supportingContent = { Text("当前设备 ABI 不支持（仅 arm64-v8a / x86_64）") },
+            headlineContent = { Text("Offline voice input") },
+            supportingContent = { Text("Unsupported device ABI (arm64-v8a / x86_64 only)") },
         )
         HorizontalDivider()
         return
@@ -50,7 +50,7 @@ internal fun AsrModelSection(prefs: ImePreferences) {
     val vadReady = AsrModels.vadReady(context)
 
     ListItem(
-        headlineContent = { Text("离线语音输入") },
+        headlineContent = { Text("Offline voice input") },
         supportingContent = {
             Text("长按空格键录音，识别全部在本机完成。三档都内置引擎；完整包内置模型，普通/基础包在下方下载模型。")
         },
@@ -62,7 +62,7 @@ internal fun AsrModelSection(prefs: ImePreferences) {
     val engineRunning = engineState as? AsrEngineDownloader.State.Running
     val engineFailed = engineState as? AsrEngineDownloader.State.Failed
     ListItem(
-        headlineContent = { Text("语音引擎") },
+        headlineContent = { Text("Speech engine") },
         supportingContent = {
             Column {
                 Text(
@@ -99,12 +99,12 @@ internal fun AsrModelSection(prefs: ImePreferences) {
         },
         trailingContent = {
             when {
-                AsrEngine.bundled() -> Text("已内置")
-                engineReady -> Text("已就绪")
+                AsrEngine.bundled() -> Text("Bundled")
+                engineReady -> Text("Ready")
                 else -> TextButton(
                     onClick = { AsrEngineDownloader.download(context) },
                     enabled = !busy && engineRunning == null,
-                ) { Text(if (engineRunning != null) "下载中" else "下载") }
+                ) { Text(if (engineRunning != null) "Downloading" else "Download") }
             }
         },
     )
@@ -154,23 +154,23 @@ internal fun AsrModelSection(prefs: ImePreferences) {
             },
             trailingContent = {
                 when {
-                    ready -> Text("已就绪")
-                    bundled -> Text("已内置")
+                    ready -> Text("Ready")
+                    bundled -> Text("Bundled")
                     else -> TextButton(
                         onClick = { AsrModelDownloader.download(context, pack.id) },
                         enabled = !busy,
-                    ) { Text(if (running != null) "下载中" else "下载") }
+                    ) { Text(if (running != null) "Downloading" else "Download") }
                 }
             },
         )
     }
     Text(
-        text = "语音引擎跟随输入模式：中文/繁体用 SenseVoice；英文 Pro 用 Whisper，普通英文用 SenseVoice。切换模式即切换引擎。",
+        text = "The engine follows the input mode: Chinese/Traditional uses SenseVoice; English Pro uses Whisper, other English uses SenseVoice. Switching mode switches the engine.",
         fontSize = 12.sp,
         modifier = Modifier.fillMaxWidth().padding(16.dp),
     )
     Text(
-        text = "模型存于应用私有目录 files/asr，卸载应用即删除；下载完成前会逐文件校验 SHA-256。",
+        text = "Models live in the app-private files/asr directory and are removed on uninstall; each file is SHA-256 verified before use.",
         fontSize = 12.sp,
         modifier = Modifier.fillMaxWidth().padding(16.dp),
     )

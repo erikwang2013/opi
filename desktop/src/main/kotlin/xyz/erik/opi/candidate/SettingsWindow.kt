@@ -77,26 +77,26 @@ private val NavSelBg = Color(0xFFFBFAF6)
 
 /** 一页：导航项。**顺序 = 展示序**（与主流输入法一致的排法：常用在前、关于在最后）。 */
 internal enum class SettingsTab(val label: String) {
-    COMMON("常用"),
-    KEYS("按键"),
-    APPEARANCE("外观"),
-    STATUSBAR("状态栏"),
-    SYMBOLS("符号与表情"),
+    COMMON("Common"),
+    KEYS("Keys"),
+    APPEARANCE("Appearance"),
+    STATUSBAR("Status bar"),
+    SYMBOLS("Symbols & emoji"),
     // 词库页（2026-10-14）：两平台都出（目录推导分平台，页本身同构，见 Dicts.kt）。
-    DICTS("词库"),
+    DICTS("Dictionaries"),
     // 五笔页（2026-10-14，M4 第二波）：两平台都出 —— 六键**两端读侧都认**
     // （fcitx5 的 opi_config.h / TSF 的 settings.rs），没有「一半平台够不着」的键。
-    WUBI("五笔"),
+    WUBI("Wubi"),
     // 跨设备传输（2026-11-01 剪贴板，2026-11-02 扩展文件传输）：默认关；宿主在
     // `--statusbar` 常驻进程里，本页通过本机回环控制面读状态/发命令（ClipControl.kt）。
-    CLIP("跨设备传输"),
+    CLIP("Cross-device transfer"),
     // 语音输入（2026-11-02；2026-11-03 默认开）：语言 auto/zh/en + 两个离线模型下载。
-    SPEECH("语音"),
+    SPEECH("Speech"),
     // 高级页（2026-10-24）：中英两套自定义短语。真源是两平台同一条数据目录下的
     // `custom_phrases.json` / `custom_phrases_en.json`（见 CustomPhraseStore.kt），
     // 两端 IME 各自重读。
-    ADVANCED("高级"),
-    ABOUT("关于"),
+    ADVANCED("Advanced"),
+    ABOUT("About"),
 }
 
 /**
@@ -150,7 +150,7 @@ internal fun ActionRow(title: String, hint: String, onClick: () -> Unit) {
                 .clickable(onClick = onClick)
                 .padding(horizontal = 14.dp, vertical = 6.dp),
         ) {
-            Text(title.removePrefix("打开"), fontSize = 13.sp, color = Teal)
+            Text(title.removePrefix("Open"), fontSize = 13.sp, color = Teal)
         }
     }
 }
@@ -218,7 +218,7 @@ fun SettingsWindow() {
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
-                logStatusBarCrash("更新检测", t)
+                logStatusBarCrash("Update check", t)
                 if (manual) update = UpdateCheck.Failed("内部错误：${t.javaClass.simpleName}")
             } finally {
                 updateChecking = false
@@ -232,8 +232,9 @@ fun SettingsWindow() {
         // 候选字号（2026-10-14）：**只在改这一档时**才写 classicui.conf —— 每次保存都写会
         // 在无关开关上把用户手改的 Font= 盖回（契约见 ClassicUiFont.kt）。Windows 没有
         // fcitx5：字号只写 settings.ini，由候选窗 1s 轮询跟随（CandidateWindow.kt）。
-        val fontChanged = next.candidateFont != s.candidateFont
-        val skinChanged = next.skin != s.skin
+        val old = s
+        val fontChanged = next.candidateFont != old.candidateFont
+        val skinChanged = next.skin != old.skin
         s = next
         // ⚠️ saveSettings 里是文件写 + `notifyFcitxReload`（busctl 那条 `waitFor` **无超时**，
         // 2026-10-13 实抓 EDT 停在那里）—— 整个保存挪出组合线程；拨开关仍然即时可见（s
@@ -241,7 +242,7 @@ fun SettingsWindow() {
         scope.launch {
             saveLock.withLock {
                 try {
-                    val live = withContext(Dispatchers.IO) { saveSettings(next) }
+                    val live = withContext(Dispatchers.IO) { saveSettingsDelta(old, next) }
                     var msg = saveStatusMessage(live)
                     if (fontChanged && !isWindows()) {
                         // classicui 那条 = 文件写 + ReloadAddonConfig 子进程，同样挪到 IO
@@ -367,7 +368,7 @@ private fun UpdateBanner(latest: String, onOpenAbout: () -> Unit, onDismiss: () 
         Text("发现新版本 v$latest（当前 v$OPI_VERSION）", fontSize = 12.sp, color = Ink)
         Spacer(Modifier.weight(1f))
         Text(
-            "查看更新",
+            "View update",
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = Teal,

@@ -19,19 +19,25 @@ class PendingCommit(
     private val debouncer: Debouncer = HandlerDebouncer(),
 ) {
     private var cancel: (() -> Unit)? = null
+    private val queue = ArrayDeque<() -> Unit>()
 
-    /** 排一次重试；已有排队中的先撤（两次重试叠加 = 同一个词被提交两遍）。 */
+    /** 排一次重试；多次排队按 FIFO 一起执行（不丢前一条）。 */
     fun schedule(retry: () -> Unit) {
-        cancel()
-        cancel = debouncer.schedule(RETRY_MS) {
-            cancel = null
-            retry()
+        queue.addLast(retry)
+        if (cancel == null) {
+            cancel = debouncer.schedule(RETRY_MS) {
+                cancel = null
+                val pending = queue.toList()
+                queue.clear()
+                pending.forEach { it() }
+            }
         }
     }
 
     fun cancel() {
         cancel?.invoke()
         cancel = null
+        queue.clear()
     }
 
     companion object {

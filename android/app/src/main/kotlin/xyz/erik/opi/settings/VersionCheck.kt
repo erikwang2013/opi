@@ -228,7 +228,7 @@ internal suspend fun checkForUpdate(currentVersion: String, manual: Boolean): Up
                 }
             },
             onFailure = { e ->
-                if (manual) UpdateState.Failed(e.message ?: "网络不可用") else UpdateState.Idle
+                if (manual) UpdateState.Failed(e.message ?: "Network unavailable") else UpdateState.Idle
             },
         )
     }
@@ -236,7 +236,7 @@ internal suspend fun checkForUpdate(currentVersion: String, manual: Boolean): Up
 /** 「更新」一行的状态文案（设置页、键盘关于/设置面板共用同一口径）。 */
 internal fun updateStatusText(state: UpdateState, currentVersion: String): String = when (state) {
     UpdateState.Idle -> "当前 v$currentVersion"
-    UpdateState.Checking -> "正在检测更新…"
+    UpdateState.Checking -> "Checking for updates…"
     is UpdateState.Newer -> "发现新版本 v${state.version}（当前 v$currentVersion）"
     UpdateState.Latest -> "已是最新版本 v$currentVersion"
     is UpdateState.Failed -> "检测更新失败：${state.reason}"

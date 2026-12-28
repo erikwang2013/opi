@@ -164,7 +164,7 @@ fun loadEmojiData(): EmojiData.Data {
 enum class EmojiSubTab(val label: String) {
     Own("自有"),
     Emoji("Emoji"),
-    Kaomoji("颜文字"),
+    Kaomoji("Kaomoji"),
 }
 
 /**
@@ -321,7 +321,7 @@ private fun CategoryBar(groups: List<EmojiData.Group>, selected: Int, onSelect: 
 internal fun EmojiStripEntry(selected: Boolean, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     Text(
-        "表情",
+        "Emoji",
         modifier = Modifier.fillMaxWidth()
             .background(if (selected) SymHover else SymStrip)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
@@ -401,7 +401,7 @@ internal fun EmojiTopBar(
                         .background(if (on) SymHover else Color.Transparent)
                         .clickable { onSub(t) }
                         .semantics {
-                            contentDescription = t.label + if (on) "，已选中" else ""
+                            contentDescription = t.label + if (on) ", selected" else ""
                         }
                         .padding(horizontal = 14.dp, vertical = 5.dp),
                     fontSize = 14.sp,

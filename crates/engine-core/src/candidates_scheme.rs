@@ -101,46 +101,49 @@ pub fn rank_and_pick_scheme<D: Dictionary + ?Sized>(
     // 9/14 键的缓冲是按键串，走 `hits_for`（按音节建的 `hits` 查不到按键串）。
     // 精确性按**键长相等**判 —— 与全键盘那条路同义（本文件头注的既有契约）；
     // 表里只有词库真缺的条目 ⇒ 去重交给下面的 `seen`。
-    let input_len = input.len();
     let dict_max = dict.max_freq(); // 量纲判据 + 缩放（见 `polyphone.rs`）
     // 钉读音时补读音条目的放行名单：**缺的读音恰是钉住那个**才进（`hits(pin)` 的成员，
     // 2026-10-16 裁决「读音恰等」的一部分）—— 钉 `me` 时 `那`（缺的读音是 ne）出局、
     // `幺/末`（缺的读音恰是 me）保留，都靠这条。多音节钉（如 `ni'hao`）不在表里 ⇒ 全不出。
     let pin_hits = pin.map(crate::polyphone::hits);
-    for (word, freq, plen, reading) in crate::polyphone::hits_for(scheme, input)
-        .iter()
-        .filter(|_| crate::polyphone::applies(dict_max))
-    {
-        if let Some(hits) = pin_hits
-            && !hits.iter().any(|(ch, _)| ch == word)
+    let add_polyphone = |merged: &mut Vec<(Candidate, String, Option<Meta>)>, query: &str| {
+        let query_len = query.len();
+        for (word, freq, plen, reading) in crate::polyphone::hits_for(scheme, query)
+            .iter()
+            .filter(|_| crate::polyphone::applies(dict_max))
         {
-            continue;
-        }
-        let exact = *plen == input_len;
-        let user = learner.freq_of(word);
-        let freq = crate::polyphone::scaled_freq(*freq, dict_max);
-        merged.push((
-            Candidate {
-                text: (*word).to_string(),
-                kind: CandidateKind::Hanzi,
-                score: rank_score(freq, user, boost).saturating_add(if exact {
-                    exact_bonus
-                } else {
-                    0
+            if let Some(hits) = pin_hits
+                && !hits.iter().any(|(ch, _)| ch == word)
+            {
+                continue;
+            }
+            let exact = *plen == query_len;
+            let user = learner.freq_of(word);
+            let freq = crate::polyphone::scaled_freq(*freq, dict_max);
+            merged.push((
+                Candidate {
+                    text: (*word).to_string(),
+                    kind: CandidateKind::Hanzi,
+                    score: rank_score(freq, user, boost).saturating_add(if exact {
+                        exact_bonus
+                    } else {
+                        0
+                    }),
+                },
+                // 读数取**这条补读音自己的拼音**（2026-10-27 订正）：此前写输入键序，
+                // 9 键左列会多出一行 `6'3` 这种数字串（用户报障「打 ne 显示 63」）。
+                // 钉住时仍报钉住读音：放行名单已保证它就是这一条。
+                pin.unwrap_or(*reading).to_string(),
+                Some(Meta {
+                    pinyin_len: *plen,
+                    exact,
+                    learned: user > 0,
+                    tail: false,
                 }),
-            },
-            // 读数取**这条补读音自己的拼音**（2026-10-27 订正）：此前写输入键序，
-            // 9 键左列会多出一行 `6'3` 这种数字串（用户报障「打 ne 显示 63」）。
-            // 钉住时仍报钉住读音：放行名单已保证它就是这一条。
-            pin.unwrap_or(*reading).to_string(),
-            Some(Meta {
-                pinyin_len: *plen,
-                exact,
-                learned: user > 0,
-                tail: false,
-            }),
-        ));
-    }
+            ));
+        }
+    };
+    add_polyphone(&mut merged, input);
     // ── 数字空间回退（2026-10-10 扩到 9 键）：整串**没有精确命中**时改扫第一个音节
     // （第一个字）的整档（判定唯一实现 `scheme::scheme_fallback_len`；命中态非空 ⇒
     // 一行不重，重扫深度 ≤ 1）。
@@ -189,6 +192,7 @@ pub fn rank_and_pick_scheme<D: Dictionary + ?Sized>(
             // 单键 9 的 w/x/y/z 四段全扫一遍已够贵，重复扫把 9 键首击翻倍）。
             Some(k) if k < input.len() => {
                 merged = scan(&input[..k]);
+                add_polyphone(&mut merged, &input[..k]);
                 tail = &input[k..];
             }
             Some(_) => {}

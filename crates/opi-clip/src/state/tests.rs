@@ -362,3 +362,34 @@ fn text_routes_filter_receive_and_fence_pending_to_one_peer() {
     assert!(core.pending_for_session(sender(3)).is_none());
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// 已信任设备的信标若换了指纹，不得更新发现表（防未认证信标劫持信任）。
+#[test]
+fn trusted_beacon_with_changed_fingerprint_is_ignored() {
+    use crate::trust::TrustedPeer;
+    let (mut core, dir) = core();
+    let id = sender(7);
+    let fp = Fingerprint::from_bytes([5; 8]);
+    core.trust.insert(TrustedPeer {
+        instance_id: id,
+        name: "peer".into(),
+        public_key: vec![5u8; 32],
+        fingerprint: fp,
+        paired_at: 0,
+    });
+    core.observe_beacon(
+        "127.0.0.1:4321".parse().unwrap(),
+        Beacon {
+            instance_id: id,
+            fingerprint: Fingerprint::from_bytes([6; 8]),
+            tcp_port: 9,
+            capabilities: 0,
+        },
+        Instant::now(),
+    );
+    assert!(
+        !core.discovered.contains_key(&id),
+        "已信任设备的不同指纹信标必须被忽略"
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}

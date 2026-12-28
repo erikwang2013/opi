@@ -44,23 +44,23 @@ final class OpiUpdateChecker {
     private init() {}
 
     var currentVersion: String {
-        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "未知"
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
     }
 
     /// 关于页那一行的文字（与 Linux `updateLabel` 同语义）。
     var statusText: String {
         switch state {
         case .idle:
-            return OpiText.t("尚未检测")
+            return OpiText.t("Not checked yet")
         case .checking:
-            return OpiText.t("正在检测更新…")
+            return OpiText.t("Checking for updates…")
         case .upToDate:
-            return String(format: OpiText.t("已是最新版本（v%@）"), currentVersion)
+            return String(format: OpiText.t("Up to date (v%@)"), currentVersion)
         case .available(let latest, _):
-            return String(format: OpiText.t("发现新版本 v%@（当前 v%@）"),
+            return String(format: OpiText.t("New version available v%@ (current v%@)"),
                           latest, currentVersion)
         case .failed(let reason):
-            return OpiText.t("检测失败：") + reason
+            return OpiText.t("Update check failed: ") + reason
         }
     }
 
@@ -108,31 +108,28 @@ final class OpiUpdateChecker {
     static func evaluate(data: Data?, response: URLResponse?, error: Error?,
                          current: String) -> State {
         if let error {
-            return .failed(reason: OpiText.t("网络错误：") + error.localizedDescription)
+            return .failed(reason: OpiText.t("Network error: ") + error.localizedDescription)
         }
         guard let http = response as? HTTPURLResponse else {
-            return .failed(reason: OpiText.t("服务器无响应"))
+            return .failed(reason: OpiText.t("No response from server"))
         }
         guard http.statusCode == 200 else {
-            return .failed(reason: OpiText.t("服务器返回 ") + "\(http.statusCode)")
+            return .failed(reason: OpiText.t("Server returned ") + "\(http.statusCode)")
         }
         guard let data,
               let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
-            return .failed(reason: OpiText.t("版本信息格式不正确"))
+            return .failed(reason: OpiText.t("Invalid version information"))
         }
         let raw = (obj["version"] as? String) ?? (obj["latest"] as? String)
         guard let raw, let latest = normalizedVersion(raw) else {
-            return .failed(reason: OpiText.t("版本信息缺少有效版本号"))
+            return .failed(reason: OpiText.t("Version information has no valid version number"))
         }
         guard let mine = normalizedVersion(current) else {
-            return .failed(reason: OpiText.t("当前版本号未知"))
+            return .failed(reason: OpiText.t("Current version unknown"))
         }
         guard compare(latest, mine) > 0 else { return .upToDate }
-        let download = (obj["download"] as? String)
-            .flatMap { URL(string: $0) }
-            .flatMap { $0.scheme == "https" ? $0 : nil }
-            ?? Self.defaultDownloadURL
-        return .available(latest: displayVersion(raw), download: download)
+        // 下载页固定为官网常量：不拿网络数据决定跳转地址（与 iOS/Android 同口径）。
+        return .available(latest: displayVersion(raw), download: Self.defaultDownloadURL)
     }
 
     /// `1.20.2` / `v1.20.2` → [1,20,2]；非数字点号 → nil。

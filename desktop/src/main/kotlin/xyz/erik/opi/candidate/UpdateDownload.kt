@@ -47,10 +47,10 @@ internal val SharedUpdateDownloader: UpdateDownloader by lazy { UpdateDownloader
 
 /** 四种包型；[id] 用于文件名/状态，[label] 用于界面。 */
 internal enum class UpdatePackageKind(val id: String, val label: String) {
-    FULL("full", "完整包"),
-    NORMAL("normal", "普通包"),
-    BASIC("basic", "基础包"),
-    HOT("hot", "热更新包"),
+    FULL("full", "Full package"),
+    NORMAL("normal", "Normal package"),
+    BASIC("basic", "Basic package"),
+    HOT("hot", "Hot update"),
 }
 
 /** 下载器状态（Compose 可观察；从 IO 线程写 Snapshot 状态是项目既有做法）。 */
@@ -137,7 +137,7 @@ internal fun downloadFileName(url: String, version: String, kind: UpdatePackageK
 
 /** 人类可读大小；null/负值 = 未知。纯函数，单测钉住。 */
 internal fun formatDownloadSize(n: Long?): String {
-    if (n == null || n < 0) return "未知大小"
+    if (n == null || n < 0) return "Unknown size"
     if (n < 1024) return "$n B"
     val kb = 1024.0
     return when {
@@ -212,6 +212,7 @@ internal class UpdateDownloader(
             val target = File(dir, downloadFileName(pkg.url, version, kind))
             // 本地已有完整包（上次下完/用户手动放进来）：校验后直接用，不再走网络。
             checkExisting(target, pkg)?.let { hit ->
+                coroutineContext.ensureActive()
                 state = DownloadState.Done(kind, version, target, hit.shaOk)
                 return@withContext
             }
@@ -227,6 +228,7 @@ internal class UpdateDownloader(
                     setRequestProperty("User-Agent", "opi/$OPI_VERSION")
                     setRequestProperty("Accept", "application/octet-stream, */*")
                 }
+                coroutineContext.ensureActive()
                 state = DownloadState.Running(kind, version, 0, pkg.size)
                 conn = c
                 try {
@@ -259,6 +261,7 @@ internal class UpdateDownloader(
                             }
                         }
                     }
+                    coroutineContext.ensureActive()
                     if (pkg.size != null && part.length() != pkg.size) {
                         error("大小校验失败：期望 ${formatDownloadSize(pkg.size)}，实际 ${formatDownloadSize(part.length())}")
                     }
@@ -266,7 +269,16 @@ internal class UpdateDownloader(
                     val actual = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xFF) }
                     val shaOk = pkg.sha256?.let { it.equals(actual, ignoreCase = true) }
                     if (shaOk == false) error("SHA-256 校验失败")
-                    Files.move(part.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                    coroutineContext.ensureActive()
+                    try {
+                        Files.move(
+                            part.toPath(), target.toPath(),
+                            StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE,
+                        )
+                    } catch (_: Exception) {
+                        Files.move(part.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                    }
+                    coroutineContext.ensureActive()
                     ok = true
                     state = DownloadState.Done(kind, version, target, shaOk)
                 } finally {

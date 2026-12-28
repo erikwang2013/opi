@@ -22,40 +22,40 @@ extension OpiSettingsWindow {
         let previousTarget = transferTargetPopup?.selectedItem?.representedObject as? String
         transferTargetPopup = nil
         setPageHeight(760)
-        label("跨设备传输", y: 8, size: 18, bold: true)
+        label("Cross-device transfer", y: 8, size: 18, bold: true)
         note("同一局域网内收发文件、文件夹、媒体、文本和纯文本剪贴板。"
              + "只发给已配对/已信任且在线设备；配对码要两端一致。默认关闭。",
              y: 34, height: 40)
 
         let state = clip.isTransferEnabled
-            ? (clip.isRunning ? OpiText.t("运行中") : OpiText.t("启动中或失败"))
-            : OpiText.t("已停止")
-        label(OpiText.t("本机设备：") + "\(clip.deviceName) · \(state)", y: 82, size: 12,
+            ? (clip.isRunning ? OpiText.t("Running") : OpiText.t("Starting or failed"))
+            : OpiText.t("Stopped")
+        label(OpiText.t("This device: ") + "\(clip.deviceName) · \(state)", y: 82, size: 12,
               color: .secondaryLabelColor)
         var y: CGFloat = 106
         let nameField = NSTextField(frame: NSRect(x: 0, y: y, width: 220, height: 24))
         nameField.stringValue = clip.customDeviceName
-        nameField.placeholderString = OpiText.t("中文/英文/数字/-/_（可全角），留空用系统默认名")
+        nameField.placeholderString = OpiText.t("Chinese/English letters, digits, - _ (full-width allowed); leave empty for the system default name")
         host?.addSubview(nameField)
         transferNameField = nameField
-        button("保存名称", x: 230, y: y, w: 100, action: #selector(transferDeviceNameSaved(_:)))
-        label(OpiText.t("中文、英文字母、数字、- － _ ＿；改名后自动重启传输"),
+        button("Save name", x: 230, y: y, w: 100, action: #selector(transferDeviceNameSaved(_:)))
+        label(OpiText.t("Chinese characters, ASCII letters, digits, - － _ ＿; renaming restarts transfer automatically"),
               x: 340, y: y + 2, size: 11, color: .secondaryLabelColor)
         y += 34
         let dirField = NSTextField(frame: NSRect(x: 0, y: y, width: 300, height: 24))
         dirField.stringValue = clip.transferSaveDir
-        dirField.placeholderString = OpiText.t("绝对路径，留空用 ~/Downloads/opi")
+        dirField.placeholderString = OpiText.t("Absolute path; leave empty for ~/Downloads/opi")
         host?.addSubview(dirField)
         transferSaveDirField = dirField
         button("选择目录…", x: 310, y: y, w: 100, action: #selector(transferSaveDirPick(_:)))
-        button("保存目录", x: 410, y: y, w: 100, action: #selector(transferSaveDirSaved(_:)))
+        button("Save folder", x: 410, y: y, w: 100, action: #selector(transferSaveDirSaved(_:)))
         y += 26
         note("接收的文件先落到这里（每次传输再套一层 ID 前 8 位）；留空 = ~/Downloads/opi。"
              + "「选择目录…」与手填绝对路径等价。", y: y, height: 34)
         y += 40
         let error = clip.lastErrorText
         if !error.isEmpty {
-            label(OpiText.t("错误：") + OpiText.t(error), y: y, size: 12, color: .systemRed)
+            label(OpiText.t("Error: ") + OpiText.t(error), y: y, size: 12, color: .systemRed)
             y += 24
         }
 
@@ -65,24 +65,24 @@ extension OpiSettingsWindow {
 
         let pending = clip.pendingPairings
         if !pending.isEmpty {
-            label("配对确认", y: y, size: 14, bold: true)
+            label("Pairing confirmation", y: y, size: 14, bold: true)
             y += 26
             for (index, item) in pending.enumerated() {
-                let who = item.name.isEmpty ? OpiText.t("未命名设备") : item.name
-                label(who + (item.incoming ? OpiText.t(" 请求配对") : OpiText.t(" 配对中")),
+                let who = item.name.isEmpty ? OpiText.t("Unnamed device") : item.name
+                label(who + (item.incoming ? OpiText.t(" requests pairing") : OpiText.t(" pairing")),
                       y: y, size: 13)
                 label(item.sas, y: y + 18, size: 24, bold: true, color: .systemTeal)
-                button("信任", x: 240, y: y + 14, w: 90,
+                button("Trust", x: 240, y: y + 14, w: 90,
                        action: #selector(clipPairAnswer(_:)), tag: index * 2 + 1)
-                button("拒绝", x: 338, y: y + 14, w: 90,
+                button("Reject", x: 338, y: y + 14, w: 90,
                        action: #selector(clipPairAnswer(_:)), tag: index * 2)
                 y += 58
             }
-            note("请确认另一台设备显示相同的 6 位数字，再决定是否信任。", y: y, height: 20)
+            note("Confirm that the other device shows the same 6-digit code before trusting it.", y: y, height: 20)
             y += 26
         }
 
-        label("附近设备", y: y, size: 14, bold: true)
+        label("Nearby devices", y: y, size: 14, bold: true)
         y += 24
         let peers = clip.peers
         if peers.isEmpty {
@@ -91,13 +91,13 @@ extension OpiSettingsWindow {
             y += 40
         } else {
             for peer in peers {
-                let name = peer.name.isEmpty ? OpiText.t("未命名设备") : peer.name
+                let name = peer.name.isEmpty ? OpiText.t("Unnamed device") : peer.name
                 label(name, y: y, size: 13)
                 let meta = "\(String(peer.id.prefix(8))) · "
-                    + OpiText.t(peer.connected ? "在线" : "离线")
-                    + " · " + OpiText.t(peer.trusted ? "已信任" : "未配对")
+                    + OpiText.t(peer.connected ? "Online" : "Offline")
+                    + " · " + OpiText.t(peer.trusted ? "Trusted" : "Not paired")
                 label(meta, y: y + 18, size: 11, color: .secondaryLabelColor)
-                let action = button(peer.trusted ? "撤销" : "配对",
+                let action = button(peer.trusted ? "Revoke" : "Pair",
                                     x: contentWidth - 110, y: y + 4, w: 100,
                                     action: #selector(clipPeerAction(_:)))
                 action.toolTip = peer.id
@@ -105,17 +105,17 @@ extension OpiSettingsWindow {
                 y += 44
             }
         }
-        button("刷新设备", y: y + 2, w: 110, action: #selector(clipRefresh(_:)))
+        button("Refresh devices", y: y + 2, w: 110, action: #selector(clipRefresh(_:)))
         y += 44
 
-        label("发送给", y: y, size: 14, bold: true)
+        label("Send to", y: y, size: 14, bold: true)
         y += 26
         let sendable = peers.filter { $0.trusted && $0.connected }
         var titles = sendable.map { peer -> String in
-            let name = peer.name.isEmpty ? OpiText.t("未命名设备") : peer.name
-            return name + " · " + OpiText.t("在线")
+            let name = peer.name.isEmpty ? OpiText.t("Unnamed device") : peer.name
+            return name + " · " + OpiText.t("Online")
         }
-        if titles.isEmpty { titles = [OpiText.t("没有已配对且在线的设备")] }
+        if titles.isEmpty { titles = [OpiText.t("No paired online devices")] }
         let target = popup(titles, x: 0, y: y, w: 320, selected: 0,
                            action: #selector(transferTargetChanged(_:)))
         for (index, peer) in sendable.enumerated() {
@@ -130,7 +130,7 @@ extension OpiSettingsWindow {
         transferTargetPopup = target
         y += 38
 
-        checkbox("只和选中设备收发文本/剪贴板", y: y,
+        checkbox("Send/receive text/clipboard with selected device only", y: y,
                  on: UserDefaults.standard.bool(forKey: "OpiClipOnlySelected"),
                  action: #selector(transferOnlySelectedChanged(_:)))
         y += 36
@@ -164,7 +164,7 @@ extension OpiSettingsWindow {
             for item in transfers {
                 y = transferRow(item, y: y)
             }
-            button("清除已结束", y: y, w: 110, action: #selector(transferClear(_:)))
+            button("Clear finished", y: y, w: 110, action: #selector(transferClear(_:)))
             y += 38
         }
 
@@ -195,8 +195,8 @@ extension OpiSettingsWindow {
 
     /// 一条传输：状态 + 进度条 + 取消/接收/拒绝/打开。
     private func transferRow(_ item: OpiTransfer, y: CGFloat) -> CGFloat {
-        let who = item.peerName.isEmpty ? OpiText.t("未知设备") : item.peerName
-        let direction = item.outgoing ? OpiText.t("发送 → ") : OpiText.t("接收 ← ")
+        let who = item.peerName.isEmpty ? OpiText.t("Unknown device") : item.peerName
+        let direction = item.outgoing ? OpiText.t("Send → ") : OpiText.t("Receive ← ")
         let color: NSColor = item.state == .failed ? .systemRed
             : item.state == .done ? .systemGreen : .labelColor
         label(direction + who + " · " + OpiText.t(item.state.title),
@@ -220,9 +220,9 @@ extension OpiSettingsWindow {
         var detail: [String] = []
         if item.fileCount > 0 {
             if item.state == .active {
-                detail.append("第 \(min(item.fileIndex + 1, item.fileCount))/\(item.fileCount) 项")
+                detail.append(String(format: OpiText.t("Item %d/%d"), min(item.fileIndex + 1, item.fileCount), item.fileCount))
             } else {
-                detail.append(OpiText.t("\(item.fileCount) 项"))
+                detail.append(String(format: OpiText.t("%d items"), item.fileCount))
             }
         }
         if item.totalBytes > 0 {
@@ -238,18 +238,18 @@ extension OpiSettingsWindow {
               size: 11, color: .secondaryLabelColor)
 
         if item.isIncomingOffer {
-            let accept = button("接收", x: contentWidth - 110, y: y, w: 100,
+            let accept = button("Receive", x: contentWidth - 110, y: y, w: 100,
                                 action: #selector(transferAccept(_:)))
             accept.toolTip = item.id
-            let reject = button("拒绝", x: contentWidth - 218, y: y, w: 100,
+            let reject = button("Reject", x: contentWidth - 218, y: y, w: 100,
                                 action: #selector(transferReject(_:)))
             reject.toolTip = item.id
         } else if item.state == .active || item.state == .waiting {
-            let cancel = button("取消", x: contentWidth - 110, y: y, w: 100,
+            let cancel = button("Cancel", x: contentWidth - 110, y: y, w: 100,
                                 action: #selector(transferCancel(_:)))
             cancel.toolTip = item.id
         } else if item.state == .done, !item.outgoing, item.savedDir != nil {
-            let open = button("打开", x: contentWidth - 110, y: y, w: 100,
+            let open = button("Open", x: contentWidth - 110, y: y, w: 100,
                               action: #selector(transferOpen(_:)))
             open.toolTip = item.id
         }
@@ -360,18 +360,18 @@ extension OpiSettingsWindow {
         if let error = OpiClipService.shared.sendFiles(urls, to: peerId) {
             alert(error)
         } else {
-            OpiStatusBar.shared.showNotice(OpiText.t("已提交传输"))
+            OpiStatusBar.shared.showNotice(OpiText.t("Transfer submitted"))
         }
         rebuildPage()
     }
 
     @objc func transferSendText(_ sender: Any?) {
         let box = NSAlert()
-        box.messageText = OpiText.t("发送文本")
+        box.messageText = OpiText.t("Send text")
         box.informativeText = OpiText.t(
-            "经已信任设备的剪贴板通道发送（最多 256 KiB），不会自动粘贴。")
-        box.addButton(withTitle: OpiText.t("发送"))
-        box.addButton(withTitle: OpiText.t("取消"))
+            "Sends through trusted devices' clipboard channel (up to 256 KiB); never pastes automatically.")
+        box.addButton(withTitle: OpiText.t("Send"))
+        box.addButton(withTitle: OpiText.t("Cancel"))
         let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 420, height: 120))
         scroll.hasVerticalScroller = true
         scroll.borderType = .bezelBorder
@@ -385,7 +385,7 @@ extension OpiSettingsWindow {
         if let error = OpiClipService.shared.sendText(text.string) {
             alert(error)
         } else {
-            OpiStatusBar.shared.showNotice(OpiText.t("已发送文本"))
+            OpiStatusBar.shared.showNotice(OpiText.t("Text sent"))
         }
         rebuildPage()
     }
@@ -394,7 +394,7 @@ extension OpiSettingsWindow {
         if let error = OpiClipService.shared.sendClipboardText() {
             alert(error)
         } else {
-            OpiStatusBar.shared.showNotice(OpiText.t("已发送剪贴板文本"))
+            OpiStatusBar.shared.showNotice(OpiText.t("Clipboard text sent"))
         }
         rebuildPage()
     }

@@ -176,7 +176,7 @@ private fun runApp(args: Array<String>) = application {
         Window(
             onCloseRequest = ::exitApplication,
             state = rememberWindowState(width = 800.dp, height = 560.dp),
-            title = "小欧输入法 设置",
+            title = "opi Settings",
             icon = OpiPetWindowIcon, // 窗口/任务栏图标 = 小欧（PetIcon.kt）
         ) {
             CompositionLocalProvider(LocalSettingsWindow provides window) {
@@ -242,7 +242,7 @@ private fun runApp(args: Array<String>) = application {
         LaunchedEffect(model.x, model.y, model.visible, model.positioned, barSize) {
             if (model.visible) {
                 windowState.position = if (model.positioned) {
-                    val screen = virtualScreenBounds()
+                    val screen = screenBoundsForPoint(model.x, model.y)
                     val maxX = (screen.x + screen.width - barSize.width.value.toInt())
                         .coerceAtLeast(screen.x)
                     val maxY = (screen.y + screen.height - barSize.height.value.toInt())

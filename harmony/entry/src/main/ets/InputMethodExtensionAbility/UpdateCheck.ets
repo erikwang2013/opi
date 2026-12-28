@@ -107,11 +107,8 @@ function parseVersionPoint(text: string): VersionPoint | null {
   if (!isVersion(version)) {
     return null;
   }
-  let download: string = DOWNLOAD_URL;
-  if (typeof raw.download === 'string' && raw.download.startsWith('https://')) {
-    download = raw.download;
-  }
-  const point: VersionPoint = { version: version, download: download };
+  // 固定官网下载页：不拿网络数据决定跳转地址（与 iOS/Android 同口径）。
+  const point: VersionPoint = { version: version, download: DOWNLOAD_URL };
   return point;
 }
 
@@ -122,7 +119,7 @@ export function checkForUpdate(current: string, done: (result: UpdateResult) => 
     req = http.createHttp();
   } catch (e) {
     console.error(`[opi] 创建 HTTP 请求失败：${e}`);
-    done(new UpdateResult(UpdateState.Failed, '', '', '网络不可用'));
+    done(new UpdateResult(UpdateState.Failed, '', '', 'Network unavailable'));
     return;
   }
   try {
@@ -135,7 +132,7 @@ export function checkForUpdate(current: string, done: (result: UpdateResult) => 
     }, (err: BusinessError, data: http.HttpResponse) => {
       if (err) {
         req.destroy();
-        done(new UpdateResult(UpdateState.Failed, '', '', '网络不可用'));
+        done(new UpdateResult(UpdateState.Failed, '', '', 'Network unavailable'));
         return;
       }
       if (data.responseCode !== http.ResponseCode.OK) {
@@ -158,7 +155,7 @@ export function checkForUpdate(current: string, done: (result: UpdateResult) => 
   } catch (e) {
     req.destroy();
     console.error(`[opi] 更新检测请求失败：${e}`);
-    done(new UpdateResult(UpdateState.Failed, '', '', '网络不可用'));
+    done(new UpdateResult(UpdateState.Failed, '', '', 'Network unavailable'));
   }
 }
 
@@ -208,18 +205,18 @@ export struct UpdateSection {
 
   private statusText(): string {
     if (this.state === (UpdateState.Checking as number)) {
-      return t('正在检测更新…');
+      return t('Checking for updates…');
     }
     if (this.state === (UpdateState.Newer as number)) {
-      return `${t('发现新版本')} v${this.latest}${t('（当前 v')}${this.currentVersion}${t('）')}`;
+      return `${t('New version available')} v${this.latest} (${t('Current v')}${this.currentVersion})`;
     }
     if (this.state === (UpdateState.Latest as number)) {
-      return `${t('已是最新版本')} v${this.currentVersion}`;
+      return `${t('Up to date')} v${this.currentVersion}`;
     }
     if (this.state === (UpdateState.Failed as number)) {
-      return `${t('检测更新失败：')}${t(this.reason)}`;
+      return `${t('Update check failed: ')}${t(this.reason)}`;
     }
-    return `${t('当前 v')}${this.currentVersion}`;
+    return `${t('Current v')}${this.currentVersion}`;
   }
 
   private openDownload(): void {
@@ -245,12 +242,12 @@ export struct UpdateSection {
     try {
       const data: pasteboard.PasteData = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, url);
       pasteboard.getSystemPasteboard().setData(data).then(() => {
-        toast(`${t('无法直接打开浏览器，下载链接已复制：')}${url}`);
+        toast(`${t('Cannot open the browser directly; download link copied: ')}${url}`);
       }).catch(() => {
-        toast(`${t('请手动访问：')}${url}`);
+        toast(`${t('Open manually: ')}${url}`);
       });
     } catch (e) {
-      toast(`${t('请手动访问：')}${url}`);
+      toast(`${t('Open manually: ')}${url}`);
     }
   }
 
@@ -262,7 +259,7 @@ export struct UpdateSection {
           ? this.pal().accent : this.pal().panelFg)
         .width('100%').margin({ top: 3 })
       if (this.state === (UpdateState.Newer as number)) {
-        Text(t('前往下载'))
+        Text(t('Download latest'))
           .fontSize(this.elder === 1 ? 15 : 13).fontWeight(FontWeight.Bold)
           .fontColor(this.pal().accent).width('100%').margin({ top: 8 })
           .onClick(() => {
@@ -270,7 +267,7 @@ export struct UpdateSection {
           })
       }
       if (this.state !== (UpdateState.Checking as number)) {
-        Text(t('检测更新'))
+        Text(t('Check for updates'))
           .fontSize(this.elder === 1 ? 15 : 13)
           .fontColor(this.pal().accent).width('100%').margin({ top: 8 })
           .onClick(() => {

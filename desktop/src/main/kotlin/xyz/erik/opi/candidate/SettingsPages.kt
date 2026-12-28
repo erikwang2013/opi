@@ -59,17 +59,17 @@ internal fun CommonPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (Str
     ) { apply(s.copy(learn = it)) }
     ClearUserWordsRow(status)
     SettingRow(
-        "中文标点",
+        "Chinese punctuation",
         "，。、 与成对引号的自动转换（与全角开关相互独立）",
         s.chinesePunct,
     ) { apply(s.copy(chinesePunct = it)) }
-    SectionTitle("输入")
+    SectionTitle("Input")
     // 模糊音**逐对多选**（2026-10-13 用户裁决「可多选类似 z=zh」）：逐组一开关；
     // 全不勾 = 全关（同时写下 Fuzzy=False 的兼容投影）。名字表见 FUZZY_PAIR_NAMES
     // （锁步门禁在 SettingsTest 钉住与引擎 fuzzy.rs 同序同名）。
     SettingRow(
-        "模糊音（逐对）",
-        "总开关：开 = 全勾、关 = 全不勾；下面是逐组微调。配置键名 FuzzyPairs",
+        "Fuzzy pairs",
+        "Master switch: on selects every pair, off clears them; fine-tune below. Config key FuzzyPairs",
         s.fuzzyPairSet().isNotEmpty(),
     ) { on ->
         apply(s.copy(fuzzyPairs = if (on) FUZZY_PAIR_NAMES.joinToString(",") else "", fuzzy = on))
@@ -80,25 +80,25 @@ internal fun CommonPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (Str
         SettingRow("　$a ↔ $b", "", name in checked) { apply(s.toggleFuzzyPair(name)) }
     }
     SettingRow(
-        "简拼",
+        "Abbreviated pinyin",
         "声母缩写：nh → 你好、zg → 中国",
         s.jianpin,
     ) { apply(s.copy(jianpin = it)) }
-    SettingRow("智能联想", "提交词语后联想常用续接词句；默认关闭。配置键名 Association", s.association) {
+    SettingRow("Smart association", "Suggest common continuations after a word; off by default. Config key Association", s.association) {
         apply(s.copy(association = it))
     }
     // 表情页「自有」（2026-10-20，缺省关）：开 = 表情页顶栏出现小欧贴纸子页。
     SettingRow(
-        "表情中显示自有",
+        "Show own stickers in emoji",
         "在表情页显示小欧贴纸分类（默认隐藏）；点选仍复制 GIF/PNG 图片",
         s.showOwn,
     ) { apply(s.copy(showOwn = it)) }
     SettingRow(
-        "拼音纠错",
+        "Typo correction",
         "相邻键错按 / 多打 / 少打一个字母也能出候选（如 nihap → nihao）；配置键名 Correction",
         s.correction,
     ) { apply(s.copy(correction = it)) }
-    SectionTitle("拼音方式")
+    SectionTitle("Pinyin method")
     Text(
         "全拼（打完整拼音）或双拼（一键一韵母，键位见表）；配置键名 PinyinMethod",
         fontSize = 12.sp, color = Muted,
@@ -157,9 +157,9 @@ internal fun LayoutChip(name: String, selected: Boolean, onClick: () -> Unit) {
 
 @Composable
 internal fun KeysPage(s: OpSettings, apply: (OpSettings) -> Unit) {
-    SectionTitle("切换键")
+    SectionTitle("Toggle key")
     SettingRow(
-        "Shift 轻按切换中英文",
+        "Tap Shift to switch Chinese/English",
         "组合键（Shift+字母）与长按不触发；配置键名 ShiftToggle",
         s.shiftToggle,
     ) { apply(s.copy(shiftToggle = it)) }
@@ -189,18 +189,18 @@ internal fun fixedHotkeys(windows: Boolean): List<Pair<String, String>> =
     if (windows) FIXED_HOTKEYS_WINDOWS else FIXED_HOTKEYS_LINUX
 
 private val FIXED_HOTKEYS_WINDOWS = listOf(
-    "Shift 轻按" to "中 ⇄ 英（轻按；组合键与长按不触发）",
-    "Ctrl+'" to "英文 ⇄ 拼音",
-    "Ctrl+\\" to "符号 ⇄ 拼音",
-    "Shift+Space" to "全角 ⇄ 半角",
+    "Shift 轻按" to "Chinese ⇄ English (tap only; not on modifiers or long-press)",
+    "Ctrl+'" to "English ⇄ Pinyin",
+    "Ctrl+\\" to "Symbols ⇄ Pinyin",
+    "Shift+Space" to "Full-width ⇄ Half-width",
 )
 
 private val FIXED_HOTKEYS_LINUX = listOf(
-    "Shift 轻按" to "中 ⇄ 英（轻按；组合键与长按不触发）",
-    "Ctrl+'" to "英文 ⇄ 拼音",
-    "Ctrl+\\" to "符号 ⇄ 拼音",
-    "Ctrl+Shift+F" to "简体 ⇄ 繁体",
-    "Shift+Space" to "全角 ⇄ 半角",
+    "Shift 轻按" to "Chinese ⇄ English (tap only; not on modifiers or long-press)",
+    "Ctrl+'" to "English ⇄ Pinyin",
+    "Ctrl+\\" to "Symbols ⇄ Pinyin",
+    "Ctrl+Shift+F" to "Simplified ⇄ Traditional",
+    "Shift+Space" to "Full-width ⇄ Half-width",
     "Ctrl+Shift+Z" to "符号大全（与编辑器「重做」冲突是已知项）",
 )
 
@@ -209,7 +209,7 @@ private val FIXED_HOTKEYS_LINUX = listOf(
 @Composable
 internal fun AppearancePage(s: OpSettings, apply: (OpSettings) -> Unit) {
     val windows = isWindows()
-    SectionTitle("皮肤")
+    SectionTitle("Skin")
     Spacer(Modifier.height(8.dp))
     // 2026-10-31 用户裁决：动态背景就是皮肤；纯色皮肤也并回同一张列表（默认清爽）。
     SceneSkinPicker(
@@ -231,7 +231,7 @@ internal fun AppearancePage(s: OpSettings, apply: (OpSettings) -> Unit) {
         },
         fontSize = 12.sp, color = Muted,
     )
-    SectionTitle("候选字号")
+    SectionTitle("Candidate font size")
     Spacer(Modifier.height(8.dp))
     // 三档名表 = CLASSIC_UI_FONT_CHOICES 的键（名字 ↔ pango 描述的唯一映射在
     // ClassicUiFont.kt）。Linux 改这一档 ⇒ 把 Font= 写进 classicui.conf 并重载；
@@ -267,9 +267,9 @@ internal fun AppearancePage(s: OpSettings, apply: (OpSettings) -> Unit) {
 @Composable
 internal fun StatusBarPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (String) -> Unit) {
     val scope = rememberCoroutineScope()
-    SectionTitle("悬浮条")
+    SectionTitle("Floating bar")
     SettingRow(
-        "显示状态栏悬浮条",
+        "Show floating status bar",
         "关掉整条隐藏（进程还在跑，拨回来就出现）；隐藏后就点不到条上的设置了，" +
             "要回来用应用菜单里的「小欧输入法」再进本页",
         !s.statusbar.hidden,
@@ -283,11 +283,11 @@ internal fun StatusBarPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (
             withContext(Dispatchers.IO) { ensureStatusBarRunning(next.statusbar) }?.let(status)
         }
     }
-    SectionTitle("键大小")
+    SectionTitle("Key size")
     Text(
         "当前 ${s.statusbar.scale}%。统一调整条上所有按钮（含 en/pro、en26 键帽）及其间距，" +
             "基准 30dp（Windows 另乘 $WINDOWS_BAR_FACTOR 的紧凑系数）；配置键名 StatusBarScale。" +
-            "状态栏是独立进程、每秒轮询配置 ⇒ 改完通常 1–2 秒内按新尺寸重排，不用重启。",
+            "The status bar is a separate process that polls every second; changes usually apply in 1–2 seconds without restarting.",
         fontSize = 12.sp, color = Muted,
     )
     Spacer(Modifier.height(8.dp))
@@ -301,7 +301,7 @@ internal fun StatusBarPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (
             }
         }
     }
-    SectionTitle("条上按钮（常驻）")
+    SectionTitle("Bar buttons (always shown)")
     // 只列有动作的按钮 —— 与条上同一份判定（statusButtonWired），两处各判一次必然漂移。
     for (b in StatusBarButton.entries.filter { statusButtonWired(it, isWindows()) }) {
         SettingRow(b.label, b.hint, s.statusbar.resident(b)) {
@@ -321,20 +321,20 @@ internal fun StatusBarPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (
 internal fun SymbolsPage(onOpenSymbols: () -> Unit, onOpenEmoji: () -> Unit) {
     // 打开的窗 = 状态栏「符号」按钮同一个 SymbolWindow（大页面、可翻页），只是入口在这里。
     // 上屏通路也是同一条（desktopSymbolCommit：Linux = opi-ctl insert、Windows = 控制面 commit）。
-    SectionTitle("符号大全")
+    SectionTitle("Symbols")
     ActionRow(
-        "打开符号页",
+        "Open symbols",
         "22 类目、12×6 一页、左右滑动翻页；点一下就把符号插进当前输入框",
     ) { onOpenSymbols() }
-    SectionTitle("表情")
+    SectionTitle("Emoji")
     ActionRow(
-        "打开表情页",
+        "Open emoji",
         "OpenMoji 常用分组（笑脸/人物/动物/植物/…/符号）；点分类条跳组，点表情上屏",
     ) { onOpenEmoji() }
     Spacer(Modifier.height(8.dp))
     Text(
         "上屏要求当前应用里有焦点输入框（Linux 经 fcitx5，Windows 经 TSF）；" +
-            "没有焦点时页面会把失败原因显示出来。",
+            "When nothing is focused, the page shows the failure reason.",
         fontSize = 12.sp, color = Muted,
     )
     Text(
@@ -357,12 +357,12 @@ internal fun AboutPage(
     var creditsOpen by remember { mutableStateOf(false) }
     var privacyOpen by remember { mutableStateOf(false) }
     Spacer(Modifier.height(6.dp))
-    Text("小欧输入法（opi）· 多端输入法", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ink)
+    Text("opi (Open People Input) · multi-platform IME", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ink)
     Spacer(Modifier.height(4.dp))
     Text(status, fontSize = 12.sp, color = Muted)
 
     // 版本与更新检测（2026-10-22 用户裁决）。当前版本 = 构建时生成的 OPI_VERSION。
-    SectionTitle("版本")
+    SectionTitle("Version")
     Text("当前版本：v$OPI_VERSION", fontSize = 13.sp, color = Ink)
     Spacer(Modifier.height(6.dp))
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -373,7 +373,7 @@ internal fun AboutPage(
             modifier = Modifier.weight(1f),
         )
         Text(
-            if (checking) "检测中…" else "检测更新",
+            if (checking) "Checking…" else "Check for updates",
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = if (checking) Muted else SymAccent,
@@ -388,7 +388,7 @@ internal fun AboutPage(
         } else {
             // 离屏/无下载器场景（测试、预览）保留旧的外链兜底。
             Text(
-                "前往下载页",
+                "Go to downloads",
                 fontSize = 12.sp,
                 color = SymAccent,
                 modifier = Modifier.clickable {
@@ -398,10 +398,10 @@ internal fun AboutPage(
         }
     }
     Spacer(Modifier.height(8.dp))
-    LinkLine("官网主页", "https://opi.erik.xyz")
-    LinkLine("GitHub 项目", "https://github.com/erikwang2013/opi")
-    LinkLine("博客", "https://erik.xyz")
-    LinkLine("隐私政策", PRIVACY_URL, onClick = { privacyOpen = true })
+    LinkLine("Homepage", "https://opi.erik.xyz")
+    LinkLine("GitHub project", "https://github.com/erikwang2013/opi")
+    LinkLine("Blog", "https://erik.xyz")
+    LinkLine("Privacy policy", PRIVACY_URL, onClick = { privacyOpen = true })
     Spacer(Modifier.height(10.dp))
     // 一句话说明「为什么只有这几页」——主流输入法那套有十几页，我们引擎现在只有这几个真旋钮；
     // 把引擎没有的开关摆上来就是假承诺（宁可少一页，不做点不动的开关）。
@@ -412,7 +412,7 @@ internal fun AboutPage(
     )
     Spacer(Modifier.height(10.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("代码 MIT 许可 · 开源", fontSize = 12.sp, color = Muted)
+        Text("Code MIT licensed · open source", fontSize = 12.sp, color = Muted)
         // 版权行（2026-10-09 用户裁决「页面增加版权」）。
         Text("© 2026 erik.xyz", fontSize = 12.sp, color = Muted)
     }
@@ -424,7 +424,7 @@ internal fun AboutPage(
     // 开源致谢（2026-11-02）：文案在 Credits.kt，设置窗口整体可滚动。
     Spacer(Modifier.height(10.dp))
     Text(
-        if (creditsOpen) "收起开源致谢" else "展开开源致谢（Rust/crate、词库、平台、表情、语音、LocalSend）",
+        if (creditsOpen) "Hide open-source credits" else "Show open-source credits (Rust/crates, dictionaries, platforms, emoji, speech, LocalSend)",
         fontSize = 13.sp, fontWeight = FontWeight.Bold, color = SymAccent,
         modifier = Modifier.clickable { creditsOpen = !creditsOpen },
     )

@@ -92,19 +92,19 @@ fun SettingsPanel(
     }
 
     Column(modifier = modifier.fillMaxSize().opiPanelBackground(p.panelBg)) {
-        PanelHeader("设置", "", onClose)
+        PanelHeader("Settings", "", onClose)
         Column(
             modifier = Modifier.fillMaxWidth().weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
         ) {
             ToggleRow("English", UiLang.english) { v -> UiLang.setEnglish(context, v) }
-            ToggleRow("学习", learner) { v ->
+            ToggleRow("Learning", learner) { v ->
                 learner = v
                 controller.setLearner(v)
                 prefs.learn = v
             }
-            ToggleRow("模糊音", fuzzyOn) { v ->
+            ToggleRow("Fuzzy pinyin", fuzzyOn) { v ->
                 // 开 = 全勾、关 = 全不勾（与设置页总开关同一语义；逐对微调在 app 设置页）。
                 val list = if (v) FUZZY_PAIRS_ANDROID.joinToString(",") else ""
                 fuzzy = v
@@ -113,74 +113,98 @@ fun SettingsPanel(
                 prefs.fuzzyPairs = list
                 prefs.fuzzy = v
             }
-            ToggleRow("拼音纠错", correction) { v ->
+            ToggleRow("Typo correction", correction) { v ->
                 correction = v
                 controller.setCorrection(v)
                 prefs.correction = v
             }
-            ToggleRow("简拼", jianpin) { v ->
+            ToggleRow("Abbreviated pinyin", jianpin) { v ->
                 jianpin = v
                 controller.setJianpin(v)
                 prefs.jianpin = v
             }
-            ToggleRow("智能联想", association) { v ->
+            ToggleRow("Smart association", association) { v ->
                 association = v
                 AssociationGate.enabled = v
                 controller.refresh()
                 prefs.association = v
             }
-            ToggleRow("表情中显示自有", showOwn) { v ->
+            ToggleRow("Show own stickers in emoji", showOwn) { v ->
                 showOwn = v
                 prefs.showOwn = v
             }
             // 跨设备剪贴板（2026-11-02 用户要求键盘内也能开关）。配对仍在应用设置页。
-            ToggleRow("跨设备剪贴板", clip) { v ->
-                clip = v
+            ToggleRow("Cross-device clipboard", clip) { v ->
                 clipError = ""
-                prefs.clipEnabled = v
-                runCatching {
-                    if (v) {
+                if (v) {
+                    runCatching {
                         ClipRuntime.start(context)
                         ClipSyncService.start(context)
-                    } else if (!prefs.transferEnabled) {
+                    }.onSuccess {
+                        clip = true
+                        prefs.clipEnabled = true
+                    }.onFailure {
+                        clip = false
+                        prefs.clipEnabled = false
+                        runCatching { ClipSyncService.stop(context) }
+                        if (!prefs.transferEnabled) runCatching { ClipRuntime.stop(context) }
+                        clipError = it.message ?: "启动失败"
+                    }
+                } else {
+                    clip = false
+                    prefs.clipEnabled = false
+                    runCatching { if (!prefs.transferEnabled) {
                         ClipRuntime.stop(context)
                         ClipSyncService.stop(context)
-                    }
-                }.onFailure { clipError = it.message ?: "启动失败" }
+                    } }
+                }
             }
             Text(
                 when {
                     clipError.isNotEmpty() -> "启动失败：$clipError"
                     !clip && transfer -> "剪贴板开关关闭；传输模式仍会同步纯文本"
-                    !clip -> "默认关闭；只在同一局域网、已配对设备之间同步纯文本"
+                    !clip -> "Off by default; syncs plain text only between paired devices on the same LAN."
                     ClipRuntime.running -> "运行中 · 已发现 ${ClipRuntime.peers.size} 台设备 · 配对/移除请到应用设置"
-                    else -> "正在启动局域网监听…"
+                    else -> "Starting LAN listener…"
                 },
                 fontSize = 11.sp,
                 color = if (clipError.isNotEmpty()) p.accent else p.barDimFg,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
             )
             // 跨设备传输（2026-11-02）：工具条图标 + 文件/文件夹/媒体/文本/剪贴板。
-            ToggleRow("跨设备传输", transfer) { v ->
-                transfer = v
+            ToggleRow("Cross-device transfer", transfer) { v ->
                 clipError = ""
-                prefs.transferEnabled = v
-                runCatching {
-                    if (v) {
+                if (v) {
+                    runCatching {
                         ClipRuntime.start(context)
                         ClipSyncService.start(context)
-                    } else if (!prefs.clipEnabled) {
+                    }.onSuccess {
+                        transfer = true
+                        prefs.transferEnabled = true
+                        onTransferEnabledChanged(true)
+                    }.onFailure {
+                        transfer = false
+                        prefs.transferEnabled = false
+                        runCatching { ClipSyncService.stop(context) }
+                        if (!prefs.clipEnabled) runCatching { ClipRuntime.stop(context) }
+                        clipError = it.message ?: "启动失败"
+                        onTransferEnabledChanged(false)
+                    }
+                } else {
+                    transfer = false
+                    prefs.transferEnabled = false
+                    runCatching { if (!prefs.clipEnabled) {
                         ClipRuntime.stop(context)
                         ClipSyncService.stop(context)
-                    }
-                }.onFailure { clipError = it.message ?: "启动失败" }
-                onTransferEnabledChanged(v)
+                    } }
+                    onTransferEnabledChanged(false)
+                }
             }
             Text(
                 when {
                     !transfer -> "默认关闭；开启后工具条齿轮前出现传输入口"
                     ClipRuntime.running -> "工具条已显示传输图标 · 配对/移除请到应用设置"
-                    else -> "正在启动局域网监听…"
+                    else -> "Starting LAN listener…"
                 },
                 fontSize = 11.sp,
                 color = p.barDimFg,
@@ -194,7 +218,7 @@ fun SettingsPanel(
                     .padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("双拼布局", fontSize = 12.sp, color = p.panelFg, modifier = Modifier.weight(1f))
+                Text("Shuangpin layout", fontSize = 12.sp, color = p.panelFg, modifier = Modifier.weight(1f))
                 Text("$layout ${if (layoutOpen) "▴" else "▾"}", fontSize = 12.sp, color = p.accent)
             }
             if (layoutOpen) {
@@ -221,7 +245,7 @@ fun SettingsPanel(
             // IME 是 Service，没有 Activity token。
             if (!clearOpen) {
                 Text(
-                    "清除用户词库",
+                    "Clear user words",
                     fontSize = 12.sp,
                     color = p.panelFg,
                     modifier = Modifier.fillMaxWidth()
@@ -234,13 +258,13 @@ fun SettingsPanel(
                 )
             } else {
                 Text(
-                    "将删除所有学习到的用户词，确定吗？",
+                    "Delete all learned user words? This cannot be undone.",
                     fontSize = 12.sp,
                     color = p.panelFg,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { clearOpen = false }) { Text("取消") }
+                    TextButton(onClick = { clearOpen = false }) { Text("Cancel") }
                     TextButton(onClick = {
                         clearOpen = false
                         clearFailed = try {
@@ -250,12 +274,12 @@ fun SettingsPanel(
                             // 落盘那半已先清；引擎失败（如死 .so）必须让用户看见。
                             true
                         }
-                    }) { Text("清除") }
+                    }) { Text("Clear") }
                 }
             }
             if (clearFailed != null) {
                 Text(
-                    if (clearFailed == true) "清除失败（引擎不可用）" else "已清除用户词库",
+                    if (clearFailed == true) "Clear failed (engine unavailable)" else "User words cleared",
                     fontSize = 12.sp,
                     color = if (clearFailed == true) p.accent else p.barDimFg,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),

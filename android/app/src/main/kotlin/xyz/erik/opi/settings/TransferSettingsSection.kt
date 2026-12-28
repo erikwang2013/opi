@@ -47,15 +47,15 @@ import xyz.erik.opi.i18n.Text
 internal fun TransferSettingsSection(toast: (String) -> Unit) {
     val context = LocalContext.current
     val connected = ClipRuntime.peers.filter { it.trusted && it.connected }
+    // 选中的设备离线时不要悄悄换成另一台；只在从未选过时自动选第一台。
     val target = connected.firstOrNull { it.instanceId == ClipRouting.selectedPeer }
-        ?: connected.firstOrNull()
     var folderNote by remember { mutableStateOf("") }
     val prefs = remember { ImePreferences(AndroidPrefStore(context)) }
     var saveSubdirDraft by remember { mutableStateOf(prefs.transferSaveSubdir) }
 
     LaunchedEffect(connected.joinToString { it.instanceId }) {
-        if (target != null && target.instanceId != ClipRouting.selectedPeer) {
-            ClipRouting.select(target.instanceId)
+        if (ClipRouting.selectedPeer.isEmpty() && connected.isNotEmpty()) {
+            ClipRouting.select(connected.first().instanceId)
         }
     }
 
@@ -72,16 +72,16 @@ internal fun TransferSettingsSection(toast: (String) -> Unit) {
         for (peer in connected) {
             ListItem(
                 headlineContent = { Text(peer.name.ifEmpty { peer.instanceId.take(8) }) },
-                supportingContent = { Text(peer.address.ifEmpty { "已连接" }) },
+                supportingContent = { Text(peer.address.ifEmpty { "Connected" }) },
                 trailingContent = {
                     TextButton(onClick = { ClipRouting.select(peer.instanceId) }) {
-                        Text(if (peer == target) "已选" else "选择")
+                        Text(if (peer == target) "已选" else "Select")
                     }
                 },
             )
         }
         ListItem(
-            headlineContent = { Text("只和选中设备收发文本/剪贴板") },
+            headlineContent = { Text("Send/receive text/clipboard with selected device only") },
             supportingContent = { Text("关闭时发给所有已配对设备，也接收所有设备") },
             trailingContent = {
                 Switch(
@@ -95,16 +95,16 @@ internal fun TransferSettingsSection(toast: (String) -> Unit) {
     SendRow("照片 / 视频", "系统选择器，可多选", target != null) {
         target?.let { TransferActivity.start(context, TransferActivity.MODE_MEDIA, it.instanceId) }
     }
-    SendRow("文件", "任意文件，可多选", target != null) {
+    SendRow("File", "任意文件，可多选", target != null) {
         target?.let { TransferActivity.start(context, TransferActivity.MODE_FILES, it.instanceId) }
     }
-    SendRow("文件夹", "选择整棵目录树", target != null) {
+    SendRow("Folder", "选择整棵目录树", target != null) {
         target?.let { TransferActivity.start(context, TransferActivity.MODE_FOLDER, it.instanceId) }
     }
-    SendRow("文本", "输入一段文字发送", target != null) {
+    SendRow("Text", "输入一段文字发送", target != null) {
         TransferActivity.start(context, TransferActivity.MODE_TEXT)
     }
-    SendRow("剪贴板", "发送当前系统剪贴板的纯文本", target != null) {
+    SendRow("Clipboard", "发送当前系统剪贴板的纯文本", target != null) {
         toast(ClipRuntime.publishCurrentClipboard(context))
     }
     ListItem(
@@ -128,9 +128,9 @@ internal fun TransferSettingsSection(toast: (String) -> Unit) {
                 toast(err)
             } else {
                 prefs.transferSaveSubdir = saveSubdirDraft.trim()
-                toast(if (saveSubdirDraft.isBlank()) "已恢复默认接收目录" else "接收目录已保存")
+                toast(if (saveSubdirDraft.isBlank()) "已恢复默认接收目录" else "Receive folder saved")
             }
-        }) { Text("保存目录") }
+        }) { Text("Save folder") }
         if (saveSubdirDraft.isNotEmpty()) {
             TextButton(onClick = {
                 saveSubdirDraft = ""
@@ -145,7 +145,7 @@ internal fun TransferSettingsSection(toast: (String) -> Unit) {
 
     HorizontalDivider()
     ListItem(
-        headlineContent = { Text("传输记录") },
+        headlineContent = { Text("Transfer history") },
         supportingContent = { Text("最近的发送与接收；接收文件保存到系统公共 Download/opi") },
     )
     if (ClipRuntime.transfers.isEmpty()) {
@@ -156,7 +156,7 @@ internal fun TransferSettingsSection(toast: (String) -> Unit) {
             HorizontalDivider()
         }
         if (ClipRuntime.transfers.any { it.phase.isFinished }) {
-            TextButton(onClick = { ClipRuntime.clearFinishedTransfers() }) { Text("清除已结束") }
+            TextButton(onClick = { ClipRuntime.clearFinishedTransfers() }) { Text("Clear finished") }
         }
     }
     if (folderNote.isNotEmpty()) {
@@ -170,7 +170,7 @@ private fun SendRow(label: String, hint: String, enabled: Boolean, onClick: () -
         headlineContent = { Text(label) },
         supportingContent = { Text(hint) },
         trailingContent = {
-            TextButton(enabled = enabled, onClick = onClick) { Text("发送") }
+            TextButton(enabled = enabled, onClick = onClick) { Text("Send") }
         },
     )
 }
@@ -197,10 +197,10 @@ private fun TransferRecord(transfer: ClipTransfer, note: (String) -> Unit) {
                         Row {
                             TextButton(onClick = {
                                 ClipRuntime.respondTransfer(context, transfer.id, accept = true)
-                            }) { Text("接收") }
+                            }) { Text("Receive") }
                             TextButton(onClick = {
                                 ClipRuntime.respondTransfer(context, transfer.id, accept = false)
-                            }) { Text("拒绝") }
+                            }) { Text("Reject") }
                         }
                     }
                     TransferPhase.ACTIVE -> {
@@ -219,7 +219,7 @@ private fun TransferRecord(transfer: ClipTransfer, note: (String) -> Unit) {
                             fontSize = 12.sp,
                         )
                         TextButton(onClick = { ClipRuntime.cancelTransfer(transfer.id) }) {
-                            Text("取消")
+                            Text("Cancel")
                         }
                     }
                     TransferPhase.COMPLETED -> {
@@ -227,7 +227,7 @@ private fun TransferRecord(transfer: ClipTransfer, note: (String) -> Unit) {
                         val dir = transfer.savedDir
                         if (!transfer.outgoing && !dir.isNullOrEmpty()) {
                             TextButton(onClick = { note(openSavedFolder(context, dir)) }) {
-                                Text("打开文件夹")
+                                Text("Open folder")
                             }
                         }
                     }
@@ -235,7 +235,7 @@ private fun TransferRecord(transfer: ClipTransfer, note: (String) -> Unit) {
                         "失败：${transfer.reason.ifEmpty { "未知原因" }}",
                         color = androidx.compose.material3.MaterialTheme.colorScheme.error,
                     )
-                    TransferPhase.CANCELED -> Text("已取消")
+                    TransferPhase.CANCELED -> Text("Canceled")
                 }
             }
         },

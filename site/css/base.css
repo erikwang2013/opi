@@ -224,8 +224,8 @@ code {
   background: var(--accent);
   transition: right .22s var(--ease);
 }
-.site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--ink); }
-.site-nav a:hover::after, .site-nav a[aria-current="page"]::after { right: 0; }
+.site-nav a:hover, .site-nav a[aria-current="location"], .site-nav a[aria-current="page"] { color: var(--ink); }
+.site-nav a:hover::after, .site-nav a[aria-current="location"]::after, .site-nav a[aria-current="page"]::after { right: 0; }
 .header-actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .header-link { color: var(--muted); font-family: var(--font-mono); font-size: .72rem; letter-spacing: .02em; }
 .header-link:hover { color: var(--accent-soft); }

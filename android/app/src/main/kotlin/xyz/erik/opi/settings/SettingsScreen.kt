@@ -153,7 +153,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                         ?: throw IOException("打不开所选文件")
                     stream.bufferedReader().use { r ->
                         UserWordStore.readImportText(r)
-                            ?: throw IOException("文件过大，超过导入上限")
+                            ?: throw IOException("File is too large; import limit exceeded")
                     }
                 }
             )
@@ -179,11 +179,11 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
     Scaffold(modifier = Modifier.opiSettingsSceneBackground(), containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text("小欧输入法 设置") }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+                title = { Text("opi Settings") }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 navigationIcon = {
                     // 从 IME 工具条进来时任务栈里没有上一页，返回箭头统一 finish（回桌面/输入处）
                     IconButton(onClick = { (context as? Activity)?.finish() }) {
-                        Icon(OpiIcons.ArrowBack, contentDescription = "返回")
+                        Icon(OpiIcons.ArrowBack, contentDescription = "Back")
                     }
                 },
             )
@@ -209,7 +209,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 HorizontalDivider()
                 LanguageSwitcher()
                 HorizontalDivider()
-                val tabs = listOf("输入", "词库", "语音", "传输", "关于")
+                val tabs = listOf("Input", "Dictionaries", "Speech", "Transfer", "About")
                 ScrollableTabRow(
                     selectedTabIndex = settingsTab,
                     edgePadding = 0.dp,
@@ -226,8 +226,8 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 HorizontalDivider()
                 if (settingsTab == 0) {
                 ListItem(
-                    headlineContent = { Text("学习") },
-                    supportingContent = { Text("根据选词学习用户词频") },
+                    headlineContent = { Text("Learning") },
+                    supportingContent = { Text("Learn word frequencies from your choices") },
                     trailingContent = {
                         Switch(
                             checked = learner,
@@ -261,7 +261,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                     prefs.fuzzy = any
                 }
                 ListItem(
-                    headlineContent = { Text("模糊音（逐对）") },
+                    headlineContent = { Text("Fuzzy pairs") },
                     supportingContent = { Text("总开关：开 = 全勾、关 = 全不勾；下面是逐组微调") },
                     trailingContent = {
                         Switch(
@@ -288,8 +288,8 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 }
                 HorizontalDivider()
                 ListItem(
-                    headlineContent = { Text("拼音纠错") },
-                    supportingContent = { Text("相邻键错按 / 多打 / 少打一个字母也能出候选") },
+                    headlineContent = { Text("Typo correction") },
+                    supportingContent = { Text("Suggest candidates for adjacent-key slips, extra or missing letters") },
                     trailingContent = {
                         Switch(
                             checked = correction,
@@ -303,7 +303,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 )
                 HorizontalDivider()
                 ListItem(
-                    headlineContent = { Text("简拼") },
+                    headlineContent = { Text("Abbreviated pinyin") },
                     supportingContent = { Text("声母缩写：nh → 你好、zg → 中国") },
                     trailingContent = {
                         Switch(
@@ -319,7 +319,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 HorizontalDivider()
                 // 智能联想（2026-10-28 用户裁决「默认关闭」）：无引擎出口，宿主侧 gate。
                 ListItem(
-                    headlineContent = { Text("智能联想") },
+                    headlineContent = { Text("Smart association") },
                     supportingContent = { Text("提交词语后联想常用续接词句（默认关闭）") },
                     trailingContent = {
                         Switch(
@@ -334,7 +334,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 // 自有表情（2026-10-20 用户裁决：保留小欧原图贴纸，缺省隐藏）。
                 // 打开后表情页才出现「自有」分类；插入仍是 GIF/PNG → 文字标签。
                 ListItem(
-                    headlineContent = { Text("表情中显示自有") },
+                    headlineContent = { Text("Show own stickers in emoji") },
                     supportingContent = { Text("在表情页显示小欧贴纸分类（默认隐藏）") },
                     trailingContent = {
                         Switch(
@@ -351,7 +351,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 // 解码 —— 其余方案下写它无害（引擎只在那一个方案里读）。名字表 =
                 // SHUANGPIN_LAYOUTS_ANDROID（锁步门禁 ShuangpinLayoutsLockstepTest）。
                 ListItem(
-                    headlineContent = { Text("双拼布局") },
+                    headlineContent = { Text("Shuangpin layout") },
                     supportingContent = { Text("拼音方式选「拼音双拼」时生效（主流同款六套）") },
                     trailingContent = {
                         TextButton(onClick = { showLayoutDialog = true }) { Text(shuangpinLayout) }
@@ -361,7 +361,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 // 自定义短语（2026-10-23）：输入字母直接上屏一段常用文本。
                 // 落盘 = filesDir/opi_custom_phrases.json（见 CustomPhraseStore）。
                 ListItem(
-                    headlineContent = { Text("自定义短语") },
+                    headlineContent = { Text("Custom phrases") },
                     supportingContent = { Text("输入字母，快速上屏常用短语") },
                     trailingContent = {
                         TextButton(onClick = { phrasePage = 1 }) { Text("管理") }
@@ -370,7 +370,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 HorizontalDivider()
                 // 英文自定义短语（2026-10-24）：独立文件与独立开关，只在英文键盘匹配。
                 ListItem(
-                    headlineContent = { Text("英文自定义短语") },
+                    headlineContent = { Text("English custom phrases") },
                     supportingContent = { Text("输入字母，在英文键盘上屏常用短语") },
                     trailingContent = {
                         TextButton(onClick = { phrasePage = 2 }) { Text("管理") }
@@ -380,10 +380,10 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 if (settingsTab == 1) {
                 HorizontalDivider()
                 ListItem(
-                    headlineContent = { Text("清除用户词库") },
-                    supportingContent = { Text("删除所有学习到的用户词") },
+                    headlineContent = { Text("Clear user words") },
+                    supportingContent = { Text("Delete all learned user words") },
                     trailingContent = {
-                        TextButton(onClick = { confirmClear = true }) { Text("清除") }
+                        TextButton(onClick = { confirmClear = true }) { Text("Clear") }
                     },
                 )
                 HorizontalDivider()
@@ -395,16 +395,16 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                             val json = OpiEngine.exportUserWords()
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             cm.setPrimaryClip(ClipData.newPlainText("opi-words", json))
-                            toast("已复制到剪贴板")
-                        }) { Text("复制") }
+                            toast("Copied to clipboard")
+                        }) { Text("Copy") }
                     },
                 )
                 HorizontalDivider()
                 ListItem(
-                    headlineContent = { Text("从剪贴板导入") },
+                    headlineContent = { Text("Import from clipboard") },
                     supportingContent = { Text("粘贴导出的 JSON（与上面的复制闭环，不经文件）") },
                     trailingContent = {
-                        TextButton(onClick = { importFromClipboard() }) { Text("粘贴") }
+                        TextButton(onClick = { importFromClipboard() }) { Text("Paste") }
                     },
                 )
                 HorizontalDivider()
@@ -417,7 +417,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                             picker.launch(
                                 arrayOf("application/json", "text/plain", "application/octet-stream"),
                             )
-                        }) { Text("选择文件") }
+                        }) { Text("Choose file") }
                     },
                 )
                 }
@@ -447,18 +447,18 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
     if (confirmClear) {
         AlertDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("清除用户词库") },
-            text = { Text("将删除所有学习到的用户词，确定吗？") },
+            title = { Text("Clear user words") },
+            text = { Text("Delete all learned user words? This cannot be undone.") },
             confirmButton = {
                 TextButton(onClick = {
                     confirmClear = false
                     // 与键盘内设置面板共用同一处两半清理（顺序与成因见 clearUserWords）。
                     clearUserWords(store)
-                    toast("已清除用户词库")
-                }) { Text("清除") }
+                    toast("User words cleared")
+                }) { Text("Clear") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text("取消") }
+                TextButton(onClick = { confirmClear = false }) { Text("Cancel") }
             },
         )
     }
@@ -468,7 +468,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
     if (showLayoutDialog) {
         AlertDialog(
             onDismissRequest = { showLayoutDialog = false },
-            title = { Text("双拼布局") },
+            title = { Text("Shuangpin layout") },
             text = {
                 // 六行选项在横屏/大字号对话框里可能超过可用高度：可滚动，否则最后
                 // 两个布局永远点不到（对话框本身不会替你滚）。
@@ -485,7 +485,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showLayoutDialog = false }) { Text("关闭") }
+                TextButton(onClick = { showLayoutDialog = false }) { Text("Close") }
             },
         )
     }

@@ -70,30 +70,30 @@ fun AboutPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
     var note by remember { mutableStateOf("") }
     var creditsOpen by remember { mutableStateOf(false) }
     Column(modifier = modifier.fillMaxSize().opiPanelBackground(p.panelBg)) {
-        PanelHeader("关于", "", onClose)
+        PanelHeader("About", "", onClose)
         Column(
             modifier = Modifier.fillMaxWidth().weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
         ) {
             Para(ABOUT_INTRO)
-            Head("版本")
+            Head("Version")
             Para("v${BuildConfig.VERSION_NAME}")
             UpdateSection()
-            Head("版权")
-            Para("© 2026 erik.xyz · 代码按 MIT 许可（全文见仓库 LICENSE）；词库数据与代码分开授权")
-            Head("表情数据")
-            Para("Emoji 取自 OpenMoji（CC BY-SA 4.0）；颜文字取自 rime_kaomoji_dict（MIT）；小欧贴纸/图标为项目专有资产，商业使用需授权")
-            Head("链接")
-            Link("官网主页") { note = openExternal(context, ABOUT_HOME_URL) }
-            Link("GitHub 项目") { note = openExternal(context, ABOUT_PROJECT_URL) }
-            Link("博客") { note = openExternal(context, ABOUT_BLOG_URL) }
-            Link("隐私政策") { note = openExternal(context, ABOUT_PRIVACY_URL) }
+            Head("Copyright")
+            Para("© 2026 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code")
+            Head("Emoji data")
+            Para("Emoji from OpenMoji (CC BY-SA 4.0); kaomoji from rime_kaomoji_dict (MIT); opi stickers/icons are proprietary project assets and require a license for commercial use")
+            Head("Links")
+            Link("Homepage") { note = openExternal(context, ABOUT_HOME_URL) }
+            Link("GitHub project") { note = openExternal(context, ABOUT_PROJECT_URL) }
+            Link("Blog") { note = openExternal(context, ABOUT_BLOG_URL) }
+            Link("Privacy policy") { note = openExternal(context, ABOUT_PRIVACY_URL) }
             if (note.isNotEmpty()) {
                 Text(note, fontSize = 11.sp, color = p.accent, modifier = Modifier.padding(top = 6.dp))
             }
             Head("开源致谢")
-            Link(if (creditsOpen) "收起开源致谢" else "展开开源致谢（Rust/crate、词库、平台、表情、语音、LocalSend）") {
+            Link(if (creditsOpen) "Hide open-source credits" else "Show open-source credits (Rust/crates, dictionaries, platforms, emoji, speech, LocalSend)") {
                 creditsOpen = !creditsOpen
             }
             if (creditsOpen) {
@@ -124,7 +124,7 @@ internal fun UpdateSection() {
     }
     LaunchedEffect(Unit) { check(false) }
     Column(Modifier.fillMaxWidth()) {
-        Head("更新")
+        Head("Update")
         Para(updateStatusText(state, BuildConfig.VERSION_NAME), accent = state is UpdateState.Newer)
         val newer = state as? UpdateState.Newer
         if (newer != null) {
@@ -137,7 +137,7 @@ internal fun UpdateSection() {
             )
         }
         if (state != UpdateState.Checking) {
-            Link("检测更新", "检测新版本") { scope.launch { check(true) } }
+            Link("Check for updates", "Check for updates") { scope.launch { check(true) } }
         }
         if (note.isNotEmpty()) {
             Text(note, fontSize = 11.sp, color = p.accent, modifier = Modifier.padding(top = 6.dp))
@@ -170,7 +170,7 @@ private fun Para(text: String, accent: Boolean = false) {
  * 「前往下载」「检测更新」这类动作直接写动作名。
  */
 @Composable
-private fun Link(text: String, onClickLabel: String = "打开链接", onClick: () -> Unit) {
+private fun Link(text: String, onClickLabel: String = "Open link", onClick: () -> Unit) {
     val p = LocalKeyboardPalette.current
     Text(
         text,

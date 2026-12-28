@@ -69,10 +69,10 @@ final class KeyboardToolbar: UIView {
         super.init(frame: .zero)
         // 图标按钮：SF Symbols 名字在运行时可能不存在（系统版本差异），
         // 取不到就退回文字 —— 不静默丢按钮。
-        let emoji = makeIcon("face.smiling", fallback: "☺", label: "表情") { [weak self] in
+        let emoji = makeIcon("face.smiling", fallback: "☺", label: "Emoji") { [weak self] in
             self?.onOpenEmoji?()
         }
-        let skin = makeIcon("paintpalette", fallback: "肤", label: "皮肤") { [weak self] in
+        let skin = makeIcon("paintpalette", fallback: "肤", label: "Skin") { [weak self] in
             self?.onOpenSkin?()
         }
         let input = makeIcon("keyboard", fallback: "模", label: "输入模式") { [weak self] in
@@ -81,24 +81,24 @@ final class KeyboardToolbar: UIView {
         let modes = makeIcon("slider.horizontal.3", fallback: "盘", label: "键盘模式") { [weak self] in
             self?.onOpenKeyboardMode?()
         }
-        let voice = makeIcon("mic.fill", fallback: "🎤", label: "语音输入") { [weak self] in
+        let voice = makeIcon("mic.fill", fallback: "🎤", label: "Voice input") { [weak self] in
             self?.onOpenVoice?()
         }
         let clip = makeIcon("doc.on.clipboard", fallback: "📋", label: "发送剪贴板") { [weak self] in
             self?.onSendClipboard?()
         }
         let transfer = makeIcon(
-            "arrow.up.arrow.down.circle", fallback: "⇄", label: "跨设备传输"
+            "arrow.up.arrow.down.circle", fallback: "⇄", label: "Cross-device transfer"
         ) { [weak self] in
             self?.onOpenTransfer?()
         }
         transferButton = transfer
         transfer.isHidden = !KeyboardPreferences.transferEnabled
         // 齿轮：SF Symbols 5 才有 `gearshape`，老系统退回文字「⚙」。
-        let settings = makeIcon("gearshape", fallback: "⚙", label: "设置") { [weak self] in
+        let settings = makeIcon("gearshape", fallback: "⚙", label: "Settings") { [weak self] in
             self?.onOpenSettings?()
         }
-        let about = makeIcon("info.circle", fallback: "i", label: "关于") { [weak self] in
+        let about = makeIcon("info.circle", fallback: "i", label: "About") { [weak self] in
             self?.onOpenAbout?()
         }
         let close = makeIcon(
@@ -306,7 +306,7 @@ final class KeyboardToolbar: UIView {
             b.setTitle(fallback, for: .normal)
             b.titleLabel?.font = .systemFont(ofSize: 18)
         }
-        b.accessibilityLabel = label
+        b.accessibilityLabel = OpiText.t(label)
         b.addAction(UIAction { _ in onTap() }, for: .touchUpInside)
         return b
     }

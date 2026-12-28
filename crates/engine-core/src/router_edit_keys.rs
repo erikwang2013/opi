@@ -123,5 +123,9 @@ impl KeyRouter {
     pub fn set_shuangpin_layout(&mut self, index: usize) {
         self.engine.set_shuangpin_layout(index);
         self.clear_held_keys();
+        // 缓冲不变，reset_page_if_buffer_changed 不会触发；新布局候选数可能更少，
+        // 必须主动把页码钳回边界。
+        let page = self.page();
+        self.set_page(page);
     }
 }

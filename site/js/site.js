@@ -2,6 +2,7 @@
 (() => {
   'use strict';
 
+  const opiAtlas = [205, 209, 209, 213, 214, 159, 138, 138, 192, 215, 204, 206, 139, 221, 220, 223];
   const doc = document.documentElement;
   const scriptBase = document.currentScript?.src || location.href;
   const isZh = doc.lang.toLowerCase().startsWith('zh');

@@ -235,6 +235,17 @@ fun StatusBarApp(symbolCommit: (String) -> String?) {
     LaunchedEffect(buttons.size, s.statusbar.scale, canOverflow) {
         statusBarGuard("状态栏尺寸") {
             windowState.size = DpSize(windowWidth, windowHeight)
+            // 尺寸变大后把位置钳回可见区域，避免右侧/底部（含设置按钮）跑出屏幕。
+            val bounds = virtualScreenBounds()
+            val pos = windowState.position
+            val maxX = (bounds.x + bounds.width - windowWidth.value.toInt())
+                .coerceAtLeast(bounds.x)
+            val maxY = (bounds.y + bounds.height - windowHeight.value.toInt())
+                .coerceAtLeast(bounds.y)
+            windowState.position = androidx.compose.ui.window.WindowPosition(
+                pos.x.value.toInt().coerceIn(bounds.x, maxX).dp,
+                pos.y.value.toInt().coerceIn(bounds.y, maxY).dp,
+            )
         }
     }
     /** 失败必须看得见：写进条上的提示，也打一行到 stdout（自启动进程的日志在 journal 里）。 */

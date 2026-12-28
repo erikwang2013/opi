@@ -32,6 +32,7 @@ cd desktop && ./gradlew package             # Windows 候选窗（Compose Deskto
   Python 把同样两行的 `//` 换成 `#`，且必须**放在 shebang 之后、模块 docstring 之前**
   （`#!` 行必须仍是第 1 行，否则 `./scripts/xxx.py` 会被当 shell 脚本执行；也不要插进 docstring 里面，那会污染 `__doc__`）。
   **数据文件（`data/raw/*.tsv`）与 `.opid` 不要加 MIT 头** —— 它们不是 MIT 许可，见第 2 节。
+- **界面文案不要直接写中文**：代码中的提示/设置/关于页文案用英文键（`t("...")` / `OpiText.t("...")`），中文译文登记在 `shared/i18n/en-zh.tsv`（英文键 → 中文）；数据展示值（皮肤名、候选词等）保持原样。各端查表实现见 Android/桌面 `UiText.kt`、鸿蒙 `I18n.ets`、iOS/macOS `OpiLanguage.swift`。
 - 保持文件在 500 行以内；提交信息用 `type(scope): 描述` 格式。
 
 ## 2. 词库数据贡献

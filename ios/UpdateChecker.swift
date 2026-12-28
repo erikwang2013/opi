@@ -50,7 +50,7 @@ final class UpdateChecker {
     private init() {}
 
     var currentVersion: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "未知"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Unknown"
     }
 
     func check(manual: Bool) {
@@ -62,7 +62,7 @@ final class UpdateChecker {
             return
         }
         guard hasFullAccess else {
-            if manual { setPhase(.failed("需要开启完全访问才能联网检测更新")) }
+            if manual { setPhase(.failed("Allow Full Access to check for updates online")) }
             return
         }
         checking = true
@@ -94,12 +94,12 @@ final class UpdateChecker {
             return
         }
         guard let data, let payload = try? JSONDecoder().decode(Payload.self, from: data) else {
-            fail("版本信息格式不正确", manual: manual)
+            fail("Invalid version information", manual: manual)
             return
         }
         let remote = payload.version.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let newer = Self.isNewer(remote, than: currentVersion) else {
-            fail("版本号格式不正确", manual: manual)
+            fail("Invalid version format", manual: manual)
             return
         }
         let next: Phase = newer ? .available(remote: remote) : .upToDate
@@ -119,8 +119,8 @@ final class UpdateChecker {
     private static func reason(for error: Error) -> String {
         guard let urlError = error as? URLError else { return error.localizedDescription }
         switch urlError.code {
-        case .timedOut: return "请求超时"
-        case .notConnectedToInternet: return "网络不可用"
+        case .timedOut: return "Request timed out"
+        case .notConnectedToInternet: return "Network unavailable"
         default: return urlError.localizedDescription
         }
     }
@@ -167,10 +167,10 @@ final class UpdateStatusView: UIView {
             b.titleLabel?.font = .systemFont(ofSize: 11)
             b.contentEdgeInsets = UIEdgeInsets(top: 4, left: 0, bottom: 4, right: 10)
         }
-        checkButton.setTitle(OpiText.t("检测更新"), for: .normal)
-        downloadButton.setTitle(OpiText.t("前往下载"), for: .normal)
-        checkButton.accessibilityLabel = OpiText.t("检测更新")
-        downloadButton.accessibilityLabel = OpiText.t("前往下载新版本")
+        checkButton.setTitle(OpiText.t("Check for updates"), for: .normal)
+        downloadButton.setTitle(OpiText.t("Download latest"), for: .normal)
+        checkButton.accessibilityLabel = OpiText.t("Check for updates")
+        downloadButton.accessibilityLabel = OpiText.t("Download latest version")
         checkButton.addAction(UIAction { _ in
             UpdateChecker.shared.check(manual: true)
         }, for: .touchUpInside)
@@ -216,25 +216,25 @@ final class UpdateStatusView: UIView {
         let current = UpdateChecker.shared.currentVersion
         switch UpdateChecker.shared.phase {
         case .idle:
-            label.text = OpiText.t("当前版本") + " v\(current)"
+            label.text = OpiText.t("Current version") + " v\(current)"
             checkButton.isHidden = false
             downloadButton.isHidden = true
         case .checking:
-            label.text = OpiText.t("正在检测更新…")
+            label.text = OpiText.t("Checking for updates…")
             checkButton.isHidden = true
             downloadButton.isHidden = true
         case .upToDate:
-            label.text = OpiText.t("已是最新版本") + " v\(current)"
+            label.text = OpiText.t("Up to date") + " v\(current)"
             checkButton.isHidden = false
             downloadButton.isHidden = true
         case .available(let remote):
             label.text = String(
-                format: OpiText.t("发现新版本 v%@（当前 v%@）"), remote, current
+                format: OpiText.t("New version available v%@ (current v%@)"), remote, current
             )
             checkButton.isHidden = false
             downloadButton.isHidden = false
         case .failed(let reason):
-            label.text = OpiText.t("检测更新失败：") + OpiText.t(reason)
+            label.text = OpiText.t("Update check failed: ") + OpiText.t(reason)
             checkButton.isHidden = false
             downloadButton.isHidden = true
         }

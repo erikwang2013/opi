@@ -8,16 +8,18 @@ import org.junit.Test
 
 class UiTextTest {
     @Test
-    fun `english table loads and translates exact and prefixed labels`() {
+    fun `english mode keeps English keys and translates legacy Chinese`() {
         UiLang.init("en")
+        assertEquals("Settings", UiLang.t("Settings"))
         assertEquals("Settings", UiLang.t("设置"))
-        assertEquals("Downloaded · 8 MB", UiLang.t("已下载 · 8 MB"))
         assertEquals("中文", UiLang.t("中文"))
     }
 
     @Test
-    fun `chinese mode leaves text untouched`() {
+    fun `chinese mode translates English keys and leaves Chinese untouched`() {
         UiLang.init("zh")
+        assertEquals("设置", UiLang.t("Settings"))
         assertEquals("设置", UiLang.t("设置"))
+        assertEquals("中文", UiLang.t("Chinese"))
     }
 }

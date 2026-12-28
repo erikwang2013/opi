@@ -143,7 +143,7 @@ export struct SymbolPage {
     Column() {
       // Android 的紧凑头：标题 + 提示 + 关闭（没有返回箭头那一行）。
       Row() {
-        Text('符号')
+        Text('Symbols')
           .fontSize(15).fontWeight(FontWeight.Bold).fontColor(this.pal().panelFg)
           .padding({ left: 14 })
         Text(this.hint())
@@ -311,7 +311,7 @@ export struct RarePanel {
           .fontSize(14).fontColor(this.pal().panelFg).layoutWeight(1).maxLines(1)
           .padding({ left: 12 })
           .textOverflow({ overflow: TextOverflow.Ellipsis })
-        Text('收起')
+        Text('Collapse')
           .fontSize(13).fontColor(this.pal().accent).padding({ left: 8, right: 12 })
           .onClick(() => {
             this.ctrl.closePanel();

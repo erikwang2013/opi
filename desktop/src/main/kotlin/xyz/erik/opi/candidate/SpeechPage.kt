@@ -46,22 +46,22 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
             apply(s.copy(speechEnabled = true))
         }
     }
-    SectionTitle("语音输入")
+    SectionTitle("Voice input")
     SettingRow(
-        "启用语音输入",
+        "Enable voice input",
         "本地离线识别；音频只在内存中处理，不落盘、不记录正文。默认开启（配置键 SpeechEnabled）",
         s.speechEnabled,
     ) {
         apply(s.copy(speechEnabled = it))
-        report(if (it) "语音输入已开启：点状态栏话筒开始/停止" else "语音输入已关闭")
+        report(if (it) "Voice input enabled: use the status-bar microphone to start/stop." else "Voice input disabled")
     }
     Text(
-        "引擎跟随输入模式：中文/繁体用 SenseVoice；英文 Pro 用 Whisper，普通英文用 SenseVoice。" +
-            "切换输入法模式即切换引擎，默认中文引擎。",
+        "The engine follows the input mode: Chinese/Traditional uses SenseVoice; English Pro uses Whisper, other English uses SenseVoice." +
+            "Switching mode switches the engine; Chinese is the default.",
         fontSize = 12.sp, color = Muted,
     )
 
-    SectionTitle("语音引擎（原生库）")
+    SectionTitle("Speech engine (native libraries)")
     val engineState = SpeechEnginePack.state
     val engineReady = remember(engineState) { SpeechEnginePack.ready() }
     val engineRunning = engineState as? SpeechEnginePack.State.Running
@@ -70,7 +70,7 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
         when {
             SpeechEnginePack.bundled() -> "已随包提供，无需下载。"
             engineReady -> "已下载，可直接使用。"
-            !SpeechEnginePack.supported() -> "当前平台暂无语音引擎组件。"
+            !SpeechEnginePack.supported() -> "No speech-engine component is available for this platform."
             else -> "普通包/基础包需先下载语音引擎（约 ${SpeechEnginePack.approxMb()} MB），再下载模型。"
         },
         fontSize = 12.sp, color = Muted,
@@ -101,7 +101,7 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
         }
     }
 
-    SectionTitle("离线模型（首次使用前下载）")
+    SectionTitle("Offline models (download before first use)")
     Text(
         "三档都内置语音引擎；完整包还内置两套模型（首次使用解压），普通/基础包在设置里下载模型，" +
             "逐文件校验 SHA-256。SenseVoice 约 ${SpeechEngine.SENSEVOICE.approxMb()} MB，" +
@@ -137,9 +137,9 @@ private fun ModelCard(model: SpeechModel, userRoot: java.nio.file.Path, report: 
             Spacer(Modifier.width(8.dp))
             Text(
                 when {
-                    bundled -> "已随安装包提供"
-                    ready -> "已下载"
-                    else -> "未下载"
+                    bundled -> "Included in the installer"
+                    ready -> "Downloaded"
+                    else -> "Not downloaded"
                 },
                 fontSize = 12.sp, color = if (ready) Teal else Muted,
             )
@@ -157,9 +157,9 @@ private fun ModelCard(model: SpeechModel, userRoot: java.nio.file.Path, report: 
             Box(Modifier.fillMaxWidth().height(6.dp).background(Hairline)) {
                 Box(Modifier.fillMaxWidth(state.fraction).fillMaxHeight().background(Teal))
             }
-            TextButton(onClick = { SpeechModels.cancel() }) { Text("取消下载", color = Teal) }
+            TextButton(onClick = { SpeechModels.cancel() }) { Text("Cancel download", color = Teal) }
         } else if (bundled) {
-            Text("已内置，无需下载", fontSize = 12.sp, color = Teal)
+            Text("Bundled; no download needed", fontSize = 12.sp, color = Teal)
         } else {
             TextButton(
                 enabled = !running,
@@ -168,7 +168,7 @@ private fun ModelCard(model: SpeechModel, userRoot: java.nio.file.Path, report: 
                     report("开始下载 ${model.engine.title}（约 ${model.engine.approxMb()} MB）")
                 },
             ) {
-                Text(if (ready) "校验 / 重新下载" else "下载", color = if (running) Muted else Teal)
+                Text(if (ready) "校验 / 重新下载" else "Download", color = if (running) Muted else Teal)
             }
             if (mine && state.phase == DownloadPhase.DONE) {
                 Text(state.message, fontSize = 12.sp, color = Teal)

@@ -76,12 +76,18 @@ fn initiate(
     peer: InstanceId,
     addr: SocketAddr,
 ) -> Result<PairOutcome, ClipError> {
-    let expected = inner
-        .lock()
-        .discovered
-        .get(&peer)
-        .map(|discovered| discovered.fingerprint)
-        .ok_or(ClipError::PeerNotFound)?;
+    // 已信任设备的期望公钥取信任表（不从发现表读，信标可伪造）。
+    let expected = {
+        let core = inner.lock();
+        if let Some(trusted) = core.trust.get(peer) {
+            trusted.fingerprint
+        } else {
+            core.discovered
+                .get(&peer)
+                .map(|discovered| discovered.fingerprint)
+                .ok_or(ClipError::PeerNotFound)?
+        }
+    };
     let own = inner.identity.instance_id;
     let mut stream = TcpStream::connect_timeout(&addr, CONNECT_TIMEOUT)?;
     configure(&stream)?;
@@ -193,6 +199,16 @@ fn complete(
         return Ok(PairOutcome {
             trusted: false,
             reason: Some("declined by peer".into()),
+        });
+    }
+    // 自动连接下不接受静态公钥轮换：换钥必须用户先移除设备再手动配对。
+    if inner.config.auto_connect
+        && let Some(existing) = inner.lock().trust.get(peer).cloned()
+        && existing.public_key != remote_static
+    {
+        return Ok(PairOutcome {
+            trusted: false,
+            reason: Some("trusted peer key changed; remove and pair again".into()),
         });
     }
     let trusted = TrustedPeer {

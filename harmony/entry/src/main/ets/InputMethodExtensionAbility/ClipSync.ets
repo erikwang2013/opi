@@ -475,6 +475,8 @@ function stopNow(): void {
   status = null;
   pairingPrompt = null;
   lastSource = '';
+  lastError = '';
+  lastPairing = '';
   readLimited = false;
 }
 

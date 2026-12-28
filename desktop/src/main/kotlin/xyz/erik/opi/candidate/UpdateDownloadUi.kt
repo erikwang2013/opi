@@ -85,7 +85,7 @@ internal fun UpdateDownloadSection(
             }
             Spacer(Modifier.height(3.dp))
             Text(
-                "取消下载",
+                "Cancel download",
                 fontSize = 12.sp, color = Muted,
                 modifier = Modifier.clickable { downloader.cancel() },
             )
@@ -110,13 +110,13 @@ internal fun UpdateDownloadSection(
             Row {
                 if (state.shaOk == true) {
                     Text(
-                        "打开文件", fontSize = 12.sp, color = SymAccent,
+                        "Open file", fontSize = 12.sp, color = SymAccent,
                         modifier = Modifier.clickable { downloader.openFile(state.file)?.let { note = it } }
                             .padding(end = 14.dp),
                     )
                 }
                 Text(
-                    "打开所在文件夹", fontSize = 12.sp, color = SymAccent,
+                    "Show in folder", fontSize = 12.sp, color = SymAccent,
                     modifier = Modifier.clickable { downloader.openFolder(state.file)?.let { note = it } },
                 )
             }
@@ -137,7 +137,7 @@ internal fun UpdateDownloadSection(
             }
             if (pkg != null) {
                 Text(
-                    "重试", fontSize = 12.sp, color = SymAccent, fontWeight = FontWeight.Bold,
+                    "Retry", fontSize = 12.sp, color = SymAccent, fontWeight = FontWeight.Bold,
                     modifier = Modifier.clickable { downloader.start(state.kind, pkg, available.latest) },
                 )
             }

@@ -41,6 +41,12 @@ impl Core {
         {
             return;
         }
+        // 已信任设备的身份指纹来自信任表，不接受未认证信标换钥匙。
+        if let Some(trusted) = self.trust.get(beacon.instance_id)
+            && trusted.fingerprint != beacon.fingerprint
+        {
+            return;
+        }
         let addr = Beacon::peer_addr(source, beacon.tcp_port);
         let changed = self.discovered.get(&beacon.instance_id).is_none_or(|old| {
             old.addr != addr

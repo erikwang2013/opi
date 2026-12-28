@@ -172,6 +172,26 @@ fun saveSettings(s: OpSettings): Boolean {
     return reloadImeSettings()
 }
 
+/**
+ * 只写 [old]→[new] 之间真正变化的键，避免设置窗拿着旧快照把别处（状态栏/另一个窗口）
+ * 的并发修改覆盖回去。无变化时不写盘也不重载。
+ */
+fun saveSettingsDelta(old: OpSettings, new: OpSettings): Boolean {
+    val oldValues = managedValues(old)
+    val newValues = managedValues(new)
+    val changed = newValues.filter { (k, v) -> oldValues[k] != v }.keys
+    if (changed.isEmpty()) return true
+    val addonPath = settingsPath()
+    val desktopPath = desktopSettingsPath()
+    if (desktopPath == addonPath) {
+        saveOne(addonPath, new, only = null, header = null, changed = changed)
+    } else {
+        saveOne(addonPath, new, only = ADDON_CONFIG_KEYS, header = ADDON_CONF_HEADER, changed = changed)
+        saveOne(desktopPath, new, only = DESKTOP_CONFIG_KEYS, header = DESKTOP_CONF_HEADER, changed = changed)
+    }
+    return reloadImeSettings()
+}
+
 private const val ADDON_CONF_HEADER =
     "# OPI 设置（fcitx5 addon 选项）—— 由 `opi --settings` 写入，手工改也认。\n" +
         "# 桌面端自绘 UI 的键单独存放（fcitx5 的 autosave 会丢弃不认识的键）。\n"
@@ -181,11 +201,21 @@ private const val DESKTOP_CONF_HEADER =
         "# \$XDG_CONFIG_HOME/fcitx5/conf/opi_fcitx5.conf（分开是为了不被 autosave 抹掉）。\n"
 
 /** 写一份落点：已有文件 → 合并（保留注释/未知键）；不存在/为空 → 生成。 */
-private fun saveOne(p: Path, s: OpSettings, only: Set<String>?, header: String?) {
+private fun saveOne(
+    p: Path,
+    s: OpSettings,
+    only: Set<String>?,
+    header: String?,
+    changed: Set<String>? = null,
+) {
     p.parent?.let { Files.createDirectories(it) }
     val existing = readSettingsText(p)
     val text = when {
-        existing.isNotBlank() -> mergeIni(existing, s, only)
+        // 已有文件：只改本次变化且在允许集合里的键，其它键以磁盘为准。
+        existing.isNotBlank() -> {
+            val keys = if (changed == null) only else only?.intersect(changed) ?: changed
+            mergeIni(existing, s, keys)
+        }
         header != null -> header + mergeIni("", s, only)
         else -> s.toIni() // Windows 新文件：整份模板（含头部注释）
     }

@@ -30,6 +30,9 @@ impl Engine {
     /// （与 `set_scheme` 的区别正是在这里 —— 那条必须清）。
     pub fn set_shuangpin_layout(&mut self, index: usize) {
         self.shuangpin_layout = index.min(crate::shuangpin::layout_count() - 1);
+        // 同一缓冲按新布局重解：旧布局的读音缓存与钉读音都作废。
+        *self.scheme_readings.borrow_mut() = (String::new(), Vec::new());
+        self.pinned_reading = None;
     }
 
     pub fn shuangpin_layout(&self) -> usize {

@@ -76,7 +76,7 @@ internal val OPEN_SOURCE_CREDITS: List<CreditSection> = listOf(
         ),
     ),
     CreditSection(
-        "跨设备传输",
+        "Cross-device transfer",
         listOf(
             "LocalSend（跨设备传输的交互与协议思路参考；LocalSend 项目及贡献者）",
         ),

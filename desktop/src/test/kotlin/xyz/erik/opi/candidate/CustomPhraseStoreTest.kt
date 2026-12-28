@@ -74,8 +74,12 @@ class CustomPhraseStoreTest {
     @Test
     fun brokenFileLoadsDefaultWithoutThrowing() {
         val path = tempDir().resolve(CUSTOM_PHRASES_FILE_NAME)
-        Files.writeString(path, """{"version":1,"enabled":false,"phrases":[{"trigger":"1","text":"x"}]}""")
+        val raw = """{"version":1,"enabled":false,"phrases":[{"trigger":"1","text":"x"}]}"""
+        Files.writeString(path, raw)
         assertEquals(CustomPhraseState(), loadCustomPhrases(path))
+        val backup = path.resolveSibling(path.fileName.toString() + ".corrupt.bak")
+        assertTrue("坏文件必须留备份", Files.exists(backup))
+        assertEquals(raw, Files.readString(backup))
     }
 
     @Test

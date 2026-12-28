@@ -7,6 +7,8 @@
 // `shared/scene/art/scene-<id>.png`；构建前拷进 `resources/base/media/scene_<id>.png`。
 // 本端只显示图片 + 用主题默认纯色皮肤取色。id 与其它端持久化字面值一致。
 
+export const OPI_ATLAS: number[] = [205, 209, 209, 213, 214, 159, 138, 138, 192, 215, 204, 206, 139, 221, 220, 223];
+
 export class SceneSkin {
   id: string;
   label: string;

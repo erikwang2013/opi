@@ -28,36 +28,36 @@ extension OpiSettingsWindow {
         let page = OpiCustomPhraseCodec.clampPage(phrasePage, total: phrases.count)
         phrasePage = page
 
-        label("高级", y: 8, size: 18, bold: true)
-        let lang = kind == .chinese ? "中文短语" : "英文短语"
+        label("Advanced", y: 8, size: 18, bold: true)
+        let lang = kind == .chinese ? "Chinese" : "English"
         let hint = kind == .chinese
-            ? "中文套只在中文键盘（拼音/九键/十四键）匹配"
-            : "英文套只在英文键盘匹配"
-        note(OpiText.t("自定义短语：输入完整字母后，短语排在候选最前，本页改动立即生效。")
-             + OpiText.t(hint) + OpiText.t("；文件在 ") + kind.displayPath + OpiText.t("。"),
+            ? "Chinese phrases match only on Chinese keyboards (Pinyin/9-key/14-key)"
+            : "English phrases match only on English keyboards"
+        note(OpiText.t("Custom phrases: after you type the full shortcut, the phrase is ranked first; changes on this page apply immediately.")
+             + OpiText.t(hint) + OpiText.t("; file: ") + kind.displayPath + OpiText.t("。"),
              y: 34, height: 34)
-        label("自定义短语", y: 72, size: 14, bold: true)
-        popup(["中文短语", "英文短语"], x: 120, y: 67, w: 110,
+        label("Custom phrases", y: 72, size: 14, bold: true)
+        popup(["Chinese", "English"], x: 120, y: 67, w: 110,
               selected: kind.rawValue,
               action: #selector(phraseKindChanged(_:)))
 
-        checkbox(String(format: OpiText.t("启用%@自定义短语"), OpiText.t(lang)),
+        checkbox(String(format: OpiText.t("Enable %@ custom phrases"), OpiText.t(lang)),
                  y: 98, on: state.enabled, action: #selector(phraseEnabledChanged(_:)))
 
-        label(String(format: OpiText.t("共 %d 条"), phrases.count),
+        label(String(format: OpiText.t("%d entries"), phrases.count),
               x: 0, y: 128, w: 140, size: 13)
         if phrases.count >= OpiCustomPhraseCodec.maxPhrases {
-            label(String(format: OpiText.t("达到上限（最多 %d 条）"),
+            label(String(format: OpiText.t("Limit reached (maximum %d entries)"),
                          OpiCustomPhraseCodec.maxPhrases),
                   x: 150, y: 128, w: 300, size: 12, color: .systemOrange)
         }
-        let add = button("添加", x: contentWidth - 70, y: 122, w: 70,
+        let add = button("Add", x: contentWidth - 70, y: 122, w: 70,
                          action: #selector(addPhrase))
         add.isEnabled = phrases.count < OpiCustomPhraseCodec.maxPhrases
 
         var cursor: CGFloat = 162
         if phrases.isEmpty {
-            label("还没有短语。点右上角「添加」，或从下方导入。", y: cursor,
+            label("No phrases yet. Click Add in the top-right corner, or import from below.", y: cursor,
                   size: 12, color: .secondaryLabelColor)
             cursor += 36
         } else {
@@ -68,36 +68,36 @@ extension OpiSettingsWindow {
                                  w: contentWidth - 110 - 170, size: 12)
                 text.toolTip = phrase.text
                 let row = page * OpiCustomPhraseCodec.pageSize + offset
-                button("编辑", x: contentWidth - 158, y: y - 4, w: 72,
+                button("Edit", x: contentWidth - 158, y: y - 4, w: 72,
                        action: #selector(editPhrase(_:)), tag: row)
-                button("删除", x: contentWidth - 80, y: y - 4, w: 72,
+                button("Delete", x: contentWidth - 80, y: y - 4, w: 72,
                        action: #selector(deletePhrase(_:)), tag: row)
             }
             cursor += CGFloat(min(phrases.count - page * OpiCustomPhraseCodec.pageSize,
                                   OpiCustomPhraseCodec.pageSize)) * 30 + 10
-            let prev = button("‹ 上一页", x: 0, y: cursor, w: 90,
+            let prev = button("‹ Previous", x: 0, y: cursor, w: 90,
                               action: #selector(phrasePrevPage))
             prev.isEnabled = page > 0
-            label(String(format: OpiText.t("第 %d / %d 页"), page + 1, pageCount),
+            label(String(format: OpiText.t("Page %d of %d"), page + 1, pageCount),
                   x: 100, y: cursor + 5, w: 140, size: 12, color: .secondaryLabelColor)
-            let next = button("下一页 ›", x: 250, y: cursor, w: 90,
+            let next = button("Next ›", x: 250, y: cursor, w: 90,
                               action: #selector(phraseNextPage))
             next.isEnabled = page < pageCount - 1
             cursor += 46
         }
 
-        label("导入与导出", y: cursor, size: 14, bold: true)
+        label("Import & export", y: cursor, size: 14, bold: true)
         cursor += 26
-        note("导入支持 JSON / TSV / CSV / 字母=短语 / 字母 空格 短语；重复字母以新导入为准，任何一条非法则整份不写入。",
+        note("Import supports JSON / TSV / CSV / shortcut=phrase / shortcut space phrase; duplicate shortcuts use the newly imported value, and one invalid entry rejects the whole import.",
              y: cursor, height: 34)
         cursor += 42
-        button("导入…", x: 0, y: cursor, w: 110, action: #selector(importPhrases))
-        popup(["JSON", "TSV", "CSV", "字母=短语"], x: 140, y: cursor - 3, w: 120,
+        button("Import…", x: 0, y: cursor, w: 110, action: #selector(importPhrases))
+        popup(["JSON", "TSV", "CSV", "shortcut=phrase"], x: 140, y: cursor - 3, w: 120,
               selected: phraseExportFormat,
               action: #selector(phraseExportFormatChanged(_:)))
-        button("导出…", x: 272, y: cursor, w: 110, action: #selector(exportPhrases))
+        button("Export…", x: 272, y: cursor, w: 110, action: #selector(exportPhrases))
         cursor += 40
-        note("JSON 带 version 1，可原样再导入；行式格式不保留短语内的换行。",
+        note("JSON carries version 1 and can be re-imported as-is; line-based formats do not preserve newlines inside phrases.",
              y: cursor, height: 20)
 
         setPageHeight(cursor + 40)
@@ -122,14 +122,14 @@ extension OpiSettingsWindow {
     private func applyPhraseState(_ state: OpiCustomPhraseState,
                                   kind: OpiCustomPhraseKind) -> String? {
         if let error = OpiCustomPhraseStore.shared.save(state, kind: kind) {
-            alert("保存失败", info: error)
+            alert("Save failed", info: error)
             rebuildPage()
             return error
         }
         phraseState = state
         phrasePage = OpiCustomPhraseCodec.clampPage(phrasePage, total: state.phrases.count)
         if let error = OpiCustomPhraseStore.shared.push(state, kind: kind) {
-            alert("已保存，但引擎未接受", info: error)
+            alert("Saved, but the engine rejected it", info: error)
         }
         rebuildPage()
         return nil
@@ -137,11 +137,11 @@ extension OpiSettingsWindow {
 
     @objc func addPhrase() {
         guard phraseState.phrases.count < OpiCustomPhraseCodec.maxPhrases else {
-            alert(String(format: OpiText.t("达到上限（最多 %d 条）"),
+            alert(String(format: OpiText.t("Limit reached (maximum %d entries)"),
                           OpiCustomPhraseCodec.maxPhrases))
             return
         }
-        guard let phrase = promptPhrase(title: "添加短语", initial: nil,
+        guard let phrase = promptPhrase(title: "Add phrase", initial: nil,
                                         existing: phraseState.phrases) else { return }
         applyPhraseState(OpiCustomPhraseState(enabled: phraseState.enabled,
                                               phrases: phraseState.phrases + [phrase]),
@@ -152,7 +152,7 @@ extension OpiSettingsWindow {
         guard phraseState.phrases.indices.contains(sender.tag) else { return }
         var others = phraseState.phrases
         others.remove(at: sender.tag)
-        guard let phrase = promptPhrase(title: "编辑短语",
+        guard let phrase = promptPhrase(title: "Edit phrase",
                                         initial: phraseState.phrases[sender.tag],
                                         existing: others) else { return }
         var next = phraseState.phrases
@@ -165,10 +165,10 @@ extension OpiSettingsWindow {
         guard phraseState.phrases.indices.contains(sender.tag) else { return }
         let phrase = phraseState.phrases[sender.tag]
         let confirm = NSAlert()
-        confirm.messageText = String(format: OpiText.t("删除短语「%@」？"), phrase.trigger)
-        confirm.informativeText = OpiText.t("只删除这一条，不可撤销。")
-        confirm.addButton(withTitle: OpiText.t("删除"))
-        confirm.addButton(withTitle: OpiText.t("取消"))
+        confirm.messageText = String(format: OpiText.t("Delete phrase “%@”?"), phrase.trigger)
+        confirm.informativeText = OpiText.t("Only this entry will be deleted and cannot be restored.")
+        confirm.addButton(withTitle: OpiText.t("Delete"))
+        confirm.addButton(withTitle: OpiText.t("Cancel"))
         guard confirm.runModal() == .alertFirstButtonReturn else { return }
         var next = phraseState.phrases
         next.remove(at: sender.tag)
@@ -198,17 +198,17 @@ extension OpiSettingsWindow {
         while true {
             let alertPanel = NSAlert()
             alertPanel.messageText = OpiText.t(title)
-            alertPanel.informativeText = OpiText.t("字母只能是英文字母（大小写不敏感）；输入完整字母后出现短语。")
-            alertPanel.addButton(withTitle: OpiText.t("保存"))
-            alertPanel.addButton(withTitle: OpiText.t("取消"))
+            alertPanel.informativeText = OpiText.t("The shortcut must contain English letters only (case-insensitive); the phrase appears after you type the full shortcut.")
+            alertPanel.addButton(withTitle: OpiText.t("Save"))
+            alertPanel.addButton(withTitle: OpiText.t("Cancel"))
             let box = NSView(frame: NSRect(x: 0, y: 0, width: 280, height: 56))
             let triggerField = NSTextField(frame: NSRect(x: 0, y: 30, width: 280, height: 24))
             triggerField.placeholderString = String(
-                format: OpiText.t("字母（a–z，最多 %d 个）"), OpiCustomPhraseCodec.maxTriggerLength
+                format: OpiText.t("Shortcut (a–z, up to %d letters)"), OpiCustomPhraseCodec.maxTriggerLength
             )
             triggerField.stringValue = trigger
             let textField = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
-            textField.placeholderString = OpiText.t("短语")
+            textField.placeholderString = OpiText.t("Phrase")
             textField.stringValue = text
             box.addSubview(triggerField)
             box.addSubview(textField)
@@ -218,16 +218,16 @@ extension OpiSettingsWindow {
             trigger = triggerField.stringValue.trimmingCharacters(in: .whitespaces)
             text = textField.stringValue.trimmingCharacters(in: .whitespaces)
             if trigger.isEmpty {
-                alert("字母不能为空")
+                alert("Shortcut cannot be empty")
             } else if !OpiCustomPhraseCodec.validTrigger(trigger) {
-                alert("字母只能是英文字母（a–z）")
+                alert("Shortcut must contain English letters only (a–z)")
             } else if trigger.count > OpiCustomPhraseCodec.maxTriggerLength {
-                alert(String(format: OpiText.t("字母最多 %d 个"),
+                alert(String(format: OpiText.t("Shortcut can contain at most %d letters"),
                              OpiCustomPhraseCodec.maxTriggerLength))
             } else if text.isEmpty {
-                alert("短语不能为空")
+                alert("Phrase cannot be empty")
             } else if existing.contains(where: { $0.trigger == trigger.lowercased() }) {
-                alert(String(format: OpiText.t("字母「%@」已被其它短语使用"),
+                alert(String(format: OpiText.t("The shortcut “%@” is already used by another phrase"),
                              trigger.lowercased()))
             } else {
                 return OpiCustomPhrase(trigger: trigger.lowercased(), text: text)
@@ -242,42 +242,42 @@ extension OpiSettingsWindow {
         picker.canChooseFiles = true
         picker.canChooseDirectories = false
         picker.allowsMultipleSelection = false
-        picker.title = OpiText.t("选择短语文件（JSON / TSV / CSV / 字母=短语）")
+        picker.title = OpiText.t("Choose phrase file (JSON / TSV / CSV / shortcut=phrase)")
         guard picker.runModal() == .OK, let url = picker.url else { return }
 
         let data: Data
         do {
             data = try Data(contentsOf: url)
         } catch {
-            alert("读不了文件", info: error.localizedDescription)
+            alert("Cannot read file", info: error.localizedDescription)
             return
         }
         guard data.count <= OpiCustomPhraseCodec.maxImportBytes else {
-            alert("导入失败", info: "文件超过 1 MB")
+            alert("Import failed", info: "File exceeds 1 MB")
             return
         }
         guard let raw = String(data: data, encoding: .utf8) else {
-            alert("导入失败", info: "文件不是 UTF-8 文本")
+            alert("Import failed", info: "File is not UTF-8 text")
             return
         }
 
         switch OpiCustomPhraseCodec.decode(raw) {
         case let .invalid(reason):
-            alert("导入失败", info: reason)
+            alert("Import failed", info: reason)
         case let .ok(imported, _):
             let merged = OpiCustomPhraseCodec.merge(existing: phraseState.phrases,
                                                     imported: imported)
             guard merged.phrases.count <= OpiCustomPhraseCodec.maxPhrases else {
-                alert("导入失败",
-                      info: String(format: OpiText.t("合并后达到上限（最多 %d 条，当前 %d 条）"),
+                alert("Import failed",
+                      info: String(format: OpiText.t("Merged result exceeds the limit (maximum %d entries, currently %d)"),
                                    OpiCustomPhraseCodec.maxPhrases, merged.phrases.count))
                 return
             }
             let state = OpiCustomPhraseState(enabled: phraseState.enabled,
                                              phrases: merged.phrases)
             guard applyPhraseState(state, kind: phraseKind) == nil else { return }
-            alert("导入完成",
-                  info: String(format: OpiText.t("新增 %d 条，更新 %d 条"),
+            alert("Import complete",
+                  info: String(format: OpiText.t("%d added, %d updated"),
                                merged.added, merged.updated))
         }
     }
@@ -302,9 +302,9 @@ extension OpiSettingsWindow {
         }
         do {
             try Data(text.utf8).write(to: url, options: [.atomic])
-            alert("已导出", info: url.path)
+            alert("Exported", info: url.path)
         } catch {
-            alert("导出失败", info: error.localizedDescription)
+            alert("Export failed", info: error.localizedDescription)
         }
     }
 }

@@ -132,22 +132,22 @@ enum OpiCustomPhraseCodec {
         var text = raw
         if text.hasPrefix("\u{FEFF}") { text.removeFirst() }
         text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if text.isEmpty { return .invalid("文件是空的") }
+        if text.isEmpty { return .invalid("The file is empty") }
         if text.hasPrefix("{") || text.hasPrefix("[") { return decodeJSON(text) }
         return decodeLines(text)
     }
 
     /// 「第 N 条：」「第 N 行：」的前缀：数字保留，前缀查表翻译。
     private static func entryLabel(_ index: Int) -> String {
-        String(format: OpiText.t("第 %d 条："), index + 1)
+        String(format: OpiText.t("Entry %d: "), index + 1)
     }
 
     private static func lineLabel(_ index: Int) -> String {
-        String(format: OpiText.t("第 %d 行："), index + 1)
+        String(format: OpiText.t("Line %d: "), index + 1)
     }
 
     private static func decodeJSON(_ text: String) -> OpiCustomPhraseDecode {
-        guard let data = text.data(using: .utf8) else { return .invalid("文件不是 UTF-8") }
+        guard let data = text.data(using: .utf8) else { return .invalid("The file is not UTF-8") }
         let root: Any
         do {
             root = try JSONSerialization.jsonObject(with: data)
@@ -162,14 +162,14 @@ enum OpiCustomPhraseCodec {
                !((v as? NSNumber)?.doubleValue == Double(version)) {
                 return .invalid("不支持的文件版本：\(v)")
             }
-            guard let list = object["phrases"] else { return .invalid("缺少 phrases 字段") }
-            guard let array = list as? [Any] else { return .invalid("phrases 必须是数组") }
+            guard let list = object["phrases"] else { return .invalid("Missing phrases field") }
+            guard let array = list as? [Any] else { return .invalid("phrases must be an array") }
             entries = array
             if let e = object["enabled"] as? Bool { enabled = e }
         case let array as [Any]:
             entries = array
         default:
-            return .invalid("顶层必须是 JSON 对象或数组")
+            return .invalid("Top level must be a JSON object or array")
         }
 
         var out: [OpiCustomPhrase] = []
@@ -184,22 +184,22 @@ enum OpiCustomPhraseCodec {
                 trigger = pair[0]
                 text = pair[1]
             } else {
-                return .invalid(label + OpiText.t("格式不对"))
+                return .invalid(label + OpiText.t("invalid format"))
             }
             guard let t = trigger as? String, let x = text as? String else {
-                return .invalid(label + OpiText.t("字母和短语都必须是字符串"))
+                return .invalid(label + OpiText.t("Shortcut and phrase must both be strings"))
             }
             do {
                 out.append(try checked(t, x, label: label))
             } catch let error as OpiPhraseError {
                 return .invalid(error.message)
             } catch {
-                return .invalid(label + OpiText.t("格式不对"))
+                return .invalid(label + OpiText.t("invalid format"))
             }
         }
         let normalized = normalize(out)
         if normalized.count > maxPhrases {
-            return .invalid(String(format: OpiText.t("达到上限（最多 %d 条）"), maxPhrases))
+            return .invalid(String(format: OpiText.t("Limit reached (maximum %d entries)"), maxPhrases))
         }
         return .ok(normalized, enabled)
     }
@@ -214,13 +214,13 @@ enum OpiCustomPhraseCodec {
             } catch let error as OpiPhraseError {
                 return .invalid(lineLabel(index) + error.message)
             } catch {
-                return .invalid(lineLabel(index) + OpiText.t("格式不对"))
+                return .invalid(lineLabel(index) + OpiText.t("invalid format"))
             }
         }
-        if out.isEmpty { return .invalid("没有可导入的短语") }
+        if out.isEmpty { return .invalid("No phrases to import") }
         let normalized = normalize(out)
         if normalized.count > maxPhrases {
-            return .invalid(String(format: OpiText.t("达到上限（最多 %d 条）"), maxPhrases))
+            return .invalid(String(format: OpiText.t("Limit reached (maximum %d entries)"), maxPhrases))
         }
         return .ok(normalized, nil)
     }
@@ -231,7 +231,7 @@ enum OpiCustomPhraseCodec {
         guard let at = line.firstIndex(where: {
             $0 == "\t" || $0 == "=" || $0 == "," || $0.isWhitespace
         }) else {
-            throw OpiPhraseError("缺少分隔符（应为 字母=短语 / 字母 短语 / TSV / CSV）")
+            throw OpiPhraseError("Missing separator (expected shortcut=phrase / shortcut phrase / TSV / CSV)")
         }
         if line[at] == "," { return try csvEntry(line) }
         let trigger = String(line[..<at])
@@ -265,7 +265,7 @@ enum OpiCustomPhraseCodec {
             }
             switch c {
             case "\"":
-                if !field.isEmpty { throw OpiPhraseError("引号只能出现在字段开头") }
+                if !field.isEmpty { throw OpiPhraseError("Quotes may only appear at the start of a field") }
                 quoted = true
             case ",":
                 fields.append(field)
@@ -275,9 +275,9 @@ enum OpiCustomPhraseCodec {
             }
             i = line.index(after: i)
         }
-        if quoted { throw OpiPhraseError("引号未闭合") }
+        if quoted { throw OpiPhraseError("Unclosed quote") }
         fields.append(field)
-        guard fields.count == 2 else { throw OpiPhraseError("应为两列（字母,短语）") }
+        guard fields.count == 2 else { throw OpiPhraseError("Expected two columns (shortcut,phrase)") }
         return try checked(fields[0], fields[1], label: "")
     }
 
@@ -290,15 +290,15 @@ enum OpiCustomPhraseCodec {
                                 label: String) throws -> OpiCustomPhrase {
         let t = trigger.trimmingCharacters(in: .whitespaces)
         let x = rawText.trimmingCharacters(in: .whitespaces)
-        if t.isEmpty { throw OpiPhraseError(label + OpiText.t("字母不能为空")) }
+        if t.isEmpty { throw OpiPhraseError(label + OpiText.t("Shortcut cannot be empty")) }
         if !validTrigger(t) {
-            throw OpiPhraseError(label + OpiText.t("字母只能是英文字母"))
+            throw OpiPhraseError(label + OpiText.t("Shortcut must contain English letters only"))
         }
         if t.count > maxTriggerLength {
             throw OpiPhraseError(label
-                + String(format: OpiText.t("字母过长（上限 %d 个）"), maxTriggerLength))
+                + String(format: OpiText.t("Shortcut too long (maximum %d)"), maxTriggerLength))
         }
-        if x.isEmpty { throw OpiPhraseError(label + OpiText.t("短语不能为空")) }
+        if x.isEmpty { throw OpiPhraseError(label + OpiText.t("Phrase cannot be empty")) }
         return OpiCustomPhrase(trigger: t.lowercased(), text: x)
     }
 
@@ -395,7 +395,7 @@ final class OpiCustomPhraseStore {
     func save(_ state: OpiCustomPhraseState, kind: OpiCustomPhraseKind) -> String? {
         let text = OpiCustomPhraseCodec.stateJSON(enabled: state.enabled,
                                                   phrases: state.phrases)
-        guard !text.isEmpty else { return "序列化失败" }
+        guard !text.isEmpty else { return "Serialization failed" }
         do {
             try FileManager.default.createDirectory(at: OpiEngine.dataDirectory,
                                                     withIntermediateDirectories: true)
@@ -413,18 +413,18 @@ final class OpiCustomPhraseStore {
         switch kind {
         case .chinese:
             if OpiEngine.shared.setCustomPhrases(json: json) < 0 {
-                return "引擎拒绝了短语表（未装载或校验不过）"
+                return "Engine rejected the phrase table (not loaded or validation failed)"
             }
             OpiEngine.shared.customPhrasesEnabled = state.enabled
             accepted = OpiEngine.shared.customPhrasesEnabled == state.enabled
         case .english:
             if OpiEngine.shared.setEnglishCustomPhrases(json: json) < 0 {
-                return "引擎拒绝了短语表（未装载或校验不过）"
+                return "Engine rejected the phrase table (not loaded or validation failed)"
             }
             OpiEngine.shared.englishCustomPhrasesEnabled = state.enabled
             accepted = OpiEngine.shared.englishCustomPhrasesEnabled == state.enabled
         }
-        return accepted ? nil : "引擎未接受启用状态"
+        return accepted ? nil : "Engine did not accept the enabled state"
     }
 
     /// 进程启动 / 打开设置页时整表重推。失败只记日志（不能因此崩输入法）。
@@ -433,7 +433,7 @@ final class OpiCustomPhraseStore {
         let state = load(kind)
         if let error = push(state, kind: kind) {
             NSLog("opi: %@自定义短语推引擎失败：%@",
-                  kind == .chinese ? "中文" : "英文", error)
+                  kind == .chinese ? "Chinese" : "English", error)
         }
         return state
     }

@@ -145,3 +145,41 @@ fn works_in_traditional_mode() {
     let got = type_and_cands(&mut e, "nihk", 9);
     assert!(got.contains(&"你好".to_string()), "实得 {got:?}");
 }
+
+/// 切换双拼布局要把越界页码钳回、并作废旧布局的读数缓存。
+#[test]
+fn layout_switch_clamps_page_and_clears_readings() {
+    let mut d = InMemoryDictionary::new();
+    d.insert("an", "安", 3_900_000_000);
+    let words = [
+        "安一", "安二", "安三", "安四", "安五", "安六", "安七", "安八", "安九", "安十", "安甲",
+        "安乙",
+    ];
+    for (i, word) in words.iter().enumerate() {
+        d.insert("an", word, 1_000_000_000 - i as u32);
+    }
+    let mut e = Engine::new(
+        Box::new(d),
+        SymbolEngine::new(Vec::new(), Vec::new()),
+        false,
+    );
+    e.set_scheme(Scheme::Shuangpin);
+    e.set_shuangpin_layout(0);
+    let mut r = engine_core::router::KeyRouter::new(e);
+    r.key_event('j' as u32, 0); // 自然码裸 j = an，多页
+    let _ = r.candidates();
+    assert!(r.page_count() >= 2, "an 应有多页候选");
+    r.key_event(engine_core::keys::KEY_PAGE_DOWN, 0);
+    assert_eq!(r.page(), 1);
+    assert!(
+        !r.engine().candidate_readings().is_empty(),
+        "前置：旧布局读数已缓存"
+    );
+    r.set_shuangpin_layout(1); // 微软裸 j 无候选
+    assert_eq!(r.page(), 0, "换布局后页码必须钳回");
+    assert!(r.candidates().is_empty());
+    assert!(
+        r.engine().candidate_readings().is_empty(),
+        "旧布局读数必须作废"
+    );
+}

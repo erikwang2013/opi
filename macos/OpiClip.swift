@@ -212,7 +212,7 @@ final class OpiClipService {
         // 只处理纯文本：图片/文件/HTML 等没有 string 表示就跳过。
         guard let text = pasteboard.string(forType: .string), !text.isEmpty else { return }
         guard text.utf8.count <= Self.maxTextBytes else {
-            withLock { errorText = "本机剪贴板文本超过 256 KiB，未发送" }
+            withLock { errorText = "Local clipboard text exceeds 256 KiB and was not sent" }
             onChange?()
             return
         }
@@ -232,7 +232,7 @@ final class OpiClipService {
         let name = peerName(id)
         withLock {
             sourceName = name
-            errorText = ok ? "" : "收到远端文本，但写入本机剪贴板失败"
+            errorText = ok ? "" : "Received remote text but failed to write it to the local clipboard"
         }
         onChange?()
     }
@@ -259,20 +259,20 @@ final class OpiClipService {
             notifyMain()
         case "pairing_finished":
             let trusted = event["trusted"] as? Bool ?? false
-            let reason = event["reason"] as? String ?? "对端拒绝或超时"
+            let reason = event["reason"] as? String ?? "Peer rejected or timed out"
             withLock {
                 pendingCache.removeAll { $0.id == id }
                 errorText = trusted ? "" : "配对未完成：\(reason)"
             }
             notifyMain()
         case "send_failed":
-            withLock { errorText = "发送失败：对端离线或会话已断开" }
+            withLock { errorText = "Send failed: peer offline or session closed" }
             notifyMain()
         case "transfer_offer", "transfer_progress", "transfer_completed",
              "transfer_failed", "transfer_canceled":
             handleTransferEvent(type: type, event: event)
         case "error":
-            withLock { errorText = event["message"] as? String ?? "剪贴板内核报错" }
+            withLock { errorText = event["message"] as? String ?? "Clipboard core error" }
             notifyMain()
         default:
             break
@@ -387,9 +387,9 @@ final class OpiClipService {
     static func deviceNameError(_ text: String) -> String? {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if t.isEmpty { return nil }
-        if t.utf8.count > 64 { return OpiText.t("最多 64 字节（中文约 21 个字）") }
+        if t.utf8.count > 64 { return OpiText.t("Up to 64 bytes (about 21 Chinese characters)") }
         if !validDeviceName(t) {
-            return OpiText.t("只能使用中文、英文字母、数字、短横线（- －）和下划线（_ ＿），不能有空格或其他符号")
+            return OpiText.t("Use only Chinese characters, ASCII letters, digits, hyphens (- －) and underscores (_ ＿); spaces and other symbols are not allowed")
         }
         return nil
     }

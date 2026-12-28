@@ -145,8 +145,10 @@ internal class ClipService {
                     } else {
                         ui = ui.copy(lastError = null)
                     }
-                    publishSnapshot()
+                } else {
+                    ui = ui.copy(lastError = "Clipboard engine is not ready; try again shortly")
                 }
+                publishSnapshot()
             }
             is ClipCommand.Confirm -> withPeer(cmd.peer) { f, h, arg ->
                 f.opi_clip_pair_confirm(
@@ -160,9 +162,13 @@ internal class ClipService {
                 refreshPeersNow()
             }
             is ClipCommand.SendText -> {
-                if (!enabled) return
+                if (!enabled) {
+                    ui = ui.copy(lastError = "Cross-device clipboard is off; not sent")
+                    publishSnapshot()
+                    return
+                }
                 if (cmd.text.length > CLIP_TEXT_MAX_CHARS) {
-                    ui = ui.copy(lastError = "文本超过 256 KiB 上限，未发送")
+                    ui = ui.copy(lastError = "Text exceeds the 256 KiB limit and was not sent")
                     publishSnapshot()
                 } else {
                     publish(cmd.text)
@@ -362,7 +368,7 @@ internal class ClipService {
             null
         } ?: return
         if (text.length > CLIP_TEXT_MAX_CHARS) {
-            ui = ui.copy(lastError = "本机剪贴板文本超过 256 KiB，未发送")
+            ui = ui.copy(lastError = "Local clipboard text exceeds 256 KiB and was not sent")
             publishSnapshot()
             return
         }

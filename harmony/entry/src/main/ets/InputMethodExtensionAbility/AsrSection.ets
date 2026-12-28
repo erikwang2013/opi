@@ -74,17 +74,17 @@ export struct AsrSection {
   private statusText(): string {
     switch (this.phase as AsrModels.ModelPhase) {
       case AsrModels.ModelPhase.Ready:
-        return t('已就绪');
+        return t('Ready');
       case AsrModels.ModelPhase.Bundled:
-        return t('内置模型（首次使用时自动准备）');
+        return t('Built-in model (prepared on first use)');
       case AsrModels.ModelPhase.Installing:
-        return t('正在准备内置模型…');
+        return t('Preparing built-in model…');
       case AsrModels.ModelPhase.Downloading:
-        return `${t('正在下载模型')} ${this.percent()}%`;
+        return `${t('Downloading model')} ${this.percent()}%`;
       case AsrModels.ModelPhase.Failed:
-        return this.reason.length > 0 ? t(this.reason) : t('语音模型不可用');
+        return this.reason.length > 0 ? t(this.reason) : t('Voice model unavailable');
       default:
-        return `${t('未下载')}（${Math.round(this.total / 1048576)} MB）`;
+        return `${t('Not downloaded')}（${Math.round(this.total / 1048576)} MB）`;
     }
   }
 
@@ -96,9 +96,9 @@ export struct AsrSection {
     Column() {
       Row() {
         Column() {
-          Text(t('启用语音输入'))
+          Text(t('Enable voice input'))
             .fontSize(this.elder === 1 ? 16 : 14).fontColor(this.pal().panelFg)
-          Text(t('本地识别，录音不上传；开启后键盘工具条出现麦克风'))
+          Text(t('On-device recognition; audio is never uploaded; a mic appears on the keyboard toolbar when enabled'))
             .fontSize(this.elder === 1 ? 12 : 11).fontColor(this.pal().dimFg)
             .margin({ top: 2 }).maxLines(2)
         }
@@ -115,7 +115,7 @@ export struct AsrSection {
 
       if (this.on) {
         Row() {
-          Text(t('模型'))
+          Text(t('Model'))
             .fontSize(this.elder === 1 ? 16 : 14).fontColor(this.pal().panelFg)
           Text(this.statusText())
             .fontSize(this.elder === 1 ? 14 : 12)
@@ -132,7 +132,7 @@ export struct AsrSection {
             .color(this.pal().accent)
         } else if (!this.ready() && !this.bundled) {
           Button(this.phase === (AsrModels.ModelPhase.Failed as number)
-            ? t('重试下载') : t('下载语音模型'))
+            ? t('Retry download') : t('Download voice models'))
             .fontSize(13).height(32).margin({ left: 14, right: 14, top: 4, bottom: 8 })
             .backgroundColor(this.pal().accent).fontColor(this.pal().highlightFg)
             .onClick(() => {
@@ -140,7 +140,7 @@ export struct AsrSection {
               this.refresh();
             })
         } else if (this.phase === (AsrModels.ModelPhase.Failed as number)) {
-          Button(t('重试准备'))
+          Button(t('Retry preparation'))
             .fontSize(13).height(32).margin({ left: 14, right: 14, top: 4, bottom: 8 })
             .backgroundColor(this.pal().accent).fontColor(this.pal().highlightFg)
             .onClick(() => {

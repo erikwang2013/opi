@@ -30,7 +30,7 @@ internal fun importIncomingToPublicDownloads(
     subdir: String = "",
 ): String? {
     if (!source.isDirectory) return null
-    val sub = normalizeTransferSubdir(subdir)
+    val sub = safeTransferSubdir(subdir)
     val files = source.walkTopDown().filter { it.isFile }.toList()
     if (files.isEmpty()) {
         source.deleteRecursively()
@@ -46,6 +46,10 @@ internal fun importIncomingToPublicDownloads(
 /** 只允许在公共 Download/opi 下再套一层（可多级）自定义子目录。 */
 internal fun normalizeTransferSubdir(raw: String): String =
     raw.trim().replace('\\', '/').trim('/')
+
+/** 读取边界用：非法子目录（含 . / .. 等）回退默认目录，不拼进任何路径。 */
+internal fun safeTransferSubdir(raw: String): String =
+    if (transferSaveSubdirError(raw) == null) normalizeTransferSubdir(raw) else ""
 
 /** 空串 = 合法（默认目录）；非空 = 给用户看的原因。 */
 internal fun transferSaveSubdirError(raw: String): String? {

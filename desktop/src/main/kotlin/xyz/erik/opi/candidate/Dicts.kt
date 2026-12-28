@@ -282,7 +282,7 @@ internal fun pickTsvFile(): Path? {
         SwingUtilities.invokeAndWait {
             val parent = java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow
             val fc = JFileChooser()
-            fc.dialogTitle = "选择词库文件（*.tsv）"
+            fc.dialogTitle = "Choose a dictionary file (*.tsv)"
             fc.fileFilter = FileNameExtensionFilter("小欧词库 (*.tsv)", "tsv")
             if (fc.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION) picked = fc.selectedFile
         }
@@ -319,16 +319,16 @@ internal fun DictsPage(
     }
     LaunchedEffect(Unit) { refresh() }
 
-    SectionTitle("系统词库")
+    SectionTitle("System dictionaries")
     for (name in SYSTEM_DICTS) SystemDictRow(name)
     Text(
         "随安装包分发，不可改；条数由输入法引擎管，本窗读不到就不显示。",
         fontSize = 12.sp, color = Muted,
     )
 
-    SectionTitle("导入词库")
+    SectionTitle("Import dictionaries")
     ActionRow(
-        "导入词库",
+        "Import dictionaries",
         "选一个 .tsv 复制进词库目录（$dir）；重名自动改名（foo-2.tsv），不会覆盖",
     ) {
         scope.launch {
@@ -353,10 +353,10 @@ internal fun DictsPage(
         }
     }
     when (val list = entries) {
-        null -> Text("正在读取词库目录…", fontSize = 12.sp, color = Muted)
+        null -> Text("Reading dictionary folder…", fontSize = 12.sp, color = Muted)
         else ->
             if (list.isEmpty()) {
-                Text("还没有导入过词库。", fontSize = 12.sp, color = Muted)
+                Text("No dictionaries imported yet.", fontSize = 12.sp, color = Muted)
             } else {
                 for (e in list) {
                     DictRow(
@@ -392,7 +392,7 @@ internal fun DictsPage(
                     Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(onClick = { confirmDelete = null }) { Text("取消") }
+                    TextButton(onClick = { confirmDelete = null }) { Text("Cancel") }
                     TextButton(onClick = {
                         confirmDelete = null
                         scope.launch {
@@ -402,7 +402,7 @@ internal fun DictsPage(
                             status(if (ok) "已删除词库「$name」" else "词库目录里已经没有「$name」了")
                             refresh()
                         }
-                    }) { Text("删除") }
+                    }) { Text("Delete") }
                 }
             },
         )
@@ -419,7 +419,7 @@ private fun SystemDictRow(name: String) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(name, fontSize = 14.sp, color = Ink, modifier = Modifier.weight(1f))
-        Text("随包", fontSize = 12.sp, color = Muted)
+        Text("Bundled", fontSize = 12.sp, color = Muted)
     }
 }
 
@@ -444,7 +444,7 @@ private fun DictRow(
             modifier = Modifier.border(1.dp, Teal).clickable(onClick = onDelete)
                 .padding(horizontal = 10.dp, vertical = 4.dp),
         ) {
-            Text("删除", fontSize = 12.sp, color = Teal)
+            Text("Delete", fontSize = 12.sp, color = Teal)
         }
         Spacer(Modifier.width(12.dp))
         Switch(

@@ -77,7 +77,7 @@ object CustomPhraseCodec {
      */
     fun decode(raw: String): CustomPhraseDecode {
         val text = raw.removePrefix("\uFEFF").trim()
-        if (text.isEmpty()) return CustomPhraseDecode.Invalid("文件是空的")
+        if (text.isEmpty()) return CustomPhraseDecode.Invalid("The file is empty")
         return if (text.startsWith("{") || text.startsWith("[")) decodeJson(text) else decodeLines(text)
     }
 
@@ -176,13 +176,13 @@ object CustomPhraseCodec {
                 if (version != null && (version !is Number || version.toDouble() != VERSION.toDouble())) {
                     return CustomPhraseDecode.Invalid("不支持的文件版本：$version")
                 }
-                val list = root["phrases"] ?: return CustomPhraseDecode.Invalid("缺少 phrases 字段")
-                if (list !is List<*>) return CustomPhraseDecode.Invalid("phrases 必须是数组")
+                val list = root["phrases"] ?: return CustomPhraseDecode.Invalid("Missing phrases field")
+                if (list !is List<*>) return CustomPhraseDecode.Invalid("phrases must be an array")
                 entries = list
                 enabled = root["enabled"] as? Boolean
             }
             is List<*> -> entries = root
-            else -> return CustomPhraseDecode.Invalid("顶层必须是 JSON 对象或数组")
+            else -> return CustomPhraseDecode.Invalid("Top level must be a JSON object or array")
         }
         val out = ArrayList<CustomPhrase>(entries.size)
         entries.forEachIndexed { i, e ->
@@ -231,7 +231,7 @@ object CustomPhraseCodec {
                 return CustomPhraseDecode.Invalid("第 ${i + 1} 行：${e.message}")
             }
         }
-        if (out.isEmpty()) return CustomPhraseDecode.Invalid("没有可导入的短语")
+        if (out.isEmpty()) return CustomPhraseDecode.Invalid("No phrases to import")
         val normalized = normalize(out)
         if (normalized.size > MAX_PHRASES) {
             return CustomPhraseDecode.Invalid("短语达到上限（最多 $MAX_PHRASES 条）")
@@ -252,11 +252,21 @@ object CustomPhraseCodec {
             }
         }
         if (sepAt < 0) {
-            throw IllegalArgumentException("缺少分隔符（应为 字母=短语 / 字母 短语 / TSV / CSV）")
+            throw IllegalArgumentException("Missing separator (expected shortcut=phrase / shortcut phrase / TSV / CSV)")
         }
         if (sep == ',') return csvEntry(line)
         val trigger = line.substring(0, sepAt)
-        val text = line.substring(sepAt + 1)
+        var text = line.substring(sepAt + 1)
+        if (sep.isWhitespace()) {
+            // 「dz = 地址」「dz =地址」：空白后的 '=' 才是分隔符，别把 '=' 存进短语。
+            var start = sepAt
+            while (start < line.length && line[start].isWhitespace()) start++
+            if (start < line.length && line[start] == '=') {
+                start++
+                while (start < line.length && line[start].isWhitespace()) start++
+            }
+            text = line.substring(start)
+        }
         return checked("", trigger, text)
     }
 
@@ -285,7 +295,7 @@ object CustomPhraseCodec {
             }
             when (c) {
                 '"' -> {
-                    if (sb.isNotEmpty()) throw IllegalArgumentException("引号只能出现在字段开头")
+                    if (sb.isNotEmpty()) throw IllegalArgumentException("Quotes may only appear at the start of a field")
                     quoted = true
                 }
                 ',' -> {
@@ -296,9 +306,9 @@ object CustomPhraseCodec {
             }
             i++
         }
-        if (quoted) throw IllegalArgumentException("引号未闭合")
+        if (quoted) throw IllegalArgumentException("Unclosed quote")
         fields += sb.toString()
-        if (fields.size != 2) throw IllegalArgumentException("应为两列（字母,短语）")
+        if (fields.size != 2) throw IllegalArgumentException("Expected two columns (shortcut,phrase)")
         return checked("", fields[0], fields[1])
     }
 

@@ -152,15 +152,15 @@ internal fun ClearUserWordsRow(status: (String) -> Unit) {
     var confirm by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     ActionRow(
-        "清空用户词",
-        "删除学习到的用户词与本地缓存（不可恢复）；不影响已导入的词库。" +
+        "Clear user words",
+        "Deletes learned user words and the local cache (irreversible); imported dictionaries are not affected." +
             "Windows 上已打开的应用会在下次切回时清除内存；更新前已打开的应用需重开",
         onClick = { confirm = true },
     )
     if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },
-            title = { Text("清空用户词") },
+            title = { Text("Clear user words") },
             text = {
                 Text(
                     "将清空输入法学习到的用户词和本地缓存，且不可恢复。" +
@@ -173,13 +173,13 @@ internal fun ClearUserWordsRow(status: (String) -> Unit) {
                     Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.End,
                 ) {
-                    TextButton(onClick = { confirm = false }) { Text("取消") }
+                    TextButton(onClick = { confirm = false }) { Text("Cancel") }
                     TextButton(onClick = {
                         confirm = false
                         scope.launch {
                             status(withContext(Dispatchers.IO) { clearUserWords() })
                         }
-                    }) { Text("清空") }
+                    }) { Text("Clear") }
                 }
             },
         )

@@ -96,8 +96,10 @@ internal object ClipRuntime {
         bridge = created
         appContext = app
         multicastLock = acquireMulticastLock(app)
-        pruneStaleStaging(File(app.cacheDir, STAGING_DIR))
-        pruneStaleStaging(File(app.getExternalFilesDir(null) ?: app.filesDir, INCOMING_DIR))
+        Thread({
+            pruneStaleStaging(File(app.cacheDir, STAGING_DIR))
+            pruneStaleStaging(File(app.getExternalFilesDir(null) ?: app.filesDir, INCOMING_DIR))
+        }, "opi-clip-prune").start()
         migrateLegacyDownloads(app)
         lastError = ""
         lastSource = ""
@@ -210,7 +212,7 @@ internal object ClipRuntime {
         current.sendFiles(peerId, filesJson) { id ->
             main.post {
                 if (ClipRuntime.bridge !== current) stage.deleteRecursively()
-                else if (id == null) { stage.deleteRecursively(); transferMessage = "发送失败" }
+                else if (id == null) { stage.deleteRecursively(); transferMessage = "Send failed" }
                 else { staged[id] = stage }
             }
         }

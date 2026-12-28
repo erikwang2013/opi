@@ -85,21 +85,21 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
     }
 
     Column(modifier = modifier.fillMaxSize().opiPanelBackground(p.panelBg)) {
-        PanelHeader("跨设备传输", "仅局域网 · 已配对设备", onClose)
+        PanelHeader("Cross-device transfer", "仅局域网 · 已配对设备", onClose)
         Column(
             modifier = Modifier.fillMaxWidth().weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
         ) {
-            SectionTitle("附近设备")
+            SectionTitle("Nearby devices")
             if (ClipRuntime.peers.isEmpty()) {
                 Hint("正在发现局域网设备…两边都打开传输，或用应用设置页的手动 IP 探测。")
             } else {
                 for (peer in ClipRuntime.peers) {
                     val name = peer.name.ifEmpty { peer.instanceId.take(8) }
                     val state = when {
-                        !peer.trusted -> "未配对"
-                        peer.connected -> "已连接"
+                        !peer.trusted -> "Not paired"
+                        peer.connected -> "Connected"
                         else -> "连接中…"
                     }
                     Row(
@@ -126,7 +126,7 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                         }
                         if (peer.trusted && peer.connected) {
                             Text(
-                                if (peer == target) "已选 ✓" else "选择",
+                                if (peer == target) "已选 ✓" else "Select",
                                 fontSize = 12.sp,
                                 color = if (peer == target) p.accent else p.barDimFg,
                             )
@@ -141,7 +141,7 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("只和选中设备收发文本/剪贴板", fontSize = 12.sp, color = p.panelFg)
+                        Text("Send/receive text/clipboard with selected device only", fontSize = 12.sp, color = p.panelFg)
                         Text(
                             "关闭时发给所有已配对设备，也接收所有设备",
                             fontSize = 10.sp,
@@ -156,14 +156,14 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
             }
 
             HorizontalDivider(Modifier.padding(vertical = 6.dp))
-            SectionTitle("发送")
+            SectionTitle("Send")
             ActionRow("照片 / 视频", "系统选择器，可多选") { pick(TransferActivity.MODE_MEDIA) }
-            ActionRow("文件", "任意文件，可多选") { pick(TransferActivity.MODE_FILES) }
-            ActionRow("文件夹", "选择整棵目录树") { pick(TransferActivity.MODE_FOLDER) }
-            ActionRow("文本", "输入一段文字发送") {
+            ActionRow("File", "任意文件，可多选") { pick(TransferActivity.MODE_FILES) }
+            ActionRow("Folder", "选择整棵目录树") { pick(TransferActivity.MODE_FOLDER) }
+            ActionRow("Text", "输入一段文字发送") {
                 if (requirePairing()) TransferActivity.start(context, TransferActivity.MODE_TEXT)
             }
-            ActionRow("剪贴板", "发送当前系统剪贴板的纯文本") {
+            ActionRow("Clipboard", "发送当前系统剪贴板的纯文本") {
                 publish { ClipRuntime.publishCurrentClipboard(context) }
             }
             if (target == null && connected.isEmpty() && ClipRuntime.peers.isNotEmpty()) {
@@ -175,12 +175,12 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
 
             if (ClipRuntime.transfers.isNotEmpty()) {
                 HorizontalDivider(Modifier.padding(vertical = 6.dp))
-                SectionTitle("传输记录")
+                SectionTitle("Transfer history")
                 for (transfer in ClipRuntime.transfers) {
                     TransferCard(transfer) { folderNote = it }
                 }
                 if (ClipRuntime.transfers.any { it.phase.isFinished }) {
-                    TextButton(onClick = { ClipRuntime.clearFinishedTransfers() }) { Text("清除已结束") }
+                    TextButton(onClick = { ClipRuntime.clearFinishedTransfers() }) { Text("Clear finished") }
                 }
             }
             if (folderNote.isNotEmpty()) Hint(folderNote, accent = true)
@@ -217,10 +217,10 @@ private fun TransferCard(transfer: ClipTransfer, note: (String) -> Unit) {
                 Row {
                     TextButton(onClick = {
                         ClipRuntime.respondTransfer(context, transfer.id, accept = true)
-                    }) { Text("接收") }
+                    }) { Text("Receive") }
                     TextButton(onClick = {
                         ClipRuntime.respondTransfer(context, transfer.id, accept = false)
-                    }) { Text("拒绝") }
+                    }) { Text("Reject") }
                 }
             }
             TransferPhase.ACTIVE -> {
@@ -240,7 +240,7 @@ private fun TransferCard(transfer: ClipTransfer, note: (String) -> Unit) {
                     fontSize = 11.sp,
                     color = p.barDimFg,
                 )
-                TextButton(onClick = { ClipRuntime.cancelTransfer(transfer.id) }) { Text("取消") }
+                TextButton(onClick = { ClipRuntime.cancelTransfer(transfer.id) }) { Text("Cancel") }
             }
             TransferPhase.COMPLETED -> {
                 Text(
@@ -251,7 +251,7 @@ private fun TransferCard(transfer: ClipTransfer, note: (String) -> Unit) {
                 val dir = transfer.savedDir
                 if (!transfer.outgoing && !dir.isNullOrEmpty()) {
                     TextButton(onClick = { note(openSavedFolder(context, dir)) }) {
-                        Text("打开文件夹")
+                        Text("Open folder")
                     }
                 }
             }
@@ -260,7 +260,7 @@ private fun TransferCard(transfer: ClipTransfer, note: (String) -> Unit) {
                 fontSize = 11.sp,
                 color = p.accent,
             )
-            TransferPhase.CANCELED -> Text("已取消", fontSize = 11.sp, color = p.barDimFg)
+            TransferPhase.CANCELED -> Text("Canceled", fontSize = 11.sp, color = p.barDimFg)
         }
     }
 }

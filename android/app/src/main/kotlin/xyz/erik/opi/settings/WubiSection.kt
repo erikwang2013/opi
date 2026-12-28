@@ -60,7 +60,7 @@ internal fun WubiSection(prefs: ImePreferences, toast: (String) -> Unit) {
 
     HorizontalDivider()
     ListItem(
-        headlineContent = { Text("五笔") },
+        headlineContent = { Text("Wubi") },
         supportingContent = { Text("输入方案 / 风格 / 特殊习惯；拼音方式选「五笔」时生效") },
         trailingContent = {
             TextButton(onClick = { pending = "plan" }) { Text("方案 $plan") }
@@ -155,7 +155,7 @@ internal fun WubiSection(prefs: ImePreferences, toast: (String) -> Unit) {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { pending = null }) { Text("关闭") } },
+            confirmButton = { TextButton(onClick = { pending = null }) { Text("Close") } },
         )
     }
 

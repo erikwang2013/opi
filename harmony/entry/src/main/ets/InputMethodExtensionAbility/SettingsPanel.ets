@@ -138,7 +138,7 @@ export struct SettingsPanel {
   build() {
     Column() {
       PanelHeader({
-        title: t('设置'), hint: t('常用 / 键盘 / 外观 / 关于'),
+        title: t('Settings'), hint: t('Common / Keys / Appearance / About'),
         onClose: () => {
           this.ctrl.closePanel();
         }
@@ -146,35 +146,35 @@ export struct SettingsPanel {
       Scroll() {
         Column() {
           LanguageRow()
-          this.Section(t('常用'))
-          this.SwitchRow(t('学习'), t('根据选词学习用户词频'), this.learner === 1, () => {
+          this.Section(t('Common'))
+          this.SwitchRow(t('Learning'), t('Learn word frequencies from your choices'), this.learner === 1, () => {
             this.ctrl.toggleLearner();
           })
-          this.SwitchRow(t('智能联想'), t('提交后联想常用续接词句（默认关闭）'), this.association === 1, () => {
+          this.SwitchRow(t('Smart association'), t('Suggest common continuations after commit (off by default)'), this.association === 1, () => {
             toggleAssociation();
             this.ctrl.publish();
           })
-          this.SwitchRow(t('英文专业模式'), t('英文候选与联想；关闭时字母直接上屏'), this.pro === 1, () => {
+          this.SwitchRow(t('English Pro mode'), t('English candidates and suggestions; when off, letters are committed directly'), this.pro === 1, () => {
             this.ctrl.toggleEnglishPro();
           })
-          this.SwitchRow(t('表情页显示自有'), t('在表情页显示小欧贴纸分类'), this.showOwn === 1, () => {
+          this.SwitchRow(t('Show own stickers in emoji'), t('Show Opi sticker category in the emoji page'), this.showOwn === 1, () => {
             this.ctrl.toggleShowOwn();
           })
-          this.InfoRow(t('词库'), t(this.ctrl.dictionaryDegraded() ? '内置回退词库（完整词库未装上）' : '完整词库'))
-          this.ActionRow(t('清除用户词库'), t('删除学习积累的词频；内置词库不受影响'), '', () => {
+          this.InfoRow(t('Dictionaries'), t(this.ctrl.dictionaryDegraded() ? '内置回退词库（完整词库未装上）' : '完整词库'))
+          this.ActionRow(t('Clear user words'), t('Delete learned word frequencies; built-in dictionaries are unaffected'), '', () => {
             this.clearConfirm = true;
           })
           if (this.clearConfirm) {
             Row() {
-              Text(t('确认清除全部用户词？'))
+              Text(t('Clear all user words?'))
                 .fontSize(this.elder === 1 ? 14 : 12).fontColor(this.pal().panelFg).layoutWeight(1)
-              Button(t('取消'))
+              Button(t('Cancel'))
                 .fontSize(13).height(30).backgroundColor(sceneKeyBg(this.pal().keyBg))
                 .fontColor(this.pal().keyFg).margin({ right: 8 })
                 .onClick(() => {
                   this.clearConfirm = false;
                 })
-              Button(t('清除'))
+              Button(t('Clear'))
                 .fontSize(13).height(30).backgroundColor(this.pal().accent)
                 .fontColor(this.pal().highlightFg)
                 .onClick(() => {
@@ -185,32 +185,32 @@ export struct SettingsPanel {
             .width('100%').padding({ left: 14, right: 14, top: 2, bottom: 8 })
           }
 
-          this.Section(t('语音输入'))
+          this.Section(t('Voice input'))
           AsrSection()
 
-          this.Section(t('跨设备剪贴板'))
+          this.Section(t('Cross-device clipboard'))
           ClipSection()
 
-          this.Section(t('跨设备传输'))
-          this.SwitchRow(t('跨设备传输'), t('发现附近已配对设备，传送文件/文件夹/媒体/文本/剪贴板；默认关闭'),
+          this.Section(t('Cross-device transfer'))
+          this.SwitchRow(t('Cross-device transfer'), t('Discover nearby paired devices to send files/folders/media/text/clipboard; off by default'),
             this.transfer === 1, () => {
               TransferSync.setEnabled(this.transfer !== 1);
               this.ctrl.publish();
             })
           Row() {
-            TextInput({ text: this.clipNameDraft, placeholder: t('中文/英文/数字/-/_（可全角），留空用系统默认名') })
+            TextInput({ text: this.clipNameDraft, placeholder: t('Chinese/English letters, digits, - _ (full-width allowed); leave empty for the system default name') })
               .layoutWeight(1)
               .fontSize(this.elder === 1 ? 15 : 13)
               .onChange((value: string) => {
                 this.clipNameDraft = value;
                 this.clipNameNote = '';
               })
-            Button(t('保存名称'))
+            Button(t('Save name'))
               .fontSize(this.elder === 1 ? 14 : 12)
               .margin({ left: 8 })
               .onClick(() => {
                 const error: string = ClipSync.setClipDeviceName(this.clipNameDraft);
-                this.clipNameNote = error.length > 0 ? error : t('设备名已保存');
+                this.clipNameNote = error.length > 0 ? error : t('Device name saved');
               })
           }
           .width('100%').padding({ left: 14, right: 14, top: 4, bottom: 4 })
@@ -220,14 +220,14 @@ export struct SettingsPanel {
               .width('100%').padding({ left: 14, right: 14, bottom: 6 })
           }
           Row() {
-            TextInput({ text: this.saveDirDraft, placeholder: t('接收子目录，留空用 Download/opi') })
+            TextInput({ text: this.saveDirDraft, placeholder: t('Receive subfolder, leave empty for Download/opi') })
               .layoutWeight(1)
               .fontSize(this.elder === 1 ? 15 : 13)
               .onChange((value: string) => {
                 this.saveDirDraft = value;
                 this.saveDirNote = '';
               })
-            Button(t('保存目录'))
+            Button(t('Save folder'))
               .fontSize(this.elder === 1 ? 14 : 12)
               .margin({ left: 8 })
               .onClick(() => {
@@ -236,7 +236,7 @@ export struct SettingsPanel {
                   this.saveDirNote = error;
                 } else {
                   SettingsStore.saveTransferSaveSubdir(this.saveDirDraft.trim());
-                  this.saveDirNote = t('接收目录已保存');
+                  this.saveDirNote = t('Receive folder saved');
                 }
               })
           }
@@ -247,58 +247,58 @@ export struct SettingsPanel {
               .width('100%').padding({ left: 14, right: 14, bottom: 6 })
           }
 
-          this.Section(t('键盘'))
-          this.ActionRow(t('输入模式'), t('键盘布局与输入方案'), t(INPUT_MODES[this.layout].label), () => {
+          this.Section(t('Keyboard'))
+          this.ActionRow(t('Input mode'), t('Keyboard layout and input scheme'), t(INPUT_MODES[this.layout].label), () => {
             this.openSub(PanelView.InputMode);
           })
-          this.SwitchRow(t('繁体模式'), t('中文输入使用繁体词库'), this.mode === (OpiMode.Traditional as number), () => {
+          this.SwitchRow(t('Traditional mode'), t('Use Traditional Chinese dictionary for Chinese input'), this.mode === (OpiMode.Traditional as number), () => {
             this.ctrl.toggleTraditional();
           })
           Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Start }) {
             ModeChip({
-              label: t('单手模式：关'), selected: this.oneHand === ONE_HAND_OFF,
+              label: t('One-handed mode: off'), selected: this.oneHand === ONE_HAND_OFF,
               onTap: () => {
                 this.ctrl.setOneHand(ONE_HAND_OFF);
               }
             })
             ModeChip({
-              label: t('单手模式：左手'), selected: this.oneHand === ONE_HAND_LEFT,
+              label: t('One-handed mode: left'), selected: this.oneHand === ONE_HAND_LEFT,
               onTap: () => {
                 this.ctrl.setOneHand(ONE_HAND_LEFT);
               }
             })
             ModeChip({
-              label: t('单手模式：右手'), selected: this.oneHand === ONE_HAND_RIGHT,
+              label: t('One-handed mode: right'), selected: this.oneHand === ONE_HAND_RIGHT,
               onTap: () => {
                 this.ctrl.setOneHand(ONE_HAND_RIGHT);
               }
             })
           }.width('100%').padding({ left: 10, right: 10, top: 2 })
-          this.SwitchRow(t('悬浮模式'), t('键盘收窄居中，可拖动'), this.floating === 1, () => {
+          this.SwitchRow(t('Floating mode'), t('Narrow and center the keyboard; draggable'), this.floating === 1, () => {
             this.ctrl.toggleFloating();
           })
-          this.SwitchRow(t('游戏模式'), t('更矮的键盘，减少遮挡'), this.game === 1, () => {
+          this.SwitchRow(t('Gaming mode'), t('Shorter keyboard to reduce obstruction'), this.game === 1, () => {
             this.ctrl.toggleGame();
           })
 
-          this.Section(t('外观'))
-          this.ActionRow(t('皮肤'), t('11 款纯色 + 19 套动态；选中即换'),
+          this.Section(t('Appearance'))
+          this.ActionRow(t('Skin'), t('11 solid colours + 19 dynamic themes; applies on selection'),
             t(this.scene.length > 0 ? sceneLabel(this.scene) : SKINS[this.skin].label), () => {
             this.openSub(PanelView.Skin);
           })
-          this.SwitchRow(t('暗光模式'), t('深色键盘配色'), this.dark === 1, () => {
+          this.SwitchRow(t('Dark mode'), t('Dark keyboard palette'), this.dark === 1, () => {
             this.ctrl.toggleDark();
           })
-          this.SwitchRow(t('长辈模式'), t('大字号键盘与面板'), this.elder === 1, () => {
+          this.SwitchRow(t('Elder mode'), t('Large-key keyboard and panels'), this.elder === 1, () => {
             this.ctrl.toggleElder();
           })
 
-          this.Section(t('关于'))
-          this.InfoRow(t('版本'), `v${appVersion()}`)
+          this.Section(t('About'))
+          this.InfoRow(t('Version'), `v${appVersion()}`)
           Column() {
             UpdateSection({ currentVersion: appVersion() })
           }.width('100%').padding({ left: 14, right: 14, top: 2, bottom: 4 })
-          this.ActionRow(t('关于与链接'), t('简介 / 版权 / 项目地址'), '', () => {
+          this.ActionRow(t('About and links'), t('Overview / copyright / project links'), '', () => {
             this.openSub(PanelView.About);
           })
         }
