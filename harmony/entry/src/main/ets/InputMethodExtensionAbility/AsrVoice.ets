@@ -94,7 +94,7 @@ function lastError(h: number, buf: Uint8Array): string {
 
 function nativeMessage(h: number, rc: number): string {
   const why: string = lastError(h, errorBuf);
-  return why.length > 0 ? why : `${t('语音识别失败')} (${rc})`;
+  return why.length > 0 ? why : `${t('Speech recognition failed')} (${rc})`;
 }
 
 function fail(h: number, rc: number): void {
@@ -158,12 +158,7 @@ export function prewarm(): void {
 
 // ---------------------------------------------------------------- 录音
 
-async function closeCapture(): Promise<void> {
-  const c = capturer;
-  capturer = null;
-  if (c === null) {
-    return;
-  }
+async function releaseCapturer(c: audio.AudioCapturer): Promise<void> {
   try {
     await c.stop();
   } catch (e) {
@@ -174,6 +169,15 @@ async function closeCapture(): Promise<void> {
   } catch (e) {
     // 已释放
   }
+}
+
+async function closeCapture(): Promise<void> {
+  const c = capturer;
+  capturer = null;
+  if (c === null) {
+    return;
+  }
+  await releaseCapturer(c);
 }
 
 async function openCapture(): Promise<audio.AudioCapturer> {
@@ -202,7 +206,7 @@ function drain(h: number, gen: number): void {
     try {
       event = JSON.parse(text) as AsrEventJson;
     } catch (e) {
-      pendingError = t('语音事件解析失败');
+      pendingError = t('Failed to parse speech event');
       return;
     }
     if (event.type === 'segment') {
@@ -219,7 +223,7 @@ function drain(h: number, gen: number): void {
     } else if (event.type === 'error') {
       const why: string = event.message !== undefined && event.message.length > 0
         ? event.message : (event.code !== undefined ? event.code : '');
-      pendingError = why.length > 0 ? why : t('语音识别出错');
+      pendingError = why.length > 0 ? why : t('Speech recognition error');
     }
   }
 }
@@ -239,7 +243,7 @@ async function feed(h: number, gen: number, data: Uint8Array): Promise<void> {
       throw new Error(nativeMessage(h, rc));
     }
     if (Date.now() > deadline) {
-      throw new Error(t('音频处理跟不上，请缩短录音'));
+      throw new Error(t('Audio processing cannot keep up; record a shorter clip'));
     }
     await sleep(20);
   }
@@ -285,7 +289,11 @@ async function transcribe(h: number, gen: number): Promise<void> {
     if (gotFinal) {
       const text: string = finalText.trim();
       if (text.length === 0) {
-        failText(t('没有识别到语音，请重试'));
+        if (segmentsCommitted > 0) {
+          setPhase(VoicePhase.Ready, '');
+          return;
+        }
+        failText(t('No speech recognised; try again'));
         return;
       }
       if (commit !== null && segmentsCommitted === 0) {
@@ -295,7 +303,7 @@ async function transcribe(h: number, gen: number): Promise<void> {
       return;
     }
     if (Date.now() > deadline) {
-      throw new Error(t('识别超时，请重试'));
+      throw new Error(t('Recognition timed out; try again'));
     }
     await sleep(POLL_MS);
   }
@@ -306,7 +314,7 @@ async function runSession(c: common.Context, gen: number): Promise<void> {
   try {
     if (!(await micGranted(c))) {
       if (gen === generation) {
-        failText(t('需要麦克风权限：请在系统设置中允许小欧输入法使用麦克风'));
+        failText(t('Microphone permission required: allow opi to use the microphone in system settings'));
       }
       return;
     }
@@ -324,12 +332,16 @@ async function runSession(c: common.Context, gen: number): Promise<void> {
     }
     try {
       const cap: audio.AudioCapturer = await openCapture();
+      if (gen !== generation || request !== Request.Run) {
+        await releaseCapturer(cap);
+        return;
+      }
       capturer = cap;
       await cap.start();
     } catch (e) {
       await closeCapture();
       AsrNative.cancel(h);
-      failText(`${t('无法打开麦克风：')} ${e}`);
+      failText(`${t('Cannot open microphone: ')} ${e}`);
       return;
     }
     if (gen !== generation || request !== Request.Run) {
@@ -337,26 +349,29 @@ async function runSession(c: common.Context, gen: number): Promise<void> {
       AsrNative.cancel(h);
       return;
     }
-    setPhase(VoicePhase.Listening, t('正在听… 每 3 秒自动上屏一段，再点麦克风结束'));
+    setPhase(VoicePhase.Listening, t('Listening… a segment is committed every 3 seconds; tap the mic again to finish'));
     await readLoop(h, gen);
     if (gen !== generation || (request as Request) !== Request.Stop) {
       return;
     }
     request = Request.Idle;
     await closeCapture();
-    setPhase(VoicePhase.Finishing, t('正在识别…'));
+    setPhase(VoicePhase.Finishing, t('Recognising…'));
     await transcribe(h, gen);
   } catch (e) {
     if (gen === generation) {
       failText(`${e}`);
     }
   } finally {
-    if (h !== 0) {
-      AsrNative.cancel(h);
-    }
-    await closeCapture();
-    if (gen === generation && phase !== VoicePhase.Failed) {
-      setPhase(enabled ? VoicePhase.Ready : VoicePhase.Disabled, '');
+    // 旧会话不得清理新会话共享的引擎句柄/采集器。
+    if (gen === generation) {
+      if (h !== 0) {
+        AsrNative.cancel(h);
+      }
+      await closeCapture();
+      if (phase !== VoicePhase.Failed) {
+        setPhase(enabled ? VoicePhase.Ready : VoicePhase.Disabled, '');
+      }
     }
   }
 }
@@ -374,7 +389,7 @@ export function start(): void {
   const gen: number = ++generation;
   segmentsCommitted = 0;
   request = Request.Run;
-  setPhase(VoicePhase.Preparing, t('正在准备本地语音模型…'));
+  setPhase(VoicePhase.Preparing, t('Preparing local voice model…'));
   runningSession = runSession(c, gen);
   runningSession.catch((e: Error) => {
     console.error(`[opi] 语音会话异常：${e.message}`);
@@ -387,7 +402,7 @@ export function stop(): void {
     return;
   }
   request = Request.Stop;
-  setPhase(VoicePhase.Finishing, t('正在识别…'));
+  setPhase(VoicePhase.Finishing, t('Recognising…'));
   closeCapture().catch((e: Error) => {
     console.error(`[opi] 关闭麦克风失败：${e.message}`);
   });

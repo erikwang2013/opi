@@ -112,7 +112,7 @@ enum OpiMenu {
 
         menu.addItem(item("英文模式", target: target, tag: .toggleEnglish,
                           on: engine.mode() == .english))
-        menu.addItem(item("繁体模式", target: target, tag: .toggleTraditional,
+        menu.addItem(item("Traditional mode", target: target, tag: .toggleTraditional,
                           on: engine.mode() == .traditional))
         menu.addItem(.separator())
         menu.addItem(item("中文标点", target: target, tag: .toggleChinesePunct,
@@ -202,9 +202,9 @@ enum OpiMenu {
         menu.addItem(item("符号面板…  ⌃⇧Z", target: target, tag: .symbolPanel))
         menu.addItem(item("表情与贴纸…", target: target, tag: .emojiPanel))
         menu.addItem(item("状态栏设置…", target: target, tag: .statusBarSettings))
-        menu.addItem(item(OpiText.t("设置…"), target: target, tag: .settings))
+        menu.addItem(item(OpiText.t("Settings…"), target: target, tag: .settings))
         menu.addItem(.separator())
-        let about = item(OpiText.t("关于 OPI"), target: target, tag: .about)
+        let about = item(OpiText.t("About OPI"), target: target, tag: .about)
         // 菜单也带上项目宠物（与状态栏 LOGO、窗口「关于」页同一份 idle.png）。
         about.image = petImage()
         menu.addItem(about)

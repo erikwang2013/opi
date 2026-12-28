@@ -187,13 +187,14 @@ class UpdateCheckTest {
 
     @Test
     fun `about label tells the user what happened`() {
+        UiLang.init("zh")
         assertTrue(updateLabel(UpdateCheck.UpToDate, false).contains("已是最新版本"))
         assertTrue(
             updateLabel(UpdateCheck.Available("1.21.0", UPDATE_DOWNLOAD_URL), false)
                 .contains("发现新版本 v1.21.0"),
         )
         assertTrue(
-            updateLabel(UpdateCheck.Failed("断网"), false).contains("检测失败：断网"),
+            updateLabel(UpdateCheck.Failed("断网"), false).contains("检测更新失败：断网"),
         )
         assertEquals("正在检测更新…", updateLabel(null, true))
         assertEquals("尚未检测", updateLabel(null, false))

@@ -11,6 +11,7 @@ name: HarmonyOS
 
 on:
   push:
+    branches: [main]
     paths:
       - 'harmony/**'
       - 'crates/**'
@@ -52,7 +53,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Verify toolchain
         run: |
@@ -111,7 +112,7 @@ jobs:
           fi
 
       - name: Upload unsigned HAP
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: opi-harmony-unsigned-${{ inputs.tier || 'normal' }}
           path: harmony/entry/build/default/outputs/default/entry-default-unsigned.hap

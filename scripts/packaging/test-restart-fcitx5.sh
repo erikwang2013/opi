@@ -235,7 +235,7 @@ SUDO_USER="$ME" OPI_PROC_ROOT="$PROC" OPI_STATE_DIR="$STATEDIR" \
     sh "$PRE" > "$TMP/pre.out" 2>&1
 check "preinstall exit 0" [ "$?" -eq 0 ]
 check "preinstall 有停止日志" grep -q "已停止运行中的 opi" "$TMP/pre.out"
-check "preinstall 记录了 cmdline" grep -Fqx -- "$TMP/opi --statusbar " "$STATEDIR/opi-install.state"
+check "preinstall 记录了 cmdline（带原 uid）" grep -Fqx -- "$MYUID	$TMP/opi --statusbar " "$STATEDIR/opi-install.state"
 check "preinstall 不记录旧版 cmdline" sh -c "! grep -q opi-legacy '$STATEDIR/opi-install.state'"
 check "preinstall 不写旧 fcitx5 状态" [ ! -e "$STATEDIR/opi-install.fcitx5" ]
 check "preinstall 日志不提 fcitx5" sh -c "! grep -q fcitx5 '$TMP/pre.out'"

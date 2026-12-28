@@ -68,8 +68,8 @@ class PendingCommitTest {
     }
 
     @Test
-    fun secondScheduleCancelsTheFirstPendingRetry() {
-        // 两次重试叠加 = 同一个词被提交两遍
+    fun secondScheduleQueuesAfterFirst() {
+        // 连续两次提交不能丢前一条：按 FIFO 依次重试
         val sched = FakeScheduler()
         val order = mutableListOf<String>()
 
@@ -78,7 +78,7 @@ class PendingCommitTest {
         p.schedule { order += "second" }
         sched.fire()
 
-        assertEquals(listOf("second"), order)
+        assertEquals(listOf("first", "second"), order)
     }
 
     @Test

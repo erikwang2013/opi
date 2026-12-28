@@ -23,6 +23,7 @@ import * as AssociationGuard from './AssociationGuard';
 import { bracketPairing } from './BracketPairing';
 import * as ClipSync from './ClipSync';
 import * as AsrVoice from './AsrVoice';
+import { ensureLanguage } from './I18n';
 import { sendEnterToEditor } from './EnterKey';
 
 export class KeyboardController {
@@ -92,6 +93,7 @@ export class KeyboardController {
 
     // 偏好先于一切：模块级键盘模式/输入模式在 init 时装回来（词库装载后再推给引擎）。
     SettingsStore.init(ctx);
+    ensureLanguage();
     UserWordStore.init(ctx.filesDir);
     const saved: SettingsStore.ImeSettings = SettingsStore.load();
     KeyboardModes.restore(saved);

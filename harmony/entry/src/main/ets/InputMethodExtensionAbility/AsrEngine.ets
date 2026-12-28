@@ -39,7 +39,7 @@ async function loadEngine(c: common.Context): Promise<EngineReady> {
   const h: number = AsrNative.create(c.filesDir + '/asr');
   if (h === 0) {
     const why: string = readError(0);
-    out.error = why.length > 0 ? `${t('语音引擎初始化失败：')} ${why}` : t('语音引擎初始化失败');
+    out.error = why.length > 0 ? `${t('Voice engine initialisation failed: ')} ${why}` : t('Voice engine initialisation failed');
     return out;
   }
   const rc: number = await AsrNative.loadModel(h);
@@ -49,8 +49,8 @@ async function loadEngine(c: common.Context): Promise<EngineReady> {
   }
   if (rc !== 0) {
     const why: string = readError(h);
-    out.error = why.length > 0 ? `${t('语音模型加载失败：')} ${why}`
-      : `${t('语音模型加载失败')} (${rc})`;
+    out.error = why.length > 0 ? `${t('Voice model failed to load: ')} ${why}`
+      : `${t('Voice model failed to load')} (${rc})`;
     AsrNative.destroy(h);
     return out;
   }
@@ -70,16 +70,16 @@ export async function ensure(c: common.Context, user: boolean,
   if (!AsrModels.isReady(c)) {
     if (!AsrModels.hasBundled(c)) {
       if (user) {
-        out.error = t('语音模型尚未下载，请到「设置 → 语音输入」下载');
+        out.error = t('Voice model not downloaded; go to Settings → Voice input to download');
       }
       return out;
     }
     if (user) {
-      progress(t('正在准备内置语音模型…'));
+      progress(t('Preparing bundled speech model…'));
     }
     if (!(await AsrModels.installBundled(c))) {
       if (user) {
-        out.error = t('内置语音模型准备失败，请重试或重新安装完整包');
+        out.error = t('Failed to prepare the built-in voice model; retry or reinstall the full package');
       }
       return out;
     }

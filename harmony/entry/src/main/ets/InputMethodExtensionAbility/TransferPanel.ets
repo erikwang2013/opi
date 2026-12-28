@@ -131,7 +131,7 @@ export struct TransferPanel {
       })
       .catch((): void => {
         this.busy = false;
-        this.message = '发送失败';
+        this.message = 'Send failed';
       });
   }
 
@@ -148,10 +148,10 @@ export struct TransferPanel {
   private titleFor(item: ClipTransfer): string {
     const first: string = item.files.length > 0 ? item.files[0].relativePath : '';
     if (first.length === 0) {
-      return item.outgoing ? t('发送给') + ' ' + item.peerName : t('来自') + ' ' + item.peerName;
+      return item.outgoing ? t('Send to') + ' ' + item.peerName : t('From') + ' ' + item.peerName;
     }
     return item.files.length > 1
-      ? `${first} ${t('等')} ${item.files.length} ${t('项')}`
+      ? `${first} ${t('...')} ${item.files.length} ${t('items')}`
       : first;
   }
 
@@ -197,7 +197,7 @@ export struct TransferPanel {
           .margin({ top: 2 }).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
       }
       .layoutWeight(1).alignItems(HorizontalAlign.Start)
-      Text(this.canSend() ? t('发送') + ' ›' : t('先选设备'))
+      Text(this.canSend() ? t('Send') + ' ›' : t('Select a device first'))
         .fontSize(this.fs(12)).fontColor(this.canSend() ? this.pal().accent : this.pal().dimFg)
     }
     .width('100%').padding({ left: 14, right: 14, top: 9, bottom: 9 })
@@ -213,8 +213,8 @@ export struct TransferPanel {
   ClipboardRow() {
     Row() {
       Column() {
-        Text(t('剪贴板')).fontSize(this.fs(14)).fontColor(this.pal().panelFg)
-        Text(t('读取当前系统剪贴板并发送，内容不显示、不记录'))
+        Text(t('Clipboard')).fontSize(this.fs(14)).fontColor(this.pal().panelFg)
+        Text(t('Read the current system clipboard and send it; content is not shown or logged'))
           .fontSize(this.fs(10)).fontColor(this.pal().dimFg).margin({ top: 2 })
           .maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
       }
@@ -241,15 +241,15 @@ export struct TransferPanel {
         Text(peer.name.length > 0 ? peer.name : peer.instanceId.substring(0, 8))
           .fontSize(this.fs(14)).fontColor(this.pal().panelFg)
         Text(peer.trusted
-          ? (peer.connected ? t('已连接 · 已配对') : t('未连接 · 已配对'))
-          : t('未配对'))
+          ? (peer.connected ? t('Connected · Paired') : t('Disconnected · Paired'))
+          : t('Not paired'))
           .fontSize(this.fs(10))
           .fontColor(peer.trusted && peer.connected ? this.pal().accent : this.pal().dimFg)
           .margin({ top: 2 })
       }
       .layoutWeight(1).alignItems(HorizontalAlign.Start)
       if (peer.trusted && peer.connected) {
-        Text(this.selectedId === peer.instanceId ? t('已选择') : t('选择'))
+        Text(this.selectedId === peer.instanceId ? t('Selected') : t('Select'))
           .fontSize(this.fs(12))
           .fontColor(this.selectedId === peer.instanceId ? this.pal().accent : this.pal().dimFg)
       }
@@ -274,19 +274,19 @@ export struct TransferPanel {
         Text(this.titleFor(item))
           .fontSize(this.fs(13)).fontColor(this.pal().panelFg)
           .layoutWeight(1).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
-        Text(item.outgoing ? t('发送') : t('接收'))
+        Text(item.outgoing ? t('Send') : t('Receive'))
           .fontSize(this.fs(10)).fontColor(this.pal().dimFg).margin({ left: 8 })
       }
       .width('100%')
       if (item.phase === TransferPhase.Offered) {
-        Text(`${item.files.length} ${t('项')} · ${formatTransferBytes(item.totalBytes)}`)
+        Text(`${item.files.length} ${t('items')} · ${formatTransferBytes(item.totalBytes)}`)
           .fontSize(this.fs(10)).fontColor(this.pal().dimFg).margin({ top: 3 })
         Row() {
-          this.MiniButton(t('拒绝'), false, (): void => {
+          this.MiniButton(t('Reject'), false, (): void => {
             TransferSync.respond(item.id, false);
             this.refresh();
           })
-          this.MiniButton(t('接收'), true, (): void => {
+          this.MiniButton(t('Receive'), true, (): void => {
             TransferSync.respond(item.id, true);
             this.refresh();
           })
@@ -295,27 +295,27 @@ export struct TransferPanel {
         Text(TransferSync.progressText(item))
           .fontSize(this.fs(11)).fontColor(this.pal().accent).margin({ top: 3 })
         Row() {
-          this.MiniButton(t('取消'), false, (): void => {
+          this.MiniButton(t('Cancel'), false, (): void => {
             TransferSync.cancel(item.id);
             this.refresh();
           })
         }.margin({ top: 4 })
       } else if (item.phase === TransferPhase.Completed) {
-        Text(`${t('已完成')} · ${formatTransferBytes(item.totalBytes)}`)
+        Text(`${t('Done')} · ${formatTransferBytes(item.totalBytes)}`)
           .fontSize(this.fs(10)).fontColor(this.pal().accent).margin({ top: 3 })
         if (!item.outgoing && item.savedDir.length > 0) {
           Row() {
-            this.MiniButton(t('打开文件夹'), false, (): void => {
+            this.MiniButton(t('Open folder'), false, (): void => {
               this.openNote = TransferSync.openFolder(item.savedDir);
             })
           }.margin({ top: 4 })
         }
       } else if (item.phase === TransferPhase.Failed) {
-        Text(`${t('失败')}${item.reason.length > 0 ? '：' + item.reason : ''}`)
+        Text(`${t('Failed')}${item.reason.length > 0 ? '：' + item.reason : ''}`)
           .fontSize(this.fs(10)).fontColor('#C62828').margin({ top: 3 })
           .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
       } else {
-        Text(t('已取消')).fontSize(this.fs(10)).fontColor(this.pal().dimFg).margin({ top: 3 })
+        Text(t('Canceled')).fontSize(this.fs(10)).fontColor(this.pal().dimFg).margin({ top: 3 })
       }
     }
     .width('100%').alignItems(HorizontalAlign.Start)
@@ -326,8 +326,8 @@ export struct TransferPanel {
   build() {
     Column() {
       PanelHeader({
-        title: t('跨设备传输'),
-        hint: t('附近设备 · 文件 / 文件夹 / 媒体 / 文本 / 剪贴板'),
+        title: t('Cross-device transfer'),
+        hint: t('Nearby devices · Files / folders / media / text / clipboard'),
         onClose: (): void => {
           this.ctrl.closePanel();
         }
@@ -335,14 +335,14 @@ export struct TransferPanel {
       Scroll() {
         Column() {
           Row() {
-            Text(this.running ? t('发现与传输运行中') : t('等待键盘输入会话'))
+            Text(this.running ? t('Discovery and transfer running') : t('Waiting for keyboard input session'))
               .fontSize(this.fs(11))
               .fontColor(this.running ? this.pal().accent : this.pal().dimFg)
               .layoutWeight(1)
             if (!this.running) {
-              this.MiniButton(t('重试'), true, (): void => {
+              this.MiniButton(t('Retry'), true, (): void => {
                 if (!ClipSync.ensureStarted()) {
-                  this.message = t('传输内核未启动，请重新打开键盘');
+                  this.message = t('Transfer engine is not running; reopen the keyboard');
                 }
                 this.refresh();
               })
@@ -350,35 +350,35 @@ export struct TransferPanel {
           }
           .width('100%').padding({ left: 14, right: 14, top: 6, bottom: 2 })
 
-          this.Section(t('附近设备'))
+          this.Section(t('Nearby devices'))
           if (this.peers.length === 0) {
-            this.Hint(t('未发现设备。确保两台设备在同一局域网、都打开传输开关，且本机未被基础体验模式限制。'))
+            this.Hint(t('No devices found. Make sure both devices are on the same LAN, both have transfer enabled, and this device is not limited by Basic experience mode.'))
           }
           ForEach(this.peers, (peer: ClipPeer): void => {
             this.PeerRow(peer)
           }, (peer: ClipPeer): string => peer.instanceId)
           if (this.selectedId.length > 0) {
-            this.Hint(`${t('当前目标')}：${this.selectedName()}`)
+            this.Hint(`${t('Current target')}：${this.selectedName()}`)
           }
           if (TransferSync.hasTrustedPeer() && this.selectedId.length === 0) {
-            this.Hint(t('已配对设备当前不在线；等它上线后再发送。'))
+            this.Hint(t('The paired device is offline; send again after it comes online.'))
           }
           if (!TransferSync.hasTrustedPeer()) {
-            this.Hint(t('还没有已配对设备：先到 设置 → 跨设备剪贴板 与对方核对 6 位数字完成配对。'))
+            this.Hint(t('No paired devices yet: go to Settings → Cross-device clipboard and confirm the 6-digit code with the other device.'))
           }
 
           if (this.peers.length > 0) {
             Row() {
               Column() {
-                Text(t('只和选中设备收发文本/剪贴板'))
+                Text(t('Send/receive text/clipboard with selected device only'))
                   .fontSize(this.fs(13)).fontColor(this.pal().panelFg)
-                Text(t('关闭时发给所有已配对设备，也接收所有设备'))
+                Text(t('When off, send to and receive from all paired devices'))
                   .fontSize(this.fs(10)).fontColor(this.pal().dimFg).margin({ top: 2 })
               }.layoutWeight(1).alignItems(HorizontalAlign.Start)
               Toggle({ type: ToggleType.Switch, isOn: this.onlySelected })
                 .onChange((on: boolean): void => {
                   if (on && this.selectedId.length === 0) {
-                    this.message = t('先选择一台设备，再开启定向收发');
+                    this.message = t('Select a device first, then enable directed send/receive');
                     return;
                   }
                   this.onlySelected = on;
@@ -389,28 +389,28 @@ export struct TransferPanel {
             .width('100%').padding({ left: 14, right: 14, top: 6, bottom: 6 })
           }
 
-          this.Section(t('发送'))
-          this.SendRow(t('图片 / 视频'), t('从系统相册选择，最多 128 个'),
+          this.Section(t('Send'))
+          this.SendRow(t('Photos / videos'), t('Pick from the system gallery, up to 128'),
             (): void => {
               this.pick(TransferKind.Media);
             })
-          this.SendRow(t('文件'), t('从系统文件选择器选择，最多 128 个'),
+          this.SendRow(t('File'), t('Pick from the system file picker, up to 128'),
             (): void => {
               this.pick(TransferKind.Files);
             })
-          this.SendRow(t('文件夹'), t('选择整个目录，内核递归发送'),
+          this.SendRow(t('Folder'), t('Select a whole folder; the engine sends it recursively'),
             (): void => {
               this.pick(TransferKind.Folder);
             })
           Row() {
             Column() {
-              Text(t('文本')).fontSize(this.fs(14))
+              Text(t('Text')).fontSize(this.fs(14))
                 .fontColor(this.canSend() ? this.pal().panelFg : this.pal().dimFg)
-              Text(t('不超过 256 KiB，只发给已配对设备'))
+              Text(t('Up to 256 KiB, sent only to paired devices'))
                 .fontSize(this.fs(10)).fontColor(this.pal().dimFg).margin({ top: 2 })
             }
             .layoutWeight(1).alignItems(HorizontalAlign.Start)
-            Text(this.textOpen ? t('收起') : t('输入') + ' ›')
+            Text(this.textOpen ? t('Collapse') : t('Input') + ' ›')
               .fontSize(this.fs(12))
               .fontColor(this.canSend() ? this.pal().accent : this.pal().dimFg)
           }
@@ -424,7 +424,7 @@ export struct TransferPanel {
             Column() {
               TextArea({
                 text: this.draft,
-                placeholder: t('输入要发送的文本'),
+                placeholder: t('Enter the text to send'),
               })
                 .fontSize(this.fs(14)).height(72).width('100%')
                 .backgroundColor(sceneKeyBg(this.pal().keyBg))
@@ -433,11 +433,11 @@ export struct TransferPanel {
                   this.draft = value;
                 })
               Row() {
-                this.MiniButton(t('取消'), false, (): void => {
+                this.MiniButton(t('Cancel'), false, (): void => {
                   this.textOpen = false;
                   this.draft = '';
                 })
-                this.MiniButton(t('发送文本'), true, (): void => {
+                this.MiniButton(t('Send text'), true, (): void => {
                   this.sendText();
                 })
               }.width('100%').justifyContent(FlexAlign.End).margin({ top: 6 })
@@ -453,16 +453,16 @@ export struct TransferPanel {
               .maxLines(3)
           }
 
-          this.Section(t('传输记录'))
+          this.Section(t('Transfer history'))
           if (this.transfers.length === 0) {
-            this.Hint(t('暂无传输。收到的请求会在这里等待确认。'))
+            this.Hint(t('No transfers yet. Incoming requests will wait here for confirmation.'))
           }
           ForEach(this.transfers, (item: ClipTransfer): void => {
             this.TransferCard(item)
           }, (item: ClipTransfer): string => `${item.id}-${item.phase}-${item.transferredBytes}`)
           if (this.transfers.length > 0 && TransferSync.hasFinished()) {
             Row() {
-              this.MiniButton(t('清除已结束'), false, (): void => {
+              this.MiniButton(t('Clear finished'), false, (): void => {
                 TransferSync.clearFinished();
                 this.openNote = '';
                 this.refresh();
@@ -477,8 +477,8 @@ export struct TransferPanel {
               .width('100%').padding({ left: 14, right: 14, top: 4, bottom: 4 })
               .maxLines(3).textOverflow({ overflow: TextOverflow.Ellipsis })
           }
-          this.Hint(t('接收文件保存在应用沙箱 Download/opi。HarmonyOS 未向普通输入法扩展开放公共 Downloads 写入权限；卸载应用会删除该目录，重要文件请及时转存。'))
-          this.Hint(t('跨设备传输只在键盘输入会话内运行；键盘收起会中断未完成的传输。'))
+          this.Hint(t('Received files are saved under the app sandbox Download/opi. HarmonyOS does not grant public Downloads write access to normal input-method extensions; uninstalling removes this folder, so move important files out in time.'))
+          this.Hint(t('Cross-device transfer runs only while the keyboard input session is active; hiding the keyboard interrupts unfinished transfers.'))
         }
         .width('100%').padding({ bottom: 10 })
       }.layoutWeight(1).width('100%')

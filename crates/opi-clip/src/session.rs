@@ -141,7 +141,10 @@ impl Session {
             if !active {
                 break;
             }
-            if self.service_acks().is_err() || self.drain_outbound(receiver).is_err() {
+            if self.service_acks().is_err()
+                || self.drain_outbound(receiver).is_err()
+                || self.drain_retry().is_err()
+            {
                 break;
             }
             if self.read_available().is_err() || self.pump_outgoing().is_err() {
@@ -185,6 +188,21 @@ impl Session {
                 Err(TryRecvError::Empty) | Err(TryRecvError::Disconnected) => return Ok(()),
             }
         }
+    }
+
+    /// 补发发布时队列满而暂存的事件（每对端只留最新一条，LWW 覆盖旧值）。
+    fn drain_retry(&mut self) -> Result<(), ClipError> {
+        while let Some(event) = self.inner.take_retry(self.peer, self.generation) {
+            let id = event.event_id;
+            if let Err(error) = self.queue_event(event) {
+                self.inner.emit(ClipEvent::SendFailed {
+                    instance_id: self.peer,
+                    event_id: id,
+                });
+                return Err(error);
+            }
+        }
+        Ok(())
     }
 
     fn read_available(&mut self) -> Result<(), ClipError> {

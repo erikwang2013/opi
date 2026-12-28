@@ -135,7 +135,8 @@ export function saveDir(): string {
   if (ctx === null) {
     return '';
   }
-  const sub: string = normalizeSaveSubdir(SettingsStore.load().transferSaveSubdir);
+  const raw: string = SettingsStore.load().transferSaveSubdir;
+  const sub: string = saveSubdirError(raw).length === 0 ? normalizeSaveSubdir(raw) : '';
   return sub.length === 0 ? `${ctx.filesDir}/${SAVE_DIR}` : `${ctx.filesDir}/${SAVE_DIR}/${sub}`;
 }
 
@@ -199,7 +200,7 @@ export async function sendPicked(kind: TransferKind, peerId: string): Promise<vo
     return;
   }
   if (ClipSync.handleValue() === 0) {
-    message = '传输内核未启动，请重新打开键盘';
+    message = 'Transfer engine is not running; reopen the keyboard';
     return;
   }
   let prepared: PreparedTransfer;
@@ -212,7 +213,7 @@ export async function sendPicked(kind: TransferKind, peerId: string): Promise<vo
   // 系统 picker 可能让输入法会话结束：内核停了就用原上下文重启，并等对端重新连上。
   if (!ClipSync.ensureStarted()) {
     cleanupStage(prepared.stageDir);
-    message = '传输内核未启动，请重新打开键盘';
+    message = 'Transfer engine is not running; reopen the keyboard';
     return;
   }
   if (!(await waitConnected(peerId))) {
@@ -224,7 +225,7 @@ export async function sendPicked(kind: TransferKind, peerId: string): Promise<vo
     ClipSync.handleValue(), peer.instanceId, transferFilesJson(prepared.specs));
   if (id.length === 0) {
     cleanupStage(prepared.stageDir);
-    message = clipError('发送失败');
+    message = clipError('Send failed');
     return;
   }
   staged.set(id, prepared.stageDir);
@@ -256,7 +257,7 @@ export function sendText(text: string): void {
   }
   const handle: number = ClipSync.handleValue();
   if (handle === 0) {
-    message = '传输内核未启动，请重新打开键盘';
+    message = 'Transfer engine is not running; reopen the keyboard';
     return;
   }
   const code: number = opiime.clipLocalText(handle, text);
@@ -286,7 +287,7 @@ export function respond(transferId: string, accept: boolean): void {
   }
   const handle: number = ClipSync.handleValue();
   if (handle === 0) {
-    message = '传输内核未启动，请重新打开键盘';
+    message = 'Transfer engine is not running; reopen the keyboard';
     return;
   }
   let dir: string = '';

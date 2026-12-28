@@ -137,13 +137,28 @@ internal class ClipControlServer(
 
     private fun writeEndpoint(port: Int) {
         Files.createDirectories(controlFile.parent)
-        writeTextAtomically(controlFile, "{\"port\":$port,\"token\":${jsonString(token)}}\n")
-        // 同用户的本机进程才该读到 token；Windows 无 POSIX 权限，失败无妨（目录 ACL）。
-        runCatching {
-            Files.setPosixFilePermissions(
-                controlFile,
-                PosixFilePermissions.fromString("rw-------"),
-            )
+        val text = "{\"port\":$port,\"token\":${jsonString(token)}}\n"
+        // 临时文件先收成 0600 再改名，token 不会有世界可读的窗口。
+        val tmp = Files.createTempFile(controlFile.parent, ".clip-control.", ".tmp")
+        try {
+            runCatching {
+                Files.setPosixFilePermissions(tmp, PosixFilePermissions.fromString("rw-------"))
+            }
+            Files.writeString(tmp, text)
+            try {
+                Files.move(
+                    tmp, controlFile,
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                )
+            } catch (_: Exception) {
+                Files.move(tmp, controlFile, java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            }
+            runCatching {
+                Files.setPosixFilePermissions(controlFile, PosixFilePermissions.fromString("rw-------"))
+            }
+        } finally {
+            runCatching { Files.deleteIfExists(tmp) }
         }
     }
 

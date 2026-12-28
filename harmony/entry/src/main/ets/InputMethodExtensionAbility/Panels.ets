@@ -21,9 +21,9 @@ import { ensureLanguage, t } from './I18n';
 import { CreditSection, OPEN_SOURCE_CREDITS } from './Credits';
 
 const ABOUT_INTRO: string =
-  '小欧输入法（opi）是一款回归本质、人人可用的多端输入法。' +
-  'Open People Input 开放、纯粹、跨端，' +
-  '致力于为每一位用户提供不被干扰、不被窥探、不被绑架的输入体验。';
+  'opi (Open People Input) is a back-to-basics, multi-platform input method for everyone.' +
+  'Open People Input is open, simple and cross-platform,' +
+  'dedicated to an input experience free from interruption, surveillance and lock-in.';
 const ABOUT_HOME_URL: string = 'https://opi.erik.xyz';
 const ABOUT_PROJECT_URL: string = 'https://github.com/erikwang2013/opi';
 const ABOUT_BLOG_URL: string = 'https://erik.xyz';
@@ -51,7 +51,7 @@ export struct PanelHeader {
       // 2026-10-21 用户裁决：返回箭头单独一行，标题/提示下一行（对齐 Android）。
       Row() {
         SymbolGlyph($r('sys.symbol.arrow_left'))
-          .fontSize(20).fontColor([this.pal().toolbarFg]).accessibilityText('返回')
+          .fontSize(20).fontColor([this.pal().toolbarFg]).accessibilityText('Back')
           .padding({ left: 14, right: 10, top: 4, bottom: 4 })
           .onClick(this.onClose)
       }.width('100%').height(28)
@@ -182,14 +182,14 @@ export struct SkinPanel {
   build() {
     Column() {
       PanelHeader({
-        title: '皮肤', hint: '11 款纯色 + 19 套动态；选中即换',
+        title: 'Skin', hint: '11 solid colours + 19 dynamic themes; applies on selection',
         onClose: () => {
           this.ctrl.closePanel();
         }
       })
       Scroll() {
         Column() {
-          Text('纯色')
+          Text('Solid colour')
             .fontSize(12).fontWeight(FontWeight.Bold).fontColor(this.pal().dimFg)
             .width('100%').padding({ left: 8, top: 8, bottom: 2 })
           // 11 款纯色（清爽排首；SKINS[0] 是旧「不改动」，不再列出）。
@@ -204,7 +204,7 @@ export struct SkinPanel {
               })
             }, (idx: number, i: number) => `skin-${idx}`)
           }.width('100%').padding({ left: 8, right: 8, top: 2 })
-          Text('动态')
+          Text('Dynamic')
             .fontSize(12).fontWeight(FontWeight.Bold).fontColor(this.pal().dimFg)
             .width('100%').padding({ left: 8, top: 10, bottom: 2 })
           Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Start }) {
@@ -255,49 +255,49 @@ export struct KeyboardModePanel {
         // Flex 折行（Android FlowRow + 可滚动）：窄屏/长辈字号不裁项。
         Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Start }) {
           ModeChip({
-            label: '繁体模式', selected: this.mode === (OpiMode.Traditional as number),
+            label: 'Traditional mode', selected: this.mode === (OpiMode.Traditional as number),
             onTap: () => {
               this.ctrl.toggleTraditional();
             }
           })
           ModeChip({
-            label: '单手模式：关', selected: this.oneHand === ONE_HAND_OFF,
+            label: 'One-handed mode: off', selected: this.oneHand === ONE_HAND_OFF,
             onTap: () => {
               this.ctrl.setOneHand(ONE_HAND_OFF);
             }
           })
           ModeChip({
-            label: '单手模式：左手', selected: this.oneHand === ONE_HAND_LEFT,
+            label: 'One-handed mode: left', selected: this.oneHand === ONE_HAND_LEFT,
             onTap: () => {
               this.ctrl.setOneHand(ONE_HAND_LEFT);
             }
           })
           ModeChip({
-            label: '单手模式：右手', selected: this.oneHand === ONE_HAND_RIGHT,
+            label: 'One-handed mode: right', selected: this.oneHand === ONE_HAND_RIGHT,
             onTap: () => {
               this.ctrl.setOneHand(ONE_HAND_RIGHT);
             }
           })
           ModeChip({
-            label: '悬浮模式', selected: this.floating === 1,
+            label: 'Floating mode', selected: this.floating === 1,
             onTap: () => {
               this.ctrl.toggleFloating();
             }
           })
           ModeChip({
-            label: '游戏模式', selected: this.game === 1,
+            label: 'Gaming mode', selected: this.game === 1,
             onTap: () => {
               this.ctrl.toggleGame();
             }
           })
           ModeChip({
-            label: '暗光模式', selected: darkEnabled(),
+            label: 'Dark mode', selected: darkEnabled(),
             onTap: () => {
               this.ctrl.toggleDark();
             }
           })
           ModeChip({
-            label: '长辈模式', selected: elderEnabled(),
+            label: 'Elder mode', selected: elderEnabled(),
             onTap: () => {
               this.ctrl.toggleElder();
             }
@@ -327,7 +327,7 @@ export function appVersion(): string {
     cachedVersion = bundleManager.getBundleInfoForSelfSync(0).versionName;
   } catch (e) {
     console.error(`[opi] 读取版本失败：${e}`);
-    cachedVersion = '未知';
+    cachedVersion = 'Unknown';
   }
   return cachedVersion;
 }
@@ -341,13 +341,13 @@ function copyLink(url: string): void {
   try {
     const data: pasteboard.PasteData = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, url);
     pasteboard.getSystemPasteboard().setData(data).then(() => {
-      toast(t('链接已复制'));
+      toast(t('Link copied'));
     }).catch(() => {
-      toast(t('复制失败'));
+      toast(t('Copy failed'));
     });
   } catch (e) {
     console.error(`[opi] 复制链接失败：${e}`);
-    toast(t('复制失败'));
+    toast(t('Copy failed'));
   }
 }
 
@@ -403,7 +403,7 @@ export struct AboutPanel {
   build() {
     Column() {
       PanelHeader({
-        title: t('关于'),
+        title: t('About'),
         onClose: () => {
           this.ctrl.closePanel();
         }
@@ -411,22 +411,22 @@ export struct AboutPanel {
       Scroll() {
         Column() {
           this.Para(t(ABOUT_INTRO))
-          this.Head(t('版本'))
+          this.Head(t('Version'))
           this.Para(`v${t(appVersion())}`)
-          this.Head(t('更新'))
+          this.Head(t('Update'))
           UpdateSection({ currentVersion: appVersion() })
-          this.Head(t('版权'))
-          this.Para(t('© 2026 erik.xyz · 代码按 MIT 许可（全文见仓库 LICENSE）；词库数据与代码分开授权'))
-          this.Head(t('表情数据'))
-          this.Para(t('Emoji 取自 OpenMoji（CC BY-SA 4.0）；颜文字取自 rime_kaomoji_dict（MIT）；小欧贴纸/图标为项目专有资产，商业使用需授权'))
-          this.Head(t('链接'))
-          this.LinkRow(t('官网主页'), ABOUT_HOME_URL)
-          this.LinkRow(t('GitHub 项目'), ABOUT_PROJECT_URL)
-          this.LinkRow(t('博客'), ABOUT_BLOG_URL)
-          this.LinkRow(t('隐私政策'), ABOUT_PRIVACY_URL)
-          this.Para(t('鸿蒙输入法扩展不能直接拉起浏览器；点链接复制地址后到浏览器打开。'))
+          this.Head(t('Copyright'))
+          this.Para(t('© 2026 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code'))
+          this.Head(t('Emoji data'))
+          this.Para(t('Emoji from OpenMoji (CC BY-SA 4.0); kaomoji from rime_kaomoji_dict (MIT); opi stickers/icons are proprietary project assets and require a license for commercial use'))
+          this.Head(t('Links'))
+          this.LinkRow(t('Homepage'), ABOUT_HOME_URL)
+          this.LinkRow(t('GitHub project'), ABOUT_PROJECT_URL)
+          this.LinkRow(t('Blog'), ABOUT_BLOG_URL)
+          this.LinkRow(t('Privacy policy'), ABOUT_PRIVACY_URL)
+          this.Para(t('The HarmonyOS IME extension cannot open a browser directly; tap the link to copy the address and open it in a browser.'))
           // 开源致谢（2026-11-02，2026-11-03 折叠）：条目在 Credits.ets，本面板 Scroll 可滚。
-          Text(this.creditsOpen ? t('收起开源致谢') : t('展开开源致谢（Rust/crate、词库、平台、表情、语音、LocalSend）'))
+          Text(this.creditsOpen ? t('Hide open-source credits') : t('Show open-source credits (Rust/crates, dictionaries, platforms, emoji, speech, LocalSend)'))
             .fontSize(this.elder === 1 ? 14 : 12).fontColor(this.pal().accent)
             .width('100%').margin({ top: 8 })
             .onClick(() => { this.creditsOpen = !this.creditsOpen; })

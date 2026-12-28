@@ -40,33 +40,33 @@ final class WubiSettingsSection: UIView {
             stack.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
 
-        addCaption("五笔风格")
+        addCaption("Wubi style")
         styleButtons = addChips(WUBI_STYLE_NAMES, perRow: 2) { [weak self] i in
             guard let self else { return }
             self.settings.wubiStyle = i
             self.changed()
         }
-        addCaption("非五笔字母混入方式")
+        addCaption("Mixed-letter input")
         mixedButtons = addChips(WUBI_MIXED_ENTRY_NAMES, perRow: 2) { [weak self] i in
             guard let self else { return }
             self.settings.wubiMixedEntry = i
             self.changed()
         }
-        addCaption("候选个数")
+        addCaption("Candidate count")
         let limits = WUBI_CANDIDATE_LIMITS.map { String($0) }
         limitButtons = addChips(limits, perRow: 4) { [weak self] i in
             guard let self, i < WUBI_CANDIDATE_LIMITS.count else { return }
             self.settings.wubiCandidateLimit = WUBI_CANDIDATE_LIMITS[i]
             self.changed()
         }
-        addCaption("回车行为（编码未上屏时）")
+        addCaption("Return key (before commit)")
         returnButtons = addChips(WUBI_RETURN_NAMES, perRow: 2) { [weak self] i in
             guard let self else { return }
             self.settings.wubiReturn = i
             self.changed()
         }
         addAutoCommitRow()
-        addNote("iOS 只打包了五笔 86 码表：Android 的 86/98 方案选择在此不可用。")
+        addNote("iOS bundles only the Wubi 86 table: Android's 86/98 scheme choice is unavailable here.")
         applyTheme(.light)
     }
 
@@ -100,7 +100,7 @@ final class WubiSettingsSection: UIView {
 
     private func addAutoCommitRow() {
         let label = UILabel()
-        label.text = OpiText.t("四码唯一自动上屏")
+        label.text = OpiText.t("Auto-commit the unique four-code candidate")
         label.font = .systemFont(ofSize: 13)
         label.numberOfLines = 0
         dimLabels.append(label)
@@ -190,7 +190,7 @@ final class WubiSettingsSection: UIView {
                 ? palette.accent
                 : palette.barDimFg.withAlphaComponent(0.35)).cgColor
             b.accessibilityTraits = on ? [.button, .selected] : .button
-            b.accessibilityLabel = OpiText.t(titles[i]) + (on ? OpiText.t("，已选中") : "")
+            b.accessibilityLabel = OpiText.t(titles[i]) + (on ? OpiText.t(", selected") : "")
         }
     }
 }

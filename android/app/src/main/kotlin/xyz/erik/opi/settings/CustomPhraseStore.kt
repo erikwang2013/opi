@@ -96,7 +96,7 @@ class CustomPhraseStore(
                 null
             } else {
                 tmp.delete()
-                "重命名失败"
+                "Rename failed"
             }
         } catch (e: Throwable) {
             tmp.delete()
@@ -121,7 +121,7 @@ class CustomPhraseStore(
         if (count < 0) return "引擎拒绝了短语表"
         return try {
             pushEnabled(state.enabled)
-            if (readEnabled() != state.enabled) "引擎未接受启用状态" else null
+            if (readEnabled() != state.enabled) "Engine did not accept the enabled state" else null
         } catch (e: Throwable) {
             "引擎不可用（${e::class.simpleName}）"
         }

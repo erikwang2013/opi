@@ -45,7 +45,7 @@ class PetShowOwnTest {
     @Test
     fun `settings page exposes the show-own switch`() {
         val screen = src("src/main/kotlin/xyz/erik/opi/settings/SettingsScreen.kt")
-        assertTrue(screen.contains("表情中显示自有"))
+        assertTrue(screen.contains("Show own stickers in emoji") || screen.contains("表情中显示自有"))
         assertTrue("开关没有落盘", screen.contains("prefs.showOwn = v"))
     }
 }

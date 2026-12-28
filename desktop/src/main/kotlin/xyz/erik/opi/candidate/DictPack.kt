@@ -81,7 +81,7 @@ internal object DictPack {
                 install()
                 state = State.Done
             } catch (t: Throwable) {
-                state = State.Failed(t.message ?: "下载失败")
+                state = State.Failed(t.message ?: "Download failed")
             } finally {
                 running.set(false)
             }

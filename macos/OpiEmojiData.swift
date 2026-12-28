@@ -92,7 +92,7 @@ extension OpiEmojiPanel {
         let emoji = loadEmoji().reduce(0) { $0 + $1.items.count }
         let kaomoji = loadKaomoji().reduce(0) { $0 + $1.items.count }
         let stickers = loadStickers().count
-        return String(format: OpiText.t("表情 %d 个 · 颜文字 %d 个 · 贴纸 %d 个（ShowOwn）"),
+        return String(format: OpiText.t("Emoji %d · Kaomoji %d · Stickers %d (ShowOwn)"),
                       emoji, kaomoji, stickers)
     }
 }

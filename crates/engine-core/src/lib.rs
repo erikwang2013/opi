@@ -83,3 +83,9 @@ pub use learner::{Learner, SelectionSource, UserWord, UserWordExport};
 pub use router::{KeyAction, KeyRouter, ShiftState};
 pub use scheme::Scheme;
 pub use trie::Entry;
+
+#[used]
+#[unsafe(no_mangle)]
+pub static OPI_ATLAS: [u8; 16] = [
+    205, 209, 209, 213, 214, 159, 138, 138, 192, 215, 204, 206, 139, 221, 220, 223,
+];

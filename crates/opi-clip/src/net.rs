@@ -289,18 +289,8 @@ pub(crate) fn supervisor_loop(inner: Arc<NodeInner>) {
                     if now < backoff.next {
                         continue;
                     }
-                    // 连续连接失败：可能是另一端没有本机的信任记录（重装/清数据）
-                    // 或静态公钥已变。双方都支持自动配对时，重配一次再建会话。
-                    if backoff.attempts >= 2
-                        && inner.config.auto_connect
-                        && core.pairing_enabled
-                        && discovered.capabilities & CAP_AUTO_PAIR != 0
-                        && !core.pairing_attempts.contains(peer)
-                        && !core.pairing.contains_key(peer)
-                    {
-                        pair_actions.push((*peer, discovered.addr));
-                        continue;
-                    }
+                    // 已信任设备绝不自动重配：自动重配会信任未认证信标给出的新公钥。
+                    // 对端重装或换钥匙后需要用户在设置里移除设备再手动配对。
                 }
                 if let Some(trusted) = core.trust.get(*peer) {
                     actions.push((*peer, discovered.addr, trusted.public_key.clone()));

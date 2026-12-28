@@ -33,7 +33,7 @@ import kotlin.math.ceil
 /** 语言 → 引擎的路由**只有这一处**：zh/auto = SenseVoice；en = Whisper。 */
 internal enum class SpeechLanguage(val value: String, val label: String) {
     AUTO("auto", "自动"),
-    ZH("zh", "中文"),
+    ZH("zh", "Chinese"),
     EN("en", "English（高精度）"),
     ;
 
@@ -249,12 +249,14 @@ internal object SpeechModels {
         private set
 
     @Volatile private var cancelled = false
+    @Volatile private var generation = 0
     @Volatile private var activeConn: HttpURLConnection? = null
     private var worker: Thread? = null
 
     @Synchronized
     fun start(engine: SpeechEngine, root: Path) {
-        if (worker?.isAlive == true) return
+        // 递增代次：旧线程（若仍在收尾）看到代次不匹配后自行退出，允许立即重新下载。
+        val gen = ++generation
         cancelled = false
         state = ModelDownloadState(
             phase = DownloadPhase.RUNNING,
@@ -262,7 +264,7 @@ internal object SpeechModels {
             total = engine.totalBytes(),
             message = "准备下载…",
         )
-        worker = Thread({ runDownload(engine, root) }, "opi-speech-download").apply {
+        worker = Thread({ runDownload(engine, root, gen) }, "opi-speech-download").apply {
             isDaemon = true
             start()
         }
@@ -275,44 +277,51 @@ internal object SpeechModels {
         return pending
     }
 
+    @Synchronized
     fun cancel() {
         if (state.phase != DownloadPhase.RUNNING) return
         cancelled = true
+        generation++
         activeConn?.disconnect()
         state = state.copy(phase = DownloadPhase.IDLE, message = "已取消下载")
     }
 
-    private fun runDownload(engine: SpeechEngine, root: Path) {
+    private fun isStale(gen: Int): Boolean = gen != generation || cancelled
+
+    private fun runDownload(engine: SpeechEngine, root: Path, gen: Int) {
         try {
             ensurePrivateDir(root)
             var done = 0L
             val specs = engine.requiredFiles()
             for (spec in specs) {
-                checkCancelled()
+                checkCancelled(gen)
                 val target = if (spec === VAD_FILE) vadPath(root) else engine.dir(root).resolve(spec.name)
                 ensurePrivateDir(target.parent)
-                if (cancelled) return
+                if (isStale(gen)) return
                 state = state.copy(message = "检查 ${spec.name}…")
-                if (fileMatches(target, spec) && sha256(target) == spec.sha256) {
+                if (fileMatches(target, spec) && sha256(target, gen) == spec.sha256) {
                     done += spec.size
-                    if (cancelled) return
+                    if (isStale(gen)) return
                     state = state.copy(done = done)
                     continue
                 }
                 Files.deleteIfExists(target)
-                if (cancelled) return
+                if (isStale(gen)) return
                 state = state.copy(message = "下载 ${spec.name}…")
-                downloadVerified(spec, target, engine) { fileBytes ->
-                    if (!cancelled) state = state.copy(done = done + fileBytes, message = "下载 ${spec.name}…")
+                downloadVerified(spec, target, engine, gen) { fileBytes ->
+                    if (!isStale(gen)) {
+                        state = state.copy(done = done + fileBytes, message = "下载 ${spec.name}…")
+                    }
                 }
                 done += spec.size
-                if (cancelled) return
+                if (isStale(gen)) return
                 state = state.copy(done = done)
             }
-            checkCancelled()
+            checkCancelled(gen)
             // 清单最后写：有它 = 这一组文件都验过了。Rust 的 load_model 以它为入口。
             val dir = engine.dir(root)
             writeTextAtomically(dir.resolve("manifest.json"), manifestJson(engine.model().files))
+            if (isStale(gen)) return
             pendingAutoEnable = true
             state = state.copy(
                 phase = DownloadPhase.DONE,
@@ -320,9 +329,11 @@ internal object SpeechModels {
                 message = "下载完成，SHA-256 校验通过",
             )
         } catch (_: DownloadCancelled) {
-            if (!cancelled) return
-            state = state.copy(phase = DownloadPhase.IDLE, message = "已取消下载")
+            if (gen == generation && cancelled) {
+                state = state.copy(phase = DownloadPhase.IDLE, message = "已取消下载")
+            }
         } catch (t: Throwable) {
+            if (gen != generation) return
             if (cancelled) {
                 state = state.copy(phase = DownloadPhase.IDLE, message = "已取消下载")
             } else {
@@ -331,19 +342,23 @@ internal object SpeechModels {
                     message = "下载失败：${t.message ?: t.javaClass.simpleName}",
                 )
             }
+        } finally {
+            synchronized(this) {
+                if (worker === Thread.currentThread()) worker = null
+            }
         }
     }
 
-    private fun checkCancelled() {
-        if (cancelled) throw DownloadCancelled()
+    private fun checkCancelled(gen: Int) {
+        if (isStale(gen)) throw DownloadCancelled()
     }
 
-    private fun sha256(path: Path): String {
+    private fun sha256(path: Path, gen: Int): String {
         val digest = MessageDigest.getInstance("SHA-256")
         Files.newInputStream(path).use { input ->
             val buf = ByteArray(1 shl 20)
             while (true) {
-                checkCancelled()
+                checkCancelled(gen)
                 val n = input.read(buf)
                 if (n <= 0) break
                 digest.update(buf, 0, n)
@@ -360,12 +375,13 @@ internal object SpeechModels {
         spec: ModelFileSpec,
         target: Path,
         engine: SpeechEngine,
+        gen: Int,
         onProgress: (Long) -> Unit,
     ) {
-        val part = target.resolveSibling(target.fileName.toString() + ".part")
+        val part = target.resolveSibling(target.fileName.toString() + "." + gen + ".part")
         val errors = ArrayList<String>(2)
         for (url in urls(spec, engine)) {
-            checkCancelled()
+            checkCancelled(gen)
             try {
                 if (URI(url).scheme != "https") error("只允许 HTTPS：$url")
                 Files.deleteIfExists(part)
@@ -383,11 +399,12 @@ internal object SpeechModels {
                 try {
                     val code = conn.responseCode
                     if (code != HttpURLConnection.HTTP_OK) error("HTTP $code")
+                    checkCancelled(gen)
                     conn.inputStream.use { input ->
                         FileOutputStream(part.toFile()).use { out ->
                             val buf = ByteArray(64 * 1024)
                             while (true) {
-                                checkCancelled()
+                                checkCancelled(gen)
                                 val n = input.read(buf)
                                 if (n < 0) break
                                 out.write(buf, 0, n)
@@ -404,6 +421,7 @@ internal object SpeechModels {
                     if (activeConn === conn) activeConn = null
                     conn.disconnect()
                 }
+                checkCancelled(gen)
                 if (total != spec.size) error("大小不符：期望 ${spec.size}，收到 $total")
                 val got = digest.digest().joinToString("") { "%02x".format(it) }
                 if (!got.equals(spec.sha256, ignoreCase = true)) error("SHA-256 不符")
@@ -417,7 +435,7 @@ internal object SpeechModels {
             } catch (e: DownloadCancelled) {
                 throw e
             } catch (t: Throwable) {
-                runCatching { Files.deleteIfExists(part) }
+                if (gen == generation) runCatching { Files.deleteIfExists(part) }
                 errors += "${t.message ?: t.javaClass.simpleName}（$url）"
             }
         }

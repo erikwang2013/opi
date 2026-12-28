@@ -33,15 +33,16 @@ concurrency:
 
 jobs:
   android-release:
+    timeout-minutes: 45
     name: Android — release APK
     runs-on: ubuntu-latest
     env:
       TIER: ${{ inputs.tier || 'normal' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       # 与 ci.yml 的 android job 同一 JDK（AGP 9 / Gradle 9.1 需要 17+）。
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
           java-version: '17'
@@ -52,14 +53,14 @@ jobs:
 
       # cargokit 按 android-arm64/android-arm/android-x64 固定三个平台编译
       # （rust_builder/cargokit/gradle/plugin.gradle）。
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
 
       # cargokit 的 run_build_tool.sh 自己跑 `dart pub get`，所以只需装 Dart SDK。
-      - uses: dart-lang/setup-dart@v1
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1
 
       # runner 预装 SDK，但 NDK 版本未必对；版本号必须与
       # android/app/build.gradle.kts 和 rust_builder/android/build.gradle 一致。
@@ -194,7 +195,7 @@ jobs:
           done
           ls -l "$out"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: opi-android-release-v${{ steps.version.outputs.version }}-${{ env.TIER }}
           path: dist/opi-*-android-universal*.apk
@@ -202,7 +203,7 @@ jobs:
           # APK 已是 zip，再压一遍只费 CPU 不省字节。
           compression-level: 0
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: opi-asr-engine-android-v${{ steps.version.outputs.version }}
           path: android/app/build/outputs/asr-engine/*.zip

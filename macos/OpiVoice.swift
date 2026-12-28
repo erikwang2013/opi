@@ -56,6 +56,9 @@ final class OpiVoice {
     private var lastProgressAt = Date.distantPast
     /// 连续听写已上屏的 VAD 段数；final 不再重复整段。
     private var segmentsCommitted = 0
+    /// 预热加载期间用户点了麦克风：加载完成后自动开始录音。
+    private var pendingStart = false
+    private var loadingQuiet = false
 
     private(set) var state: OpiVoiceState = .idle
     private(set) var progress: Double = 0
@@ -128,6 +131,7 @@ final class OpiVoice {
             progress = 0
             refreshBar()
         case .loading:
+            if loadingQuiet { pendingStart = true }
             OpiStatusBar.shared.showNotice("语音模型加载中，请稍候")
         case .idle, .error:
             state = .idle
@@ -210,6 +214,8 @@ final class OpiVoice {
             return
         }
         state = .loading
+        loadingQuiet = quiet
+        pendingStart = false
         refreshBar()
         queue.async { [weak self] in
             guard let self else { return }
@@ -224,13 +230,19 @@ final class OpiVoice {
                 self.loadedEngine = engine
                 _ = old?.cancel()
                 DispatchQueue.main.async {
+                    let autoStart = self.pendingStart
+                    self.pendingStart = false
+                    self.loadingQuiet = false
                     self.state = .idle
                     self.lastError = ""
                     self.refreshBar()
                     completion(true)
+                    if autoStart { self.begin() }
                 }
             } catch {
                 DispatchQueue.main.async {
+                    self.pendingStart = false
+                    self.loadingQuiet = false
                     self.state = .idle
                     if quiet {
                         self.lastError = error.localizedDescription
@@ -378,7 +390,9 @@ final class OpiVoice {
                 lastError = ""
                 refreshBar()
                 if text.isEmpty {
-                    OpiStatusBar.shared.showNotice("没有识别到语音内容")
+                    if segmentsCommitted == 0 {
+                        OpiStatusBar.shared.showNotice("没有识别到语音内容")
+                    }
                 } else if segmentsCommitted == 0 {
                     OpiClientHub.shared.commit(text)
                 }

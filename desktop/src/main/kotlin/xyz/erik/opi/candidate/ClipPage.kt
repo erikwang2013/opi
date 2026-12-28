@@ -79,11 +79,11 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
         ImeTextField(
             value = deviceNameDraft,
             onValueChange = { deviceNameDraft = it },
-            label = "中文/英文/数字/-/_（可全角），留空用系统默认名",
+            label = "Chinese/English letters, digits, - _ (full-width allowed); leave empty for the system default name",
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(8.dp))
-        ClipButton("保存名称", enabled = true) {
+        ClipButton("Save name", enabled = true) {
             val err = deviceNameError(deviceNameDraft)
             if (err != null) {
                 report(err)
@@ -188,7 +188,7 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
                 return@launch
             }
             if (text.length > CLIP_TEXT_MAX_CHARS) {
-                report("文本超过 256 KiB 上限，未发送")
+                report("Text exceeds the 256 KiB limit and was not sent")
                 return@launch
             }
             val ok = withContext(Dispatchers.IO) { ClipClient.sendText(text) }
@@ -202,7 +202,7 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
     val mode = st?.mode ?: localMode
     val running = st?.running == true
 
-    SectionTitle("跨设备传输")
+    SectionTitle("Cross-device transfer")
     SettingRow(
         "开启跨设备传输",
         "默认关闭。开启后可向已配对设备发送文件/文件夹/媒体/文本；本机复制的文本只在有" +
@@ -211,7 +211,7 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
     ) { toggle(it) }
 
     when {
-        !probed -> Text("正在连接宿主…", fontSize = 12.sp, color = Muted)
+        !probed -> Text("Connecting to host…", fontSize = 12.sp, color = Muted)
         st == null -> {
             Text(
                 "宿主未运行。剪贴板内核挂在状态栏常驻进程里（`--statusbar`），" +
@@ -227,7 +227,7 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
                 ?: localIp?.let { "${it.ip}/${it.prefix}（${it.iface}）" } ?: "未找到"
             Text(
                 "本机设备：${st.deviceName} · " +
-                    (if (running) "运行中" else if (st.enabled) "启动中" else "已停止") +
+                    (if (running) "Running" else if (st.enabled) "Starting" else "Stopped") +
                     " · 局域网地址：$addr · 发现报文 ${st.beaconsSent} 发 / ${st.beaconsReceived} 收" +
                     " · 监听方式：" + if (mode == ClipMode.MANUAL) "手动（Wayland）" else "轮询",
                 fontSize = 12.sp, color = Muted,
@@ -255,12 +255,12 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
             fontSize = 12.sp, color = Muted,
         )
         Spacer(Modifier.height(6.dp))
-        ClipButton("发送当前剪贴板", enabled = running) { sendClipboard() }
+        ClipButton("Send current clipboard", enabled = running) { sendClipboard() }
     }
 
     val pending = st?.pending.orEmpty()
     if (pending.isNotEmpty()) {
-        SectionTitle("配对确认")
+        SectionTitle("Pairing confirmation")
         for (p in pending) {
             PairingCard(
                 pending = p,
@@ -270,13 +270,13 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
         }
     }
 
-    SectionTitle("附近设备")
+    SectionTitle("Nearby devices")
     when {
         st == null -> Text("宿主运行后，这里会列出同一局域网内发现的小欧设备。", fontSize = 12.sp, color = Muted)
         st.peers.isEmpty() -> Text(
             "正在发现局域网设备…两边都开启本功能即可自动发现并连接（多台可同时在线）；" +
-                "若路由器拦截广播，可用下方「手动连接」输入对方 IP。" +
-                "Windows 请确认安装器添加的程序级防火墙规则未被禁用。",
+                "If the router blocks broadcasts, use Manual connect below and enter the peer IP." +
+                "On Windows, make sure the installer's program-scoped firewall rule is enabled.",
             fontSize = 12.sp, color = Muted,
         )
         else -> for (p in st.peers) {
@@ -298,21 +298,21 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
         )
     }
 
-    SectionTitle("手动连接")
+    SectionTitle("Manual connect")
     Text(
-        "自动发现被路由器或防火墙拦住时，输入对方设置页显示的局域网 IP；对端收到探测会自动回复。",
+        "If auto-discovery is blocked by the router or firewall, enter the LAN IP shown on the other device's settings; the peer replies automatically.",
         fontSize = 12.sp, color = Muted,
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
         ImeTextField(
             value = manualIp,
             onValueChange = { manualIp = it },
-            label = "对方 IP（例如 192.168.1.5）",
+            label = "Peer IP (e.g. 192.168.1.5)",
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(8.dp))
         ClipButton(
-            label = "探测",
+            label = "Probe",
             enabled = running && manualIp.isNotBlank(),
         ) {
             scope.launch {
@@ -323,15 +323,15 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
     }
     Spacer(Modifier.height(6.dp))
 
-    SectionTitle("停止共享")
+    SectionTitle("Stop sharing")
     Text(
         "关闭开关并释放监听。已配对设备仍保留信任，重新开启后可直接使用。",
         fontSize = 12.sp, color = Muted,
     )
     Spacer(Modifier.height(6.dp))
-    ClipButton("停止共享", enabled = s.clipEnabled || running) { stopAll() }
+    ClipButton("Stop sharing", enabled = s.clipEnabled || running) { stopAll() }
 
-    SectionTitle("安全与网络")
+    SectionTitle("Security & network")
     Text("· 默认关闭；开启后只在局域网内通信（局域网发现 + 加密会话）。", fontSize = 12.sp, color = Muted)
     Text("· 新版本默认自动配对（TOFU）：发现即连接，多台设备可同时在线；旧版仍走 6 位数字核对。" +
             "文件只发给已配对设备，远端内容只写剪贴板，不自动粘贴。", fontSize = 12.sp, color = Muted)
@@ -339,12 +339,12 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
     if (isWindows()) {
         Text(
             "· Windows 安装器会为 opi.exe 添加覆盖全部网络类型的程序入站规则（局域网发现与加密会话）。" +
-                "若仍连不上，请到 Windows 安全中心确认该规则未被禁用。",
+                "If it still cannot connect, check in Windows Security that the rule is enabled.",
             fontSize = 12.sp, color = Muted,
         )
     } else {
         Text(
-            "· 如启用了 ufw/firewalld，请按程序放行局域网入站连接。",
+            "· If ufw/firewalld is enabled, allow program inbound LAN connections.",
             fontSize = 12.sp, color = Muted,
         )
     }
@@ -381,7 +381,7 @@ private fun PeerRow(
     ) {
         Column(Modifier.weight(1f)) {
             Text(
-                peer.name.ifBlank { "未命名设备" },
+                peer.name.ifBlank { "Unnamed device" },
                 fontSize = 14.sp, color = Ink,
             )
             Text(
@@ -395,9 +395,9 @@ private fun PeerRow(
             )
         }
         if (peer.trusted) {
-            ClipButton("撤销", enabled = canControl) { onForget() }
+            ClipButton("Revoke", enabled = canControl) { onForget() }
         } else {
-            ClipButton("配对", enabled = canControl) { onPair() }
+            ClipButton("Pair", enabled = canControl) { onPair() }
         }
     }
 }
@@ -422,14 +422,14 @@ private fun PairingCard(
             fontSize = 30.sp, color = Teal, fontWeight = FontWeight.Bold,
         )
         Text(
-            "请确认另一台设备显示相同的 6 位数字，再决定是否信任。",
+            "Confirm that the other device shows the same 6-digit code before trusting it.",
             fontSize = 12.sp, color = Muted,
         )
         Spacer(Modifier.height(8.dp))
         Row {
-            ClipButton("信任", enabled = enabled) { onAnswer(true) }
+            ClipButton("Trust", enabled = enabled) { onAnswer(true) }
             Spacer(Modifier.width(10.dp))
-            ClipButton("拒绝", enabled = enabled) { onAnswer(false) }
+            ClipButton("Reject", enabled = enabled) { onAnswer(false) }
         }
     }
 }

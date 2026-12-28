@@ -95,7 +95,7 @@ internal object DictPack {
             } catch (t: Throwable) {
                 Log.w(TAG, "dict pack download failed", t)
                 main.post {
-                    state = State.Failed(t.message ?: "下载失败")
+                    state = State.Failed(t.message ?: "Download failed")
                     running.set(false)
                 }
             }

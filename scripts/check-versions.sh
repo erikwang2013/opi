@@ -79,7 +79,6 @@ if [ -f site/version.json ]; then
 check site/version.json version \
   "$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' site/version.json)" \
   "$v"
-
 # 站点下载卡片：所有 download/opi-* 链接必须指向当前版本。历史 changelog 没有下载 URL，
 # 所以可以整页匹配；防的是「version.json 改了、页面下载链接还挂旧版」这种半更新。
 for page in site/index.html site/en/index.html; do
@@ -98,28 +97,62 @@ done
 
 # 发布包/组件必须都带 64 位十六进制 sha256：应用内更新与桌面安装都以它做完整性校验，
 # null 会被客户端拒绝安装/打开（sha 的值由发布流程按实际产物回填）。
-if ! python3 - <<'PY'
-import json, sys
+if ! V="$v" python3 - <<'PY'
+import hashlib, json, os, sys
 from pathlib import Path
 v = json.load(open('site/version.json'))
 site = Path('site')
+cur = os.environ.get('V', '')
 bad = []
+
+verify_hash = os.environ.get('OPI_VERIFY_HASH') == '1'
+
+def check_file(label, p, path):
+    sha = p.get('sha256')
+    size = p.get('size')
+    if not (isinstance(sha, str) and len(sha) == 64):
+        bad.append(f'{label} 缺少 sha256')
+        return
+    if not path.is_file():
+        return
+    if isinstance(size, int) and path.stat().st_size != size:
+        bad.append(f'{label} size={path.stat().st_size} ≠ {size}')
+    # 大文件逐字节哈希很重：默认只查大小；需要时 OPI_VERIFY_HASH=1（或 verify-release.py --hash）。
+    if not verify_hash:
+        return
+    h = hashlib.sha256()
+    with path.open('rb') as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b''):
+            h.update(chunk)
+    if h.hexdigest() != sha.lower():
+        bad.append(f'{label} sha256 不符')
+
 for k, tiers in v.get('packages', {}).items():
     for t, p in tiers.items():
+        label = f'packages.{k}.{t}'
         sha = p.get('sha256')
-        if isinstance(sha, str) and len(sha) == 64:
-            continue
-        # 新版本刚 bump、产物尚未构建并回填时允许 null（客户端缺 SHA 会拒绝安装/打开，
-        # 不会静默放行）；本地 download 文件已在却缺 sha 才算错。
         rel = p.get('url', '').split('/download/', 1)[-1]
-        if sha is None and not (site / 'download' / rel).exists():
+        path = site / 'download' / rel
+        # 新版本刚 bump、产物尚未构建并回填时允许 null（客户端缺 SHA 会拒绝安装/打开）；
+        # 本地 download 文件已在却缺 sha / 哈希体积不符都算错。
+        if sha is None and not path.exists():
             continue
-        bad.append(f'packages.{k}.{t}')
+        check_file(label, p, path)
 for k, c in v.get('components', {}).items():
-    if not (isinstance(c.get('sha256'), str) and len(c['sha256']) == 64):
-        bad.append(f'components.{k}')
+    rel = c.get('url', '').split('/download/', 1)[-1]
+    check_file(f'components.{k}', c, site / 'download' / rel)
+# 当前版本目录已存在于本机 = 正在部署：version.json 里当前版本的包必须都已落盘。
+pending = site / 'download' / f'v{cur}'
+if cur and pending.is_dir():
+    for k, tiers in v.get('packages', {}).items():
+        for t, p in tiers.items():
+            rel = p.get('url', '').split('/download/', 1)[-1]
+            if rel.startswith(f'v{cur}/') and not (site / 'download' / rel).is_file():
+                bad.append(f'packages.{k}.{t} 缺少本地文件 {rel}')
 if bad:
-    print('!! site/version.json 缺少 sha256: ' + ', '.join(bad), file=sys.stderr)
+    print('!! site/version.json 校验失败：', file=sys.stderr)
+    for b in bad:
+        print('   ' + b, file=sys.stderr)
     sys.exit(1)
 PY
 then

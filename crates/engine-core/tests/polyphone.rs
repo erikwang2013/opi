@@ -165,3 +165,19 @@ fn readings_absent_from_the_table_add_nothing() {
     }
     assert_eq!(text_texts(&e, 8), vec!["好"]);
 }
+
+/// 9 键回退到前缀 `66` 时要重新套用补读音层（`么` 缺 `mo` 读音）。
+#[test]
+fn nine_key_fallback_keeps_polyphone_patch() {
+    // 有 mo 词条让回退落在 k=2（66）；么 的 mo 读音由补读音层提供
+    let mut e = engine(&[("mo", "模", 2_000_000_000)]);
+    e.set_scheme(Scheme::Nine);
+    for c in "662".chars() {
+        e.input_key(c);
+    }
+    let got = texts(&e, 64);
+    assert!(
+        got.contains(&"么".to_string()),
+        "回退前缀 66 也应补出 么：{got:?}"
+    );
+}

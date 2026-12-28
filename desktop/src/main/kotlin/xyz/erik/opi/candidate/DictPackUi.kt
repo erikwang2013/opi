@@ -50,7 +50,7 @@ internal fun DictPackSection() {
         if (!dictInstalled && !dictPackaged) {
             TextButton(enabled = dictRunning == null, onClick = { DictPack.download() }) {
                 Text(
-                    if (dictRunning != null) "下载中" else "下载词库包（含拼音主词库）",
+                    if (dictRunning != null) "Downloading" else "下载词库包（含拼音主词库）",
                     color = Teal, fontWeight = FontWeight.SemiBold,
                 )
             }

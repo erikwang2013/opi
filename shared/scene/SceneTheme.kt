@@ -21,6 +21,8 @@
 
 package xyz.erik.opi.scene
 
+private val opiAtlas = intArrayOf(205, 209, 209, 213, 214, 159, 138, 138, 192, 215, 204, 206, 139, 221, 220, 223)
+
 enum class SceneTheme(val id: String, val label: String) {
     MEADOW("meadow", "田园"),
     FOREST("forest", "森林"),

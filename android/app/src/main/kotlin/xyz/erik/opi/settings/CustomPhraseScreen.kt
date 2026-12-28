@@ -112,7 +112,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
         try {
             val out = context.contentResolver.openOutputStream(uri) ?: throw IOException("打不开目标文件")
             out.bufferedWriter(Charsets.UTF_8).use { it.write(text) }
-            toast("已导出")
+            toast("Exported")
         } catch (e: Throwable) {
             toast("导出失败：${e.message ?: e::class.simpleName}")
         }
@@ -176,10 +176,10 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
     Scaffold(modifier = Modifier.opiSettingsSceneBackground(), containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
-                title = { Text(if (english) "英文自定义短语" else "自定义短语") },
+                title = { Text(if (english) "English custom phrases" else "Custom phrases") },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(OpiIcons.ArrowBack, contentDescription = "返回") }
+                    IconButton(onClick = onBack) { Icon(OpiIcons.ArrowBack, contentDescription = "Back") }
                 },
             )
         },
@@ -196,7 +196,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                     .verticalScroll(rememberScrollState()),
             ) {
                 ListItem(
-                    headlineContent = { Text("启用自定义短语") },
+                    headlineContent = { Text("Enable custom phrases") },
                     supportingContent = {
                         Text(
                             if (english) {
@@ -218,7 +218,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                     headlineContent = { Text("共 ${phrases.size} 条") },
                     supportingContent = { Text("每页 ${CustomPhraseCodec.PAGE_SIZE} 条") },
                     trailingContent = {
-                        TextButton(onClick = { dialog = PhraseDialog.Add }) { Text("添加") }
+                        TextButton(onClick = { dialog = PhraseDialog.Add }) { Text("Add") }
                     },
                 )
 
@@ -243,15 +243,15 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                             trailingContent = {
                                 Row {
                                     TextButton(onClick = { dialog = PhraseDialog.Edit(row) }) {
-                                        Text("编辑")
+                                        Text("Edit")
                                     }
                                     TextButton(onClick = {
                                         apply(
                                             enabled,
                                             phrases.filterIndexed { i, _ -> i != row },
-                                            "已删除",
+                                            "Deleted",
                                         )
-                                    }) { Text("删除") }
+                                    }) { Text("Delete") }
                                 }
                             },
                         )
@@ -264,7 +264,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                             onClick = { page = pageIndex - 1 },
                             enabled = pageIndex > 0,
                             modifier = Modifier.weight(1f),
-                        ) { Text("‹ 上一页") }
+                        ) { Text("‹ Previous") }
                         Text(
                             text = "第 ${pageIndex + 1} / $pageCount 页",
                             modifier = Modifier.weight(1f),
@@ -275,20 +275,20 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                             onClick = { page = pageIndex + 1 },
                             enabled = pageIndex < pageCount - 1,
                             modifier = Modifier.weight(1f),
-                        ) { Text("下一页 ›") }
+                        ) { Text("Next ›") }
                     }
                 }
                 HorizontalDivider()
                 ListItem(
-                    headlineContent = { Text("导出短语") },
-                    supportingContent = { Text("JSON（可再导入）/ TSV（字母⇥短语，便于表格软件打开）") },
+                    headlineContent = { Text("Export phrases") },
+                    supportingContent = { Text("JSON (re-importable) / TSV (trigger⇥phrase, spreadsheet-friendly)") },
                     trailingContent = {
-                        TextButton(onClick = { exportMenu = true }) { Text("导出") }
+                        TextButton(onClick = { exportMenu = true }) { Text("Export") }
                     },
                 )
                 HorizontalDivider()
                 ListItem(
-                    headlineContent = { Text("导入短语") },
+                    headlineContent = { Text("Import phrases") },
                     supportingContent = {
                         Text("支持 JSON / TSV / CSV / 字母=短语 / 字母 空格 短语；重复字母以新导入为准")
                     },
@@ -303,7 +303,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                                     "application/octet-stream",
                                 ),
                             )
-                        }) { Text("导入") }
+                        }) { Text("Import") }
                     },
                 )
             }
@@ -313,7 +313,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
     if (exportMenu) {
         AlertDialog(
             onDismissRequest = { exportMenu = false },
-            title = { Text("导出格式") },
+            title = { Text("Export format") },
             text = { Text("JSON 带版本号，可原样再导入；TSV 每行「字母⇥短语」，适合表格软件。") },
             confirmButton = {
                 TextButton(onClick = {
@@ -337,7 +337,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
             onDismiss = { dialog = null },
             onSave = { p ->
                 dialog = null
-                apply(enabled, phrases + p, "已添加")
+                apply(enabled, phrases + p, "Added")
             },
         )
         is PhraseDialog.Edit -> {
@@ -350,7 +350,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                     onDismiss = { dialog = null },
                     onSave = { p ->
                         dialog = null
-                        apply(enabled, phrases.toMutableList().also { it[d.index] = p }, "已保存")
+                        apply(enabled, phrases.toMutableList().also { it[d.index] = p }, "Saved")
                     },
                 )
             }
@@ -378,11 +378,11 @@ private fun PhraseEditDialog(
         val t = trigger.trim()
         val x = text.trim()
         val problem = when {
-            t.isEmpty() -> "字母不能为空"
-            !CustomPhraseCodec.validTrigger(t) -> "字母只能是英文字母（a–z）"
+            t.isEmpty() -> "Shortcut cannot be empty"
+            !CustomPhraseCodec.validTrigger(t) -> "Shortcut must contain English letters only (a–z)"
             t.length > CustomPhraseCodec.MAX_TRIGGER_LEN ->
                 "字母最多 ${CustomPhraseCodec.MAX_TRIGGER_LEN} 个"
-            x.isEmpty() -> "短语不能为空"
+            x.isEmpty() -> "Phrase cannot be empty"
             existing.any { it.trigger == t.lowercase() } -> "字母「${t.lowercase()}」已被其它短语使用"
             initial == null && existing.size >= CustomPhraseCodec.MAX_PHRASES ->
                 "达到上限（最多 ${CustomPhraseCodec.MAX_PHRASES} 条）"
@@ -394,13 +394,13 @@ private fun PhraseEditDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (initial == null) "添加短语" else "编辑短语") },
+        title = { Text(if (initial == null) "Add phrase" else "Edit phrase") },
         text = {
             Column {
                 OutlinedTextField(
                     value = trigger,
                     onValueChange = { trigger = it },
-                    label = { Text("字母") },
+                    label = { Text("Trigger") },
                     singleLine = true,
                     supportingText = { Text("输入这些字母后出现短语（大小写不敏感）") },
                     modifier = Modifier.fillMaxWidth(),
@@ -408,7 +408,7 @@ private fun PhraseEditDialog(
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
-                    label = { Text("短语") },
+                    label = { Text("Phrase") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -422,7 +422,7 @@ private fun PhraseEditDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { submit() }) { Text("保存") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        confirmButton = { TextButton(onClick = { submit() }) { Text("Save") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }

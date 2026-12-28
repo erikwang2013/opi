@@ -47,7 +47,7 @@ internal fun UpdateDownloadControls(
     val hot = update.hot
     if (full == null && normal == null && basic == null && hot == null) {
         Text(
-            "前往下载页",
+            "Go to downloads",
             fontSize = 12.sp,
             color = accent,
             fontWeight = FontWeight.Bold,
@@ -56,10 +56,10 @@ internal fun UpdateDownloadControls(
         return
     }
     Column(Modifier.fillMaxWidth()) {
-        if (full != null) DownloadLink("下载全量安装包", full, busy, accent, dim) {
+        if (full != null) DownloadLink("Download full installer", full, busy, accent, dim) {
             UpdateDownloader.start(context, UpdatePackageKind.FULL, full, update.version)
         }
-        if (hot != null) DownloadLink("下载热更新包", hot, busy, accent, dim) {
+        if (hot != null) DownloadLink("Download hot update", hot, busy, accent, dim) {
             UpdateDownloader.start(context, UpdatePackageKind.HOT, hot, update.version)
         }
         when (val s = state) {
@@ -80,7 +80,7 @@ internal fun UpdateDownloadControls(
                     }
                 }
                 Text(
-                    "取消下载",
+                    "Cancel download",
                     fontSize = 12.sp,
                     color = accent,
                     modifier = Modifier.clickable { UpdateDownloader.cancel(context) },
@@ -102,7 +102,7 @@ internal fun UpdateDownloadControls(
                 Row {
                     if (s.shaOk == true) {
                         Text(
-                            if (s.fileName.endsWith(".apk", ignoreCase = true)) "安装" else "打开文件",
+                            if (s.fileName.endsWith(".apk", ignoreCase = true)) "安装" else "Open file",
                             fontSize = 12.sp, color = accent, fontWeight = FontWeight.Bold,
                             modifier = Modifier.clickable {
                                 UpdateDownloader.open(context, s)?.let(onNote)
@@ -110,7 +110,7 @@ internal fun UpdateDownloadControls(
                         )
                     }
                     Text(
-                        "取消", fontSize = 12.sp, color = dim,
+                        "Cancel", fontSize = 12.sp, color = dim,
                         modifier = Modifier.clickable { UpdateDownloader.cancel(context) },
                     )
                 }
@@ -125,7 +125,7 @@ internal fun UpdateDownloadControls(
                 }
                 if (pkg != null) {
                     Text(
-                        "重试", fontSize = 12.sp, color = accent, fontWeight = FontWeight.Bold,
+                        "Retry", fontSize = 12.sp, color = accent, fontWeight = FontWeight.Bold,
                         modifier = Modifier.clickable {
                             UpdateDownloader.start(context, s.kind, pkg, update.version)
                         },

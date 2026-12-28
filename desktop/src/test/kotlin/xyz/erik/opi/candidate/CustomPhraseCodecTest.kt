@@ -170,6 +170,13 @@ class CustomPhraseCodecTest {
     }
 
     @Test
+    fun spacesAroundEqualsDoNotBecomePhraseText() {
+        assertEquals(listOf(CustomPhrase("dz", "地址")), ok("dz = 地址").phrases)
+        assertEquals(listOf(CustomPhrase("dz", "地址")), ok("dz =地址").phrases)
+        assertEquals(listOf(CustomPhrase("dz", "地址")), ok("dz  =  地址").phrases)
+    }
+
+    @Test
     fun commaAfterEqualsBelongsToText() {
         val d = ok("dz=hello, world")
         assertEquals(listOf(CustomPhrase("dz", "hello, world")), d.phrases)

@@ -30,6 +30,7 @@ class TransferActivity : Activity() {
     @Volatile private var destroyed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        xyz.erik.opi.i18n.UiLang.ensure(this)
         super.onCreate(savedInstanceState)
         mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_FILES
         peerId = intent.getStringExtra(EXTRA_PEER).orEmpty()
@@ -186,7 +187,7 @@ class TransferActivity : Activity() {
             val used = HashSet<String>()
             while (it.moveToNext()) {
                 val docId = it.getString(0) ?: continue
-                val rawName = it.getString(1) ?: "文件"
+                val rawName = it.getString(1) ?: "File"
                 val name = uniqueTransferName(safeTransferName(rawName), used)
                 val mime = it.getString(2) ?: mimeForName(name)
                 val relative = "$prefix/$name"
@@ -229,7 +230,7 @@ class TransferActivity : Activity() {
             dest.outputStream().use { sink ->
                 val buffer = ByteArray(64 * 1024)
                 while (true) {
-                    if (destroyed) throw IllegalStateException("已取消")
+                    if (destroyed) throw IllegalStateException("Canceled")
                     val read = source.read(buffer)
                     if (read < 0) break
                     written += read
@@ -250,9 +251,9 @@ class TransferActivity : Activity() {
     private fun displayNameOf(uri: Uri): String {
         contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
             ?.use { cursor ->
-                if (cursor.moveToFirst()) return cursor.getString(0) ?: "文件"
+                if (cursor.moveToFirst()) return cursor.getString(0) ?: "File"
             }
-        return uri.lastPathSegment ?: "文件"
+        return uri.lastPathSegment ?: "File"
     }
 
     private fun sizeOf(uri: Uri): Long {
@@ -275,9 +276,9 @@ class TransferActivity : Activity() {
             null,
             null,
         )?.use { cursor ->
-            if (cursor.moveToFirst()) return cursor.getString(0) ?: "文件夹"
+            if (cursor.moveToFirst()) return cursor.getString(0) ?: "Folder"
         }
-        return "文件夹"
+        return "Folder"
     }
 
     private fun send(filesJson: String, stage: File, message: String) {
@@ -302,11 +303,11 @@ class TransferActivity : Activity() {
             setSingleLine(false)
         }
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert)
-            .setTitle("发送文本")
+            .setTitle(xyz.erik.opi.i18n.UiLang.t("Send text"))
             .setMessage("发送给所有已配对且在线的设备")
             .setView(edit)
-            .setPositiveButton("发送", null)
-            .setNegativeButton("取消") { _, _ -> finish() }
+            .setPositiveButton(xyz.erik.opi.i18n.UiLang.t("Send"), null)
+            .setNegativeButton(xyz.erik.opi.i18n.UiLang.t("Cancel")) { _, _ -> finish() }
             .setOnCancelListener { finish() }
             .create()
         dialog.setOnShowListener {
@@ -329,7 +330,8 @@ class TransferActivity : Activity() {
     }
 
     private fun toastAndFinish(message: String) {
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        xyz.erik.opi.i18n.UiLang.ensure(this)
+        Toast.makeText(this, xyz.erik.opi.i18n.UiLang.t(message), Toast.LENGTH_LONG).show()
         finish()
     }
 

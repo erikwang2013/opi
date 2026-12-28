@@ -50,7 +50,7 @@ internal fun SceneSkinPicker(
     onSelectScene: (SceneTheme) -> Unit,
     onSelectSkin: (SkinOption) -> Unit,
 ) {
-    PickerLabel("纯色")
+    PickerLabel("Solid colour")
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -62,7 +62,7 @@ internal fun SceneSkinPicker(
         }
     }
     Spacer(Modifier.height(10.dp))
-    PickerLabel("动态")
+    PickerLabel("Dynamic")
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),

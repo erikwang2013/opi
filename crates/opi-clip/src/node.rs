@@ -90,6 +90,7 @@ impl NodeInner {
             },
         );
         core.connecting.remove(&peer);
+        core.retry_outbound.remove(&peer);
         // 连接成功即清掉失败计数：否则启动期的几次抖动会把 attempts 抬高，
         // 刚连上就掉线（重装/清数据）时要等 16/32 秒才重配。真短命会话掉线后
         // unregister_session 会从 0 重新计到 1，仍有 2 秒退避，不会热循环。
@@ -105,6 +106,7 @@ impl NodeInner {
             .is_some_and(|session| session.generation == generation);
         if removed {
             core.sessions.remove(&peer);
+            core.retry_outbound.remove(&peer);
         }
         core.connecting.remove(&peer);
         if removed && !self.is_stopped() {
@@ -124,6 +126,19 @@ impl NodeInner {
                 },
             );
         }
+    }
+
+    /// 取回队列满时暂存的待发事件（只给仍存活的那个会话代次）。
+    pub(crate) fn take_retry(&self, peer: InstanceId, generation: u64) -> Option<StoredEvent> {
+        let mut core = self.lock();
+        let active = core
+            .sessions
+            .get(&peer)
+            .is_some_and(|entry| entry.generation == generation);
+        if !active {
+            return None;
+        }
+        core.retry_outbound.remove(&peer)
     }
 
     pub(crate) fn schedule_backoff(&self, peer: InstanceId) {
@@ -244,14 +259,26 @@ impl ClipNode {
                 .iter()
                 .filter(|(peer, _)| core.trust.contains(**peer))
                 .filter(|(peer, _)| core.routes.send.is_none_or(|target| target == **peer))
-                .map(|(_, session)| session.tx.clone())
+                .map(|(peer, session)| (*peer, session.tx.clone()))
                 .collect();
             (event, senders)
         };
         let mut peers = 0;
-        for sender in senders {
-            if sender.try_send(Outbound::Publish(event.clone())).is_ok() {
-                peers += 1;
+        let mut full = Vec::new();
+        for (peer, sender) in senders {
+            match sender.try_send(Outbound::Publish(event.clone())) {
+                Ok(()) => peers += 1,
+                Err(std::sync::mpsc::TrySendError::Full(_)) => full.push(peer),
+                Err(std::sync::mpsc::TrySendError::Disconnected(_)) => {}
+            }
+        }
+        if !full.is_empty() {
+            let mut core = self.inner.lock();
+            for peer in full {
+                if core.sessions.contains_key(&peer) {
+                    core.retry_outbound.insert(peer, event.clone());
+                    peers += 1;
+                }
             }
         }
         Ok(PublishOutcome::Published {

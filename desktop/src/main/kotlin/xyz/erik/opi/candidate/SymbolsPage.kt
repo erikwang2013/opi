@@ -172,7 +172,7 @@ fun SymbolWindow(onCommit: (String) -> String?, onClose: () -> Unit, initialEmoj
         // 就成了本窗）。**搜索要打字**（键入事件来自 AWT 窗口，窗口没拿到系统焦点就一个字
         // 打不进），所以按需开：搜索框拿到焦点 ⇒ [typing]，点选符号时交还（见 pick）。
         focusable = typing,
-        title = if (onEmoji) "小欧输入法 表情" else "小欧输入法 符号大全",
+        title = if (onEmoji) "opi Emoji" else "opi Symbols",
         icon = OpiPetWindowIcon, // 窗口/任务栏图标 = 小欧（PetIcon.kt）
     ) {
         // ⚠️ 这两个 local 必须读在**窗内容里**：`LocalFocusManager` 无默认值、只有 Window
@@ -231,7 +231,7 @@ fun SymbolWindow(onCommit: (String) -> String?, onClose: () -> Unit, initialEmoj
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "符号大全",
+                        "Symbols",
                         fontSize = 15.sp, fontWeight = FontWeight.Bold, color = SymFg,
                     )
                     Spacer(Modifier.width(10.dp))

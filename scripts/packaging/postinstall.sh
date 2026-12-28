@@ -103,23 +103,36 @@ if [ ! -s "$STATE" ]; then
     exit 0
 fi
 
-if [ -z "$user" ]; then
-    rm -f "$STATE"
-    echo "opi: 升级前有实例在运行，但确定不了桌面用户（无 SUDO_USER）——跳过自动拉起；下次登录自然恢复"
-    exit 0
-fi
-
-uid="$(id -u "$user")"
+# 逐行恢复：新格式 `<uid>\t<cmdline>` 按原属主用户拉起；旧格式（无 tab）退回
+# SUDO_USER。多用户机器上不会把别人的进程换成 SUDO_USER 身份。
 while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    case "$line" in
+        *"	"*) line_uid="${line%%	*}"; cmdline="${line#*	}" ;;
+        *) line_uid=""; cmdline="$line" ;;
+    esac
+    if [ -n "$line_uid" ]; then
+        case "$line_uid" in ''|*[!0-9]*) continue ;; esac
+        [ "$line_uid" -eq 0 ] && continue
+        target_user="$(id -nu "$line_uid" 2>/dev/null || true)"
+        [ -n "$target_user" ] || continue
+    else
+        if [ -z "$user" ]; then
+            echo "opi: 升级前有实例在运行，但确定不了桌面用户（无 SUDO_USER）——跳过自动拉起；下次登录自然恢复"
+            continue
+        fi
+        target_user="$user"
+        line_uid="$(id -u "$target_user")"
+    fi
     # 拆成 arg0 + 参数（参数都是无空格的 flag；带空格的参数不支持，见 preinstall）
     # shellcheck disable=SC2086
-    set -- $line
+    set -- $cmdline
     [ $# -ge 1 ] || continue
     bin="$1"
     [ -x "$bin" ] || continue
     shift
-    runuser -u "$user" -- env "XDG_RUNTIME_DIR=$RUN_ROOT/$uid" \
-        "DBUS_SESSION_BUS_ADDRESS=unix:path=$RUN_ROOT/$uid/bus" \
+    runuser -u "$target_user" -- env "XDG_RUNTIME_DIR=$RUN_ROOT/$line_uid" \
+        "DBUS_SESSION_BUS_ADDRESS=unix:path=$RUN_ROOT/$line_uid/bus" \
         "$bin" "$@" >/dev/null 2>&1 &
 done < "$STATE"
 

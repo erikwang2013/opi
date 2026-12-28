@@ -259,16 +259,7 @@ private fun KeyboardArea(
         ImeState.View.KEYBOARD_MODE -> KeyboardModePanel(
             traditional = controller.mode == EngineMode.TRADITIONAL,
             keyboardModes = state.keyboardModes,
-            onToggleTraditional = {
-                // 与「中/繁/英」键同一条路：只切引擎模式，方案（9/14/键布局）不动
-                controller.switchMode(
-                    if (controller.mode == EngineMode.TRADITIONAL) {
-                        EngineMode.PINYIN
-                    } else {
-                        EngineMode.TRADITIONAL
-                    },
-                )
-            },
+            onToggleTraditional = state::toggleTraditionalFromPanel,
             onUpdate = state::updateKeyboardModes,
             onClose = state::backToLetters,
             modifier = modifier,

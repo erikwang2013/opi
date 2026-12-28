@@ -229,3 +229,20 @@ fn handle_reports_not_loaded() {
     assert!(seen);
     assert!(asr.last_error().is_some());
 }
+
+/// 队列满导致 Cancel 命令被丢弃时，finish() 仍以取消标志为准、不输出过期 Final。
+#[test]
+fn finish_after_cancel_flag_emits_no_final() {
+    let mut worker = worker();
+    worker.start();
+    let bytes: Vec<u8> = vec![0; WINDOW * 8 * 2];
+    worker.feed(&bytes);
+    // 模拟 Asr::cancel() 置位后 Command::Cancel 因满队列被丢弃（Worker 未收到消息）。
+    worker.cancel.store(true, Ordering::SeqCst);
+    worker.finish();
+    let has_final = events(&worker)
+        .iter()
+        .any(|e| matches!(e, AsrEvent::Final { .. }));
+    assert!(!has_final, "取消后不得输出 Final");
+    assert!(!worker.active);
+}

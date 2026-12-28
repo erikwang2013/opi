@@ -262,8 +262,11 @@ impl Engine {
                 let cands = self.candidates(limit);
                 if cands.len() <= skip {
                     if self.scheme() == Scheme::Nine {
-                        // 不上屏也**不清缓冲**：数字串还留着，退格改一键还能重来
-                        // ——与符号模式「关键字仍留在预编辑里」同一条理由。
+                        // 缓冲已空但还有逐字确认片段 ⇒ 冲刷它们（与普通路径一致）；
+                        // 缓冲非空则不上屏也不清缓冲：数字串留着，退格改一键还能重来。
+                        if buffer.is_empty() {
+                            return self.take_pending_text();
+                        }
                         return String::new();
                     }
                     self.composer.commit_buffer();

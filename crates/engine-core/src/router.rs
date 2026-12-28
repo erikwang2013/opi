@@ -219,7 +219,7 @@ impl KeyRouter {
     }
 
     /// 直接跳到第 `p` 页（0 起），钳制到 [0, page_count-1]；返回实际页码。
-    fn set_page(&mut self, p: usize) -> usize {
+    pub(crate) fn set_page(&mut self, p: usize) -> usize {
         let count = self.page_count();
         self.page = if count == 0 { 0 } else { p.min(count - 1) };
         self.page

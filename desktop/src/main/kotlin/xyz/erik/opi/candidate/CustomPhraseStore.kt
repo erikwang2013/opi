@@ -99,14 +99,32 @@ fun englishCustomPhrasesPath(): Path = hostPath(CUSTOM_PHRASES_EN_FILE_NAME)
  */
 fun loadCustomPhrases(path: Path = customPhrasesPath()): CustomPhraseState {
     val text = try {
-        if (Files.size(path) > MAX_HOST_FILE_BYTES) return CustomPhraseState()
+        if (Files.size(path) > MAX_HOST_FILE_BYTES) {
+            backupUnreadable(path)
+            return CustomPhraseState()
+        }
         Files.newBufferedReader(path).use { it.readText() }
     } catch (_: Exception) {
+        if (Files.exists(path)) backupUnreadable(path)
         return CustomPhraseState()
     }
     return when (val d = CustomPhraseCodec.decode(text)) {
         is CustomPhraseDecode.Ok -> CustomPhraseState(d.enabled ?: false, d.phrases)
-        is CustomPhraseDecode.Invalid -> CustomPhraseState()
+        is CustomPhraseDecode.Invalid -> {
+            backupUnreadable(path)
+            CustomPhraseState()
+        }
+    }
+}
+
+/** 坏文件在第一次保存覆盖前留一份备份（`<file>.corrupt.bak`），避免用户短语被清空。 */
+private fun backupUnreadable(path: Path) {
+    runCatching {
+        Files.copy(
+            path,
+            path.resolveSibling(path.fileName.toString() + ".corrupt.bak"),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+        )
     }
 }
 

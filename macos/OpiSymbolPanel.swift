@@ -83,7 +83,7 @@ final class OpiSymbolPanel: NSObject, NSTextFieldDelegate, NSSearchFieldDelegate
         let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: Self.panelW, height: Self.panelH),
                         styleMask: [.titled, .closable, .nonactivatingPanel],
                         backing: .buffered, defer: false)
-        p.title = "符号与表情"
+        p.title = "Symbols & emoji"
         p.isFloatingPanel = true
         p.level = .floating
         p.hidesOnDeactivate = false
@@ -97,7 +97,7 @@ final class OpiSymbolPanel: NSObject, NSTextFieldDelegate, NSSearchFieldDelegate
         root.autoresizingMask = [.width, .height]
         p.contentView = root
 
-        let title = NSTextField(labelWithString: "符号与表情")
+        let title = NSTextField(labelWithString: "Symbols & emoji")
         title.frame = NSRect(x: 14, y: 10, width: 180, height: 22)
         title.font = .boldSystemFont(ofSize: 16)
         root.addSubview(title)
@@ -135,7 +135,7 @@ final class OpiSymbolPanel: NSObject, NSTextFieldDelegate, NSSearchFieldDelegate
         root.addSubview(grid)
         gridHost = grid
 
-        let prev = NSButton(title: "‹ 上一页", target: self, action: #selector(prevPage))
+        let prev = NSButton(title: "‹ Previous", target: self, action: #selector(prevPage))
         prev.frame = NSRect(x: gridX, y: Self.panelH - 38, width: 90, height: 26)
         prev.bezelStyle = .rounded
         prev.autoresizingMask = [.minYMargin]
@@ -150,7 +150,7 @@ final class OpiSymbolPanel: NSObject, NSTextFieldDelegate, NSSearchFieldDelegate
         root.addSubview(label)
         pageLabel = label
 
-        let next = NSButton(title: "下一页 ›", target: self, action: #selector(nextPage))
+        let next = NSButton(title: "Next ›", target: self, action: #selector(nextPage))
         next.frame = NSRect(x: gridX + 348, y: Self.panelH - 38, width: 90, height: 26)
         next.bezelStyle = .rounded
         next.autoresizingMask = [.minYMargin]
@@ -290,8 +290,8 @@ final class OpiSymbolPanel: NSObject, NSTextFieldDelegate, NSSearchFieldDelegate
     static func catalogSummary() -> String {
         let count = bundledCategories().count
         return count > 0
-            ? String(format: OpiText.t("随包符号类目：%d 类 · 每页 12×6"), count)
-            : OpiText.t("未找到随包类目表 —— 面板会回退到引擎常用符号块（类目更少）")
+            ? String(format: OpiText.t("Bundled symbol categories: %d · 12×6 per page"), count)
+            : OpiText.t("Bundled category table not found — the panel falls back to the engine's common symbol blocks (fewer categories)")
     }
 
     private func loadCategories() -> [OpiSymbolCategory] {

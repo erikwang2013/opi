@@ -10,9 +10,8 @@ on:
         required: true
         type: string
       version:
-        description: '版本号（文件名用）'
+        description: '版本号（必须与 tag 的 v 前缀一致，如 1.31.19）'
         required: true
-        default: '1.31.0'
         type: string
       cutoff:
         description: '忽略早于该 UTC 时间的 artifact（带版本号的也算，2026-11-01T19:30:00Z）'
@@ -26,9 +25,10 @@ permissions:
 
 jobs:
   attach:
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: 下载并归位 1.31.0 artifacts
         shell: bash
         env:
@@ -39,23 +39,22 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
+          [ -n "$TAG" ] && [ -n "$V" ] || { echo "::error::需要 tag 与 version 输入"; exit 1; }
+          [ "$TAG" = "v$V" ] || { echo "::error::tag ($TAG) 与 version ($V) 不一致"; exit 1; }
+          tag_sha="$(gh api "repos/$REPO/commits/$TAG" --jq .sha)"
+          [ -n "$tag_sha" ] || { echo "::error::取不到 $TAG 对应提交"; exit 1; }
           mkdir -p assets work
           wrote=()
-          tag_date="$(gh release view "$TAG" --json publishedAt,createdAt --jq '(.publishedAt // .createdAt)[:10]')"
-          # 同名 artifact 只留最新一份（历史 run 会重复产出同名包）：按 created_at
-          # 倒序后 awk 只保留每个 name 的第一行。cutoff 对带版本号的名字同样生效。
+          # 只取构建提交 == tag 提交（workflow_run.head_sha）的 artifact，同名只留最新一份。
           gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" \
-            --jq '.artifacts[] | [.id,.name,.created_at] | @tsv' \
-            | awk -F'\t' -v c="$CUTOFF" 'c == "" || $3 >= c' \
+            --jq '.artifacts[] | [.id,.name,.created_at,(.workflow_run.head_sha // "")] | @tsv' \
+            | awk -F'\t' -v c="$CUTOFF" -v sha="$tag_sha" '($4 == sha) && (c == "" || $3 >= c)' \
             | sort -t$'\t' -k3,3r \
             | awk -F'\t' '!seen[$2]++ || $2 == "opi-packages"' > work/artifacts.tsv
-          while IFS=$'\t' read -r id name created; do
+          while IFS=$'\t' read -r id name created sha; do
+            [ "$sha" = "$tag_sha" ] || continue
             case "$name" in
-              opi-packages|opi-asr-engine-linux|opi-harmony-unsigned|opi-harmony-unsigned-*)
-                # 无版本号的老 artifact 很多；只取本发布日构建的包。
-                case "$created" in "$tag_date"*) ;; *) continue ;; esac
-                ;;
-              *"v$V"*) ;;
+              *"v$V"*|opi-packages|opi-asr-engine-linux|opi-harmony-unsigned|opi-harmony-unsigned-*) ;;
               *) continue ;;
             esac
             case "$name" in

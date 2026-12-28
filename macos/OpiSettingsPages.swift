@@ -20,24 +20,24 @@ extension OpiSettingsWindow {
     func buildCommon() {
         setPageHeight(560)
         let engine = OpiEngine.shared
-        label("常用", y: 8, size: 18, bold: true)
-        note("输入偏好：改动立即生效；重启后从 UserDefaults 自动套用。默认值真源在 Rust 引擎，不在此处。",
+        label("Common", y: 8, size: 18, bold: true)
+        note("Input preferences: changes apply immediately; saved values are restored from UserDefaults on restart. The Rust engine is the source of truth for defaults, not this page.",
              y: 34)
 
-        checkbox("学习（记住选词）", y: 82, on: engine.learnerEnabled(),
+        checkbox("Learning (remember selected words)", y: 82, on: engine.learnerEnabled(),
                  action: #selector(learnChanged(_:)))
-        let punctBox = checkbox("中文标点（。，；：“”……）", y: 108,
+        let punctBox = checkbox("Chinese punctuation (。，；：“”……)", y: 108,
                                 on: engine.chinesePunctEnabled(),
                                 action: #selector(punctChanged(_:)))
         punctBox.frame.size.width = 240
-        checkbox("全角字符", x: 260, y: 108, on: engine.fullwidthState(),
+        checkbox("Full-width characters", x: 260, y: 108, on: engine.fullwidthState(),
                  action: #selector(fullwidthChanged(_:)))
-        checkbox("模糊音", y: 134, on: engine.fuzzyEnabled(),
+        checkbox("Fuzzy pinyin", y: 134, on: engine.fuzzyEnabled(),
                  action: #selector(fuzzyMasterChanged(_:)))
 
         let names = engine.fuzzyPairNames()
         if names.isEmpty {
-            note("（模糊音组名不可用：引擎未装载）", x: 24, y: 164, height: 20)
+            note("(fuzzy-pair names unavailable: engine not loaded)", x: 24, y: 164, height: 20)
         } else {
             let mask = Int(engine.fuzzyPairsMask())
             for (i, name) in names.enumerated() {
@@ -50,22 +50,22 @@ extension OpiSettingsWindow {
         }
 
         let after = 160 + CGFloat(max(1, (names.count + 1) / 2)) * 26 + 6
-        checkbox("简拼", x: 24, y: after, on: engine.jianpinEnabled(),
+        checkbox("Abbreviated pinyin", x: 24, y: after, on: engine.jianpinEnabled(),
                  action: #selector(jianpinChanged(_:)))
-        checkbox("拼音纠错", x: 260, y: after, on: engine.correctionEnabled(),
+        checkbox("Typo correction", x: 260, y: after, on: engine.correctionEnabled(),
                  action: #selector(correctionChanged(_:)))
-        let assoc = checkbox("智能联想（提交后联想常用续接词句；默认关闭）", y: after + 26,
+        let assoc = checkbox("Smart association (suggest common continuations after commit; off by default)", y: after + 26,
                              on: OpiSettingsStore.association,
                              action: #selector(associationChanged(_:)))
         assoc.frame.size.width = 360
-        let brackets = checkbox("括号自动配对（默认开启）", x: 380, y: after + 26,
+        let brackets = checkbox("Auto-pair brackets (on by default)", x: 380, y: after + 26,
                                 on: OpiSettingsStore.bracketPairing,
                                 action: #selector(bracketPairingChanged(_:)))
         brackets.frame.size.width = 320
-        brackets.toolTip = OpiText.t("打 ( 自动补 )，光标停在中间；宿主不支持光标回移时自动退回普通输入。")
+        brackets.toolTip = OpiText.t("Typing ( inserts ) and leaves the cursor in between; falls back to plain input when the host cannot move the cursor.")
 
         let schemeY = after + 68
-        label("输入方案", x: 0, y: schemeY, w: 90, size: 12)
+        label("Input scheme", x: 0, y: schemeY, w: 90, size: 12)
         let current = engine.currentScheme()
         let idx = Self.schemeChoices.firstIndex(of: current) ?? 0
         let scheme = popup(Self.schemeChoices.map { $0.title }, x: 96, y: schemeY - 3,
@@ -73,13 +73,13 @@ extension OpiSettingsWindow {
         for (i, value) in Self.schemeChoices.enumerated() where !engine.isSchemeAvailable(value) {
             scheme.menu?.item(at: i)?.isEnabled = false
             scheme.menu?.item(at: i)?.toolTip =
-                OpiText.t(value.title) + " " + OpiText.t("词典未装载")
+                OpiText.t(value.title) + " " + OpiText.t("dictionary not loaded")
         }
 
-        label("双拼布局", x: 270, y: schemeY, w: 80, size: 12)
+        label("Shuangpin layout", x: 270, y: schemeY, w: 80, size: 12)
         popup(OpiShuangpinLayout.names, x: 356, y: schemeY - 3, w: 160,
               selected: engine.shuangpinLayout(), action: #selector(layoutChanged(_:)))
-        note("9/14 键与笔画属于输入方案（不是皮肤）；五笔码表未装载时菜单与这里都禁用。逐对模糊音会覆盖总开关，全不选 = 关闭。",
+        note("9/14-key and stroke are input schemes (not skins); they are disabled here and in the menu when the Wubi table is missing. Per-pair fuzzy pinyin overrides the master switch; selecting none = off.",
              y: schemeY + 38)
     }
 
@@ -87,28 +87,28 @@ extension OpiSettingsWindow {
 
     func buildKeys() {
         setPageHeight(520)
-        label("按键", y: 8, size: 18, bold: true)
-        note("硬件快捷键固定在 InputController.swift（与 Linux/Windows 同一张表）；本页只读。",
+        label("Keys", y: 8, size: 18, bold: true)
+        note("Hardware shortcuts are fixed in InputController.swift (same table as Linux/Windows); this page is read-only.",
              y: 34)
         let rows = [
-            "⌃ '        英文 ⇄ 拼音",
-            "⌃ \\        拼音 ⇄ 符号模式",
-            "⇧ Space   全角 ⇄ 半角",
-            "⌃ ⇧ F      简体 ⇄ 繁体",
-            "⌃ ⇧ Z      打开符号面板",
+            "⌃ '        English ⇄ Pinyin",
+            "⌃ \\        Pinyin ⇄ symbol mode",
+            "⇧ Space   Full width ⇄ half width",
+            "⌃ ⇧ F      Simplified ⇄ Traditional",
+            "⌃ ⇧ Z      Open symbols panel",
         ]
         for (i, text) in rows.enumerated() {
             label(text, y: 78 + CGFloat(i) * 28, size: 13)
         }
 
-        label("虚拟键盘", y: 78 + CGFloat(rows.count) * 28 + 24, size: 14, bold: true)
-        note("自绘 NSPanel，点键直接把键值喂给引擎（不注入系统按键）：不需要辅助功能授权，不抢焦点，硬件键盘不受影响。",
+        label("Virtual keyboard", y: 78 + CGFloat(rows.count) * 28 + 24, size: 14, bold: true)
+        note("A self-drawn NSPanel; key taps go straight to the engine (no synthetic system key events): no Accessibility permission, no focus stealing, hardware keyboard unaffected.",
              y: 78 + CGFloat(rows.count) * 28 + 50, height: 34)
-        button("打开虚拟键盘…", y: 78 + CGFloat(rows.count) * 28 + 90, w: 150,
+        button("Open virtual keyboard…", y: 78 + CGFloat(rows.count) * 28 + 90, w: 150,
                action: #selector(openKeyboard))
-        note("布局：26 / 9 / 14 / 笔画；9 键含 123 数字面板。空缓冲时 ⌫ 只能删输入缓冲，不能删宿主文档字符（IMK 无删除出口）。",
+        note("Layouts: 26 / 9 / 14 / stroke; the 9-key layout includes a 123 number panel. With an empty buffer, ⌫ only deletes the input buffer, never characters in the host document (IMK exposes no delete API).",
              y: 78 + CGFloat(rows.count) * 28 + 128, height: 34)
-        note("「Shift 轻按切换中英文」（ShiftToggle）：已接（2026-10-28，经 recognizedEvents 申领 flagsChanged）；iTerm / VS Code 这类不送修饰键事件的宿主仍请用 ⌃ '。",
+        note("“Shift tap toggles Chinese/English” (ShiftToggle): wired up (2026-10-28, claims flagsChanged via recognizedEvents); hosts that do not send modifier events (iTerm / VS Code) still need ⌃ '.",
              y: 78 + CGFloat(rows.count) * 28 + 166, height: 40)
     }
 
@@ -120,16 +120,16 @@ extension OpiSettingsWindow {
 
     func buildAppearance() {
         setPageHeight(560)
-        label("外观", y: 8, size: 18, bold: true)
-        note("11 款纯色 + 19 套动态插画：纯色只换配色，动态主题插画与配色一起换。只作用于 OPI 自绘面板（状态栏、虚拟键盘、表情/贴纸）；系统候选窗与设置窗本身保持 macOS 外观。",
+        label("Appearance", y: 8, size: 18, bold: true)
+        note("11 solid palettes + 19 dynamic illustrations: solids change colors only, dynamic themes change both art and colors. Applies only to OPI-drawn panels (status bar, virtual keyboard, emoji/sticker panels); system candidates and the settings window keep the macOS appearance.",
              y: 34, height: 34)
 
-        label("皮肤", y: 84, size: 13)
+        label("Skin", y: 84, size: 13)
         let all = OpiSkinChoice.all
         popup(all.map { $0.title }, x: 96, y: 79, w: 180,
               selected: all.firstIndex(of: OpiTheme.currentChoice) ?? 0,
               action: #selector(skinChanged(_:)))
-        label(OpiText.t("当前：") + OpiText.t(OpiTheme.currentChoice.title),
+        label(OpiText.t("Current: ") + OpiText.t(OpiTheme.currentChoice.title),
               x: 290, y: 84, w: 160, size: 12, color: .secondaryLabelColor)
         if let scene = OpiTheme.scene, let img = scene.image {
             let iv = NSImageView(frame: NSRect(x: 470, y: 62, width: 220, height: 124))
@@ -145,7 +145,7 @@ extension OpiSettingsWindow {
 
         let palette = OpiTheme.palette
         let colors = [palette.bg, palette.fg, palette.hover, palette.line, palette.accent]
-        let names = ["底色", "文字", "悬停", "边线", "强调"]
+        let names = ["Background", "Text", "Hover", "Border", "Accent"]
         for (i, color) in colors.enumerated() {
             let box = NSView(frame: NSRect(x: 96 + CGFloat(i) * 44, y: 118, width: 34, height: 34))
             box.wantsLayer = true
@@ -158,16 +158,16 @@ extension OpiSettingsWindow {
                   color: .secondaryLabelColor)
         }
 
-        checkbox("暗光模式（皮肤为「不改动」时用深色面板）", y: 194, on: OpiTheme.darkPanels,
+        checkbox("Dark mode (use dark panels when the skin is “Keep”)", y: 194, on: OpiTheme.darkPanels,
                  action: #selector(darkChanged(_:)))
-        checkbox("长辈模式（高对比黑白面板，优先级最高）", y: 220, on: OpiTheme.elderPanels,
+        checkbox("Elder mode (high-contrast monochrome panels, highest priority)", y: 220, on: OpiTheme.elderPanels,
                  action: #selector(elderChanged(_:)))
-        note("暗光/长辈是 macOS 端本地显示模式（Android/Harmony 同源）；Linux 桌面没有这两项。",
+        note("Dark/Elder are local display modes on macOS (same origin as Android/Harmony); Linux desktop has neither.",
              y: 252, height: 34)
-        note("候选字号：Linux 由 classicui 的 Font 控制；macOS 的 IMKCandidates 不接受字号/皮肤设置，标记为不可用。",
+        note("Candidate font size: Linux controls it via classicui Font; macOS IMKCandidates accepts neither font size nor skin settings, so it is marked unavailable.",
              y: 294, height: 40)
-        button("在状态栏预览", y: 348, w: 150, action: #selector(previewStatusBar))
-        note("皮肤也可点状态栏 LOGO 循环切换（同 Linux）。", y: 382, height: 20)
+        button("Preview in status bar", y: 348, w: 150, action: #selector(previewStatusBar))
+        note("You can also cycle skins by clicking the status-bar logo (same as Linux).", y: 382, height: 20)
     }
 
     @objc func skinChanged(_ sender: NSPopUpButton) {
@@ -194,7 +194,7 @@ extension OpiSettingsWindow {
         if OpiStatusBar.shared.isActive {
             OpiStatusBar.shared.refresh()
         } else {
-            alert("状态栏只在 opi 输入源激活时显示", info: "切换到小欧输入法后再点一次；这是 2026-10-21 的明确要求。")
+            alert("The status bar only appears while the opi input source is active", info: "Switch to the opi input method and click again; this was an explicit requirement on 2026-10-21.")
         }
     }
 
@@ -203,14 +203,14 @@ extension OpiSettingsWindow {
     func buildStatusBar() {
         setPageHeight(560)
         let bar = OpiBarSettings.load()
-        label("状态栏", y: 8, size: 18, bold: true)
-        note("悬浮状态栏只在 opi 输入源激活时出现（IMK Activate/Deactivate）。菜单「显示状态栏」与这里同源。",
+        label("Status bar", y: 8, size: 18, bold: true)
+        note("The floating status bar appears only while the opi input source is active (IMK Activate/Deactivate). The “Show status bar” menu item shares this setting.",
              y: 34, height: 34)
 
-        checkbox("显示状态栏", y: 82, on: !bar.hidden,
+        checkbox("Show status bar", y: 82, on: !bar.hidden,
                  action: #selector(statusMasterChanged(_:)))
 
-        label("常驻按钮", y: 118, size: 13, bold: true)
+        label("Persistent buttons", y: 118, size: 13, bold: true)
         let choices = OpiBarButton.allCases
         for (i, choice) in choices.enumerated() {
             let x = CGFloat(i % 2) * 250
@@ -222,19 +222,19 @@ extension OpiSettingsWindow {
             if choice == .mode {
                 b.isEnabled = false
                 b.state = .on
-                b.toolTip = OpiText.t("模式按钮恒常驻（Linux 无 StatusBarMode= 键）")
+                b.toolTip = OpiText.t("The mode button is always persistent (Linux has no StatusBarMode= key)")
             }
             if choice == .enpro {
-                b.toolTip = OpiText.t("englishpro 在 macOS 无控制面：按钮会显示但动作禁用，可在这里隐藏")
+                b.toolTip = OpiText.t("englishpro has no control surface on macOS: the button is shown but its action is disabled; you can hide it here")
             }
         }
 
         let scaleY = 148 + CGFloat((choices.count + 1) / 2) * 30 + 12
-        label("缩放", x: 0, y: scaleY, w: 60, size: 12)
+        label("Scale", x: 0, y: scaleY, w: 60, size: 12)
         let scaleIndex = OpiBarMetrics.scaleChoices.firstIndex(of: bar.scale) ?? 2
         popup(OpiBarMetrics.scaleChoices.map { "\($0)%" }, x: 64, y: scaleY - 3,
               w: 100, selected: scaleIndex, action: #selector(statusScaleChanged(_:)))
-        note("ENPRO：macOS 没有 fcitx5 的 englishpro 控制面 —— 不伪造该功能，按钮禁用并给出说明。VK 默认关（同 Linux StatusBarVk=False）。",
+        note("ENPRO: macOS has no fcitx5 englishpro control surface — the feature is not faked; the button is disabled and explained. VK is off by default (same as Linux StatusBarVk=False).",
              y: scaleY + 38, height: 40)
     }
 
@@ -266,24 +266,24 @@ extension OpiSettingsWindow {
 
     func buildSymbols() {
         setPageHeight(500)
-        label("符号与表情", y: 8, size: 18, bold: true)
+        label("Symbols & emoji", y: 8, size: 18, bold: true)
         label(OpiSymbolPanel.catalogSummary(), y: 42)
         label(OpiEmojiPanel.catalogSummary(), y: 66)
 
-        button("打开符号面板…", y: 104, w: 140, action: #selector(openSymbols))
-        button("打开表情与贴纸…", x: 150, y: 104, w: 150, action: #selector(openEmoji))
-        note("符号：22 类竖条 + 12×6 网格 + 搜索，点符号直接上屏并保持面板打开。表情：中文分组/搜索，12×6；颜文字 6×6。",
+        button("Open symbols panel…", y: 104, w: 140, action: #selector(openSymbols))
+        button("Open emoji & stickers…", x: 150, y: 104, w: 150, action: #selector(openEmoji))
+        note("Symbols: 22 category tabs + 12×6 grid + search; tapping a symbol inserts it and keeps the panel open. Emoji: Chinese groups/search, 12×6; kaomoji 6×6.",
              y: 144, height: 40)
 
-        let showOwn = checkbox("显示「贴纸」页（ShowOwn，默认关）", y: 196,
+        let showOwn = checkbox("Show the Stickers page (ShowOwn, off by default)", y: 196,
                                on: OpiSettingsStore.showOwn,
                                action: #selector(showOwnChanged(_:)))
         showOwn.frame.size.width = 300
-        note("贴纸页来自 shared/pet（PNG+GIF）。点贴纸把 PNG+TIFF 与 GIF 原文件写进剪贴板，提示按 ⌘V 粘贴；不合成按键、不要求辅助功能授权。",
+        note("The stickers page uses shared/pet (PNG+GIF). Tapping a sticker writes the PNG+TIFF and original GIF to the clipboard and prompts ⌘V to paste; no synthetic key events and no Accessibility permission.",
              y: 228, height: 40)
-        note("表情/颜文字数据随包（data/raw/emoji.tsv、kaomoji.tsv）；贴纸映射随包（pet-map.tsv + stickers/、stickers-gif/）。缺文件时面板如实显示为空并写日志。",
+        note("Emoji/kaomoji data ships with the app (data/raw/emoji.tsv, kaomoji.tsv); sticker mapping ships with the app (pet-map.tsv + stickers/, stickers-gif/). Missing files make the panel show as empty and log the reason.",
              y: 276, height: 40)
-        note("符号面板的控件是系统外观，不随皮肤改变；状态栏/虚拟键盘/表情贴纸面板随皮肤。",
+        note("Symbol-panel controls use the system appearance and do not follow skins; the status bar, virtual keyboard and emoji/sticker panels do.",
              y: 324, height: 34)
     }
 
@@ -371,8 +371,8 @@ extension OpiSettingsWindow {
         guard Self.schemeChoices.indices.contains(index) else { return }
         let scheme = Self.schemeChoices[index]
         guard OpiEngine.shared.isSchemeAvailable(scheme) else {
-            alert(OpiText.t(scheme.title) + " " + OpiText.t("词典未装载"),
-                  info: OpiText.t("把对应 .opid 放进包的 Resources/dicts/ 或 ~/Library/Application Support/opi/。"))
+            alert(OpiText.t(scheme.title) + " " + OpiText.t("dictionary not loaded"),
+                  info: OpiText.t("Put the matching .opid in the bundle’s Resources/dicts/ or ~/Library/Application Support/opi/."))
             rebuildPage()
             return
         }

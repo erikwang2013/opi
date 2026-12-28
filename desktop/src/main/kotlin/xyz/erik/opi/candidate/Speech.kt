@@ -171,7 +171,10 @@ internal class SpeechHostImpl {
                     }
                 }
                 SpeechCommand.Cancel -> cancelSession()
-                SpeechCommand.Warm -> ensureEngine(config.language.engine, updateErrors = false, startEpoch = epoch)
+                SpeechCommand.Warm -> ensureEngine(
+                    config.language.engine, updateErrors = false, startEpoch = epoch,
+                    language = config.language,
+                )
                 SpeechCommand.Dismiss -> {
                     val retry = pendingRetry
                     pendingRetry = null
@@ -191,7 +194,12 @@ internal class SpeechHostImpl {
 
 
         /** 加载/复用引擎；warm 不触发完整包解压，避免启动时先把语音线程堵死。 */
-        private fun ensureEngine(engine: SpeechEngine, updateErrors: Boolean, startEpoch: Int = epoch): LoadedAsr? {
+        private fun ensureEngine(
+            engine: SpeechEngine,
+            updateErrors: Boolean,
+            startEpoch: Int = epoch,
+            language: SpeechLanguage = config.language,
+        ): LoadedAsr? {
             val root = speechModelRoot()
             // 先查引擎再查模型：普通/基础包最容易先下 239 MB 模型、最后才发现引擎
             // 还没下，提示还只说“模型未下载”。引擎是前置依赖，错误顺序要一致。
@@ -246,7 +254,7 @@ internal class SpeechHostImpl {
             if (existing != null && existing.engine == engine) return existing
             existing?.let { runCatching { ffi.opi_asr_destroy(it.handle) } }
             loaded = null
-            val cfgArg = cStringArg(asrConfigJson(root, config.language))
+            val cfgArg = cStringArg(asrConfigJson(root, language))
             val ptr = ffi.opi_asr_create(cfgArg)
             if (ptr == null) {
                 if (updateErrors) fail("创建识别器失败：${ffi.lastError(null)}")
@@ -290,7 +298,8 @@ internal class SpeechHostImpl {
                 )
                 return
             }
-            val h = ensureEngine(engine, updateErrors = true, startEpoch = myEpoch) ?: return
+            val h = ensureEngine(engine, updateErrors = true, startEpoch = myEpoch, language = cfg.language)
+                ?: return
             val ffi = h.ffi
             if (myEpoch != epoch) return
             drain(ffi, h)

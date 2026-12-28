@@ -23,16 +23,16 @@ final class AboutPanel: UIView {
     var onClose: (() -> Void)?
     var onOpenURL: ((String) -> Void)?
 
-    private static let intro = "小欧输入法（opi）是一款回归本质、人人可用的多端输入法。"
-        + "Open People Input 开放、纯粹、跨端，"
-        + "致力于为每一位用户提供不被干扰、不被窥探、不被绑架的输入体验。"
+    private static let intro = "opi (Open People Input) is a back-to-basics, multi-platform input method for everyone."
+        + "Open People Input is open, simple and cross-platform,"
+        + "dedicated to an input experience free from interruption, surveillance and lock-in."
     private static let homeURL = "https://opi.erik.xyz"
     private static let projectURL = "https://github.com/erikwang2013/opi"
     private static let blogURL = "https://erik.xyz"
     private static let privacyURL = "https://opi.erik.xyz/privacy/index.html"
 
     private let header = KeyboardPanelHeader(
-        title: OpiText.t("关于"), hint: "", backTitle: "‹ " + OpiText.t("返回")
+        title: OpiText.t("About"), hint: "", backTitle: "‹ " + OpiText.t("Back")
     )
     private let scroll = UIScrollView()
     private let stack = UIStackView()
@@ -91,41 +91,41 @@ final class AboutPanel: UIView {
 
     private func buildContent() {
         addParagraph(Self.intro)
-        addHeading("语音输入")
+        addHeading("Voice input")
         addParagraph(
             "点键盘工具条的麦克风按钮会打开小欧 App 语音页；"
                 + "识别使用 iOS 系统本地能力，音频只在内存中处理，不落盘、不上传。"
                 + "结果回到键盘时自动插入；剪贴板回填需「允许完全访问」（App Group 构建除外）。"
         )
-        addHeading("版本")
+        addHeading("Version")
         // 2026-10-28 起有引擎版本出口（`opi_engine_version`）。两者本应相等
         // （同一次打包写入），**不相等就两个都显示** —— 那正是要暴露的漂移。
         let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
-            as? String ?? "未知"
+            as? String ?? "Unknown"
         let engineVersion = OpiEngine.engineVersion()
         if engineVersion.isEmpty || engineVersion == appVersion {
-            addParagraph("v\(appVersion) " + OpiText.t("（引擎随 App 打包，版本同上）"))
+            addParagraph("v\(appVersion) " + OpiText.t("(engine bundled with the app; same version)"))
         } else {
-            addParagraph("App v\(appVersion) · " + OpiText.t("引擎")
-                + " v\(engineVersion) " + OpiText.t("（两者不一致，请报告）"))
+            addParagraph("App v\(appVersion) · " + OpiText.t("Engine")
+                + " v\(engineVersion) " + OpiText.t("(they differ; please report it)"))
         }
         stack.addArrangedSubview(updateView)
-        addHeading("版权")
-        addParagraph("© 2026 erik.xyz · 代码按 MIT 许可（全文见仓库 LICENSE）；词库数据与代码分开授权")
-        addHeading("表情数据")
+        addHeading("Copyright")
+        addParagraph("© 2026 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code")
+        addHeading("Emoji data")
         addParagraph(
             "Emoji 取自 OpenMoji（CC BY-SA 4.0）；颜文字取自 rime_kaomoji_dict（MIT）；"
                 + "小欧贴纸/图标为项目专有资产，商业使用需授权"
         )
         // 开源致谢（2026-11-02，2026-11-03 折叠）：条目在 Credits.swift，面板本身可滚动。
-        addHeading("链接")
-        addLink("官网主页", Self.homeURL)
-        addLink("GitHub 项目", Self.projectURL)
-        addLink("博客", Self.blogURL)
-        addLink("隐私政策", Self.privacyURL)
+        addHeading("Links")
+        addLink("Homepage", Self.homeURL)
+        addLink("GitHub project", Self.projectURL)
+        addLink("Blog", Self.blogURL)
+        addLink("Privacy policy", Self.privacyURL)
         let note = UILabel()
         note.text = OpiText.t(
-            "点链接会先复制地址到剪贴板，再尝试用浏览器打开；"
+            "Tapping a link copies the address to the clipboard first, then tries to open the browser;"
                 + "键盘扩展不一定会被允许打开链接，复制后可粘贴到浏览器。"
         )
         note.font = .systemFont(ofSize: 11)
@@ -133,7 +133,7 @@ final class AboutPanel: UIView {
         noteLabel = note
         stack.addArrangedSubview(note)
         creditsToggle.contentHorizontalAlignment = .left
-        creditsToggle.setTitle(OpiText.t("展开开源致谢"), for: .normal)
+        creditsToggle.setTitle(OpiText.t("Show open-source credits"), for: .normal)
         creditsToggle.addTarget(self, action: #selector(toggleCredits), for: .touchUpInside)
         linkButtons.append(creditsToggle)
         stack.addArrangedSubview(creditsToggle)
@@ -142,7 +142,7 @@ final class AboutPanel: UIView {
         creditsStack.isHidden = true
         for section in OpiCredits.sections {
             let head = UILabel()
-            head.text = OpiText.t("【\(section.title)】")
+            head.text = "[" + OpiText.t(section.title) + "]"
             head.font = .boldSystemFont(ofSize: 12)
             head.numberOfLines = 0
             headingLabels.append(head)
@@ -162,7 +162,7 @@ final class AboutPanel: UIView {
     @objc private func toggleCredits() {
         creditsStack.isHidden.toggle()
         creditsToggle.setTitle(
-            OpiText.t(creditsStack.isHidden ? "展开开源致谢" : "收起开源致谢"), for: .normal
+            OpiText.t(creditsStack.isHidden ? "Show open-source credits" : "Hide open-source credits"), for: .normal
         )
     }
 
@@ -190,7 +190,7 @@ final class AboutPanel: UIView {
         b.titleLabel?.font = .systemFont(ofSize: 12)
         b.contentHorizontalAlignment = .left
         b.contentEdgeInsets = UIEdgeInsets(top: 2, left: 0, bottom: 2, right: 0)
-        b.accessibilityLabel = OpiText.t("打开") + " \(OpiText.t(title))"
+        b.accessibilityLabel = OpiText.t("Open") + " \(OpiText.t(title))"
         b.addAction(UIAction { [weak self] _ in self?.onOpenURL?(url) }, for: .touchUpInside)
         linkButtons.append(b)
         stack.addArrangedSubview(b)

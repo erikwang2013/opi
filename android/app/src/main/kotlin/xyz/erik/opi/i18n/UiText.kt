@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.TextUnit
 /**
  * 设置/关于页的语言层（2026-11-02）。**只翻译这两类页面**，键面与候选保持输入法语言。
  *
- * 翻译表来自 `shared/i18n/zh-en.tsv`，按「精确匹配 → 最长前缀匹配」查表：前缀匹配
+ * 翻译表来自 `shared/i18n/en-zh.tsv`，按「精确匹配 → 最长前缀匹配」查表：前缀匹配
  * 让「已下载 · 24 MB」这类带动态数字的文案也能得到英文前缀，数字原样保留。
  * 查不到就保留原文 —— 宁可半句中文，也不显示空串或猜错。
  */
@@ -41,8 +41,10 @@ internal object UiLang {
         private set
 
     private var loaded = false
-    private var exact: Map<String, String> = emptyMap()
-    private var prefixes: List<Pair<String, String>> = emptyList()
+    private var enToZh: Map<String, String> = emptyMap()
+    private var zhToEn: Map<String, String> = emptyMap()
+    private var enPrefixes: List<Pair<String, String>> = emptyList()
+    private var zhPrefixes: List<Pair<String, String>> = emptyList()
 
     fun ensure(context: Context) {
         if (loaded) return
@@ -50,22 +52,34 @@ internal object UiLang {
         val app = context.applicationContext
         english = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY, "zh") == "en"
-        exact = runCatching {
-            app.assets.open("zh-en.tsv").bufferedReader(Charsets.UTF_8).useLines { lines ->
+        val pairs = runCatching {
+            app.assets.open("en-zh.tsv").bufferedReader(Charsets.UTF_8).useLines { lines ->
                 lines.mapNotNull { line ->
                     if (line.isBlank() || line.startsWith("#")) return@mapNotNull null
                     val tab = line.indexOf('\t')
                     if (tab <= 0) return@mapNotNull null
                     line.substring(0, tab) to line.substring(tab + 1)
-                }.toMap()
+                }.toList()
             }
-        }.getOrDefault(emptyMap())
-        prefixes = exact.entries
-            .asSequence()
+        }.getOrDefault(emptyList())
+        val en = LinkedHashMap<String, String>()
+        val zh = LinkedHashMap<String, String>()
+        for ((key, value) in pairs) {
+            zh[value] = key
+            if (key.length >= 2 && key.any { it in 'A'..'Z' || it in 'a'..'z' }) {
+                en.putIfAbsent(key, value)
+            }
+        }
+        enToZh = en
+        zhToEn = zh
+        zhPrefixes = zh.entries
             .filter { it.key.length >= 2 }
             .sortedByDescending { it.key.length }
             .map { it.key to it.value }
-            .toList()
+        enPrefixes = en.entries
+            .filter { it.key.length >= 2 }
+            .sortedByDescending { it.key.length }
+            .map { it.key to it.value }
     }
 
     fun setEnglish(context: Context, on: Boolean) {
@@ -75,10 +89,17 @@ internal object UiLang {
     }
 
     fun t(text: String): String {
-        if (!english || text.isEmpty()) return text
-        exact[text]?.let { return it }
-        for ((zh, en) in prefixes) {
-            if (text.startsWith(zh)) return en + text.substring(zh.length)
+        if (text.isEmpty()) return text
+        if (english) {
+            zhToEn[text]?.let { return it }
+            for ((zh, en) in zhPrefixes) {
+                if (text.startsWith(zh)) return en + text.substring(zh.length)
+            }
+            return text
+        }
+        enToZh[text]?.let { return it }
+        for ((en, zh) in enPrefixes) {
+            if (text.startsWith(en)) return zh + text.substring(en.length)
         }
         return text
     }
@@ -90,11 +111,11 @@ internal fun LanguageSwitcher() {
     val context = LocalContext.current
     UiLang.ensure(context)
     ListItem(
-        headlineContent = { Text("界面语言") },
+        headlineContent = { Text("Interface language") },
         trailingContent = {
             Row {
                 TextButton(onClick = { UiLang.setEnglish(context, false) }) {
-                    Text("中文", fontWeight = if (!UiLang.english) FontWeight.Bold else null)
+                    Text("Chinese", fontWeight = if (!UiLang.english) FontWeight.Bold else null)
                 }
                 TextButton(onClick = { UiLang.setEnglish(context, true) }) {
                     Text("English", fontWeight = if (UiLang.english) FontWeight.Bold else null)

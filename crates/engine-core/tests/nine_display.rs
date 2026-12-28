@@ -187,3 +187,21 @@ fn display_buffer_is_reading_for_fourteen_and_raw_for_full() {
     let _ = e14.candidates(8);
     assert_eq!(e14.display_buffer(), "ni'hao");
 }
+
+/// 9 键逐字确认：选词后缓冲被退格删空，空格应把待确认片段冲刷上屏。
+#[test]
+fn nine_pending_segments_flush_when_buffer_emptied() {
+    let mut e = engine();
+    e.set_scheme(Scheme::Nine);
+    type_str(&mut e, "644");
+    let _ = e.candidates(8);
+    let selected = e.select(0);
+    assert!(selected.is_empty(), "9 键回退态点选应延迟进逐字确认");
+    assert_eq!(e.pending_text(), "你");
+    assert_eq!(e.buffer(), "4");
+    e.backspace();
+    assert_eq!(e.buffer(), "");
+    let flushed = e.input_space();
+    assert_eq!(flushed, "你", "缓冲空后空格必须冲刷待确认片段");
+    assert!(e.pending_text().is_empty());
+}

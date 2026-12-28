@@ -78,11 +78,11 @@ internal fun DictPackSection() {
         trailingContent = {
             when {
                 installed -> Text("已安装")
-                packaged -> Text("已内置")
+                packaged -> Text("Bundled")
                 else -> TextButton(
                     onClick = { DictPack.download(context) },
                     enabled = running == null,
-                ) { Text(if (running != null) "下载中" else "下载") }
+                ) { Text(if (running != null) "Downloading" else "Download") }
             }
         },
     )

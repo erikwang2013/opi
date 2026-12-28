@@ -290,7 +290,7 @@ export struct TopBar {
       this.IconButton($r('sys.symbol.paintpalette'), '皮肤', () => {
         this.ctrl.togglePanel(PanelView.Skin);
       })
-      this.IconButton($r('sys.symbol.character_square'), '输入模式', () => {
+      this.IconButton($r('sys.symbol.character_square'), 'Input mode', () => {
         this.ctrl.togglePanel(PanelView.InputMode);
       })
       this.IconButton($r('sys.symbol.keyboard'), '键盘模式', () => {
@@ -298,7 +298,7 @@ export struct TopBar {
       })
       if (this.voice !== 0) {
         this.IconButton(this.voice === 3 ? $r('sys.symbol.stop_circle_fill') : $r('sys.symbol.mic_fill'),
-          this.voice === 3 ? t('停止录音') : t('语音输入'), () => {
+          this.voice === 3 ? t('Stop recording') : t('Voice input'), () => {
             if (this.voice === 3) {
               AsrVoice.stop();
             } else {
@@ -345,20 +345,20 @@ export struct TopBar {
         .layoutWeight(1).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
         .margin({ left: 6, right: 6 })
       if (this.voice === 3) {
-        Text(t('停止')).fontSize(13).fontColor(this.pal().accent)
+        Text(t('Stop')).fontSize(13).fontColor(this.pal().accent)
           .padding({ left: 8, right: 8, top: 4, bottom: 4 })
           .onClick(() => {
             AsrVoice.stop();
           })
       }
       if (this.voice === 5) {
-        Text(t('关闭')).fontSize(13).fontColor(this.pal().dimFg)
+        Text(t('Close')).fontSize(13).fontColor(this.pal().dimFg)
           .padding({ left: 8, right: 8, top: 4, bottom: 4 })
           .onClick(() => {
             AsrVoice.dismissError();
           })
       } else {
-        Text(t('取消')).fontSize(13).fontColor(this.pal().dimFg)
+        Text(t('Cancel')).fontSize(13).fontColor(this.pal().dimFg)
           .padding({ left: 8, right: 8, top: 4, bottom: 4 })
           .onClick(() => {
             AsrVoice.cancel();

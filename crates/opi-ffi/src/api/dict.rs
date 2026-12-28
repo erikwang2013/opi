@@ -141,13 +141,16 @@ impl Api {
                 MAX_IMPORT_DICT_ENTRIES
             ));
         }
-        // 启用数/总条目：同名重导入是原位替换，先把旧的那条从统计里排除再算。
+        // 启用数只算已启用的；总条目算**全部**导入词库（停用不释放数据，必须计入上限）。
+        // 同名重导入是原位替换，先把旧的那条从统计里排除再算。
         let (enabled_others, entries_others) = self
             .dicts
             .extra
             .iter()
-            .filter(|e| e.name != name && e.enabled)
-            .fold((0usize, 0usize), |(n, total), e| (n + 1, total + e.count));
+            .filter(|e| e.name != name)
+            .fold((0usize, 0usize), |(n, total), e| {
+                (n + usize::from(e.enabled), total + e.count)
+            });
         if enabled_others + 1 > MAX_ENABLED_EXTRA_DICTS {
             return Err(format!(
                 "同时启用的导入词库达到上限（{} 个）",

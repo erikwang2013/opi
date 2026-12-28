@@ -24,7 +24,7 @@ class TransferProtocolTest {
     @Test
     fun `transfer is off by default and the tab is renamed`() {
         assertFalse("跨设备传输必须默认关闭", OpSettings().clipEnabled)
-        assertEquals("跨设备传输", SettingsTab.CLIP.label)
+        assertEquals("Cross-device transfer", SettingsTab.CLIP.label)
     }
 
     @Test

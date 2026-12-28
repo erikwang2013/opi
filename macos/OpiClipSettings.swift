@@ -20,54 +20,54 @@ extension OpiSettingsWindow {
         }
 
         setPageHeight(720)
-        label("跨设备剪贴板", y: 8, size: 18, bold: true)
+        label("Cross-device clipboard", y: 8, size: 18, bold: true)
         note("同一局域网内同步纯文本剪贴板：局域网发现 + 加密会话。默认关闭；"
              + "配对时两端必须显示同一个 6 位确认码。远端内容只写入剪贴板，不自动粘贴。",
              y: 34, height: 40)
 
         let state = clip.isEnabled
-            ? (clip.isRunning ? OpiText.t("运行中") : OpiText.t("启动中或失败"))
-            : OpiText.t("已停止")
-        label(OpiText.t("本机设备：") + "\(clip.deviceName) · \(state)", y: 82, size: 12,
+            ? (clip.isRunning ? OpiText.t("Running") : OpiText.t("Starting or failed"))
+            : OpiText.t("Stopped")
+        label(OpiText.t("This device: ") + "\(clip.deviceName) · \(state)", y: 82, size: 12,
               color: .secondaryLabelColor)
 
         var y: CGFloat = 106
         let error = clip.lastErrorText
         if !error.isEmpty {
-            label(OpiText.t("错误：") + OpiText.t(error), y: y, size: 12, color: .systemRed)
+            label(OpiText.t("Error: ") + OpiText.t(error), y: y, size: 12, color: .systemRed)
             y += 24
         }
         if let source = clip.lastSourceText {
-            label(OpiText.t("最近一次来源：") + source
-                  + OpiText.t("（内容已写入本机剪贴板，未自动粘贴）"),
+            label(OpiText.t("Last source: ") + source
+                  + OpiText.t(" (written to this device's clipboard; not pasted automatically)"),
                   y: y, size: 12, color: .systemTeal)
             y += 26
         }
 
-        checkbox("启用跨设备剪贴板（默认关）", y: y, on: clip.isEnabled,
+        checkbox("Enable cross-device clipboard (off by default)", y: y, on: clip.isEnabled,
                  action: #selector(clipEnableChanged(_:)))
         y += 40
 
         let pending = clip.pendingPairings
         if !pending.isEmpty {
-            label("配对确认", y: y, size: 14, bold: true)
+            label("Pairing confirmation", y: y, size: 14, bold: true)
             y += 26
             for (index, item) in pending.enumerated() {
-                let who = item.name.isEmpty ? OpiText.t("未命名设备") : item.name
-                label(who + (item.incoming ? OpiText.t(" 请求配对") : OpiText.t(" 配对中")),
+                let who = item.name.isEmpty ? OpiText.t("Unnamed device") : item.name
+                label(who + (item.incoming ? OpiText.t(" requests pairing") : OpiText.t(" pairing")),
                       y: y, size: 13)
                 label(item.sas, y: y + 18, size: 24, bold: true, color: .systemTeal)
-                button("信任", x: 240, y: y + 14, w: 90,
+                button("Trust", x: 240, y: y + 14, w: 90,
                        action: #selector(clipPairAnswer(_:)), tag: index * 2 + 1)
-                button("拒绝", x: 338, y: y + 14, w: 90,
+                button("Reject", x: 338, y: y + 14, w: 90,
                        action: #selector(clipPairAnswer(_:)), tag: index * 2)
                 y += 58
             }
-            note("请确认另一台设备显示相同的 6 位数字，再决定是否信任。", y: y, height: 20)
+            note("Confirm that the other device shows the same 6-digit code before trusting it.", y: y, height: 20)
             y += 26
         }
 
-        label("已发现设备", y: y, size: 14, bold: true)
+        label("Discovered devices", y: y, size: 14, bold: true)
         y += 26
         let peers = clip.peers
         if peers.isEmpty {
@@ -76,13 +76,13 @@ extension OpiSettingsWindow {
             y += 40
         } else {
             for peer in peers {
-                let name = peer.name.isEmpty ? "未命名设备" : peer.name
+                let name = peer.name.isEmpty ? "Unnamed device" : peer.name
                 label(name, y: y, size: 13)
                 let meta = "\(String(peer.id.prefix(8))) · "
-                    + OpiText.t(peer.connected ? "在线" : "离线")
-                    + " · " + OpiText.t(peer.trusted ? "已信任" : "未配对")
+                    + OpiText.t(peer.connected ? "Online" : "Offline")
+                    + " · " + OpiText.t(peer.trusted ? "Trusted" : "Not paired")
                 label(meta, y: y + 18, size: 11, color: .secondaryLabelColor)
-                let action = button(peer.trusted ? "撤销" : "配对",
+                let action = button(peer.trusted ? "Revoke" : "Pair",
                                     x: contentWidth - 110, y: y + 4, w: 100,
                                     action: #selector(clipPeerAction(_:)))
                 action.toolTip = peer.id // 列表可能刷新，按 ID 而不是下标操作
@@ -90,23 +90,23 @@ extension OpiSettingsWindow {
                 y += 44
             }
         }
-        button("刷新设备", y: y + 2, w: 110, action: #selector(clipRefresh(_:)))
+        button("Refresh devices", y: y + 2, w: 110, action: #selector(clipRefresh(_:)))
         y += 44
 
-        label("一键停止", y: y, size: 14, bold: true)
+        label("Stop all", y: y, size: 14, bold: true)
         y += 24
         note("关闭开关并释放监听。已配对设备仍保留信任，重新开启后可直接使用。",
              y: y, height: 20)
-        button("停止共享", y: y + 24, w: 120, action: #selector(clipStopAll(_:)))
+        button("Stop sharing", y: y + 24, w: 120, action: #selector(clipStopAll(_:)))
         y += 66
 
-        label("安全与网络", y: y, size: 14, bold: true)
+        label("Security & network", y: y, size: 14, bold: true)
         y += 24
         let notes = [
             "· 默认关闭；开启后只在局域网内通信（局域网发现 + 加密会话）。",
-            "· 配对必须由两端核对同一个 6 位数字；远端内容只写剪贴板，不自动粘贴。",
-            "· 不记录剪贴板内容，不做剪贴板历史；状态文件只存设备身份与信任表。",
-            "· 首次监听时系统会请求「本地网络」权限；拒绝后功能不可用，需到系统设置里放行。",
+            "· Pairing requires both ends to verify the same 6-digit code; remote content is written to the clipboard only and never pasted automatically.",
+            "· Clipboard content is never recorded and no history is kept; the state file stores only device identity and the trust table.",
+            "· On first listen the system asks for Local Network permission; if denied, the feature is unavailable until you allow it in System Settings.",
         ]
         for line in notes {
             note(line, y: y, height: 20)

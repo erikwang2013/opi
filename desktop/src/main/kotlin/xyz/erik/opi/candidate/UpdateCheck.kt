@@ -228,11 +228,17 @@ internal fun checkForUpdate(
 
 /** 「关于」页那一行的文字（纯函数，门禁直接钉）。 */
 internal fun updateLabel(state: UpdateCheck?, checking: Boolean): String = when {
-    checking -> "正在检测更新…"
-    state is UpdateCheck.UpToDate -> "已是最新版本（v$OPI_VERSION）"
-    state is UpdateCheck.Available -> "发现新版本 v${state.latest}（当前 v$OPI_VERSION）"
-    state is UpdateCheck.Failed -> "检测失败：${state.reason}"
-    else -> "尚未检测"
+    checking -> UiLang.t("Checking for updates…")
+    state is UpdateCheck.UpToDate ->
+        String.format(java.util.Locale.ROOT, UiLang.t("Up to date (v%@)"), OPI_VERSION)
+    state is UpdateCheck.Available -> String.format(
+        java.util.Locale.ROOT,
+        UiLang.t("New version available v%@ (current v%@)"),
+        state.latest,
+        OPI_VERSION,
+    )
+    state is UpdateCheck.Failed -> UiLang.t("Update check failed: ") + UiLang.t(state.reason)
+    else -> UiLang.t("Not checked yet")
 }
 
 /**

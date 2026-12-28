@@ -352,6 +352,11 @@ impl Worker {
     }
 
     fn finish(&mut self) {
+        if self.cancel.load(Ordering::SeqCst) {
+            // 取消命令可能在满队列时被丢弃；以原子标志为准，丢弃本次结果。
+            self.cancel();
+            return;
+        }
         if !self.active {
             self.error_and_store("not_started", "finish before start");
             return;

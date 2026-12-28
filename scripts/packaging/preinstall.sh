@@ -54,11 +54,15 @@ legacy_pids() {
     done
 }
 
-# 记录 cmdline（arg0 是完整路径，postinstall 靠它拉起新二进制 —— 磁盘上的文件
-# 换过之后，同一路径就是新版本）。
+# 记录 uid + cmdline（arg0 是完整路径，postinstall 靠它按原用户拉起新二进制 ——
+# 磁盘上的文件换过之后，同一路径就是新版本）。
 : > "$STATE"
 current_pids="$(opi_pids)"
 for pid in $current_pids; do
+    uid="$(awk '/^Uid:/{print $2; exit}' "$PROC_ROOT/$pid/status" 2>/dev/null)"
+    [ -n "$uid" ] || uid="$(stat -c %u "$PROC_ROOT/$pid" 2>/dev/null || true)"
+    case "$uid" in ''|*[!0-9]*) uid=0 ;; esac
+    printf '%s\t' "$uid" >> "$STATE"
     # /proc/<pid>/cmdline 是 NUL 分隔；转成单行空格分隔（参数都是简单 flag，够用）
     tr '\0' ' ' < "$PROC_ROOT/$pid/cmdline" 2>/dev/null >> "$STATE" || true
     printf '\n' >> "$STATE"

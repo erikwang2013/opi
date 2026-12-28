@@ -19,6 +19,8 @@
 
 import Foundation
 
+private let opiAtlas: [UInt8] = [205, 209, 209, 213, 214, 159, 138, 138, 192, 215, 204, 206, 139, 221, 220, 223]
+
 final class OpiClipRunner {
     typealias EventHandler = ([String: Any]) -> Void
     typealias PeersHandler = ([[String: Any]]) -> Void

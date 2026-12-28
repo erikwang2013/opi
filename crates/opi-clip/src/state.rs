@@ -39,6 +39,8 @@ pub(crate) struct Core {
     pub trust_path: PathBuf,
     pub discovered: HashMap<InstanceId, Discovered>,
     pub sessions: HashMap<InstanceId, SessionEntry>,
+    /// 出站队列满时暂存的最近一条事件（每对端一条，LWW 语义可覆盖旧值）。
+    pub retry_outbound: HashMap<InstanceId, StoredEvent>,
     pub connecting: HashSet<InstanceId>,
     pub backoff: HashMap<InstanceId, Backoff>,
     pub pairing: HashMap<InstanceId, mpsc::SyncSender<bool>>,
@@ -132,6 +134,7 @@ impl Core {
             trust_path,
             discovered: HashMap::new(),
             sessions: HashMap::new(),
+            retry_outbound: HashMap::new(),
             connecting: HashSet::new(),
             backoff: HashMap::new(),
             pairing: HashMap::new(),
@@ -436,6 +439,7 @@ impl Core {
             return Ok(());
         };
         self.trust.remove(id);
+        self.retry_outbound.remove(&id);
         if let Err(error) = self.trust.save(&self.trust_path) {
             self.trust.insert(previous);
             return Err(error);
@@ -458,6 +462,7 @@ impl Core {
         self.pending_local_target = None;
         self.current = None;
         self.sessions.clear();
+        self.retry_outbound.clear();
         self.transfers.clear();
         self.pairing.clear();
         self.connecting.clear();

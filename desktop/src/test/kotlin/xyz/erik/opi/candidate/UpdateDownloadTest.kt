@@ -238,6 +238,6 @@ class UpdateDownloadTest {
         assertEquals("0 B", formatDownloadSize(0))
         assertEquals("1.0 KB", formatDownloadSize(1024))
         assertEquals("1.5 MB", formatDownloadSize(1024L * 1024 + 512 * 1024))
-        assertEquals("未知大小", formatDownloadSize(null))
+        assertEquals("Unknown size", formatDownloadSize(null))
     }
 }

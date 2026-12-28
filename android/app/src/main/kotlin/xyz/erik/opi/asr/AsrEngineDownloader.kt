@@ -68,7 +68,7 @@ internal object AsrEngineDownloader {
             } catch (t: Throwable) {
                 Log.w(TAG, "ASR engine download failed", t)
                 main.post {
-                    state = State.Failed(t.message ?: "下载失败")
+                    state = State.Failed(t.message ?: "Download failed")
                     running.set(false)
                 }
             }
@@ -79,7 +79,7 @@ internal object AsrEngineDownloader {
         val remote = AsrEngine.remoteSpec().getOrElse {
             throw IOException("无法获取语音引擎清单：${it.message ?: "网络不可用"}")
         }
-        state = State.Running(0, remote.size)
+        main.post { state = State.Running(0, remote.size) }
         val zip = File(context.cacheDir, "opi-asr-engine-${AsrEngine.abi()}.zip")
         try {
             try {

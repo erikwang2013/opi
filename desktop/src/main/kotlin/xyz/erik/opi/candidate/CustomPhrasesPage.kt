@@ -67,7 +67,7 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
     var dialog by remember { mutableStateOf<PhraseDialog?>(null) }
     var confirmDelete by remember { mutableStateOf<Int?>(null) }
     val hostPath = if (english) englishCustomPhrasesPath() else customPhrasesPath()
-    val title = if (english) "英文自定义短语" else "自定义短语"
+    val title = if (english) "English custom phrases" else "Custom phrases"
     val hint = if (english) {
         "打开后优先识别：英文键盘输入完整字母时，短语排在候选最前"
     } else {
@@ -121,7 +121,7 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
             val ext = if (json) "json" else "tsv"
             val base = if (english) "opi-custom-phrases-en" else "opi-custom-phrases"
             val target = withContext(Dispatchers.IO) {
-                pickSaveFile("导出短语", "$base.$ext", ext)
+                pickSaveFile("Export phrases", "$base.$ext", ext)
             } ?: return@launch
             val error = withContext(Dispatchers.IO) {
                 runCatching { writeTextAtomically(target, text) }.exceptionOrNull()
@@ -202,7 +202,7 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
             onDismiss = { dialog = null },
             onSave = { p ->
                 dialog = null
-                mutate("已添加") { it.copy(phrases = it.phrases + p) }
+                mutate("Added") { it.copy(phrases = it.phrases + p) }
             },
         )
         is PhraseDialog.Edit -> {
@@ -215,7 +215,7 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
                     onDismiss = { dialog = null },
                     onSave = { p ->
                         dialog = null
-                        mutate("已保存") { st ->
+                        mutate("Saved") { st ->
                             st.copy(
                                 phrases = st.phrases.mapIndexed { i, x ->
                                     if (i == d.index) p else x
@@ -237,12 +237,12 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
             Text("共 ${cur.phrases.size} 条", fontSize = 15.sp, color = Ink)
             Text("每页 ${CustomPhraseCodec.PAGE_SIZE} 条", fontSize = 12.sp, color = Muted)
         }
-        SmallButton("添加") { dialog = PhraseDialog.Add }
+        SmallButton("Add") { dialog = PhraseDialog.Add }
     }
 
     if (cur.phrases.isEmpty()) {
         Text(
-            "还没有短语。点「添加」，或从文件导入。",
+            "No phrases yet. Tap Add or import from a file.",
             fontSize = 12.sp,
             color = Muted,
             modifier = Modifier.padding(vertical = 6.dp),
@@ -268,7 +268,7 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
                 onClick = { page = pageIndex - 1 },
                 enabled = pageIndex > 0,
                 modifier = Modifier.weight(1f),
-            ) { Text("‹ 上一页") }
+            ) { Text("‹ Previous") }
             Text(
                 "第 ${pageIndex + 1} / $pageCount 页",
                 modifier = Modifier.weight(1f),
@@ -280,11 +280,11 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
                 onClick = { page = pageIndex + 1 },
                 enabled = pageIndex < pageCount - 1,
                 modifier = Modifier.weight(1f),
-            ) { Text("下一页 ›") }
+            ) { Text("Next ›") }
         }
     }
 
-    SectionTitle("导入 / 导出")
+    SectionTitle("Import / Export")
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
         Text("短语文件", fontSize = 15.sp, color = Ink)
         Text(
@@ -294,15 +294,15 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
             color = Muted,
         )
         Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            SmallButton("导入") { importFile() }
+            SmallButton("Import") { importFile() }
             Spacer(Modifier.width(8.dp))
-            SmallButton("导出 JSON") { export(json = true) }
+            SmallButton("Export JSON") { export(json = true) }
             Spacer(Modifier.width(8.dp))
-            SmallButton("导出 TSV") { export(json = false) }
+            SmallButton("Export TSV") { export(json = false) }
         }
     }
     Text(
-        "保存后输入法立即重读（Windows = 控制面 reload；Linux = 重载 addon）；" +
+        "The IME reloads immediately after saving (Windows = control-plane reload; Linux = addon reload);" +
             "没在跑时下次启动/激活生效。文件：$hostPath",
         fontSize = 12.sp,
         color = Muted,
@@ -319,13 +319,13 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
                 confirmButton = {
                     TextButton(onClick = {
                         confirmDelete = null
-                        mutate("已删除") { st ->
+                        mutate("Deleted") { st ->
                             st.copy(phrases = st.phrases.filterIndexed { i, _ -> i != deleting })
                         }
-                    }) { Text("删除") }
+                    }) { Text("Delete") }
                 },
                 dismissButton = {
-                    TextButton(onClick = { confirmDelete = null }) { Text("取消") }
+                    TextButton(onClick = { confirmDelete = null }) { Text("Cancel") }
                 },
             )
         }
@@ -348,11 +348,11 @@ private fun PhraseEditPanel(
         val t = trigger.trim()
         val x = text.trim()
         val problem = when {
-            t.isEmpty() -> "字母不能为空"
-            !CustomPhraseCodec.validTrigger(t) -> "字母只能是英文字母（a–z）"
+            t.isEmpty() -> "Shortcut cannot be empty"
+            !CustomPhraseCodec.validTrigger(t) -> "Shortcut must contain English letters only (a–z)"
             t.length > CustomPhraseCodec.MAX_TRIGGER_LEN ->
                 "字母最多 ${CustomPhraseCodec.MAX_TRIGGER_LEN} 个"
-            x.isEmpty() -> "短语不能为空"
+            x.isEmpty() -> "Phrase cannot be empty"
             existing.any { it.trigger == t.lowercase() } ->
                 "字母「${t.lowercase()}」已被其它短语使用"
             initial == null && existing.size >= CustomPhraseCodec.MAX_PHRASES ->
@@ -367,16 +367,16 @@ private fun PhraseEditPanel(
         Modifier.fillMaxWidth().padding(vertical = 6.dp)
             .border(1.dp, Hairline).padding(12.dp),
     ) {
-        Text(if (initial == null) "添加短语" else "编辑短语", fontSize = 14.sp, color = Ink)
+        Text(if (initial == null) "Add phrase" else "Edit phrase", fontSize = 14.sp, color = Ink)
         Spacer(Modifier.height(6.dp))
         PhraseField(
-            label = "字母",
+            label = "Trigger",
             hint = "如 dz（大小写不敏感，最多 32 个）",
             value = trigger,
             onValueChange = { trigger = it },
         )
         PhraseField(
-            label = "短语",
+            label = "Phrase",
             hint = "输入字母后上屏的内容",
             value = text,
             onValueChange = { text = it },
@@ -385,8 +385,8 @@ private fun PhraseEditPanel(
             Text(it, fontSize = 12.sp, color = Color(0xFFB3261E))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = onDismiss) { Text("取消") }
-            TextButton(onClick = { submit() }) { Text("保存") }
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = { submit() }) { Text("Save") }
         }
     }
 }
@@ -425,9 +425,9 @@ private fun PhraseRow(phrase: CustomPhrase, onEdit: () -> Unit, onDelete: () -> 
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        SmallButton("编辑", onEdit)
+        SmallButton("Edit", onEdit)
         Spacer(Modifier.width(8.dp))
-        SmallButton("删除", onDelete)
+        SmallButton("Delete", onDelete)
     }
 }
 

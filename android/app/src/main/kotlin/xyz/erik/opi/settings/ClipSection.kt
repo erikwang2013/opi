@@ -107,11 +107,11 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
     }
 
     ListItem(
-        headlineContent = { Text("跨设备剪贴板") },
+        headlineContent = { Text("Cross-device clipboard") },
         supportingContent = { Text("同一局域网内已配对设备之间共享纯文本；默认关闭") },
     )
     ListItem(
-        headlineContent = { Text("开启跨设备剪贴板") },
+        headlineContent = { Text("Enable cross-device clipboard") },
         supportingContent = {
             val device = ClipRuntime.status?.deviceName.orEmpty()
             val local = remember { ClipRuntime.localAddress(context) }
@@ -124,8 +124,8 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
                     ClipRuntime.running ->
                         "运行中 · ${local?.let { "${it.ip}/${it.prefix}" } ?: "无局域网 IPv4"}" +
                             " · 发现报文 ${status?.beaconsSent ?: 0} 发 / ${status?.beaconsReceived ?: 0} 收"
-                    enabled -> "已启用，正在启动内核…"
-                    else -> "关闭：不监听剪贴板，也不联网"
+                    enabled -> "Enabled; starting core…"
+                    else -> "Off: no clipboard listening and no network access"
                 },
             )
         },
@@ -155,7 +155,7 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
                     value = nameDraft,
                     onValueChange = { nameDraft = it },
                     singleLine = true,
-                    label = { Text("中文/英文/数字/-/_（可全角），留空用系统默认名") },
+                    label = { Text("Chinese/English letters, digits, - _ (full-width allowed); leave empty for the system default name") },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 deviceNameError(nameDraft)?.let { Text(it, color = androidx.compose.ui.graphics.Color.Red) }
@@ -167,9 +167,9 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
                         } else {
                             prefs.clipDeviceName = nameDraft.trim()
                             if (enabled || transfer) ClipRuntime.restart(context)
-                            toast(if (nameDraft.isBlank()) "已恢复系统默认设备名" else "设备名已保存")
+                            toast(if (nameDraft.isBlank()) "已恢复系统默认设备名" else "Device name saved")
                         }
-                    }) { Text("保存名称") }
+                    }) { Text("Save name") }
                     if (nameDraft.isNotEmpty()) {
                         TextButton(onClick = {
                             nameDraft = ""
@@ -187,16 +187,16 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
         val fingerprint = ClipRuntime.status?.fingerprint
         if (!fingerprint.isNullOrEmpty()) {
             ListItem(
-                headlineContent = { Text("本机指纹") },
+                headlineContent = { Text("Local fingerprint") },
                 supportingContent = { Text(fingerprint.chunked(4).joinToString(" ")) },
             )
         }
         ListItem(
-            headlineContent = { Text("上次收到") },
+            headlineContent = { Text("Last received") },
             supportingContent = {
                 // 只显示来源设备，不显示内容（剪贴板内容不落到任何 UI 文案/日志）。
                 Text(
-                    if (ClipRuntime.lastSource.isEmpty()) "还没有收到过"
+                    if (ClipRuntime.lastSource.isEmpty()) "Nothing received yet"
                     else "来自 ${ClipRuntime.lastSource}",
                 )
             },
@@ -210,32 +210,32 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
     }
     if (ClipRuntime.lastPairing.isNotEmpty()) {
         ListItem(
-            headlineContent = { Text("配对状态") },
+            headlineContent = { Text("Pairing status") },
             supportingContent = { Text(ClipRuntime.lastPairing) },
         )
     }
 
     if (enabled || transfer) {
         ListItem(
-            headlineContent = { Text("附近设备") },
+            headlineContent = { Text("Nearby devices") },
             supportingContent = { Text("默认自动连接：发现到同版本 opi 设备后自动配对并建立会话，多台设备可同时连接") },
         )
         if (ClipRuntime.peers.isEmpty()) {
             ListItem(
-                headlineContent = { Text("正在发现局域网设备…") },
-                supportingContent = { Text("两边都打开本功能即可自动发现；若路由器拦截广播，可用下方手动连接") },
+                headlineContent = { Text("Discovering LAN devices…") },
+                supportingContent = { Text("Enable this feature on both devices for automatic discovery; if the router blocks broadcasts, use Manual connect below.") },
             )
         }
         ListItem(
-            headlineContent = { Text("手动连接") },
-            supportingContent = { Text("自动发现被路由器或防火墙拦住时，输入对方设置页显示的局域网 IP") },
+            headlineContent = { Text("Manual connect") },
+            supportingContent = { Text("If auto-discovery is blocked by the router or firewall, enter the LAN IP shown on the other device's settings.") },
         )
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             OutlinedTextField(
                 value = manualIp,
                 onValueChange = { manualIp = it },
                 singleLine = true,
-                label = { Text("对方 IP（例如 192.168.1.5）", fontSize = 12.sp) },
+                label = { Text("Peer IP (e.g. 192.168.1.5)", fontSize = 12.sp) },
                 modifier = Modifier.weight(1f),
             )
             TextButton(
@@ -243,13 +243,13 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
                 onClick = {
                     val ip = manualIp.trim()
                     if (!Regex("""^\d{1,3}(\.\d{1,3}){3}$""").matches(ip)) {
-                        toast("IP 格式不正确")
+                        toast("Invalid IP address")
                     } else {
                         ClipRuntime.probe(ip)
-                        toast("已发送探测；对方在线会出现在附近设备")
+                        toast("Probe sent; the peer will appear under Nearby devices if online.")
                     }
                 },
-            ) { Text("探测") }
+            ) { Text("Probe") }
         }
         for (peer in ClipRuntime.peers) {
             HorizontalDivider()
@@ -259,16 +259,16 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
                 supportingContent = {
                     Text(
                         buildString {
-                            append(if (peer.trusted) "已配对" else "未配对")
+                            append(if (peer.trusted) "Paired" else "Not paired")
                             append(" · ")
-                            append(if (peer.connected) "已连接" else "未连接")
+                            append(if (peer.connected) "Connected" else "Disconnected")
                             if (peer.address.isNotEmpty()) append(" · ").append(peer.address)
                         },
                     )
                 },
                 trailingContent = {
                     if (peer.trusted) {
-                        TextButton(onClick = { confirmForget = peer }) { Text("移除") }
+                        TextButton(onClick = { confirmForget = peer }) { Text("Remove") }
                     } else {
                         TextButton(onClick = { ClipRuntime.pairStart(peer.instanceId) }) { Text("手动配对") }
                     }
@@ -279,7 +279,7 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
         TransferSettingsSection(toast)
         HorizontalDivider()
         ListItem(
-            headlineContent = { Text("安全与网络") },
+            headlineContent = { Text("Security & network") },
             supportingContent = {
                 Text(
                     "· 默认关闭；开启后只在同一局域网同步纯文本/文件。\n" +
@@ -289,8 +289,8 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
             },
         )
         ListItem(
-            headlineContent = { Text("停止共享") },
-            supportingContent = { Text("立即断开所有会话并停止局域网监听") },
+            headlineContent = { Text("Stop sharing") },
+            supportingContent = { Text("Disconnect all sessions and stop LAN listening immediately.") },
             trailingContent = {
                 TextButton(onClick = {
                     enabled = false
@@ -300,7 +300,7 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
                     ClipRuntime.stop(context)
                     ClipSyncService.stop(context)
                     toast("已停止跨设备剪贴板与传输")
-                }) { Text("停止") }
+                }) { Text("Stop") }
             },
         )
     }
@@ -313,7 +313,7 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
         AlertDialog(
             // 返回键/点外面 = 拒绝；不可能「什么都不做」地把配对悬着。
             onDismissRequest = { ClipRuntime.pairConfirm(prompt.instanceId, accept = false) },
-            title = { Text("核对配对数字") },
+            title = { Text("Verify pairing code") },
             text = {
                 Column {
                     Text("与「$name」核对下面这组数字。两台设备显示完全相同才允许配对。")
@@ -329,12 +329,12 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
             },
             confirmButton = {
                 TextButton(onClick = { ClipRuntime.pairConfirm(prompt.instanceId, accept = true) }) {
-                    Text("数字一致，允许")
+                    Text("Numbers match — allow")
                 }
             },
             dismissButton = {
                 TextButton(onClick = { ClipRuntime.pairConfirm(prompt.instanceId, accept = false) }) {
-                    Text("拒绝")
+                    Text("Reject")
                 }
             },
         )
@@ -351,10 +351,10 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
                     confirmForget = null
                     ClipRuntime.forgetPeer(peer.instanceId)
                     toast("已移除「$name」")
-                }) { Text("移除") }
+                }) { Text("Remove") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmForget = null }) { Text("取消") }
+                TextButton(onClick = { confirmForget = null }) { Text("Cancel") }
             },
         )
     }

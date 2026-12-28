@@ -183,12 +183,12 @@ internal fun TransferPage(
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(8.dp))
-        ClipButton("选择目录", enabled = true) {
+        ClipButton("Choose folder", enabled = true) {
             pickingSaveDir = true
             picker = TransferPickerMode.FOLDER
         }
         Spacer(Modifier.width(8.dp))
-        ClipButton("保存目录", enabled = true) {
+        ClipButton("Save folder", enabled = true) {
             val err = transferSaveDirError(saveDirDraft)
             if (err != null) {
                 report(err)
@@ -239,7 +239,7 @@ internal fun TransferPage(
     Spacer(Modifier.height(6.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
         ClipButton(
-            label = if (onlySelected) "只和选中设备收发文本/剪贴板 ✓" else "只和选中设备收发文本/剪贴板",
+            label = if (onlySelected) "只和选中设备收发文本/剪贴板 ✓" else "Send/receive text/clipboard with selected device only",
             enabled = targets.isNotEmpty(),
         ) {
             onlySelected = !onlySelected
@@ -249,7 +249,7 @@ internal fun TransferPage(
     Spacer(Modifier.height(10.dp))
     TransferDropZone(
         mode = TransferPickerMode.FILES,
-        title = "文件",
+        title = "File",
         hint = "任意文件，可多选",
         enabled = status.running && targets.isNotEmpty(),
         onPick = { choose(TransferPickerMode.FILES) },
@@ -259,7 +259,7 @@ internal fun TransferPage(
     Spacer(Modifier.height(8.dp))
     TransferDropZone(
         mode = TransferPickerMode.FOLDER,
-        title = "文件夹",
+        title = "Folder",
         hint = "整棵目录树",
         enabled = status.running && targets.isNotEmpty(),
         onPick = { choose(TransferPickerMode.FOLDER) },
@@ -287,7 +287,7 @@ internal fun TransferPage(
         )
         Spacer(Modifier.width(8.dp))
         ClipButton(
-            label = "发送文本",
+            label = "Send text",
             enabled = status.running && text.isNotEmpty() && hasTrustedPeer(status),
         ) {
             val payload = text
@@ -303,13 +303,13 @@ internal fun TransferPage(
         }
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        ClipButton("发送当前剪贴板", enabled = status.running && hasTrustedPeer(status)) {
+        ClipButton("Send current clipboard", enabled = status.running && hasTrustedPeer(status)) {
             scope.launch {
                 val clip = withContext(Dispatchers.IO) { readLocalClipboardText() }
                 if (clip.isNullOrEmpty()) {
                     report("本机剪贴板里没有文本")
                 } else if (clip.length > CLIP_TEXT_MAX_CHARS) {
-                    report("文本超过 256 KiB 上限，未发送")
+                    report("Text exceeds the 256 KiB limit and was not sent")
                 } else {
                     val ok = withContext(Dispatchers.IO) { ClipClient.sendText(clip) }
                     report(if (ok) "剪贴板文本已发送" else "发送失败：宿主未运行")
@@ -320,7 +320,7 @@ internal fun TransferPage(
 
     val items = status.transfers.asReversed()
     if (items.isNotEmpty()) {
-        SectionTitle("传输记录")
+        SectionTitle("Transfer history")
         for (t in items) {
             TransferCard(
                 t = t,
@@ -335,7 +335,7 @@ internal fun TransferPage(
         }
         if (items.any { it.terminal }) {
             Spacer(Modifier.height(4.dp))
-            ClipButton("清除已结束", enabled = status.running) {
+            ClipButton("Clear finished", enabled = status.running) {
                 scope.launch {
                     val ok = withContext(Dispatchers.IO) { ClipClient.clearFinishedTransfers() }
                     if (!ok) report("清除命令未送达宿主")
@@ -421,9 +421,9 @@ private fun TransferCard(
                     Spacer(Modifier.width(8.dp))
                     ClipButton("选择目录接收", enabled = running, onClick = onChooseDir)
                     Spacer(Modifier.width(8.dp))
-                    ClipButton("拒绝", enabled = running, onClick = onReject)
+                    ClipButton("Reject", enabled = running, onClick = onReject)
                 } else {
-                    ClipButton("取消", enabled = running, onClick = onCancel)
+                    ClipButton("Cancel", enabled = running, onClick = onCancel)
                 }
             }
             TransferState.ACTIVE -> {
@@ -442,7 +442,7 @@ private fun TransferCard(
                     )
                 }
                 Spacer(Modifier.height(8.dp))
-                ClipButton("取消", enabled = running, onClick = onCancel)
+                ClipButton("Cancel", enabled = running, onClick = onCancel)
             }
             TransferState.DONE -> {
                 if (t.outgoing) {
@@ -450,14 +450,14 @@ private fun TransferCard(
                 } else {
                     Text("已保存到 ${t.savedDir ?: "（未知目录）"}", fontSize = 12.sp, color = Teal)
                     Spacer(Modifier.height(8.dp))
-                    ClipButton("打开文件夹", enabled = t.savedDir != null, onClick = onOpen)
+                    ClipButton("Open folder", enabled = t.savedDir != null, onClick = onOpen)
                 }
             }
             TransferState.FAILED -> Text(
                 "失败：${t.error ?: "未知原因"}",
                 fontSize = 12.sp, color = TransferWarnRed,
             )
-            TransferState.CANCELED -> Text("已取消", fontSize = 12.sp, color = Muted)
+            TransferState.CANCELED -> Text("Canceled", fontSize = 12.sp, color = Muted)
         }
     }
 }

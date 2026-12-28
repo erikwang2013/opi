@@ -27,7 +27,7 @@ class SettingsActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContentView(
             TextView(this).apply {
-                text = "正在加载词库…"
+                text = "Loading dictionaries…"
                 gravity = Gravity.CENTER
             },
         )

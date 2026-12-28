@@ -73,7 +73,7 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
     }
 
     ListItem(
-        headlineContent = { Text("词库") },
+        headlineContent = { Text("Dictionaries") },
         supportingContent = { Text("tsv 词库文件；系统库只读，导入的可开关、可删除") },
     )
     if (report.failed.isNotEmpty()) {
@@ -90,12 +90,12 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
             headlineContent = { Text(if (e.system) "${e.name}（系统）" else e.name) },
             // 系统库里 trad/stroke 的 enabled = 「这次装载装上了没」；没装上显示 0 条
             // 是谎报（引擎的注释：不是「读不出来」，是真的没这层）
-            supportingContent = { Text(if (e.system && !e.enabled) "未装载" else "${e.count} 条") },
+            supportingContent = { Text(if (e.system && !e.enabled) "Not loaded" else "${e.count} 条") },
             trailingContent = {
                 Row {
                     // 基础包删掉/未随包的扩展词库：列表里直接给下载入口（与上方组件节同一个下载器）。
                     if (e.system && !e.enabled && e.name in OPTIONAL_SYSTEM_DICTS) {
-                        TextButton(onClick = { DictPack.download(context) }) { Text("下载") }
+                        TextButton(onClick = { DictPack.download(context) }) { Text("Download") }
                     }
                     if (!e.system) {
                         Switch(
@@ -111,7 +111,7 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
                                 }
                             },
                         )
-                        TextButton(onClick = { confirmDelete = e.name }) { Text("删除") }
+                        TextButton(onClick = { confirmDelete = e.name }) { Text("Delete") }
                     }
                 }
             },
@@ -160,7 +160,7 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
         trailingContent = {
             TextButton(onClick = {
                 picker.launch(arrayOf("text/plain", "application/octet-stream"))
-            }) { Text("选择文件") }
+            }) { Text("Choose file") }
         },
     )
 
@@ -178,10 +178,10 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
                         DictStore.withDisabled(prefs.disabledDicts, name, enabled = true)
                     refresh()
                     toast("已删除「$name」")
-                }) { Text("删除") }
+                }) { Text("Delete") }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDelete = null }) { Text("取消") }
+                TextButton(onClick = { confirmDelete = null }) { Text("Cancel") }
             },
         )
     }

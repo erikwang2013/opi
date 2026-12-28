@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 //! 设置/关于页的中英语言层（2026-11-02）。只翻译这两类页面，键面与候选保持原样。
-//! 翻译表与 Android 共用 `shared/i18n/zh-en.tsv`；精确匹配 → 最长前缀匹配。
+//! 翻译表与 Android 共用 `shared/i18n/en-zh.tsv`；精确匹配 → 最长前缀匹配。
 
 package xyz.erik.opi.candidate
 
@@ -32,42 +32,64 @@ internal object UiLang {
         private set
 
     private var language = ""
-    private var exact: Map<String, String> = emptyMap()
-    private var prefixes: List<Pair<String, String>> = emptyList()
+    // 英文键 → 中文（中文界面用）；中文旧文案 → 英文键（兼容未迁移的数据值/旧串）。
+    private var enToZh: Map<String, String> = emptyMap()
+    private var zhToEn: Map<String, String> = emptyMap()
+    private var enPrefixes: List<Pair<String, String>> = emptyList()
+    private var zhPrefixes: List<Pair<String, String>> = emptyList()
 
     fun init(language: String) {
-        if (this.language == language && (language == "zh" || exact.isNotEmpty())) {
+        if (this.language == language && (language == "zh" || enToZh.isNotEmpty())) {
             english = language == "en"
             return
         }
         this.language = language
         english = language == "en"
-        if (exact.isEmpty()) {
-            exact = runCatching {
-                UiLang::class.java.getResourceAsStream("/zh-en.tsv")
+        if (enToZh.isEmpty()) {
+            val pairs = runCatching {
+                UiLang::class.java.getResourceAsStream("/en-zh.tsv")
                     ?.bufferedReader(Charsets.UTF_8)?.useLines { lines ->
                         lines.mapNotNull { line ->
                             if (line.isBlank() || line.startsWith("#")) return@mapNotNull null
                             val tab = line.indexOf('\t')
                             if (tab <= 0) return@mapNotNull null
                             line.substring(0, tab) to line.substring(tab + 1)
-                        }.toMap()
-                    } ?: emptyMap()
-            }.getOrDefault(emptyMap())
-            prefixes = exact.entries
-                .asSequence()
+                        }.toList()
+                    } ?: emptyList()
+            }.getOrDefault(emptyList())
+            val en = LinkedHashMap<String, String>()
+            val zh = LinkedHashMap<String, String>()
+            for ((key, value) in pairs) {
+                zh[value] = key
+                if (key.length >= 2 && key.any { it in 'A'..'Z' || it in 'a'..'z' }) {
+                    en.putIfAbsent(key, value)
+                }
+            }
+            enToZh = en
+            zhToEn = zh
+            zhPrefixes = zh.entries
                 .filter { it.key.length >= 2 }
                 .sortedByDescending { it.key.length }
                 .map { it.key to it.value }
-                .toList()
+            enPrefixes = en.entries
+                .filter { it.key.length >= 2 }
+                .sortedByDescending { it.key.length }
+                .map { it.key to it.value }
         }
     }
 
     fun t(text: String): String {
-        if (!english || text.isEmpty()) return text
-        exact[text]?.let { return it }
-        for ((zh, en) in prefixes) {
-            if (text.startsWith(zh)) return en + text.substring(zh.length)
+        if (text.isEmpty()) return text
+        if (english) {
+            zhToEn[text]?.let { return it }
+            for ((zh, en) in zhPrefixes) {
+                if (text.startsWith(zh)) return en + text.substring(zh.length)
+            }
+            return text
+        }
+        enToZh[text]?.let { return it }
+        for ((en, zh) in enPrefixes) {
+            if (text.startsWith(en)) return zh + text.substring(en.length)
         }
         return text
     }
@@ -117,9 +139,9 @@ internal fun Text(
 @Composable
 internal fun LanguageRow(language: String, onChange: (String) -> Unit) {
     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-        Text("界面语言", fontSize = 12.sp, modifier = Modifier.weight(1f))
+        Text("Interface language", fontSize = 12.sp, modifier = Modifier.weight(1f))
         TextButton(onClick = { onChange("zh") }) {
-            Text("中文", fontWeight = if (language != "en") FontWeight.Bold else null)
+            Text("Chinese", fontWeight = if (language != "en") FontWeight.Bold else null)
         }
         TextButton(onClick = { onChange("en") }) {
             Text("English", fontWeight = if (language == "en") FontWeight.Bold else null)

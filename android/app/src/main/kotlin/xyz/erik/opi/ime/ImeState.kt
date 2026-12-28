@@ -191,6 +191,31 @@ class ImeState(
     }
 
     /**
+     * 键盘模式面板的「繁体模式」开关：与中/繁/英键同一套语义——先收尾/清缓冲，
+     * 走 switchLanguage（保留缓冲与方案），维护 inputMode/lastChineseMode 并落盘。
+     */
+    fun toggleTraditionalFromPanel() {
+        transientEnglishFrom = null
+        val on = controller.mode != EngineMode.TRADITIONAL
+        val target = if (on) EngineMode.TRADITIONAL else EngineMode.PINYIN
+        if (controller.mode == EngineMode.ENGLISH) {
+            // 英文态切回中文：沿用上次中文布局，英文缓冲按输入重置语义清掉。
+            controller.clear()
+            val chinese = lastChineseMode.takeIf { it.engineMode != EngineMode.ENGLISH } ?: InputMode.PINYIN9
+            leaveEnglishProFor(target)
+            inputMode = chinese
+            lastChineseMode = chinese
+            controller.switchLanguage(target, chinese.scheme)
+            persist()
+            return
+        }
+        if (controller.mode == target) return
+        controller.switchLanguage(target, controller.inputScheme)
+        leaveEnglishProFor(target)
+        persist()
+    }
+
+    /**
      * 「英文」键盘按钮（9 键与笔画底行各一枚；14 键 2026-10-24 改版后由底行「中英」
      * 走 [toggleChineseEnglish]，英文向这一腿仍落到本条）：
      * **先按拼音上屏 pending、再切英文 26 键**。
@@ -232,7 +257,8 @@ class ImeState(
             lastChineseMode = m
         }
         controller.switchLanguage(m.engineMode, m.scheme)
-        view = View.QWERTY
+        // 符号搜索叠盘里切模式时保留叠盘与搜索串（只清键盘视图过的情况才回 QWERTY）。
+        if (view != View.SYMBOL) view = View.QWERTY
         persist()
     }
 

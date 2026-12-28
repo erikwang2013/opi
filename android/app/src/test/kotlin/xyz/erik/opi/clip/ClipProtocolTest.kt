@@ -186,5 +186,9 @@ class ClipProtocolTest {
         assertNotNull(transferSaveSubdirError("../逃逸"))
         assertNotNull(transferSaveSubdirError("a/../b"))
         assertNotNull(transferSaveSubdirError("x".repeat(81)))
+        // 读取边界同样拒绝穿越并回退默认目录
+        assertEquals("", safeTransferSubdir("../../DCIM"))
+        assertEquals("", safeTransferSubdir("a/../b"))
+        assertEquals("我的传输", safeTransferSubdir("/我的传输/"))
     }
 }

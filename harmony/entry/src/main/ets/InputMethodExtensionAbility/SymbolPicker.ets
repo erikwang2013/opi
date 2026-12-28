@@ -67,7 +67,7 @@ export struct CustomSymbolPicker {
   build() {
     Column() {
       Row() {
-        Button('返回')
+        Button('Back')
           .fontSize(this.elder === 1 ? 19 : 17)
           .fontColor(this.pal().keyFg).backgroundColor(sceneKeyBg(this.pal().keyBg))
           .borderRadius(6).layoutWeight(1).height('100%')

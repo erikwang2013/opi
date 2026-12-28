@@ -39,7 +39,7 @@ internal enum class UpdatePackageKind(val id: String, val label: String) {
     FULL("full", "完整包"),
     NORMAL("normal", "普通包"),
     BASIC("basic", "基础包"),
-    HOT("hot", "热更新包"),
+    HOT("hot", "Hot update"),
 }
 
 internal sealed interface DownloadState {
@@ -69,7 +69,7 @@ internal sealed interface DownloadState {
 
 /** 人类可读大小（与桌面端同一口径）；null/负值 = 未知。 */
 internal fun formatDownloadSize(n: Long?): String {
-    if (n == null || n < 0) return "未知大小"
+    if (n == null || n < 0) return "Unknown size"
     if (n < 1024) return "$n B"
     val kb = 1024.0
     return when {
@@ -110,6 +110,7 @@ internal object UpdateDownloader {
     private val _state = MutableStateFlow<DownloadState>(DownloadState.Idle)
     val state: StateFlow<DownloadState> = _state.asStateFlow()
     private var pollJob: Job? = null
+    @Volatile private var generation = 0
 
     /** 关于页每次打开时调；有未完成任务就重新挂上轮询（进程重启后也能续上）。 */
     fun resume(context: Context) {
@@ -133,11 +134,18 @@ internal object UpdateDownloader {
             _state.value = DownloadState.Failed(kind, version, "下载地址不是 HTTPS，已拒绝")
             return
         }
+        val gen = ++generation
         pollJob?.cancel()
+        // 先同步置状态，UI 立刻进入 busy；旧 DownloadManager 任务在后台移除。
+        _state.value = DownloadState.Verifying(kind, version)
         val fileName = downloadFileName(pkg.url, version, kind)
         pollJob = scope.launch {
-            _state.value = DownloadState.Verifying(kind, version)
             val dm = downloadManager(ctx)
+            val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val oldId = prefs.getLong(KEY_ID, -1L)
+            if (oldId > 0) runCatching { dm.remove(oldId) }
+            if (gen != generation) return@launch
+            prefs.edit().clear().apply()
             // 构造 Request 也可能抛（如外部存储不可用），和 enqueue 一起兜住。
             val id = runCatching {
                 val request = DownloadManager.Request(Uri.parse(pkg.url))
@@ -150,10 +158,16 @@ internal object UpdateDownloader {
                     .addRequestHeader("User-Agent", "opi/${xyz.erik.opi.BuildConfig.VERSION_NAME}")
                 dm.enqueue(request)
             }.getOrElse { e ->
-                _state.value = DownloadState.Failed(kind, version, "无法开始下载：${e.message ?: e.javaClass.simpleName}")
+                if (gen == generation) {
+                    _state.value = DownloadState.Failed(kind, version, "无法开始下载：${e.message ?: e.javaClass.simpleName}")
+                }
                 return@launch
             }
-            ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            if (gen != generation) {
+                runCatching { dm.remove(id) }
+                return@launch
+            }
+            prefs.edit()
                 .putLong(KEY_ID, id)
                 .putString(KEY_KIND, kind.id)
                 .putString(KEY_VERSION, version)
@@ -171,6 +185,7 @@ internal object UpdateDownloader {
 
     fun cancel(context: Context) {
         val ctx = context.applicationContext
+        generation++
         val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val id = p.getLong(KEY_ID, -1L)
         if (id > 0) runCatching { downloadManager(ctx).remove(id) }
@@ -187,6 +202,7 @@ internal object UpdateDownloader {
         }
         return try {
             context.startActivity(intent)
+            clearPrefs(context)
             null
         } catch (_: ActivityNotFoundException) {
             "没有能打开 ${done.fileName} 的应用"
@@ -282,7 +298,7 @@ internal object UpdateDownloader {
             fail(ctx, kind, version, "无法获取下载文件（任务 $id）")
             return
         }
-        clearPrefs(ctx)
+        // 保留任务 id/prefs 供 Done 后的「取消」清理；点安装/打开成功时再清。
         _state.value = DownloadState.Done(kind, version, fileName, uri, shaOk)
     }
 
