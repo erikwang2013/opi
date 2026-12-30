@@ -46,6 +46,8 @@ internal fun TransferPage(
     report: (String) -> Unit,
     saveDir: String,
     onSaveDir: (String) -> Unit,
+    autoAccept: Boolean,
+    onAutoAccept: (Boolean) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val targets = sendablePeers(status.peers)
@@ -208,6 +210,20 @@ internal fun TransferPage(
                 onSaveDir("")
                 report("已恢复默认接收目录")
             }
+        }
+    }
+    Spacer(Modifier.height(6.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "默认接收：已配对设备的传输直接保存到接收目录，不逐次确认",
+            fontSize = 12.sp,
+            color = Muted,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(8.dp))
+        ClipButton(if (autoAccept) "默认接收 ✓" else "默认接收", enabled = true) {
+            onAutoAccept(!autoAccept)
+            report(if (!autoAccept) "已开启默认接收" else "已关闭默认接收")
         }
     }
     Spacer(Modifier.height(10.dp))

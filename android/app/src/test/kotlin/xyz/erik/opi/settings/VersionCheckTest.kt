@@ -58,18 +58,19 @@ class VersionCheckTest {
         assertEquals("https://opi.erik.xyz/download/opi-1.27.0-android.apk", r?.full?.url)
         assertEquals(sha, r?.full?.sha256)
         assertEquals(123L, r?.full?.size)
-        assertEquals("https://opi.erik.xyz/download/opi-1.27.0-hot.zip", r?.hot?.url)
+        assertNull("缺 sha 的条目必须丢弃", r?.hot)
         assertNull("http 条目必须丢弃", parseReleaseJson("""{"version":"1.27.0","packages":{"android":{"full":{"url":"http://evil/x"}}}}""")?.full)
     }
 
     @Test
     fun releaseJsonExposesAllThreeTiers() {
+        val sha = "b".repeat(64)
         val text = """{
           "version":"1.31.0",
           "packages":{"android":{
-            "full":{"url":"https://opi.erik.xyz/download/full.apk"},
-            "normal":{"url":"https://opi.erik.xyz/download/normal.apk"},
-            "basic":{"url":"https://opi.erik.xyz/download/basic.apk"}
+            "full":{"url":"https://opi.erik.xyz/download/full.apk","sha256":"$sha"},
+            "normal":{"url":"https://opi.erik.xyz/download/normal.apk","sha256":"$sha"},
+            "basic":{"url":"https://opi.erik.xyz/download/basic.apk","sha256":"$sha"}
           }}
         }"""
         val r = parseReleaseJson(text)

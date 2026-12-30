@@ -60,25 +60,26 @@ class UpdateCheckTest {
         val text = """{"version":"1.20.3","packages":{
             "linux-amd64":{"full":{"url":"https://x/full.deb","sha256":"$sha","size":123},
                            "hot":{"url":"https://x/hot.zip"}},
-            "windows-x64":{"full":{"url":"https://x/setup.exe"},
-                           "hot":{"url":"http://evil.example/x"}}
+            "windows-x64":{"full":{"url":"https://x/setup.exe","sha256":"$sha"},
+                           "hot":{"url":"http://evil.example/x","sha256":"$sha"}}
         }}"""
         val p = parseVersionPoint(text)
         val linux = p?.packages?.get("linux-amd64")
         assertEquals("https://x/full.deb", linux?.full?.url)
         assertEquals(sha, linux?.full?.sha256)
         assertEquals(123L, linux?.full?.size)
-        assertNull("hot 缺 sha 是合法的（未提供校验值）", linux?.hot?.sha256)
+        assertNull("缺 sha 的条目必须丢弃", linux?.hot)
         assertNull("http 热更新条目必须丢弃", p?.packages?.get("windows-x64")?.hot)
         assertEquals("https://x/setup.exe", p?.packages?.get("windows-x64")?.full?.url)
     }
 
     @Test
     fun `all three tiers are exposed to the download UI`() {
+        val sha = "c".repeat(64)
         val text = """{"version":"1.31.0","packages":{"windows-x64":{
-            "full":{"url":"https://x/full.exe"},
-            "normal":{"url":"https://x/normal.exe"},
-            "basic":{"url":"https://x/basic.exe"}
+            "full":{"url":"https://x/full.exe","sha256":"$sha"},
+            "normal":{"url":"https://x/normal.exe","sha256":"$sha"},
+            "basic":{"url":"https://x/basic.exe","sha256":"$sha"}
         }}}"""
         val pkg = parseVersionPoint(text)?.packages?.get("windows-x64")
         assertEquals("https://x/full.exe", pkg?.full?.url)
@@ -116,7 +117,7 @@ class UpdateCheckTest {
         }
         result as UpdateCheck.Available
         assertEquals("https://x/full.deb", result.full?.url)
-        assertEquals("https://x/hot.zip", result.hot?.url)
+        assertNull("缺 sha 的 hot 包不得暴露", result.hot)
     }
 
     // ---------- 数据源 2：首页 JSON-LD ----------

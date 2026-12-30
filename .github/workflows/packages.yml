@@ -435,6 +435,12 @@ jobs:
           V="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
           [ -n "$V" ] || { echo "::error::Cargo.toml 取不到版本号"; exit 1; }
           [ "$TAG" = "v$V" ] || { echo "::error::tag ($TAG) 与 Cargo.toml 版本 (v$V) 不一致"; exit 1; }
+          tag_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)"
+          head_sha="$(git rev-parse HEAD)"
+          [ -n "$tag_sha" ] && [ "$tag_sha" = "$head_sha" ] || {
+            echo "::error::本次构建 HEAD ($head_sha) 不是 tag $TAG ($tag_sha)，拒绝附到 release"
+            exit 1
+          }
           suffix=""; [ "$TIER" = normal ] || suffix="-$TIER"
           shopt -s nullglob
           for f in dist/opi_*.deb dist/opi-*.rpm; do

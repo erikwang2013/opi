@@ -177,6 +177,7 @@
     if (!qrDialog || !qrDialog.hasAttribute('open')) return;
     if (typeof qrDialog.close === 'function') qrDialog.close();
     else qrDialog.removeAttribute('open');
+    document.body.classList.remove('form-modal-open');
     qrPreviousFocus?.focus?.({ preventScroll: true });
   };
   if (qrDialog) {
@@ -191,6 +192,7 @@
         if (qrTitle) qrTitle.textContent = button.dataset.qrLabel || qrFallback;
         if (typeof qrDialog.showModal === 'function') qrDialog.showModal();
         else qrDialog.setAttribute('open', '');
+        document.body.classList.add('form-modal-open');
         $('.qr-close', qrDialog)?.focus?.({ preventScroll: true });
       });
     });
@@ -311,7 +313,8 @@
     if (/android/i.test(ua)) return 'android';
     if (/iphone|ipad|ipod/i.test(ua)) return 'ios';
     if (/win/i.test(platform)) return 'windows';
-    if (/mac/i.test(platform)) return 'macos';
+    // iPadOS 13+ 默认桌面 UA 是 Macintosh：带触摸点按 iOS 处理。
+    if (/mac/i.test(platform)) return navigator.maxTouchPoints > 1 ? 'ios' : 'macos';
     if (/linux/i.test(platform)) return 'linux';
     return '';
   };

@@ -5,11 +5,8 @@ package xyz.erik.opi.clip
 
 import android.content.ClipboardManager
 import android.content.Context
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import android.os.Build
-import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.getValue
@@ -17,7 +14,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.io.File
-import java.net.Inet4Address
 import xyz.erik.opi.settings.AndroidPrefStore
 import xyz.erik.opi.settings.ImePreferences
 
@@ -75,6 +71,10 @@ internal object ClipRuntime {
     @Synchronized
     fun start(context: Context) {
         if (bridge != null) return
+        if (!xyz.erik.opi.jni.OpiEngine.nativeAvailable) {
+            lastError = "引擎不可用（原生库未加载）"
+            return
+        }
         val app = context.applicationContext
         val clipboard = app.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         if (clipboard == null) {
@@ -84,7 +84,9 @@ internal object ClipRuntime {
         // 只对已配对设备自动发送：未配对设备既不产生会话，内核 publish_text 也只发给
         // trusted 会话；这里再挡一层，避免「只发现到未配对设备」时白跑一次发布。
         val clipAdapter = ClipboardAdapter(clipboard) { text ->
-            if (hasTrustedTarget(peers)) bridge?.publishLocalText(text)
+            if (ImePreferences.from(app).clipEnabled && hasTrustedTarget(peers)) {
+                bridge?.publishLocalText(text)
+            }
         }
         lateinit var created: ClipBridge
         created = ClipBridge(
@@ -97,14 +99,14 @@ internal object ClipRuntime {
         appContext = app
         multicastLock = acquireMulticastLock(app)
         Thread({
-            pruneStaleStaging(File(app.cacheDir, STAGING_DIR))
-            pruneStaleStaging(File(app.getExternalFilesDir(null) ?: app.filesDir, INCOMING_DIR))
+            pruneStaleClipStaging(File(app.cacheDir, STAGING_DIR))
+            pruneStaleClipStaging(File(app.getExternalFilesDir(null) ?: app.filesDir, INCOMING_DIR))
         }, "opi-clip-prune").start()
-        migrateLegacyDownloads(app)
+        migrateLegacyClipDownloads(app)
         lastError = ""
         lastSource = ""
         lastPairing = ""
-        val lan = localAddress(app)
+        val lan = clipLocalAddress(app)
         created.start(
             clipConfigJson(
                 dataDir = File(app.filesDir, "clip").absolutePath,
@@ -139,6 +141,13 @@ internal object ClipRuntime {
         transfers.clear()
         staged.values.forEach { runCatching { it.deleteRecursively() } }
         staged.clear()
+        // 入站暂存里只清空目录（输入为空目录的失败残留）；仍需用户从记录打开的文件保留。
+        val incoming = File(context.getExternalFilesDir(null) ?: context.filesDir, INCOMING_DIR)
+        incoming.listFiles()?.forEach { dir ->
+            runCatching {
+                if (dir.isDirectory && dir.listFiles()?.isEmpty() == true) dir.delete()
+            }
+        }
         running = false
         status = null
         pairingPrompt = null
@@ -219,20 +228,6 @@ internal object ClipRuntime {
     }
 
     /**
-     * 2026-11-04：旧版把手收文件放在应用专属 `Download/opi`。升级后一次性搬到公共
-     * Download/opi 并删掉旧目录；部分失败时保留旧目录（文件不丢）。
-     */
-    private fun migrateLegacyDownloads(context: Context) {
-        val legacy = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
-            ?.resolve("opi") ?: return
-        if (!legacy.isDirectory) return
-        Thread({
-            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
-            runCatching { importIncomingToPublicDownloads(context, legacy) }
-        }, "opi-transfer-migrate").start()
-    }
-
-    /**
      * 入站暂存目录（应用专属外部存储，免权限）。内核把文件写完后，
      * [importIncomingToPublicDownloads] 再搬进公共 Download/opi —— Android 10+ 不能直接给内核
      * 一个可写的公共路径，必须走 MediaStore，所以采用「暂存 → 导入」。
@@ -283,57 +278,12 @@ internal object ClipRuntime {
         transfers.clearFinishedTransfers()
     }
 
-    private fun pruneStaleStaging(root: File) {
-        val cutoff = System.currentTimeMillis() - 24L * 60 * 60 * 1000
-        root.listFiles()?.forEach { dir ->
-            if (dir.lastModified() < cutoff) runCatching { dir.deleteRecursively() }
-        }
-    }
-
     private fun deviceName(context: Context): String {
         val custom = runCatching {
             ImePreferences(AndroidPrefStore(context)).clipDeviceName
         }.getOrDefault("")
         val raw = "${Build.MANUFACTURER} ${Build.MODEL}".trim()
         return resolveDeviceName(custom, raw.ifEmpty { "Android" }.take(MAX_DEVICE_NAME))
-    }
-
-    /**
-     * 本机 Wi-Fi/以太网 IPv4。默认出口在「Wi-Fi 无外网 + 蜂窝/VPN 在线」时可能是
-     * 蜂窝或 VPN，拿它推 /24 会广播到错误网段；这里优先 Wi-Fi 接口的站点本地地址。
-     */
-    internal data class LanAddr(val ip: String, val prefix: Int)
-
-    internal fun localAddress(context: Context): LanAddr? {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            ?: return null
-        fun links(network: android.net.Network): List<Pair<Inet4Address, Int>> =
-            cm.getLinkProperties(network)?.linkAddresses.orEmpty().mapNotNull { link ->
-                (link.address as? Inet4Address)
-                    ?.takeIf { !it.isLoopbackAddress && !it.isLinkLocalAddress }
-                    ?.let { it to link.prefixLength }
-            }
-
-        // VPN/蜂窝不参与局域网广播：开着 VPN 时「默认网络」往往不是 Wi-Fi。
-        val lanNets = cm.allNetworks.filter { network ->
-            val caps = cm.getNetworkCapabilities(network) ?: return@filter false
-            !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)
-        }
-        val wifi = lanNets.firstOrNull { network ->
-            cm.getNetworkCapabilities(network)
-                ?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
-        }
-        val ethernet = lanNets.firstOrNull { network ->
-            cm.getNetworkCapabilities(network)
-                ?.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) == true
-        }
-        val preferred = (wifi ?: ethernet)?.let { network ->
-            links(network).firstOrNull { p -> p.first.isSiteLocalAddress }
-        }
-        val anyLocal = lanNets.asSequence()
-            .flatMap { links(it).asSequence() }
-            .firstOrNull { p -> p.first.isSiteLocalAddress }
-        return (preferred ?: anyLocal)?.let { LanAddr(it.first.hostAddress ?: return null, it.second) }
     }
 
     /** 组播锁：Android 不持锁时通常收不到 UDP 组播（发现报文）。权限是普通权限。 */
@@ -386,6 +336,10 @@ internal object ClipRuntime {
         }
 
         override fun onRemoteText(instanceId: String, text: String) = onMain {
+            // 剪贴板开关关闭时只保留文件传输：不得把远端文本写进本机剪贴板。
+            if (ClipRuntime.appContext?.let { ImePreferences.from(it).clipEnabled } != true) {
+                return@onMain
+            }
             // 来源提示只显示设备名；内容只写剪贴板（不写日志、不粘贴）。
             ClipRuntime.lastSource = peerName(instanceId)
             ClipRuntime.adapter?.applyRemote(text)
@@ -393,18 +347,27 @@ internal object ClipRuntime {
 
         override fun onTransfer(event: ClipEvent) = onMain {
             when (event) {
-                is ClipEvent.TransferOffer -> upsert(
-                    ClipTransfer(
-                        id = event.transferId,
-                        instanceId = event.instanceId,
-                        peerName = peerName(event.instanceId),
-                        outgoing = event.outgoing,
-                        files = event.files,
-                        totalBytes = event.totalBytes,
-                        fileCount = event.files.size,
-                        phase = if (event.outgoing) TransferPhase.ACTIVE else TransferPhase.OFFERED,
-                    ),
-                )
+                is ClipEvent.TransferOffer -> {
+                    upsert(
+                        ClipTransfer(
+                            id = event.transferId,
+                            instanceId = event.instanceId,
+                            peerName = peerName(event.instanceId),
+                            outgoing = event.outgoing,
+                            files = event.files,
+                            totalBytes = event.totalBytes,
+                            fileCount = event.files.size,
+                            phase = if (event.outgoing) TransferPhase.ACTIVE else TransferPhase.OFFERED,
+                        ),
+                    )
+                    val ctx = ClipRuntime.appContext
+                    if (ctx != null) {
+                        val prefs = ImePreferences.from(ctx)
+                        if (shouldAutoAcceptTransfer(event.outgoing, prefs.transferEnabled, prefs.transferAutoAccept)) {
+                            ClipRuntime.respondTransfer(ctx, event.transferId, accept = true)
+                        }
+                    }
+                }
                 is ClipEvent.TransferProgress -> update(event.transferId) {
                     it.copy(
                         transferredBytes = event.transferredBytes,

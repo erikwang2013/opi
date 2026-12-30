@@ -84,13 +84,13 @@ internal sealed interface UpdateCheck {
 
 private val SHA256_RE = Regex("""^[0-9a-fA-F]{64}$""")
 
-/** JSON 里一个包对象 → [UpdatePackage]；缺 url/非 https 的条目整条丢弃。 */
+/** JSON 里一个包对象 → [UpdatePackage]；缺 url/非 https/缺有效 sha256 的条目整条丢弃。 */
 private fun JVal?.asUpdatePackage(): UpdatePackage? {
     val o = this as? JVal.JObj ?: return null
     val url = (o.v["url"] as? JVal.JStr)?.v?.trim()
         ?.takeIf { it.startsWith("https://") } ?: return null
     val sha = (o.v["sha256"] as? JVal.JStr)?.v?.trim()
-        ?.takeIf { SHA256_RE.matches(it) }?.lowercase()
+        ?.takeIf { SHA256_RE.matches(it) }?.lowercase() ?: return null
     val size = (o.v["size"] as? JVal.JNum)?.v?.takeIf { it > 0 }
     return UpdatePackage(url, sha, size)
 }
@@ -259,6 +259,8 @@ internal fun httpGet(url: String, timeoutMs: Int = UPDATE_TIMEOUT_MS): String? {
         conn.setRequestProperty("User-Agent", "opi/$OPI_VERSION")
         conn.setRequestProperty("Accept", "application/json, text/html;q=0.9, */*;q=0.8")
         if (conn.responseCode !in 200..299) return null
+        // 跟随重定向后最终 URL 仍必须是 HTTPS，防 https → http 降级。
+        if (!conn.url.protocol.equals("https", ignoreCase = true)) return null
         val bytes = conn.inputStream.use { it.readNBytes(UPDATE_MAX_BYTES) }
         String(bytes, Charsets.UTF_8)
     } catch (_: Exception) {

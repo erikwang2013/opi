@@ -119,7 +119,7 @@ export function checkForUpdate(current: string, done: (result: UpdateResult) => 
     req = http.createHttp();
   } catch (e) {
     console.error(`[opi] 创建 HTTP 请求失败：${e}`);
-    done(new UpdateResult(UpdateState.Failed, '', '', 'Network unavailable'));
+    done(new UpdateResult(UpdateState.Failed, '', '', t('Network unavailable')));
     return;
   }
   try {
@@ -132,18 +132,18 @@ export function checkForUpdate(current: string, done: (result: UpdateResult) => 
     }, (err: BusinessError, data: http.HttpResponse) => {
       if (err) {
         req.destroy();
-        done(new UpdateResult(UpdateState.Failed, '', '', 'Network unavailable'));
+        done(new UpdateResult(UpdateState.Failed, '', '', t('Network unavailable')));
         return;
       }
       if (data.responseCode !== http.ResponseCode.OK) {
         req.destroy();
-        done(new UpdateResult(UpdateState.Failed, '', '', `服务器返回 ${data.responseCode}`));
+        done(new UpdateResult(UpdateState.Failed, '', '', t('Server returned ') + `${data.responseCode}`));
         return;
       }
       const point: VersionPoint | null = parseVersionPoint(data.result as string);
       req.destroy();
       if (point === null) {
-        done(new UpdateResult(UpdateState.Failed, '', '', '站点返回的版本信息无法识别'));
+        done(new UpdateResult(UpdateState.Failed, '', '', t('Unrecognized version information from the site')));
         return;
       }
       if (compareVersions(point.version, current) > 0) {
@@ -155,7 +155,7 @@ export function checkForUpdate(current: string, done: (result: UpdateResult) => 
   } catch (e) {
     req.destroy();
     console.error(`[opi] 更新检测请求失败：${e}`);
-    done(new UpdateResult(UpdateState.Failed, '', '', 'Network unavailable'));
+    done(new UpdateResult(UpdateState.Failed, '', '', t('Network unavailable')));
   }
 }
 

@@ -42,6 +42,9 @@ class CustomPhraseStore(
         /** 英文套文件（2026-10-24）：与中文套互不覆盖。 */
         const val FILE_NAME_EN = "opi_custom_phrases_en.json"
 
+        /** 单份短语文件的读取上限（同桌面 64 MiB）；超限视为损坏并留备份。 */
+        const val MAX_HOST_FILE_BYTES: Long = 64L * 1024 * 1024
+
         fun from(context: Context): CustomPhraseStore = CustomPhraseStore(
             file = File(context.filesDir, FILE_NAME),
             pushPhrases = { OpiEngine.setCustomPhrases(it) },
@@ -58,19 +61,42 @@ class CustomPhraseStore(
         )
     }
 
+    /** 损坏文件先留一份 `.corrupt.bak`，避免下一次保存把原内容永久覆盖。 */
+    private fun backupCorrupt() {
+        runCatching {
+            if (!file.isFile) return
+            val bak = File(file.parentFile, file.name + ".corrupt.bak")
+            if (file.length() <= MAX_HOST_FILE_BYTES) {
+                file.copyTo(bak, overwrite = true)
+            } else {
+                // 超大文件不复制一份占双倍空间：直接改名保留。
+                if (!bak.exists() || bak.delete()) file.renameTo(bak)
+            }
+        }
+    }
+
     /**
-     * 读宿主文件。缺失/读失败/内容非法 → **默认值（启用、空表）**，不删文件：
-     * 坏文件留着可人工排查，下一次保存会原子覆盖它（同 UserWordStore.load 的姿态）。
+     * 读宿主文件。缺失 → 默认值（空表）；读失败/内容非法/超限 → 备份为
+     * `<name>.corrupt.bak` 后返回默认值，防止下一次保存静默覆盖用户数据。
      */
     fun load(): State {
+        if (!file.exists()) return State()
+        if (file.length() > MAX_HOST_FILE_BYTES) {
+            backupCorrupt()
+            return State()
+        }
         val text = try {
             file.readText()
         } catch (e: Exception) {
+            backupCorrupt()
             return State()
         }
         return when (val d = CustomPhraseCodec.decode(text)) {
             is CustomPhraseDecode.Ok -> State(d.enabled ?: false, d.phrases)
-            is CustomPhraseDecode.Invalid -> State()
+            is CustomPhraseDecode.Invalid -> {
+                backupCorrupt()
+                State()
+            }
         }
     }
 

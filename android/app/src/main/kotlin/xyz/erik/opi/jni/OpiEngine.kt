@@ -178,7 +178,7 @@ object OpiEngine : OpiEngineApi, SymbolApi {
      * · [wubiAutoCommit] 四码唯一自动上屏（缺省 true；未装载 → false 是哨兵）
      * 全部**不清缓冲**（与 [setScheme] 相反：它们只改「同一缓冲怎么装配候选」）。
      */
-    external fun wubiStyle(): Int
+    override external fun wubiStyle(): Int
     external fun setWubiStyle(style: Int)
     external fun wubiMixedEntry(): Int
     external fun setWubiMixedEntry(entry: Int)

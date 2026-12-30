@@ -53,6 +53,10 @@ extension OpiSettingsWindow {
         note("接收的文件先落到这里（每次传输再套一层 ID 前 8 位）；留空 = ~/Downloads/opi。"
              + "「选择目录…」与手填绝对路径等价。", y: y, height: 34)
         y += 40
+        checkbox("默认接收（已配对设备发来的传输直接保存到接收目录）", y: y,
+                 on: clip.transferAutoAccept,
+                 action: #selector(transferAutoAcceptChanged(_:)))
+        y += 36
         let error = clip.lastErrorText
         if !error.isEmpty {
             label(OpiText.t("Error: ") + OpiText.t(error), y: y, size: 12, color: .systemRed)
@@ -291,6 +295,10 @@ extension OpiSettingsWindow {
     @objc func transferEnableChanged(_ sender: NSButton) {
         OpiClipService.shared.setTransferEnabled(sender.state == .on)
         rebuildPage()
+    }
+
+    @objc func transferAutoAcceptChanged(_ sender: NSButton) {
+        OpiClipService.shared.transferAutoAccept = sender.state == .on
     }
 
     /// 正在编辑名称/目录输入框时跳过 onChange 的整页重建（否则进度事件会清掉输入与焦点）。

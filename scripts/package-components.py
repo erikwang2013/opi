@@ -63,9 +63,10 @@ def stage_models(models: Path, out: Path) -> None:
     (root / "LICENSES.md").write_text(LICENSE, encoding="utf-8")
 
 
-def build_dict_zip(out: Path, version: str) -> Path:
+def build_dict_zip(out: Path, _version: str) -> Path:
     assets = ROOT / "android" / "app" / "src" / "main" / "assets"
-    dst = out / "components" / "dicts" / f"opi-dicts-{version}.zip"
+    # 站点布局是 <out>/dicts/opi-dicts.zip（out = components 根目录）。
+    dst = out / "dicts" / "opi-dicts.zip"
     dst.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name in DICT_FILES:

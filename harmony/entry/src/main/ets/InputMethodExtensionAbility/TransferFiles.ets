@@ -121,7 +121,10 @@ export async function prepare(ctx: common.Context, kind: TransferKind): Promise<
   try {
     if (kind === TransferKind.Folder) {
       const folderName: string = safeTransferName(displayName(uris[0]));
-      const entries: TransferEntry[] = [];
+      // 内核 collect_one 会把根目录本身算作第一个条目；预检必须同口径。
+      const entries: TransferEntry[] = [
+        { relativePath: folderName, size: 0, mime: '', isDir: true },
+      ];
       scanDir(uris[0], folderName, entries);
       const limitError: string = transferLimitError(entries);
       if (limitError.length > 0) {

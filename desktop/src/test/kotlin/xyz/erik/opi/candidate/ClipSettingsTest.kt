@@ -20,6 +20,17 @@ class ClipSettingsTest {
     }
 
     @Test
+    fun `default receive is off by default and round trips through ini`() {
+        assertFalse(OpSettings().transferAutoAccept)
+        assertFalse(OpSettings.fromIni("").transferAutoAccept)
+        val on = OpSettings(transferAutoAccept = true)
+        assertTrue(on.toIni().contains("TransferAutoAccept=True"))
+        assertTrue(OpSettings.fromIni(on.toIni()).transferAutoAccept)
+        val merged = mergeIni("TransferAutoAccept=False\n", on)
+        assertTrue(merged.contains("TransferAutoAccept=True"))
+    }
+
+    @Test
     fun `clip toggle round trips through ini`() {
         val on = OpSettings(clipEnabled = true)
         assertTrue(on.toIni().contains("ClipEnabled=True"))

@@ -13,7 +13,7 @@ use crate::noise;
 use crate::pairing;
 use crate::session;
 use crate::types::{BEACON_INTERVAL, CAP_AUTO_PAIR, InstanceId};
-use std::io;
+use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream, UdpSocket};
 use std::sync::Arc;
 use std::thread;
@@ -22,11 +22,77 @@ use std::time::{Duration, Instant};
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(3);
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(3);
 const SUPERVISOR_TICK: Duration = Duration::from_millis(100);
-/// 没有发现任何设备时，每隔这么久对 /24 逐机发一次探测；一旦发现就停。
-/// /24 探测每次 254 个 sendto，在 ARP 未解析的网段上要 ~3 秒；2 秒一轮会让
-/// 发现线程几乎一直阻塞在探测里、读不到组播。8 秒与注释里的兜底周期一致。
+/// 没有发现已信任设备时，每隔这么久对 /24 逐机发一次探测；一旦发现就停。
+/// /24 探测每次 254 个 sendto，在 ARP 未解析的网段上可能阻塞数秒，因此放到独立
+/// 线程发送，发现线程继续收包读组播；8 秒与注释里的兜底周期一致。
 const PROBE_INTERVAL: Duration = Duration::from_secs(8);
 const PROBE_FIRST_DELAY: Duration = Duration::ZERO;
+
+/// 握手/首帧阶段的 TcpStream 包装：所有读写受绝对截止时间约束。
+/// 防止对端每 <超时 时间滴一个字节把 32 个连接槽长期占住（慢速连接 DoS）。
+pub(crate) struct TimedStream {
+    inner: TcpStream,
+    deadline: Option<Instant>,
+    idle_timeout: Duration,
+}
+
+impl TimedStream {
+    pub(crate) fn new(inner: TcpStream, deadline: Instant) -> Self {
+        let _ = inner.set_nonblocking(false);
+        let _ = inner.set_nodelay(true);
+        Self {
+            inner,
+            deadline: Some(deadline),
+            idle_timeout: HANDSHAKE_TIMEOUT,
+        }
+    }
+
+    /// 握手完成后解除总截止时间，改用正常单次读写超时（例如等待用户确认 SAS）。
+    pub(crate) fn clear_deadline(&mut self, timeout: Duration) {
+        self.deadline = None;
+        self.idle_timeout = timeout;
+    }
+
+    pub(crate) fn into_inner(self) -> TcpStream {
+        self.inner
+    }
+
+    fn arm(&self) -> io::Result<()> {
+        let timeout = if let Some(deadline) = self.deadline {
+            let now = Instant::now();
+            if now >= deadline {
+                return Err(io::Error::new(
+                    io::ErrorKind::TimedOut,
+                    "handshake deadline",
+                ));
+            }
+            deadline - now
+        } else {
+            self.idle_timeout
+        };
+        self.inner.set_read_timeout(Some(timeout))?;
+        self.inner.set_write_timeout(Some(timeout))?;
+        Ok(())
+    }
+}
+
+impl Read for TimedStream {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        self.arm()?;
+        self.inner.read(buf)
+    }
+}
+
+impl Write for TimedStream {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.arm()?;
+        self.inner.write(buf)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.inner.flush()
+    }
+}
 
 /// 当前 beacon 的能力位：配置打开自动连接时额外通告 CAP_AUTO_PAIR。
 fn make_beacon(inner: &NodeInner, tcp_port: u16) -> Beacon {
@@ -84,18 +150,30 @@ pub(crate) fn discovery_loop(inner: Arc<NodeInner>, socket: UdpSocket, tcp_port:
             next_beacon = now + BEACON_INTERVAL;
         }
         if now >= next_probe {
-            let no_peers = inner.lock().discovered.is_empty();
-            if no_peers && let Some(beacon) = beacon {
-                let _ = discovery::send_probes(
-                    &socket,
-                    inner.config.discovery_port,
-                    beacon,
-                    inner.config.advertise_ipv4,
-                    inner.config.advertise_prefix,
-                );
-                inner
-                    .beacons_sent
-                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            // 发现表被未认证信标灌满时仍要探测：只要没有已信任的已发现设备就继续。
+            let no_trusted = {
+                let core = inner.lock();
+                !core.discovered.keys().any(|id| core.trust.contains(*id))
+            };
+            if no_trusted
+                && let Some(beacon) = beacon
+                && let Ok(probe_socket) = socket.try_clone()
+            {
+                // /24 探测在 ARP 未解析的网段上可能阻塞数秒：放到独立线程发，
+                // 发现线程继续收包，新设备上线时的 beacon 不会被探测卡住（一对多自动配对更稳）。
+                let probe_inner = inner.clone();
+                let _ = spawn_named("opi-clip-probe", move || {
+                    let _ = discovery::send_probes(
+                        &probe_socket,
+                        probe_inner.config.discovery_port,
+                        beacon,
+                        probe_inner.config.advertise_ipv4,
+                        probe_inner.config.advertise_prefix,
+                    );
+                    probe_inner
+                        .beacons_sent
+                        .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                });
             }
             next_probe = now + PROBE_INTERVAL;
         }
@@ -144,7 +222,7 @@ pub(crate) fn accept_loop(inner: Arc<NodeInner>, listener: TcpListener) {
     while !inner.is_stopped() {
         match listener.accept() {
             Ok((stream, source)) => {
-                let Some(guard) = ActiveGuard::enter(&inner) else {
+                let Some(guard) = ActiveGuard::enter(&inner, Some(source.ip())) else {
                     drop(stream);
                     continue;
                 };
@@ -170,14 +248,10 @@ pub(crate) fn accept_loop(inner: Arc<NodeInner>, listener: TcpListener) {
     }
 }
 
-fn handle_connection(inner: Arc<NodeInner>, mut stream: TcpStream, source: SocketAddr) {
-    // Windows 的 accept() 会继承监听套接字的非阻塞模式（Linux 不会）。监听器为了
-    // accept_loop 设了 nonblocking；不在这里恢复，第一次 read_frame 就返回
-    // WSAEWOULDBLOCK(10035)，配对/会话直接失败。所有平台统一显式置回阻塞。
-    let _ = stream.set_nonblocking(false);
-    let _ = stream.set_nodelay(true);
-    let _ = stream.set_read_timeout(Some(HANDSHAKE_TIMEOUT));
-    let _ = stream.set_write_timeout(Some(HANDSHAKE_TIMEOUT));
+fn handle_connection(inner: Arc<NodeInner>, stream: TcpStream, source: SocketAddr) {
+    // Windows 的 accept() 会继承监听套接字的非阻塞模式（Linux 不会）。TimedStream
+    // 构造时显式置回阻塞；首帧与握手共用 3 秒绝对截止时间，慢速滴字节会被断开。
+    let mut stream = TimedStream::new(stream, Instant::now() + HANDSHAKE_TIMEOUT);
 
     let header = match read_frame_blocking(&mut stream) {
         Ok(frame) => match LinkHeader::decode(&frame) {
@@ -200,7 +274,7 @@ fn handle_connection(inner: Arc<NodeInner>, mut stream: TcpStream, source: Socke
 
 fn handle_pairing_connection(
     inner: &Arc<NodeInner>,
-    stream: TcpStream,
+    stream: TimedStream,
     header: LinkHeader,
     source: SocketAddr,
 ) {
@@ -210,7 +284,7 @@ fn handle_pairing_connection(
         if !core.pairing_enabled
             || core
                 .pair_rate
-                .get(&source.ip())
+                .get(&(source.ip(), header.initiator))
                 .is_some_and(|last| now.duration_since(*last) < Duration::from_secs(3))
             || !core.pairing_attempts.insert(header.initiator)
         {
@@ -219,14 +293,14 @@ fn handle_pairing_connection(
         // 已信任也允许重配：两端信任表可能一边有、一边没有（重装/清数据后
         // 常见），或静态公钥变了。拒绝会让「已信任的一侧不发起、未信任的一侧
         // 按 ID 规则不发起」永久卡死。auto_connect 下 SAS 仍是自动接受。
-        core.pair_rate.insert(source.ip(), now);
+        core.pair_rate.insert((source.ip(), header.initiator), now);
     }
     pairing::run_responder(inner.clone(), stream, header);
 }
 
 fn handle_session_connection(
     inner: &Arc<NodeInner>,
-    mut stream: TcpStream,
+    mut stream: TimedStream,
     header: LinkHeader,
     source: SocketAddr,
 ) {
@@ -242,7 +316,13 @@ fn handle_session_connection(
     if handshake.remote_static != trusted.public_key {
         return;
     }
-    session::start(inner.clone(), stream, header.initiator, handshake, source);
+    session::start(
+        inner.clone(),
+        stream.into_inner(),
+        header.initiator,
+        handshake,
+        source,
+    );
 }
 
 pub(crate) fn supervisor_loop(inner: Arc<NodeInner>) {
@@ -294,6 +374,19 @@ pub(crate) fn supervisor_loop(inner: Arc<NodeInner>) {
                 }
                 if let Some(trusted) = core.trust.get(*peer) {
                     actions.push((*peer, discovered.addr, trusted.public_key.clone()));
+                    // 单边信任恢复：重装/清数据的一侧可能按 ID 规则不会主动发起点对点配对，
+                    // 本端（仍信任对方）在会话连接失败（backoff 已建立）后主动重配一次。
+                    if inner.config.auto_connect
+                        && discovered.capabilities & CAP_AUTO_PAIR != 0
+                        && core
+                            .backoff
+                            .get(peer)
+                            .is_some_and(|backoff| backoff.attempts > 0)
+                        && !core.pairing_attempts.contains(peer)
+                        && !core.pairing.contains_key(peer)
+                    {
+                        pair_actions.push((*peer, discovered.addr));
+                    }
                 }
             }
             for (peer, _, _) in &actions {
@@ -315,7 +408,7 @@ pub(crate) fn supervisor_loop(inner: Arc<NodeInner>) {
 
 /// 自动配对线程。`pairing_attempts` 已由 supervisor 预占，失败时释放并退避。
 fn spawn_auto_pair(inner: Arc<NodeInner>, peer: InstanceId, addr: SocketAddr) {
-    let Some(guard) = ActiveGuard::enter(&inner) else {
+    let Some(guard) = ActiveGuard::enter(&inner, Some(addr.ip())) else {
         inner.lock().pairing_attempts.remove(&peer);
         inner.schedule_backoff(peer);
         return;
@@ -332,7 +425,7 @@ fn spawn_auto_pair(inner: Arc<NodeInner>, peer: InstanceId, addr: SocketAddr) {
 }
 
 fn spawn_connector(inner: Arc<NodeInner>, peer: InstanceId, addr: SocketAddr, public_key: Vec<u8>) {
-    let Some(guard) = ActiveGuard::enter(&inner) else {
+    let Some(guard) = ActiveGuard::enter(&inner, Some(addr.ip())) else {
         inner.schedule_backoff(peer);
         return;
     };

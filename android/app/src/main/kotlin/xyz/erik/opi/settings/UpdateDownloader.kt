@@ -123,7 +123,8 @@ internal object UpdateDownloader {
         val version = p.getString(KEY_VERSION, null) ?: return
         val url = p.getString(KEY_URL, null) ?: return
         val fileName = p.getString(KEY_FILE, null) ?: downloadFileName(url, version, kind)
-        val sha = p.getString(KEY_SHA, null)
+        val sha = p.getString(KEY_SHA, null)?.takeIf { Regex("^[0-9a-fA-F]{64}$").matches(it) }
+            ?: return
         val size = p.getLong(KEY_SIZE, -1L).takeIf { it > 0 }
         poll(ctx, id, kind, version, fileName, sha, size)
     }
@@ -132,6 +133,11 @@ internal object UpdateDownloader {
         val ctx = context.applicationContext
         if (!pkg.url.startsWith("https://")) {
             _state.value = DownloadState.Failed(kind, version, "下载地址不是 HTTPS，已拒绝")
+            return
+        }
+        val sha = pkg.sha256
+        if (sha == null || !Regex("^[0-9a-fA-F]{64}$").matches(sha)) {
+            _state.value = DownloadState.Failed(kind, version, "缺少有效 SHA-256，已拒绝下载")
             return
         }
         val gen = ++generation
@@ -272,9 +278,14 @@ internal object UpdateDownloader {
         }
         // AutoCloseInputStream 关闭流时一并关掉 PFD；别再单独 close（同一 fd 关两次
         // 在多线程进程里可能误关被复用的 fd）。
+        if (sha == null || !Regex("^[0-9a-fA-F]{64}$").matches(sha)) {
+            runCatching { dm.remove(id) }
+            fail(ctx, kind, version, "缺少有效 SHA-256，已删除下载文件")
+            return
+        }
         val measured = runCatching {
             ParcelFileDescriptor.AutoCloseInputStream(pfd).use { input ->
-                readSizeAndSha(input, sha != null)
+                readSizeAndSha(input, true)
             }
         }.getOrElse { e ->
             runCatching { pfd.close() }
@@ -287,12 +298,12 @@ internal object UpdateDownloader {
             fail(ctx, kind, version, "大小校验失败：期望 ${formatDownloadSize(size)}，实际 ${formatDownloadSize(actualSize)}")
             return
         }
-        val shaOk = sha?.let { it.equals(actualSha, ignoreCase = true) }
-        if (shaOk == false) {
+        if (actualSha == null || !sha.equals(actualSha, ignoreCase = true)) {
             runCatching { dm.remove(id) }
             fail(ctx, kind, version, "SHA-256 校验失败，已删除下载文件")
             return
         }
+        val shaOk = true
         val uri = runCatching { dm.getUriForDownloadedFile(id) }.getOrNull()
         if (uri == null) {
             fail(ctx, kind, version, "无法获取下载文件（任务 $id）")

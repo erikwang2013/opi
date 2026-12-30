@@ -92,17 +92,24 @@ impl TsfLogic {
             };
         }
         let fetched = self.fetched();
+        let page_count = fetched.len().div_ceil(PAGE_SIZE);
+        // 设置变更可能让候选集在缓冲不变时缩小：页码必须钳到最后一页，否则候选窗空。
+        let page = if page_count == 0 {
+            0
+        } else {
+            self.page.min(page_count - 1)
+        };
         let candidates: Vec<String> = fetched
             .iter()
-            .skip(self.page * PAGE_SIZE)
+            .skip(page * PAGE_SIZE)
             .take(PAGE_SIZE)
             .map(|c| c.text.clone())
             .collect();
         StateSnapshot {
             buffer,
             candidates,
-            page: self.page,
-            page_count: fetched.len().div_ceil(PAGE_SIZE),
+            page,
+            page_count,
             mode: self.mode(),
             composing: self.has_composing(),
             association,

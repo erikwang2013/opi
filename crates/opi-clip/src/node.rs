@@ -18,14 +18,16 @@ use crate::types::{
     ClipEvent, Fingerprint, InstanceId, Outbound, PeerInfo, PublishOutcome, SessionEntry,
     StoredEvent,
 };
+use std::collections::HashMap;
 use std::io;
-use std::net::{Ipv4Addr, SocketAddr, TcpListener};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener};
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 const MAX_ACTIVE: usize = 32;
+const MAX_ACTIVE_PER_IP: usize = 8;
 const MAX_BACKOFF_SECS: u64 = 30;
 const STABLE_SESSION: Duration = Duration::from_secs(10);
 
@@ -36,6 +38,7 @@ pub(crate) struct NodeInner {
     pub(crate) config: ClipConfig,
     pub(crate) generation: AtomicU64,
     active: AtomicUsize,
+    active_ips: Mutex<HashMap<IpAddr, usize>>,
     /// 诊断计数：只用于设置页显示「发/收过多少发现报文」，不含内容。
     pub(crate) beacons_sent: AtomicU64,
     pub(crate) beacons_received: AtomicU64,
@@ -196,6 +199,7 @@ impl ClipNode {
             config,
             generation: AtomicU64::new(0),
             active: AtomicUsize::new(0),
+            active_ips: Mutex::new(HashMap::new()),
             beacons_sent: AtomicU64::new(0),
             beacons_received: AtomicU64::new(0),
             probes: Mutex::new(Vec::new()),
@@ -343,7 +347,7 @@ impl ClipNode {
             addr
         };
 
-        let Some(guard) = ActiveGuard::enter(&self.inner) else {
+        let Some(guard) = ActiveGuard::enter(&self.inner, None) else {
             self.inner.lock().pairing_attempts.remove(&peer);
             return Err(ClipError::Busy("too many active connections".into()));
         };
@@ -415,16 +419,41 @@ impl Drop for ClipNode {
 
 pub(crate) struct ActiveGuard {
     inner: Arc<NodeInner>,
+    ip: Option<IpAddr>,
 }
 
 impl ActiveGuard {
-    pub(crate) fn enter(inner: &Arc<NodeInner>) -> Option<Self> {
+    pub(crate) fn enter(inner: &Arc<NodeInner>, ip: Option<IpAddr>) -> Option<Self> {
+        if let Some(ip) = ip {
+            let mut map = inner
+                .active_ips
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            let count = map.get(&ip).copied().unwrap_or(0);
+            if count >= MAX_ACTIVE_PER_IP {
+                return None;
+            }
+            map.insert(ip, count + 1);
+        }
         if inner.active.fetch_add(1, Ordering::SeqCst) >= MAX_ACTIVE {
             inner.active.fetch_sub(1, Ordering::SeqCst);
+            if let Some(ip) = ip {
+                let mut map = inner
+                    .active_ips
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner);
+                if let Some(count) = map.get_mut(&ip) {
+                    *count = count.saturating_sub(1);
+                    if *count == 0 {
+                        map.remove(&ip);
+                    }
+                }
+            }
             return None;
         }
         Some(Self {
             inner: inner.clone(),
+            ip,
         })
     }
 }
@@ -432,6 +461,19 @@ impl ActiveGuard {
 impl Drop for ActiveGuard {
     fn drop(&mut self) {
         self.inner.active.fetch_sub(1, Ordering::SeqCst);
+        if let Some(ip) = self.ip {
+            let mut map = self
+                .inner
+                .active_ips
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if let Some(count) = map.get_mut(&ip) {
+                *count = count.saturating_sub(1);
+                if *count == 0 {
+                    map.remove(&ip);
+                }
+            }
+        }
     }
 }
 

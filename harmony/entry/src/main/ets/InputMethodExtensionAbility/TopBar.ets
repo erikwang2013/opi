@@ -14,11 +14,12 @@
 import * as AsrVoice from './AsrVoice';
 import { OpiMode } from './OpiEngine';
 import { KeyboardController } from './KeyboardController';
-import { INPUT_MODES, lastChineseModeIndex, OpiScheme } from './InputModes';
+import { INPUT_MODES, lastChineseModeIndex, OpiScheme, wubiStyle } from './InputModes';
 import { t } from './I18n';
 import { PanelView } from './KeyboardModes';
 import { OpiPet, PetMood, petMood, petStripSelection } from './OpiPet';
 import { Palette, paletteFor, sceneBarBg } from './Palette';
+import { wubiRootsText } from './WubiRoots';
 import { stickerDataUri } from './PetStickerImages';
 
 const PET_SIZE_IN_BAR: number = 30;
@@ -108,16 +109,21 @@ export struct TopBar {
    * ⚠️ 行为判定（退格/空格/回车）仍读 `buffer` —— 两个出口别合并。
    */
   private composingText(): string {
+    let raw: string = this.buffer;
     if (this.displayBuffer.length > 0) {
-      return this.displayBuffer;
+      raw = this.displayBuffer;
+    } else {
+      const nine: boolean = this.layout >= 0 && this.layout < INPUT_MODES.length
+        && INPUT_MODES[this.layout].scheme === OpiScheme.Nine;
+      if (nine) {
+        // 显示串偶发为空时用候选读音兜底；仍空就留空行（绝不落数字）。
+        raw = this.readings.length > 0 ? this.readings[0] : '';
+      }
     }
-    const nine: boolean = this.layout >= 0 && this.layout < INPUT_MODES.length
-      && INPUT_MODES[this.layout].scheme === OpiScheme.Nine;
-    if (nine) {
-      // 显示串偶发为空时用候选读音兜底；仍空就留空行（绝不落数字）。
-      return this.readings.length > 0 ? this.readings[0] : '';
-    }
-    return this.buffer;
+    // 纯五笔：码串换成主字根组合（混输可能是拼音，原样显示）；Android ComposingBar 同款。
+    const pureWubi: boolean = this.layout >= 0 && this.layout < INPUT_MODES.length
+      && INPUT_MODES[this.layout].scheme === OpiScheme.Wubi && wubiStyle() === 0;
+    return pureWubi ? wubiRootsText(raw) : raw;
   }
 
   /** 槽位是否算「输入中」（Android `composingRowActive`）：数字缓冲/候选也算，

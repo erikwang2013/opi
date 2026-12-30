@@ -10,7 +10,7 @@ use std::time::Instant;
 
 use super::Discovered;
 use crate::discovery::Beacon;
-use crate::types::ClipEvent;
+use crate::types::{BEACON_INTERVAL, ClipEvent};
 
 impl Core {
     pub(crate) fn push_event(&mut self, event: ClipEvent) {
@@ -36,11 +36,6 @@ impl Core {
         if beacon.instance_id == self.instance_id {
             return;
         }
-        if !self.discovered.contains_key(&beacon.instance_id)
-            && self.discovered.len() >= MAX_DISCOVERED
-        {
-            return;
-        }
         // 已信任设备的身份指纹来自信任表，不接受未认证信标换钥匙。
         if let Some(trusted) = self.trust.get(beacon.instance_id)
             && trusted.fingerprint != beacon.fingerprint
@@ -48,6 +43,31 @@ impl Core {
             return;
         }
         let addr = Beacon::peer_addr(source, beacon.tcp_port);
+        let trusted = self.trust.contains(beacon.instance_id);
+        if let Some(old) = self.discovered.get(&beacon.instance_id) {
+            // 已信任设备换地址：只有旧地址超过 2 个信标周期没再出现才接受新地址，
+            // 防止重放信标把出站连接劫持到攻击者地址。
+            if trusted
+                && old.addr != addr
+                && now.duration_since(old.last_seen) < BEACON_INTERVAL * 2
+            {
+                return;
+            }
+        } else if self.discovered.len() >= MAX_DISCOVERED {
+            // 表满时淘汰最旧的非信任条目，保留信任设备的位置；全是信任设备才丢弃。
+            let oldest = self
+                .discovered
+                .iter()
+                .filter(|(id, _)| !self.trust.contains(**id))
+                .min_by_key(|(_, peer)| peer.last_seen)
+                .map(|(id, _)| *id);
+            match oldest {
+                Some(id) => {
+                    self.discovered.remove(&id);
+                }
+                None => return,
+            }
+        }
         let changed = self.discovered.get(&beacon.instance_id).is_none_or(|old| {
             old.addr != addr
                 || old.fingerprint != beacon.fingerprint

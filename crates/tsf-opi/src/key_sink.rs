@@ -99,10 +99,16 @@ impl ITfKeyEventSink_Impl for TsfTextService_Impl {
             // 退格/回车/翻页、非浏览态的 Esc、Tab 都在这里答 FALSE。锁中毒 → 放行，
             // 宁可让应用收到一次键，也不在未知状态下继续吞。
             let keycode = to_engine_keycode(vk);
-            let claim = self
-                .state
-                .lock_logic()
-                .is_some_and(|logic| logic.claim_on_test(keycode));
+            let claim = match self.state.lock_logic() {
+                Some(mut logic) => {
+                    let claim = logic.claim_on_test(keycode);
+                    if !claim {
+                        logic.note_unclaimed_key(keycode);
+                    }
+                    claim
+                }
+                None => false,
+            };
             Ok(BOOL(if claim { 1 } else { 0 }))
         }))
         .unwrap_or(Ok(BOOL(0)))

@@ -31,6 +31,8 @@ final class OpiUpdateChecker {
     /// 最近一次成功结论：自动检测失败时保留它，别把已知的新版本擦掉。
     private var lastResult: State = .idle
     private var task: URLSessionDataTask?
+    /// 自动检测进行中时用户又点了手动检测：等这次结束再补跑一次手动检测。
+    private var pendingManual = false
     /// 结果变化（主线程回调）。设置窗只更新「关于」页，别的页不重建。
     var onChange: (() -> Void)?
 
@@ -72,7 +74,10 @@ final class OpiUpdateChecker {
 
     /// 检测一次。[manual] = true 时失败原因显示在关于页；false（打开设置）时保持上次结论。
     func check(manual: Bool) {
-        if case .checking = state { return }
+        if case .checking = state {
+            if manual { pendingManual = true }
+            return
+        }
         state = .checking
         onChange?()
 
@@ -99,6 +104,10 @@ final class OpiUpdateChecker {
                     }
                 }
                 self.onChange?()
+                if self.pendingManual {
+                    self.pendingManual = false
+                    self.check(manual: true)
+                }
             }
         }
         task?.resume()

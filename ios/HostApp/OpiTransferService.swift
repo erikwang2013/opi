@@ -1,6 +1,5 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
-
 // ⚠️ 草案 · 本机（Linux）没有 Swift/UIKit 编译器，未编译；由 apple.yml 真编译。
 // iOS 宿主 App 的跨设备传输服务。键盘扩展不能后台跑传输，所以发现/收发/落盘
 // 都在这里；扩展只负责用 `opi-transfer://transfer` 打开本 App（TransferKeyboard.swift）。
@@ -239,6 +238,7 @@ final class OpiTransferService {
 
     /// 接受时保存到 `Documents/opi/<子目录>/<id 前 8 位>`；拒绝不需要目录。
     func respondTransfer(id: String, accept: Bool) {
+        guard isRunning else { withLock { errorCache = "传输服务未启动，请稍候重试" }; notifyMain(); return }
         var dir = ""
         if accept {
             let url = Self.saveRoot.appendingPathComponent(
@@ -389,7 +389,9 @@ final class OpiTransferService {
             let scoped = withLock { accessCache.removeValue(forKey: id) }
             scoped?.forEach { $0.stopAccessingSecurityScopedResource() }
         }
-        if let offer {
+        if let offer, opiTransferAutoAccept() {
+            respondTransfer(id: offer.id, accept: true)
+        } else if let offer {
             DispatchQueue.main.async { [weak self] in self?.onIncomingOffer?(offer) }
         }
         notifyMain()
@@ -485,13 +487,10 @@ final class OpiTransferService {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }
-
     private static func configJSON(deviceName: String) -> String {
         let object: [String: Any] = [
-            "data_dir": dataDirectory().path,
-            "tcp_port": 0,
-            "discovery_port": 45888,
-            "device_name": deviceName,
+            "data_dir": dataDirectory().path, "tcp_port": 0,
+            "discovery_port": 45888, "device_name": deviceName,
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: object),
               let json = String(data: data, encoding: .utf8) else { return "" }

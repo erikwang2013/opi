@@ -57,7 +57,9 @@ import xyz.erik.opi.engine.AssociationGate
 import xyz.erik.opi.engine.EngineController
 import xyz.erik.opi.jni.OpiEngine
 import xyz.erik.opi.keyboard.OpiIcons
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 
@@ -110,6 +112,11 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
         scope.launch { snackbar.showSnackbar(xyz.erik.opi.i18n.UiLang.t(msg)) }
     }
 
+    // 原生库加载失败时设置页仍可打开与保存偏好；引擎调用静默跳过。
+    fun engineCall(block: () -> Unit) {
+        if (OpiEngine.nativeAvailable) runCatching(block)
+    }
+
     /**
      * 设置页侧的落盘实例（第二个 UserWordStore，与 IME 那个同文件同进程 —— 世代号
      * [UserWordStore.invalidate] 就是为这种双实例场景准备的）。
@@ -129,34 +136,28 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
         )
     }
 
-    /** 导入结果 → 提示。两条导入路径共用这一份，别让文案各写各的漂移。 */
-    fun reportImport(result: UserWordStore.ImportResult) {
-        toast(
-            when (result) {
-                is UserWordStore.ImportResult.Imported ->
-                    if (result.count == 0) "词表里没有词条" else "已导入 ${result.count} 条"
-                is UserWordStore.ImportResult.Rejected -> "导入失败：${result.reason}"
-            }
-        )
-    }
+    /** 导入结果 → 提示。文案在 [importResultMessage]（与测试共用一份）。 */
+    fun reportImport(result: UserWordStore.ImportResult) = toast(importResultMessage(result))
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         // uri == null 是用户按返回取消，不是失败，别弹「导入失败」吓人
         if (uri != null) {
-            // MIME 放宽到 octet-stream/text：云盘与 IM 转存的 .json 常被判成这两者，
+            // MIME 放宽成 octet-stream/text：云盘与 IM 转存的 .json 常被判成这两者，
             // 只收 application/json 会让文件在选择器里直接灰掉（那样就是静默的「干不了」）
-            reportImport(
-                store.importFrom {
-                    // 有界读：回调在主线程上，`readText()` 会把整份文件变成 String 之后
-                    // 引擎的条数上限才生效 —— 巨大文件就是主线程 OOM/ANR（见 readImportText）
-                    val stream = context.contentResolver.openInputStream(uri)
-                        ?: throw IOException("打不开所选文件")
-                    stream.bufferedReader().use { r ->
-                        UserWordStore.readImportText(r)
-                            ?: throw IOException("File is too large; import limit exceeded")
+            scope.launch {
+                val result = withContext(Dispatchers.IO) {
+                    store.importFrom {
+                        // 有界读：IO 线程读盘 + JNI 导入，避免大文件卡主线程（ANR）。
+                        val stream = context.contentResolver.openInputStream(uri)
+                            ?: throw IOException("打不开所选文件")
+                        stream.bufferedReader().use { r ->
+                            UserWordStore.readImportText(r)
+                                ?: throw IOException("File is too large; import limit exceeded")
+                        }
                     }
                 }
-            )
+                reportImport(result)
+            }
         }
     }
 
@@ -165,16 +166,18 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
         // 读剪贴板放在 readText 里（而不是先读好再传值）：读失败要变成那条可见的 Rejected，
         // 而不是在组合里抛出去崩设置页。API 29+ 只有前台应用能读剪贴板 —— 设置页在前台。
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        reportImport(
-            store.importFrom("剪贴板") {
-                val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)
-                    ?.coerceToText(context)?.toString()
-                    ?: throw IOException("剪贴板里没有文本")
-                // 与文件路径同一个上限（见 readImportText）：超限要给可见的 Rejected，
-                // 而不是主线程上漫长的解析 —— 剪贴板是别的应用能写的内容。
-                UserWordStore.readImportText(text) ?: throw IOException("剪贴板内容过大，超过导入上限")
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                store.importFrom("剪贴板") {
+                    val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)
+                        ?.coerceToText(context)?.toString()
+                        ?: throw IOException("剪贴板里没有文本")
+                    // 与文件路径同一个上限（见 readImportText）。
+                    UserWordStore.readImportText(text) ?: throw IOException("剪贴板内容过大，超过导入上限")
+                }
             }
-        )
+            reportImport(result)
+        }
     }
     Scaffold(modifier = Modifier.opiSettingsSceneBackground(), containerColor = Color.Transparent,
         topBar = {
@@ -233,7 +236,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                             checked = learner,
                             onCheckedChange = { v ->
                                 learner = v
-                                OpiEngine.setLearner(v)
+                                engineCall { OpiEngine.setLearner(v) }
                                 prefs.learn = v
                             },
                         )
@@ -256,7 +259,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                     val any = next.isNotEmpty()
                     fuzzyPairs = list
                     fuzzy = any
-                    OpiEngine.setFuzzyPairs(fuzzyMaskOf(list))
+                    engineCall { OpiEngine.setFuzzyPairs(fuzzyMaskOf(list)) }
                     prefs.fuzzyPairs = list
                     prefs.fuzzy = any
                 }
@@ -295,7 +298,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                             checked = correction,
                             onCheckedChange = { v ->
                                 correction = v
-                                OpiEngine.setCorrection(v)
+                                engineCall { OpiEngine.setCorrection(v) }
                                 prefs.correction = v
                             },
                         )
@@ -310,7 +313,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                             checked = jianpin,
                             onCheckedChange = { v ->
                                 jianpin = v
-                                OpiEngine.setJianpin(v)
+                                engineCall { OpiEngine.setJianpin(v) }
                                 prefs.jianpin = v
                             },
                         )
@@ -392,7 +395,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                     supportingContent = { Text("复制到剪贴板（为云同步预留格式）") },
                     trailingContent = {
                         TextButton(onClick = {
-                            val json = OpiEngine.exportUserWords()
+                            val json = if (OpiEngine.nativeAvailable) runCatching { OpiEngine.exportUserWords() }.getOrElse { "" } else ""
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             cm.setPrimaryClip(ClipData.newPlainText("opi-words", json))
                             toast("Copied to clipboard")
@@ -478,7 +481,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                             shuangpinLayout = name
                             prefs.shuangpinLayout = name
                             // 即时生效（引擎的布局只改「下次解码怎么切」，不清缓冲）
-                            OpiEngine.setShuangpinLayout(shuangpinLayoutIndexOf(name))
+                            engineCall { OpiEngine.setShuangpinLayout(shuangpinLayoutIndexOf(name)) }
                             showLayoutDialog = false
                         }) { Text(if (name == shuangpinLayout) "✓ $name" else name) }
                     }

@@ -247,13 +247,14 @@ impl Session {
                     buffer.truncate(filled);
                     let file_index = u16::try_from(out.next_file)
                         .map_err(|_| ClipError::invalid("file index overflow"))?;
-                    self.send(&Wire::TransferChunk {
+                    out.hasher.update(&buffer);
+                    let message = Wire::TransferChunk {
                         transfer_id: out.id,
                         file_index,
                         offset: out.offset,
-                        bytes: buffer.clone(),
-                    })?;
-                    out.hasher.update(&buffer);
+                        bytes: buffer,
+                    };
+                    self.send(&message)?;
                     out.sent += filled as u64;
                     out.offset += filled as u64;
                     out.deadline = Instant::now() + TRANSFER_TIMEOUT;
@@ -323,6 +324,14 @@ impl Session {
         outgoing.deadline = Instant::now() + TRANSFER_TIMEOUT;
         self.outgoing = Some(outgoing);
         Ok(())
+    }
+
+    /// 正在连续发文件块：会话循环据此把读轮询切成短间隔，避免阻塞在等待对端数据上。
+    pub(super) fn outgoing_streaming(&self) -> bool {
+        matches!(
+            self.outgoing.as_ref().map(|out| &out.phase),
+            Some(OutgoingPhase::Streaming)
+        )
     }
 
     pub(super) fn abort_transfers(&mut self, reason: &str) {

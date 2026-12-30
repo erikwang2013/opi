@@ -374,6 +374,11 @@ cp luna.opid ~/Library/Application\ Support/opi/luna.opid
 
 > **2026-11-04**：接收目录保持 `~/Downloads/opi`；配对提示显示设备名；发现使用独立组播
 > `224.0.0.168`，不再占用 LocalSend 的 `224.0.0.167`。
+>
+> **2026-12-30**：传输设置页新增「默认接收」复选框（`UserDefaults` 键 `TransferAutoAccept`，
+> 默认关；`OpiClipService.transferAutoAccept`）；传输开关开启且默认接收打开时，已配对
+> 设备的入站传输直接接收并保存到接收目录，不再逐次确认。跨设备自动配对由内核默认开启
+> （一对多、发现补齐后自动互信），文件分块限速上限 2 GiB/s。
 
 - **入口**：输入法菜单的「跨设备剪贴板」子菜单（开关、待确认 SAS、对端概览、最近
   来源、停止）与设置窗「剪贴板」页（`macos/OpiMenu.swift` / `OpiClipSettings.swift` /

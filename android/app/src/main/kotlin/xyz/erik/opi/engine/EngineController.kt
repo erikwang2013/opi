@@ -22,7 +22,7 @@ private const val TILED_INITIAL_FETCH_PAGES = 4
  * 79/155 位的单字可翻到）。
  */
 class EngineController(
-    internal val api: OpiEngineApi = OpiEngine,
+    internal val api: OpiEngineApi = defaultEngineApi(),
     /**
      * 每次 [refresh] 收尾（组合串状态的单一同步点）后回调：服务层借此把组合串
      * 推给输入框（setComposingText/finishComposingText，2026-10-10 用户裁决「需要」）。
@@ -152,10 +152,14 @@ class EngineController(
 
     /** 旧 so / 假引擎无快照出口：失败一次后不再重试，后续都走逐出口路径。 */
     private var snapshotBroken = false
-    val pageSize: Int = api.pageSize() // 每页候选数：引擎 `router::PAGE_SIZE`，别写死 8
+    val pageSize: Int = runCatching { api.pageSize() }.getOrDefault(8) // 每页候选数：引擎 `router::PAGE_SIZE`
 
     /** 编码提示（五笔候选栏显示剩余键；2026-10-14 接线）—— 由 [refresh] 计算。 */
     var wubiHint by mutableStateOf("")
+        private set
+
+    /** 五笔风格读侧（0=纯五笔 1=混输）—— 五笔态刷新时重读，预览据此决定是否按字根显示。 */
+    var wubiStyle by mutableStateOf(0)
         private set
 
     internal var candidatePageIndex by mutableStateOf(0)
@@ -186,6 +190,7 @@ class EngineController(
             jianpinEnabled = snapshot.jianpinEnabled
             fullwidth = snapshot.fullwidth
             inputScheme = snapshot.scheme
+            wubiStyle = if (inputScheme == InputScheme.WUBI) api.wubiStyle() else 0
             wubiHint = snapshot.wubiHint
             candidates = snapshot.candidates
             candidateReadings = snapshot.candidateReadings
@@ -208,6 +213,7 @@ class EngineController(
         jianpinEnabled = api.jianpinEnabled()
         fullwidth = api.fullwidthState() // 切模式会重置它 ⇒ 每次刷新都重读
         inputScheme = InputScheme.fromInt(api.scheme())
+        wubiStyle = if (inputScheme == InputScheme.WUBI) api.wubiStyle() else 0
         // 编码提示只在五笔态、缓冲非空时问（引擎每次全量重算，别在每帧渲染里调）。
         wubiHint = if (inputScheme == InputScheme.WUBI && buffer.isNotEmpty()) {
             api.wubiNextKeys()

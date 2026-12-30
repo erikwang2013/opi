@@ -4,8 +4,16 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="clip/" />
+        <exclude domain="file" path="opi_user_words.json" />
+        <exclude domain="file" path="opi_custom_phrases.json" />
+        <exclude domain="file" path="opi_custom_phrases_en.json" />
+        <exclude domain="file" path="asr/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="clip/" />
+        <exclude domain="file" path="opi_user_words.json" />
+        <exclude domain="file" path="opi_custom_phrases.json" />
+        <exclude domain="file" path="opi_custom_phrases_en.json" />
+        <exclude domain="file" path="asr/" />
     </device-transfer>
 </data-extraction-rules>

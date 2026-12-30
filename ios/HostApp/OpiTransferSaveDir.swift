@@ -33,3 +33,12 @@ func opiTransferSetSaveSubdir(_ raw: String) -> String? {
     )
     return nil
 }
+
+/// 默认接收：已配对设备发来的传输直接保存到接收目录（UserDefaults 键 `TransferAutoAccept`）。
+func opiTransferAutoAccept() -> Bool {
+    UserDefaults.standard.bool(forKey: "TransferAutoAccept")
+}
+
+func opiTransferSetAutoAccept(_ on: Bool) {
+    UserDefaults.standard.set(on, forKey: "TransferAutoAccept")
+}

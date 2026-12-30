@@ -825,3 +825,14 @@ Item %d/%d	第 %d/%d 项
 Full package	完整包
 Normal package	普通包
 Basic package	基础包
+Unrecognized version information from the site	站点返回的版本信息无法识别
+Failed to prepare the built-in voice model: 	内置语音模型准备失败：
+Voice model download failed: 	语音模型下载失败：
+Incomplete download: 	下载不完整：
+bytes	字节
+Model checksum failed (SHA-256 mismatch)	模型校验失败（SHA-256 不符）
+Built-in model failed verification	内置模型校验失败
+Built-in model installation verification failed	内置模型安装后校验失败
+Verification failed after download	下载后校验失败
+Receive transfers by default	默认接收
+Automatically accept transfers from paired devices and save to the receive folder	自动接收已配对设备发来的传输并保存到接收目录

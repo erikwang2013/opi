@@ -413,4 +413,16 @@ Open manually: \t请手动访问：
 Item %d/%d\t第 %d/%d 项
 Full package\t完整包
 Normal package\t普通包
-Basic package\t基础包`;
+Basic package\t基础包
+Unrecognized version information from the site\t站点返回的版本信息无法识别
+Failed to prepare the built-in voice model: \t内置语音模型准备失败：
+Voice model download failed: \t语音模型下载失败：
+Incomplete download: \t下载不完整：
+bytes\t字节
+Model checksum failed (SHA-256 mismatch)\t模型校验失败（SHA-256 不符）
+Built-in model failed verification\t内置模型校验失败
+Built-in model installation verification failed\t内置模型安装后校验失败
+Verification failed after download\t下载后校验失败
+Receive transfers by default\t默认接收
+Automatically accept transfers from paired devices and save to the receive folder\t自动接收已配对设备发来的传输并保存到接收目录
+`;

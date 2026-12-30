@@ -215,5 +215,8 @@ class CustomPhraseStoreTest {
         val f = targetEn().apply { writeText("{ 坏掉的 json") }
         assertEquals(CustomPhraseStore.State(), store(f).load())
         assertTrue("不删：下次成功保存原子覆盖", f.exists())
+        val backup = File(f.parentFile, f.name + ".corrupt.bak")
+        assertTrue("坏文件必须留备份", backup.exists())
+        assertEquals("{ 坏掉的 json", backup.readText())
     }
 }

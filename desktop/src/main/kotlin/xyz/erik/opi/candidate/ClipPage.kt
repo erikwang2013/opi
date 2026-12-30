@@ -295,6 +295,8 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
             report = report,
             saveDir = s.transferSaveDir,
             onSaveDir = { apply(s.copy(transferSaveDir = it)) },
+            autoAccept = s.transferAutoAccept,
+            onAutoAccept = { apply(s.copy(transferAutoAccept = it)) },
         )
     }
 

@@ -10,10 +10,12 @@ use crate::transfer;
 use crate::types::{ClipEvent, TransferFileInfo, TransferId};
 use crate::wire::Wire;
 use sha2::{Digest, Sha256};
-use std::fs::{self, OpenOptions};
-use std::io::{self, Write};
-use std::path::{Path, PathBuf};
+use std::io::Write;
+use std::path::PathBuf;
 use std::time::Instant;
+
+mod fsio;
+use fsio::{finish_incoming, open_part_for_append_write, prepare};
 
 impl Session {
     pub(crate) fn respond_incoming(
@@ -216,26 +218,35 @@ impl Session {
 
     fn handle_done(&mut self, id: TransferId, sha256: Option<[u8; 32]>) -> Result<(), ClipError> {
         if let Some(outgoing) = self.outgoing.take() {
-            if outgoing.id != id || !matches!(outgoing.phase, super::OutgoingPhase::Done) {
-                self.outgoing = Some(outgoing);
+            if outgoing.id == id {
+                if !matches!(outgoing.phase, super::OutgoingPhase::Done) {
+                    // 对端提前报完成：按失败处理，避免状态机留下半截传输。
+                    self.fail_outgoing(id, "peer finished before transfer was complete".into());
+                    return Ok(());
+                }
+                match (sha256, outgoing.hash) {
+                    (Some(reported), Some(ours)) if reported == ours => {
+                        self.inner.emit(ClipEvent::TransferCompleted {
+                            instance_id: self.peer,
+                            transfer_id: id,
+                            files: outgoing.infos.clone(),
+                            total_bytes: outgoing.total,
+                            outgoing: true,
+                            saved_dir: None,
+                        });
+                        self.unregister(id);
+                    }
+                    (None, _) => {
+                        self.fail_outgoing(id, "peer did not report a SHA-256".into());
+                    }
+                    (Some(_), _) => {
+                        self.fail_outgoing(id, "peer reported a different SHA-256".into());
+                    }
+                }
                 return Ok(());
             }
-            if let (Some(expected), Some(actual)) = (sha256, outgoing.hash)
-                && expected != actual
-            {
-                self.fail_outgoing(id, "peer reported a different SHA-256".into());
-                return Ok(());
-            }
-            self.inner.emit(ClipEvent::TransferCompleted {
-                instance_id: self.peer,
-                transfer_id: id,
-                files: outgoing.infos.clone(),
-                total_bytes: outgoing.total,
-                outgoing: true,
-                saved_dir: None,
-            });
-            self.unregister(id);
-            return Ok(());
+            // 双向并发：这个 Done 属于入站传输，不能因为本端还有另一个 outgoing 就丢弃。
+            self.outgoing = Some(outgoing);
         }
 
         let Some(mut incoming) = self.incoming.take() else {
@@ -257,9 +268,20 @@ impl Session {
         }
         let mut actual = [0u8; 32];
         actual.copy_from_slice(&incoming.hasher.clone().finalize());
-        if let Some(expected) = sha256
-            && expected != actual
-        {
+        let expected = match sha256 {
+            Some(expected) => expected,
+            None => {
+                let reason = "sender did not include a SHA-256".to_string();
+                let _ = self.send(&Wire::TransferError {
+                    transfer_id: id,
+                    message: reason.clone(),
+                });
+                cleanup(&incoming);
+                self.fail_incoming(id, reason);
+                return Ok(());
+            }
+        };
+        if expected != actual {
             let reason = "SHA-256 mismatch".to_string();
             let _ = self.send(&Wire::TransferError {
                 transfer_id: id,
@@ -291,7 +313,7 @@ impl Session {
         self.unregister(id);
         self.send(&Wire::TransferDone {
             transfer_id: id,
-            sha256,
+            sha256: Some(actual),
         })?;
         Ok(())
     }
@@ -378,12 +400,8 @@ impl Incoming {
             let part = self.parts[index]
                 .as_ref()
                 .ok_or_else(|| "missing .part path".to_string())?;
-            self.file = Some(
-                OpenOptions::new()
-                    .write(true)
-                    .open(part)
-                    .map_err(|e| format!("open part: {e}"))?,
-            );
+            self.file =
+                Some(open_part_for_append_write(part).map_err(|e| format!("open part: {e}"))?);
         }
         let file_handle = self.file.as_mut().expect("opened above");
         file_handle
@@ -406,54 +424,6 @@ impl Incoming {
                 .iter()
                 .all(|file| file.is_dir || file.size == 0)
     }
-}
-
-fn prepare(files: &[TransferFileInfo], save_dir: &Path) -> Result<Vec<Option<PathBuf>>, String> {
-    fs::create_dir_all(save_dir).map_err(|e| format!("create save_dir: {e}"))?;
-    let mut parts = Vec::with_capacity(files.len());
-    for file in files {
-        // offer 已在 handle_offer 校验过；这里再验一次，确保 prepare 自身不越界。
-        transfer::validate_relative_path(&file.relative_path).map_err(|e| e.to_string())?;
-        let target = save_dir.join(&file.relative_path);
-        if file.is_dir {
-            fs::create_dir_all(&target).map_err(|e| format!("create dir: {e}"))?;
-            parts.push(None);
-            continue;
-        }
-        if let Some(parent) = target.parent() {
-            fs::create_dir_all(parent).map_err(|e| format!("create parent: {e}"))?;
-        }
-        let part = part_path(&target);
-        OpenOptions::new()
-            .write(true)
-            .create(true)
-            .truncate(true)
-            .open(&part)
-            .map_err(|e| format!("create part: {e}"))?;
-        parts.push(Some(part));
-    }
-    Ok(parts)
-}
-
-fn finish_incoming(incoming: &Incoming) -> io::Result<()> {
-    for (file, part) in incoming.files.iter().zip(&incoming.parts) {
-        let Some(part) = part else {
-            continue;
-        };
-        let target = incoming.save_dir.join(&file.relative_path);
-        // Windows 的 rename 不覆盖已存在目标；先删再改名（非原子窗口只在 Windows）。
-        if target.exists() {
-            fs::remove_file(&target)?;
-        }
-        fs::rename(part, &target)?;
-    }
-    Ok(())
-}
-
-fn part_path(target: &Path) -> PathBuf {
-    let mut name = target.as_os_str().to_owned();
-    name.push(".part");
-    PathBuf::from(name)
 }
 
 #[cfg(test)]

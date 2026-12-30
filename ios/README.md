@@ -1775,7 +1775,9 @@ Swift 侧则**无法**进这个 CI（需要 macOS runner），只能靠人。
     英文 26 有 0–9 独立数字行、键面小写；字母键浮层 `[大写, 符号, 小写]`、
     **默认中间项**（`ModeKeyTables.letterRows` / `ModeKeySymbols.letterSpec`）。
     五笔键面同拼音 26，但第三行最左是「拼」（`selectInputMode(.pinyin26)` →
-    `applyInputMode`），空格键面写「五笔」（`ModeKeyTables26.swift`）。
+    `applyInputMode`），空格键面写「五笔」（`ModeKeyTables26.swift`）；字母键头顶显示
+    该键主字根（`ModeKeySymbols.wubiMainRoots`，无数字角标），纯五笔输入预览按字根组合
+    显示（`wubiRootsText`，混输保留原缓冲）。
 - **9 键读数修复（不再显示按键数字）**：`KeyboardCandidates.refresh` 先取
   `displayBuffer`，空则取 `candidateReadings.first`，仍空**留空行**；不再回退
   数字缓冲（`hou` 显示 `468` 的那条）。退格/空格/回车的行为判定仍读 `buffer`，

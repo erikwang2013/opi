@@ -45,14 +45,21 @@ jobs:
           [ -n "$tag_sha" ] || { echo "::error::取不到 $TAG 对应提交"; exit 1; }
           mkdir -p assets work
           wrote=()
-          # 只取构建提交 == tag 提交（workflow_run.head_sha）的 artifact，同名只留最新一份。
+          # 只取构建提交 == tag 提交（workflow_run.head_sha）且未过期的 artifact，同名只留最新一份。
           gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" \
-            --jq '.artifacts[] | [.id,.name,.created_at,(.workflow_run.head_sha // "")] | @tsv' \
-            | awk -F'\t' -v c="$CUTOFF" -v sha="$tag_sha" '($4 == sha) && (c == "" || $3 >= c)' \
+            --jq '.artifacts[] | [.id,.name,.created_at,(.workflow_run.head_sha // ""),(.workflow_run.id // 0),(.expired // false)] | @tsv' \
+            | awk -F'\t' -v c="$CUTOFF" -v sha="$tag_sha" '($4 == sha) && ($6 != "true") && (c == "" || $3 >= c)' \
             | sort -t$'\t' -k3,3r \
             | awk -F'\t' '!seen[$2]++ || $2 == "opi-packages"' > work/artifacts.tsv
-          while IFS=$'\t' read -r id name created sha; do
+          while IFS=$'\t' read -r id name created sha run_id expired; do
             [ "$sha" = "$tag_sha" ] || continue
+            [ "$expired" != "true" ] || continue
+            # 只接受成功的构建 run：失败 run 可能只产出了部分 artifact。
+            run_ok="$(gh api "repos/$REPO/actions/runs/$run_id" --jq '.status == "completed" and .conclusion == "success"' 2>/dev/null || echo false)"
+            if [ "$run_ok" != "true" ]; then
+              echo "::warning::跳过来自未成功 run $run_id 的 artifact $name"
+              continue
+            fi
             case "$name" in
               *"v$V"*|opi-packages|opi-asr-engine-linux|opi-harmony-unsigned|opi-harmony-unsigned-*) ;;
               *) continue ;;
@@ -143,5 +150,39 @@ jobs:
           dupes="$(printf '%s\n' "${wrote[@]}" | sort | uniq -d)"
           [ -z "$dupes" ] || { echo "::error::多个 artifact 落到同一发布文件名："; printf '%s\n' "$dupes"; exit 1; }
           [ "${#wrote[@]}" -gt 0 ] || { echo "::error::没有可上传的资产（检查 version/tag/cutoff 输入）"; exit 1; }
+          # 校验发布矩阵齐全：缺任何一个平台/档位都失败（手工补传的资产可已在 release 上）。
+          existing_release="$(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' 2>/dev/null || true)"
+          expected=(
+            "opi-$V-android-universal.apk"
+            "opi-$V-android-universal-full.apk"
+            "opi-$V-android-universal-basic.apk"
+            "opi-$V-windows-x64-setup.exe"
+            "opi-$V-windows-x64-full-setup.exe"
+            "opi-$V-windows-x64-basic-setup.exe"
+            "opi-$V-linux-amd64.deb"
+            "opi-$V-linux-amd64-full.deb"
+            "opi-$V-linux-amd64-basic.deb"
+            "opi-$V-linux-x86_64.rpm"
+            "opi-$V-linux-x86_64-full.rpm"
+            "opi-$V-linux-x86_64-basic.rpm"
+            "opi-$V-macos-universal.pkg"
+            "opi-$V-ios-unsigned.ipa"
+            "opi-$V-harmonyos-unsigned.hap"
+            "opi-asr-engine-android-arm64-v8a.zip"
+            "opi-asr-engine-android-x86_64.zip"
+            "opi-asr-engine-linux-x86_64.zip"
+            "opi-asr-engine-windows-x64.zip"
+          )
+          missing=()
+          for f in "${expected[@]}"; do
+            if [ ! -f "assets/$f" ] && ! grep -qxF "$f" <<<"$existing_release"; then
+              missing+=("$f")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::发布资产缺失 ${#missing[@]} 项："
+            printf '   %s\n' "${missing[@]}"
+            exit 1
+          fi
           ls -lh assets
           gh release upload "$TAG" assets/* --clobber

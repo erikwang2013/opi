@@ -59,7 +59,11 @@ class ClipFfiTest {
     fun `real built library returns and frees OpiString`() {
         val name = if (isWindows()) "opi_ffi.dll" else "libopi_ffi.so"
         val lib = Paths.get("..", "target", "release", name).toAbsolutePath().normalize().toFile()
-        assumeTrue("本机没有 target/release/$name（CI 未编 Rust），跳过真库门禁", lib.isFile)
+        if (System.getenv("CI") != null) {
+            assertTrue("CI 必须先 cargo build --release -p opi_ffi（缺 $lib）", lib.isFile)
+        } else {
+            assumeTrue("本机没有 target/release/$name（CI 未编 Rust），跳过真库门禁", lib.isFile)
+        }
 
         val loaded = loadClipFfi(
             envLib = lib.absolutePath,
@@ -77,7 +81,11 @@ class ClipFfiTest {
     fun `real built library round trips non-empty status and destroys the handle`() {
         val name = if (isWindows()) "opi_ffi.dll" else "libopi_ffi.so"
         val lib = Paths.get("..", "target", "release", name).toAbsolutePath().normalize().toFile()
-        assumeTrue("本机没有 target/release/$name（CI 未编 Rust），跳过真库门禁", lib.isFile)
+        if (System.getenv("CI") != null) {
+            assertTrue("CI 必须先 cargo build --release -p opi_ffi（缺 $lib）", lib.isFile)
+        } else {
+            assumeTrue("本机没有 target/release/$name（CI 未编 Rust），跳过真库门禁", lib.isFile)
+        }
 
         val loaded = loadClipFfi(
             envLib = lib.absolutePath,

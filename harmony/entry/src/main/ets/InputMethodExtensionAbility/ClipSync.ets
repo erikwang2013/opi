@@ -6,6 +6,7 @@
 // setInterval + pollEvent(handle, 0)，绝不在 UI 线程传 timeout > 0。
 // 安全：不记录内容、不自动粘贴、不自动打开链接；身份/信任文件在 ctx.filesDir/clip。
 
+import { utf8ByteLen } from './TextLimits';
 import { common } from '@kit.AbilityKit';
 import opiime from 'libopiime.so';
 import { ClipboardAdapter } from './ClipboardAdapter';
@@ -293,7 +294,7 @@ export function publishCurrentClipboard(): void {
     lastError = '系统剪贴板里没有纯文本';
     return;
   }
-  if (text.length > MAX_TEXT_CHARS) {
+  if (utf8ByteLen(text) > MAX_TEXT_CHARS) {
     lastError = '剪贴板内容超过 256 KiB，未同步';
     return;
   }
@@ -314,7 +315,7 @@ export function markReadDenied(): void {
 }
 
 function publishText(text: string): void {
-  if (handle === 0 || text.length === 0 || text.length > MAX_TEXT_CHARS) {
+  if (handle === 0 || text.length === 0 || utf8ByteLen(text) > MAX_TEXT_CHARS) {
     return;
   }
   const code: number = opiime.clipLocalText(handle, text);
@@ -387,7 +388,7 @@ function handleEvent(json: string): void {
     const id: string = typeof event.instance_id === 'string' ? event.instance_id : '';
     const text: string = typeof event.text === 'string' ? event.text : '';
     lastSource = peerName(id);
-    if (text.length > 0 && text.length <= MAX_TEXT_CHARS && adapter !== null) {
+    if (text.length > 0 && utf8ByteLen(text) <= MAX_TEXT_CHARS && adapter !== null) {
       if (!adapter.applyRemote(text)) {
         lastError = '写入系统剪贴板失败';
       }

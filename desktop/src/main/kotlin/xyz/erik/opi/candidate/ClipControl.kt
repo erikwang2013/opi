@@ -56,6 +56,8 @@ internal sealed interface ClipCommand {
     /** 文件/文件夹传输：清单只含本机绝对路径，FFI 在宿主线程上展开目录。 */
     data class SendFiles(val peer: String, val filesJson: String) : ClipCommand
     data class RespondTransfer(val id: String, val accept: Boolean, val saveDir: String?) : ClipCommand
+    /** 默认接收策略：入站 offer 到达时按此自动答复（saveDir 为空 = 默认接收目录）。 */
+    data class SetTransferPolicy(val autoAccept: Boolean, val saveDir: String) : ClipCommand
     data class CancelTransfer(val id: String) : ClipCommand
     /** 清掉已结束（完成/失败/取消）的传输记录。 */
     data object ClearFinishedTransfers : ClipCommand
@@ -256,6 +258,14 @@ internal class ClipControlServer(
                 enqueue(ClipCommand.CancelTransfer(id))
                 writeJson(socket, "{\"ok\":true}")
             }
+            "transfer_policy" -> {
+                val autoAccept = (m["auto_accept"] as? JVal.JBool)?.v
+                    ?: return replyError(socket, "transfer_policy 缺少 auto_accept")
+                val saveDir = (m["save_dir"] as? JVal.JStr)?.v.orEmpty()
+                if (saveDir.length > 4096) return replyError(socket, "save_dir 过长")
+                enqueue(ClipCommand.SetTransferPolicy(autoAccept, saveDir))
+                writeJson(socket, "{\"ok\":true}")
+            }
             "clear_finished_transfers" -> {
                 enqueue(ClipCommand.ClearFinishedTransfers)
                 writeJson(socket, "{\"ok\":true}")
@@ -376,6 +386,11 @@ internal object ClipClient {
 
     fun cancelTransfer(id: String): Boolean =
         command("\"cancel_transfer\",\"id\":${jsonString(id)}")
+
+    fun setTransferPolicy(autoAccept: Boolean, saveDir: String): Boolean =
+        command(
+            "\"transfer_policy\",\"auto_accept\":$autoAccept,\"save_dir\":${jsonString(saveDir)}",
+        )
 
     fun clearFinishedTransfers(): Boolean = command("\"clear_finished_transfers\"")
 

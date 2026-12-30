@@ -60,15 +60,21 @@ impl ImmSession {
 
     /// `ImeProcessKey` 的只读认领：TRUE = `ImeToAsciiEx` 会消费。
     /// Ctrl/Alt 组合一律放行（与 `input_key` 的 Unhandled 分支一致）。
-    pub fn claim(&self, keycode: u32, states: u32) -> bool {
+    pub fn claim(&mut self, keycode: u32, states: u32) -> bool {
         if states & (KEY_STATE_CTRL | KEY_STATE_ALT) != 0 {
+            self.logic.note_unclaimed_key(keycode);
             return false;
         }
         // IMM32 的惯例：非 Shift 抬起直接交给应用；Shift 抬起是轻按切中英的判定点。
         if states & KEY_STATE_RELEASED != 0 && keycode != KEY_SHIFT {
+            self.logic.note_unclaimed_key(keycode);
             return false;
         }
-        keycode == KEY_SHIFT || self.logic.claim_on_test(keycode)
+        let claim = keycode == KEY_SHIFT || self.logic.claim_on_test(keycode);
+        if !claim {
+            self.logic.note_unclaimed_key(keycode);
+        }
+        claim
     }
 
     /// 切走/失焦/换输入上下文：丢掉未完成的组合，保留已加载的词库。

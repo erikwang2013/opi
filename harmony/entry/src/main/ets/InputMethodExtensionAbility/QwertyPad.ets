@@ -18,6 +18,7 @@ import { OpiMode, OpiShift } from './OpiEngine';
 import { MODE_ENGLISH26, MODE_PINYIN26, MODE_WUBI, lastChineseModeIndex } from './InputModes';
 import * as KeyboardModes from './KeyboardModes';
 import { BackspaceButton, FuncButton, PopupChoice, PopupKey, ShiftButton } from './KeyPopup';
+import { wubiRootHint } from './WubiRoots';
 
 const ROW_1: string[] = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'];
 const ROW_2: string[] = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'];
@@ -73,8 +74,11 @@ export struct QwertyPad {
     return i < 0 ? '' : HINT_SYMBOLS.charAt(i);
   }
 
-  /** 键面上方小字；拼音 Q 行的数字在右上角，不占提示行。 */
+  /** 键面上方小字：五笔态 = 该键主字根；拼音 Q 行数字在右上角，不占提示行。 */
   private hintFor(ch: string, rowIndex: number): string {
+    if (this.isWubi()) {
+      return wubiRootHint(ch);
+    }
     if (this.isEnglish()) {
       return this.symbolHint(ch);
     }
@@ -91,32 +95,36 @@ export struct QwertyPad {
   }
 
   private cornerFor(ch: string, rowIndex: number): string {
-    if (this.isEnglish() || rowIndex !== 0) {
+    if (this.isEnglish() || this.isWubi() || rowIndex !== 0) {
       return '';
     }
     const i: number = ROW_1.indexOf(ch);
     return i < 0 ? '' : DIGITS.charAt(i);
   }
 
-  /** 备选：[大写, 符号(拼音 Q 行 = 数字), 小写]；默认中间项。 */
+  /** 备选：[大写, 符号(拼音 Q 行 = 数字), 小写]；默认中间项（五笔不把字根当输入）。 */
   private choicesFor(ch: string, rowIndex: number): PopupChoice[] {
     const upper: string = ch.toUpperCase();
     let middle: string = this.symbolHint(ch);
     if (!this.isEnglish()) {
       if (rowIndex === 0) {
-        middle = this.cornerFor(ch, 0);
+        const i: number = ROW_1.indexOf(ch);
+        middle = i < 0 ? '' : DIGITS.charAt(i);
       } else if (ch === 'h') {
         middle = '“';
       } else if (ch === 'j') {
         middle = '”';
       }
     }
-    return [
+    const choices: PopupChoice[] = [
       // 大写/符号(数字) 直接原样上屏；小写进引擎匹配词库。
       new PopupChoice(upper, upper, 0, true),
-      new PopupChoice(middle, middle, 0, true),
-      new PopupChoice(ch, ch),
     ];
+    if (middle.length > 0) {
+      choices.push(new PopupChoice(middle, middle, 0, true));
+    }
+    choices.push(new PopupChoice(ch, ch));
+    return choices;
   }
 
   build() {

@@ -41,6 +41,8 @@ const KEY_CLIP_DEVICE_NAME: string = 'clip_device_name';
 const KEY_TRANSFER_SAVE_SUBDIR: string = 'transfer_save_subdir';
 /** 跨设备传输（文件/文件夹/媒体/文本）：默认关闭，与剪贴板共用内核与输入会话生命周期。 */
 const KEY_TRANSFER: string = 'transfer_enabled';
+/** 跨设备传输「默认接收」：收到已配对设备的传输直接接收，不逐次确认。默认关。 */
+const KEY_TRANSFER_AUTO_ACCEPT: string = 'transfer_auto_accept';
 /** 跨设备传输定向路由：只和选中设备收发 + 选中的设备实例 ID（跨会话恢复）。 */
 const KEY_CLIP_ONLY_SELECTED: string = 'clip_only_selected';
 const KEY_CLIP_SELECTED_PEER: string = 'clip_selected_peer';
@@ -73,6 +75,7 @@ export class ImeSettings {
   clipDeviceName: string = '';
   transferSaveSubdir: string = '';
   transferEnabled: boolean = false;
+  transferAutoAccept: boolean = false;
   clipOnlySelected: boolean = false;
   clipSelectedPeer: string = '';
   /** 0=中文，1=英文。 */
@@ -156,6 +159,7 @@ export function load(): ImeSettings {
   s.clipDeviceName = readString(KEY_CLIP_DEVICE_NAME, '');
   s.transferSaveSubdir = readString(KEY_TRANSFER_SAVE_SUBDIR, '');
   s.transferEnabled = readBool(KEY_TRANSFER, false);
+  s.transferAutoAccept = readBool(KEY_TRANSFER_AUTO_ACCEPT, false);
   s.clipOnlySelected = readBool(KEY_CLIP_ONLY_SELECTED, false);
   s.clipSelectedPeer = readString(KEY_CLIP_SELECTED_PEER, '');
   s.lang = readNumber(KEY_UI_LANGUAGE, 0);
@@ -249,6 +253,18 @@ export function saveTransferSaveSubdir(value: string): void {
     flush();
   } catch (e) {
     console.error(`[opi] 保存接收目录失败：${e}`);
+  }
+}
+
+export function saveTransferAutoAccept(value: boolean): void {
+  if (store === null) {
+    return;
+  }
+  try {
+    store.putSync(KEY_TRANSFER_AUTO_ACCEPT, value);
+    flush();
+  } catch (e) {
+    console.error(`[opi] 保存默认接收开关失败：${e}`);
   }
 }
 

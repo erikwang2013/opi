@@ -83,6 +83,10 @@ internal class ClipService {
         if (!closed) commands.offer(ClipCommand.SetDeviceName(name))
     }
 
+    fun setTransferPolicy(autoAccept: Boolean, saveDir: String) {
+        if (!closed) commands.offer(ClipCommand.SetTransferPolicy(autoAccept, saveDir))
+    }
+
     fun close() {
         if (closed) return
         closed = true
@@ -186,6 +190,7 @@ internal class ClipService {
                 transfers.respond(cmd.id, cmd.accept, cmd.saveDir)
                 publishSnapshot()
             }
+            is ClipCommand.SetTransferPolicy -> transfers.setPolicy(cmd.autoAccept, cmd.saveDir)
             is ClipCommand.CancelTransfer -> { transfers.cancel(cmd.id); publishSnapshot() }
             is ClipCommand.ClearFinishedTransfers -> { transfers.clearFinished(); publishSnapshot() }
         }

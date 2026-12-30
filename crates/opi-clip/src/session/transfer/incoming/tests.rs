@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 use super::*;
+use std::fs;
+use std::path::Path;
 
 fn info(path: &str, size: u64, is_dir: bool) -> TransferFileInfo {
     TransferFileInfo {
@@ -68,5 +70,37 @@ fn bad_offsets_sizes_and_empty_files_are_rejected() {
 fn prepare_rejects_traversal_paths() {
     let dir = crate::config::temp_dir("incoming-traversal");
     assert!(prepare(&[info("../escape", 1, false)], &dir).is_err());
+    let _ = fs::remove_dir_all(dir);
+}
+
+#[cfg(unix)]
+#[test]
+fn prepare_rejects_symlink_part() {
+    use std::os::unix::fs::symlink;
+    let dir = crate::config::temp_dir("incoming-symlink");
+    let victim = dir.join("victim.txt");
+    fs::write(&victim, b"keep").unwrap();
+    symlink(&victim, dir.join("a.txt.part")).unwrap();
+    assert!(prepare(&[info("a.txt", 1, false)], &dir).is_err());
+    assert_eq!(fs::read(&victim).unwrap(), b"keep");
+    let _ = fs::remove_dir_all(dir);
+}
+
+#[test]
+fn finish_replaces_existing_target_and_cleans_backup() {
+    let dir = crate::config::temp_dir("incoming-replace");
+    fs::write(dir.join("a.txt"), b"old").unwrap();
+    let mut inc = incoming(&dir, vec![info("a.txt", 3, false)]);
+    inc.apply_chunk(0, 0, b"new").unwrap();
+    inc.file = None;
+    finish_incoming(&inc).unwrap();
+    assert_eq!(fs::read(dir.join("a.txt")).unwrap(), b"new");
+    let leftovers: Vec<_> = fs::read_dir(&dir)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|n| n.ends_with(".part") || n.contains(".replaced-"))
+        .collect();
+    assert!(leftovers.is_empty(), "leftovers: {leftovers:?}");
     let _ = fs::remove_dir_all(dir);
 }

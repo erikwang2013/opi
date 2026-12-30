@@ -382,10 +382,11 @@ enum OpiTransferLimits {
                     continue
                 }
                 if childValues.isSymbolicLink == true { continue }
-                if let error = add(size: 0, name: child.lastPathComponent) { return error }
-                guard childValues.isDirectory != true else { continue }
-                if let error = add(size: UInt64(childValues.fileSize ?? 0),
-                                   name: child.lastPathComponent) { return error }
+                if childValues.isDirectory == true {
+                    // 目录只占一个条目；文件只按真实大小计一次（此前文件被算了两次）。
+                    if let error = add(size: 0, name: child.lastPathComponent) { return error }
+                } else if let error = add(size: UInt64(childValues.fileSize ?? 0),
+                                          name: child.lastPathComponent) { return error }
             }
         }
         return nil

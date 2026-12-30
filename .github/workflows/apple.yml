@@ -41,6 +41,8 @@ on:
       - 'ios/**'
       - 'macos/**'
       - 'crates/**'
+      - 'shared/**'
+      - 'android/app/src/main/assets/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'scripts/apple/**'
@@ -50,6 +52,8 @@ on:
       - 'ios/**'
       - 'macos/**'
       - 'crates/**'
+      - 'shared/**'
+      - 'android/app/src/main/assets/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'scripts/apple/**'
@@ -61,7 +65,7 @@ permissions:
 # 同一 ref 只留最新一次（三个 job 共用这一组；新 push 顶掉旧构建）。
 concurrency:
   group: apple-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   rust:

@@ -85,6 +85,12 @@ extension OpiClipService {
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// 默认接收（UserDefaults 键 `TransferAutoAccept`）：已配对设备的入站传输直接接收。
+    var transferAutoAccept: Bool {
+        get { UserDefaults.standard.bool(forKey: "TransferAutoAccept") }
+        set { UserDefaults.standard.set(newValue, forKey: "TransferAutoAccept") }
+    }
+
     /// nil = 可用；空串表示恢复默认。只收绝对路径（内核 save_dir 同样要求）。
     func setTransferSaveDir(_ raw: String) -> String? {
         var t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -284,7 +290,12 @@ extension OpiClipService {
             let scoped = withLock { transferAccessCache.removeValue(forKey: id) }
             scoped?.forEach { $0.stopAccessingSecurityScopedResource() }
         }
-        if incomingOffer || terminal {
+        let autoAccept = incomingOffer && transferAutoAccept
+            && OpiSettingsStore.bool("TransferEnabled", default: false)
+        if autoAccept {
+            respondTransfer(id: id, accept: true)
+        }
+        if (incomingOffer && !autoAccept) || terminal {
             DispatchQueue.main.async { NSApp.requestUserAttention(.informationalRequest) }
         }
         notifyMain()

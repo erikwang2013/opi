@@ -20,8 +20,9 @@ import xyz.erik.opi.engine.ShiftState
  *   底行 `!?# 123 , 空格 . 中英 换行`。
  * - 拼音 26 键（[pinyin26]）：无数字行，Q..P 右上角标 1-0；字母大写；
  *   A/Z 行上方符号提示；底行 `符 123 , 空格 。 中英 换行`。
- * - 五笔 26 键（[wubi]，2026-10-24 参考图 ads）：键面同拼音 26 键，只差第三行最左
- *   「拼」（切拼音 26）与底行空格键面「五笔」。
+ * - 五笔 26 键（[wubi]，2026-10-24 参考图 ads）：键面同拼音 26 键，第三行最左「拼」
+ *   （切拼音 26）、底行空格键面「五笔」；字母键上方小字显示该键主字根
+ *   （[WUBI86_MAIN_ROOTS]），不再显示数字角标/符号提示。
  * - 其它（搜索叠盘等紧凑调用方）：三行字母 + 旧底行 `123 中英 空格 ⌫ ↵`。
  * 字母键长按/上滑出备选弹层：[大写, 符号(拼音 Q 行是数字), 小写]，默认选中符号。
  */
@@ -52,8 +53,8 @@ fun QwertyKeyboard(
     pinyin26: Boolean = onSymbol != null,
     /** 空格键话筒入口。搜索叠盘等紧凑调用（无 [onSymbol]）不给长按语音：输入的是搜索词。 */
     micSpace: Boolean = onSymbol != null,
-    /** 五笔 26 键（2026-10-24 参考图 ads）：第三行最左「拼」、底行空格键面「五笔」。
-     *  其余键面与拼音 26 键相同（弹层/角标/符号提示都不另做）。 */
+    /** 五笔 26 键（2026-10-24 参考图 ads）：第三行最左「拼」、底行空格键面「五笔」；
+     *  字母键上方小字显示主字根（[wubiKeyHint]），没有数字角标。 */
     wubi: Boolean = false,
     /** 五笔态「拼」键：切回拼音 26 键（宿主传 [xyz.erik.opi.ime.ImeState.selectInputMode]）。 */
     onSwitchToPinyin: (() -> Unit)? = null,
@@ -120,17 +121,15 @@ fun QwertyKeyboard(
                                 // 拼音键面固定大写（参考图 cc）；英文仍随 ⇧ 显示大小写 ——
                                 // **只改显示**：onKey 送出去的仍是原字符，大小写由 shift 语义
                                 // /引擎决定（KeyRouter.handleKey 的英文直传）。
+                                val root = if (wubi) wubiRootHint(ch) else null
                                 KeyButton(
                                     if (pinyinLayout || shiftActive) ch.uppercase() else ch,
                                     modifier = Modifier.weight(1f),
                                     onTap = { onKey(ch) },
                                     fontSize = keyFont,
-                                    hint = when {
-                                        englishLayout -> qwertySymbolHints[ch]
-                                        pinyinLayout -> pinyinSymbolHints[ch]
-                                        else -> null
-                                    },
-                                    cornerHint = if (pinyinLayout) pinyinDigitHints[ch] else null,
+                                    hint = qwertyKeyHint(ch, wubi, englishLayout, pinyinLayout),
+                                    cornerHint = qwertyCornerHint(ch, wubi, pinyinLayout),
+                                    description = root?.let { "字母 ${ch.uppercase()}，字根 $it" },
                                     alternatives = if (englishLayout || pinyinLayout) {
                                         qwertyAlternatives(ch, pinyinLayout)
                                     } else {
@@ -362,6 +361,23 @@ internal val pinyinSymbolHints: Map<String, String> =
 /** 拼音 26 键 Q..P 右上角的数字 1-0。 */
 internal val pinyinDigitHints: Map<String, String> =
     "1234567890".mapIndexed { index, digit -> "qwertyuiop"[index].toString() to digit.toString() }.toMap()
+
+/** 字母键上方小字：五笔态 = 主字根；其余沿用英文/拼音提示表（纯函数，单测钉住）。 */
+internal fun qwertyKeyHint(
+    ch: String,
+    wubi: Boolean,
+    englishLayout: Boolean,
+    pinyinLayout: Boolean,
+): String? = when {
+    wubi -> wubiRootHint(ch)
+    englishLayout -> qwertySymbolHints[ch]
+    pinyinLayout -> pinyinSymbolHints[ch]
+    else -> null
+}
+
+/** 右上角数字角标：只有非五笔的拼音 26 键 Q..P 有（五笔不放数字）。 */
+internal fun qwertyCornerHint(ch: String, wubi: Boolean, pinyinLayout: Boolean): String? =
+    if (pinyinLayout && !wubi) pinyinDigitHints[ch] else null
 
 /** 字母键的备选表：[大写, 符号, 小写]；拼音 Q 行的中间项是角标数字。 */
 internal fun qwertyAlternatives(ch: String, pinyin: Boolean): List<KeyAlternative> {

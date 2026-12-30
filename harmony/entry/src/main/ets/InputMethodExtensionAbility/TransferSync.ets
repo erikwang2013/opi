@@ -9,6 +9,7 @@
 // publish_text，内核只发给 trusted 会话；入站文件必须用户点「接收」才落盘。
 // 不记录文件内容/文本内容，路径只用于展示与打开文件夹。
 
+import { utf8ByteLen } from './TextLimits';
 import { Want } from '@kit.AbilityKit';
 import { fileIo, fileUri } from '@kit.CoreFileKit';
 import { InputMethodExtensionContext } from '@kit.IMEKit';
@@ -247,7 +248,7 @@ export function sendText(text: string): void {
     message = '文本为空';
     return;
   }
-  if (text.length > MAX_TEXT_CHARS) {
+  if (utf8ByteLen(text) > MAX_TEXT_CHARS) {
     message = '文本超过 256 KiB 上限';
     return;
   }
@@ -422,6 +423,7 @@ function onEvent(json: string): void {
   }
   if (ev.type === 'transfer_offer') {
     upsertOffer(ev);
+    if (!ev.outgoing && SettingsStore.load().transferAutoAccept) { respond(ev.transferId, true); }
     return;
   }
   if (ev.type === 'transfer_progress') {

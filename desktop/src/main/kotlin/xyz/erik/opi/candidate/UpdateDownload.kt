@@ -171,6 +171,11 @@ internal class UpdateDownloader(
             state = DownloadState.Failed(kind, version, "下载地址不是 HTTPS，已拒绝")
             return
         }
+        val sha = pkg.sha256
+        if (sha == null || !Regex("^[0-9a-fA-F]{64}$").matches(sha)) {
+            state = DownloadState.Failed(kind, version, "缺少有效 SHA-256，已拒绝下载")
+            return
+        }
         state = DownloadState.Verifying(kind, version)
         job = scope.launch {
             try {
@@ -208,6 +213,7 @@ internal class UpdateDownloader(
 
     private suspend fun download(kind: UpdatePackageKind, pkg: UpdatePackage, version: String) =
         withContext(Dispatchers.IO) {
+            val wantSha = pkg.sha256 ?: error("缺少有效 SHA-256")
             val dir = targetDir.apply { mkdirs() }
             val target = File(dir, downloadFileName(pkg.url, version, kind))
             // 本地已有完整包（上次下完/用户手动放进来）：校验后直接用，不再走网络。
@@ -267,8 +273,7 @@ internal class UpdateDownloader(
                     }
                     state = DownloadState.Verifying(kind, version)
                     val actual = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xFF) }
-                    val shaOk = pkg.sha256?.let { it.equals(actual, ignoreCase = true) }
-                    if (shaOk == false) error("SHA-256 校验失败")
+                    if (!wantSha.equals(actual, ignoreCase = true)) error("SHA-256 校验失败")
                     coroutineContext.ensureActive()
                     try {
                         Files.move(
@@ -280,7 +285,7 @@ internal class UpdateDownloader(
                     }
                     coroutineContext.ensureActive()
                     ok = true
-                    state = DownloadState.Done(kind, version, target, shaOk)
+                    state = DownloadState.Done(kind, version, target, true)
                 } finally {
                     if (conn === c) conn = null
                     c.disconnect()
@@ -298,14 +303,13 @@ internal class UpdateDownloader(
      */
     private fun checkExisting(file: File, pkg: UpdatePackage): LocalHit? {
         if (!file.isFile) return null
-        if (pkg.size == null && pkg.sha256 == null) return null
         if (pkg.size != null && file.length() != pkg.size) {
             file.delete()
             return null
         }
-        if (pkg.sha256 == null) return LocalHit(null)
+        val want = pkg.sha256 ?: return null
         val actual = sha256(file)
-        if (!actual.equals(pkg.sha256, ignoreCase = true)) {
+        if (!actual.equals(want, ignoreCase = true)) {
             file.delete()
             return null
         }

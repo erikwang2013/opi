@@ -21,6 +21,8 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 const MAX_EVENTS: usize = 1024;
+/// 远端事件 HLC 允许领先本机时钟的最大偏移；超出的 wall_ms 视为恶意/损坏并拒绝。
+const MAX_HLC_SKEW_MS: u64 = 5 * 60 * 1000;
 /// 见 `events.rs`。
 pub(super) const MAX_DISCOVERED: usize = 256;
 const MAX_SEEN: usize = 1024;
@@ -46,7 +48,8 @@ pub(crate) struct Core {
     pub pairing: HashMap<InstanceId, mpsc::SyncSender<bool>>,
     pub pairing_attempts: HashSet<InstanceId>,
     pub pairing_enabled: bool,
-    pub pair_rate: HashMap<IpAddr, Instant>,
+    /// (来源 IP, 发起方) → 上次接受配对时间：同一设备重试限速，同一 IP 下不同设备可并行一对多配对。
+    pub pair_rate: HashMap<(IpAddr, InstanceId), Instant>,
     /// transfer id → 对端/方向/清单；并发上限与 respond/cancel 路由都查这里。
     pub transfers: HashMap<TransferId, TransferRoute>,
     pub events: VecDeque<ClipEvent>,
@@ -201,7 +204,11 @@ impl Core {
         if hash != event.hash || event_id(sender, event.version.hlc(), &hash) != event.event_id {
             return Apply::Invalid;
         }
-        self.hlc.merge(event.version.hlc());
+        // 先校验 HLC 漂移再 merge：一条 wall_ms=u64::MAX 的事件会把 HLC 推到永久最大，
+        // 之后所有真实对端的更新都会被判 stale，直到重启。
+        if event.version.wall_ms > crate::types::now_ms().saturating_add(MAX_HLC_SKEW_MS) {
+            return Apply::Invalid;
+        }
 
         if self.seen_events.contains_key(&event.event_id) {
             return Apply::Duplicate;
@@ -211,6 +218,7 @@ impl Core {
         if stale {
             return Apply::Stale;
         }
+        self.hlc.merge(event.version.hlc());
 
         self.current = Some(event.version);
         if self

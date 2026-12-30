@@ -42,8 +42,9 @@ class ImePreferencesTest {
         assertEquals(false, p.showOwn)
         // 跨设备剪贴板缺省关（2026-11-01）：不监听、不联网，用户打开才起服务。
         assertEquals(false, p.clipEnabled)
-        // 跨设备传输缺省关（2026-11-02）：工具条不显示传输入口。
+        // 跨设备传输缺省关（2026-11-02）：工具条不显示传输入口；默认接收缺省关。
         assertEquals(false, p.transferEnabled)
+        assertEquals(false, p.transferAutoAccept)
         assertEquals(SkinOption.FRESH, p.skin)
         assertEquals(null, p.scene)
         // 9 键「自定义」标点缺省 = 未选（键面「自定义」）。
@@ -75,6 +76,7 @@ class ImePreferencesTest {
         p.showOwn = true
         p.clipEnabled = true
         p.transferEnabled = true
+        p.transferAutoAccept = true
         p.skin = SkinOption.PAPER
         p.scene = SceneTheme.NIGHT
         val q = ImePreferences(store)
@@ -89,6 +91,7 @@ class ImePreferencesTest {
         assertEquals(true, q.showOwn)
         assertEquals(true, q.clipEnabled)
         assertEquals(true, q.transferEnabled)
+        assertEquals(true, q.transferAutoAccept)
         assertEquals(SkinOption.PAPER, q.skin)
         assertEquals(SceneTheme.NIGHT, q.scene)
         // 纯色皮肤：清掉主题也要能往返（空串 = 无插画）。

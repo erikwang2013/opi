@@ -810,7 +810,9 @@ comm -23 \
   （`cornerFor`）；英文 26 有 0–9 数字行（`NumberRow`）、键面小写。字母弹层
   `[大写, 符号(拼音 Q 行是数字), 小写]`，`defaultChoice = 1`。**五笔**：第三行最左
   「拼」（`selectInputMode(MODE_PINYIN26)`，走输入模式状态机，不是只改 UI）、空格键面
-  「五笔」（动作仍是空格）。
+  「五笔」（动作仍是空格）；字母键上方显示该键主字根（`WubiRoots.ets` 的
+  `wubiRootHint`，去掉数字角标），纯五笔输入时 `TopBar.composingText()` 按主字根组合
+  显示（`wubiRootsText`），混输保留原缓冲。
 - **9 键读数（2026-10-24 修复）**：`TopBar.ets` 的 `composingText()` 在
   `displayBuffer` 为空且当前方案是 9 键时取 `readings[0]` 兜底，仍空则留空 —— 绝不再
   回退数字缓冲（`hou` → `468` 的成因）。⚠️ 这里同时**订正 §7 末段 2026-10-20 的
@@ -832,6 +834,11 @@ comm -23 \
 
 > **2026-11-04**：接收目录保持应用沙箱 `Download/opi`；配对提示显示设备名；发现使用
 > 独立组播 `224.0.0.168`，不再占用 LocalSend 的 `224.0.0.167`。
+>
+> **2026-12-30**：设置页「跨设备传输」新增「默认接收」开关（`SettingsStore` 键
+> `transfer_auto_accept`，默认关）；`TransferSync` 收到已配对设备的入站 offer 时若开关
+> 打开会直接接受并保存到接收子目录。跨设备自动配对由内核默认开启（一对多、发现补齐后
+> 自动互信），文件分块限速上限 2 GiB/s。
 
 - **入口**：键盘设置页的「跨设备剪贴板」区块（`ClipSection.ets`；`SettingsStore` 键
   `clip_enabled`，缺省关）—— 开关、附近设备、6 位 SAS 配对、逐台移除与停止共享。

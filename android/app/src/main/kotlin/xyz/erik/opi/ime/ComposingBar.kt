@@ -28,6 +28,7 @@ import xyz.erik.opi.engine.EngineController
 import xyz.erik.opi.engine.InputScheme
 import xyz.erik.opi.engine.composingText
 import xyz.erik.opi.keyboard.LocalKeyboardPalette
+import xyz.erik.opi.keyboard.wubiRootsText
 
 /**
  * 拼音行高度（dp）。与 [xyz.erik.opi.candidate.CANDIDATE_BAR_HEIGHT_DP] 同一条纪律：
@@ -61,15 +62,17 @@ internal fun composingRowActive(
  * `InputConnection.setComposingText` 推进输入框，而是画在**候选行上方**这一行里
  * （主流移动输入法同款位置）。落点分工：
  * · 本行读 `EngineController.composingText()` —— 9/14 键显示分词读数（`ni'hao`；
- *   14 键的缓冲 `bu` 是按键符号，2026-10-27 起也取引擎读数），26/双拼/五笔/笔画
+ *   14 键的缓冲 `bu` 是按键符号，2026-10-27 起也取引擎读数），26/双拼/笔画
  *   显示原缓冲（字母/码串），读数空时 9 键**留空不落数字**（2026-10-11 那条仍在）；
+ *   五笔（纯五笔）按字根组合显示（`wq` → `人 金`），不再把码串/编码提示的整串
+ *   英文画在行里；混输保留原缓冲（可能是拼音，不能当字根读）。
  * · 输入框侧：`OpiImeService.pushComposingText` 现在只负责**收干净**可能残留的组合区
  *   （见那儿的注释），不再往里写拼音。
  *
  * 槽位**常驻**（空时不铺底色、只留高度）：与候选槽同一条理由 —— 条件挂载会让键区在
  * 「有没有拼音」之间伸缩，本机实测过那条路（键高 117px ↔ 89px）。
  *
- * 无障碍：**候选播报挂在本行**（缓冲 + 候选数 + 五笔编码提示）。它原先挂在候选栏的
+ * 无障碍：**候选播报挂在本行**（缓冲 + 候选数）。它原先挂在候选栏的
  * 缓冲首格上，那格随本裁决撤掉（拼音已独立成行），语义节点跟着搬到这里 ——
  * 读屏只在「节点自身」语义变化时播报（Compose issue 225780131），故 contentDescription
  * 与 liveRegion 必须在同一块里给。
@@ -80,12 +83,12 @@ fun ComposingBar(controller: EngineController, modifier: Modifier = Modifier) {
     val display = controller.composingText()
     // 9 键读数空时**不再回退数字缓冲**（2026-10-24 用户报障：hou 显示成 468）；
     // 引擎已经用候选读音兜底，仍为空就留空行，反馈交给候选栏「无匹配」。
-    val shown = display
-    val hint = controller.wubiHint
-    // 拼音/编码可能比屏幕宽：不省略，横向滑动看完整串（2026-10-23 用户裁决）。
+    val wubi = controller.inputScheme == InputScheme.WUBI
+    val shown = composingPreviewText(display, controller.inputScheme, controller.wubiStyle)
+    // 拼音/字根串可能比屏幕宽：不省略，横向滑动看完整串（2026-10-23 用户裁决）。
     // 每次内容变化自动滚到最右端，最新输入的尾巴始终可见；用户仍可拖回前面。
     val scroll = rememberScrollState()
-    LaunchedEffect(shown, hint) {
+    LaunchedEffect(shown) {
         // 等一帧拿到真实 maxValue（LaunchedEffect 早于布局时它是 0）。
         withFrameNanos { }
         scroll.animateScrollTo(scroll.maxValue)
@@ -95,7 +98,7 @@ fun ComposingBar(controller: EngineController, modifier: Modifier = Modifier) {
         // 放到 1.6×/2.0× 时让行自己长高，而不是把 18sp 的字上下裁掉。
         modifier = modifier.fillMaxWidth().heightIn(min = COMPOSING_BAR_HEIGHT_DP.dp)
             // 空槽不铺底（与候选槽同一条 2026-10-09 裁决）；有拼音时才起一条底色带。
-            .let { if (shown.isEmpty() && hint.isEmpty()) it else it.background(sceneSurface(p.barBg, BAR_SCENE_ALPHA)) },
+            .let { if (shown.isEmpty()) it else it.background(sceneSurface(p.barBg, BAR_SCENE_ALPHA)) },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
@@ -109,12 +112,12 @@ fun ComposingBar(controller: EngineController, modifier: Modifier = Modifier) {
                     contentDescription = composingAnnouncement(
                         shown,
                         controller.candidates.size,
-                        label = if (controller.inputScheme == InputScheme.WUBI) "编码" else "拼音",
-                    ) + if (hint.isNotEmpty()) {
-                        "编码提示 ${hint.toCharArray().joinToString(" ")}"
-                    } else {
-                        ""
-                    }
+                        label = when {
+                            !wubi -> "拼音"
+                            controller.wubiStyle == 0 -> "字根"
+                            else -> "编码"
+                        },
+                    )
                     liveRegion = LiveRegionMode.Polite
                 },
                 fontSize = 18.sp,
@@ -123,20 +126,10 @@ fun ComposingBar(controller: EngineController, modifier: Modifier = Modifier) {
                 softWrap = false,
                 overflow = TextOverflow.Clip,
             )
-            // 编码提示（五笔，2026-10-14 接线）：与码串同一行、其后一串暗色小字。
-            // 空串 = 非五笔态 / 无接续 ⇒ **不画**（画空 Text 会让布局里多一格、
-            // 也会让读屏多念一次空气）。
-            if (hint.isNotEmpty()) {
-                Text(
-                    hint,
-                    modifier = Modifier.padding(start = 6.dp, end = 2.dp),
-                    fontSize = 13.sp,
-                    color = p.barDimFg,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Clip,
-                )
-            }
         }
     }
 }
+
+/** 拼音行显示文本：纯五笔把码串换成主字根组合；混输/其余方案原样显示。 */
+internal fun composingPreviewText(display: String, scheme: InputScheme, wubiStyle: Int): String =
+    if (scheme == InputScheme.WUBI && wubiStyle == 0) wubiRootsText(display) else display

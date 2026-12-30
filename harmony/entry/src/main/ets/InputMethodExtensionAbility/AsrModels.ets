@@ -10,6 +10,7 @@
 //
 // 站点地址是用户指定的唯一 normal 源；失败只报可读原因，不换第三方源。
 
+import { t } from './I18n';
 import { common } from '@kit.AbilityKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { http } from '@kit.NetworkKit';
@@ -208,7 +209,7 @@ async function copyRaw(rm: resourceManager.ResourceManager, name: string, dest: 
   }
   // 内容校验同时兜住「rawfile fd offset 语义不符」的设备差异。
   if (sizeOf(dest) !== expectedBytes || hex(md.digestSync().data) !== expectedSha) {
-    throw new Error('内置模型校验失败');
+    throw new Error(t('Built-in model failed verification'));
   }
 }
 
@@ -222,7 +223,7 @@ function copyRawWhole(rm: resourceManager.ResourceManager, name: string, dest: s
   const md = cryptoFramework.createMd('SHA256');
   md.updateSync({ data: bytes });
   if (hex(md.digestSync().data) !== expectedSha) {
-    throw new Error('内置模型校验失败');
+    throw new Error(t('Built-in model failed verification'));
   }
   const file: fileIo.File = fileIo.openSync(dest,
     fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
@@ -270,7 +271,7 @@ export async function installBundled(ctx: common.Context): Promise<boolean> {
     }
     writeText(dir + '/' + MANIFEST_FILE, MANIFEST_JSON);
     if (!isReady(ctx)) {
-      throw new Error('内置模型安装后校验失败');
+      throw new Error(t('Built-in model installation verification failed'));
     }
     setPhase(ModelPhase.Ready, '');
     return true;
@@ -280,7 +281,7 @@ export async function installBundled(ctx: common.Context): Promise<boolean> {
     } catch (ignored) {
       // 清单可能尚未写入
     }
-    setPhase(ModelPhase.Failed, `内置语音模型准备失败：${e}`);
+    setPhase(ModelPhase.Failed, t('Failed to prepare the built-in voice model: ') + `${e}`);
     return false;
   }
 }
@@ -329,16 +330,16 @@ async function downloadFile(f: ModelFile): Promise<void> {
       usingCache: false
     });
     if (code !== http.ResponseCode.OK) {
-      throw new DownloadFailure(`服务器返回 ${code}`);
+      throw new DownloadFailure(t('Server returned ') + `${code}`);
     }
     if (writeError.length > 0) {
       throw new DownloadFailure(writeError);
     }
     if (received !== f.bytes) {
-      throw new DownloadFailure(`下载不完整（${received}/${f.bytes} 字节）`);
+      throw new DownloadFailure(t('Incomplete download: ') + `${received}/${f.bytes} ` + t('bytes'));
     }
     if (hex(md.digestSync().data) !== f.sha256) {
-      throw new DownloadFailure('模型校验失败（SHA-256 不符）');
+      throw new DownloadFailure(t('Model checksum failed (SHA-256 mismatch)'));
     }
   } finally {
     if (file !== null) {
@@ -391,11 +392,11 @@ export async function download(ctx: common.Context): Promise<void> {
     }
     writeText(currentRoot + '/' + MANIFEST_FILE, MANIFEST_JSON);
     if (!isReady(ctx)) {
-      throw new DownloadFailure('下载后校验失败');
+      throw new DownloadFailure(t('Verification failed after download'));
     }
     setPhase(ModelPhase.Ready, '');
   } catch (e) {
-    setPhase(ModelPhase.Failed, `语音模型下载失败：${e}`);
+    setPhase(ModelPhase.Failed, t('Voice model download failed: ') + `${e}`);
   } finally {
     running = false;
   }

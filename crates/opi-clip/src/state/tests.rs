@@ -393,3 +393,22 @@ fn trusted_beacon_with_changed_fingerprint_is_ignored() {
     );
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// 恶意远端的超大 wall_ms 必须在 merge 前被拒；不能把本地 HLC 永久拉到最大。
+#[test]
+fn future_hlc_is_rejected_without_poisoning() {
+    let (mut core, dir) = core();
+    let poison = event(sender(2), u64::MAX, 0, "poison");
+    assert_eq!(
+        core.apply_event(sender(2), &poison, Instant::now()),
+        Apply::Invalid
+    );
+    assert_eq!(core.hlc.wall_ms, 0, "被拒事件不得合并进本地 HLC");
+    assert!(core.current.is_none());
+    let normal = event(sender(2), now_ms(), 0, "normal");
+    assert_eq!(
+        core.apply_event(sender(2), &normal, Instant::now()),
+        Apply::Applied
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}

@@ -16,7 +16,8 @@ extension ModeKeyTables {
     /// 26 键字母层（2026-10-24 重排，对齐参考图 aa/cc；五笔见 ads）：
     /// - 拼音 26 键：**没有独立数字行**，Q–P 头上是小号数字徽标；大写键面。
     /// - 英文 26 键：独立数字行 + 小写键面；每个字母头上是符号提示。
-    /// - 五笔：键面同拼音，但第三行最左是「拼」（回拼音 26 键），空格键面写「五笔」。
+    /// - 五笔：键面同拼音，第三行最左是「拼」（回拼音 26 键），空格键面写「五笔」；
+    ///   字母键头顶显示该键主字根（`ModeKeySymbols.swift` 的 `wubiMainRoots`），无数字角标。
     /// 其余两行（A–L、Z–M）头上都是符号提示；提示表在 `ModeKeySymbols.swift`。
     ///
     /// 字母键一律送**小写码点 + states 0**，不自己做大写化：keys.rs 的约定是
@@ -26,9 +27,11 @@ extension ModeKeyTables {
     static func letterRows(english: Bool = false, wubi: Bool = false) -> [ModeRow] {
         let digits = Array("1234567890")
         let top = Array("qwertyuiop").enumerated().map { i, c in
-            letterSpec(c, english: english, badge: english ? nil : String(digits[i]))
+            letterSpec(
+                c, english: english, badge: (english || wubi) ? nil : String(digits[i]), wubi: wubi
+            )
         }
-        let mid = "asdfghjkl".map { letterSpec($0, english: english) }
+        let mid = "asdfghjkl".map { letterSpec($0, english: english, wubi: wubi) }
         var bottom: [KeySpec] = [
             // ⇧：单击/长按的**语义**（Off→Single→Lock）全在 Rust 的 handle_shift，
             // 这里只把「长按」翻成 stateLongPressed 位。states 不送 KEY_STATE_SHIFT：
@@ -39,7 +42,7 @@ extension ModeKeyTables {
                 ? KeySpec("拼", function: .selectInputMode(.pinyin26), widthUnits: 1.4)
                 : KeySpec("⇧", keyval: OpiKey.shift, widthUnits: 1.4)
         ]
-        bottom += "zxcvbnm".map { letterSpec($0, english: english) }
+        bottom += "zxcvbnm".map { letterSpec($0, english: english, wubi: wubi) }
         bottom.append(
             KeySpec("⌫", keyval: OpiKey.backspace, fallback: .deleteBackward, longPressRepeatsBackspace: true, widthUnits: 1.4)
         )

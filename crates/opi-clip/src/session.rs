@@ -24,15 +24,21 @@ use std::time::{Duration, Instant};
 use transfer::{Incoming, Outgoing, PendingOffer};
 
 const READ_TIMEOUT: Duration = Duration::from_millis(150);
+/// 发送文件块期间缩短读轮询间隔：否则每 3 MiB 要空等 150ms，吞吐被压到约 20 MiB/s。
+const STREAM_READ_TIMEOUT: Duration = Duration::from_millis(1);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(5);
 const PING_INTERVAL: Duration = Duration::from_secs(10);
 const IDLE_TIMEOUT: Duration = Duration::from_secs(30);
 const MAX_FRAMES_PER_PASS: usize = 64;
 const MAX_PENDING_ACKS: usize = 8;
 const OUTBOUND_QUEUE: usize = 8;
-/// 入站限速：持续 2 MiB/s，突发 4 MiB；每帧另计 256 字节协议开销。
+/// 入站剪贴板限速：持续 2 MiB/s，突发 4 MiB；每帧另计 256 字节协议开销。
 const RATE_BYTES_PER_SEC: f64 = 2.0 * 1024.0 * 1024.0;
 const RATE_BURST: f64 = 4.0 * 1024.0 * 1024.0;
+/// 文件分块单独限速：高到不压住局域网线速（2 GiB/s 持续、4 GiB 突发），
+/// 仅保留「可信对端也不可能无限速写盘」的兜底（总量上限仍是 8 GiB）。
+const TRANSFER_RATE_BYTES_PER_SEC: f64 = 2.0 * 1024.0 * 1024.0 * 1024.0;
+const TRANSFER_RATE_BURST: f64 = 4.0 * 1024.0 * 1024.0 * 1024.0;
 const FRAME_OVERHEAD: usize = 256;
 
 struct PendingAck {
@@ -44,20 +50,24 @@ struct PendingAck {
 struct RateLimit {
     tokens: f64,
     last: Instant,
+    rate: f64,
+    burst: f64,
 }
 
 impl RateLimit {
-    fn new() -> Self {
+    fn new(rate: f64, burst: f64) -> Self {
         Self {
-            tokens: RATE_BURST,
+            tokens: burst,
             last: Instant::now(),
+            rate,
+            burst,
         }
     }
 
     fn allow(&mut self, bytes: usize) -> bool {
         let now = Instant::now();
         let elapsed = now.duration_since(self.last).as_secs_f64();
-        self.tokens = (self.tokens + elapsed * RATE_BYTES_PER_SEC).min(RATE_BURST);
+        self.tokens = (self.tokens + elapsed * self.rate).min(self.burst);
         self.last = now;
         let cost = bytes as f64;
         if self.tokens >= cost {
@@ -95,8 +105,10 @@ pub(crate) fn start(
         transport,
         reader: FrameReader::new(),
         pending: HashMap::new(),
-        rate: RateLimit::new(),
+        rate: RateLimit::new(RATE_BYTES_PER_SEC, RATE_BURST),
+        transfer_rate: RateLimit::new(TRANSFER_RATE_BYTES_PER_SEC, TRANSFER_RATE_BURST),
         last_received: Instant::now(),
+        read_timeout: READ_TIMEOUT,
         next_ping: Instant::now() + PING_INTERVAL,
         outgoing: None,
         incoming: None,
@@ -118,7 +130,9 @@ struct Session {
     reader: FrameReader,
     pending: HashMap<EventId, PendingAck>,
     rate: RateLimit,
+    transfer_rate: RateLimit,
     last_received: Instant,
+    read_timeout: Duration,
     next_ping: Instant,
     outgoing: Option<Outgoing>,
     incoming: Option<Incoming>,
@@ -146,6 +160,15 @@ impl Session {
                 || self.drain_retry().is_err()
             {
                 break;
+            }
+            let want_timeout = if self.outgoing_streaming() {
+                STREAM_READ_TIMEOUT
+            } else {
+                READ_TIMEOUT
+            };
+            if self.read_timeout != want_timeout {
+                let _ = self.stream.set_read_timeout(Some(want_timeout));
+                self.read_timeout = want_timeout;
             }
             if self.read_available().is_err() || self.pump_outgoing().is_err() {
                 break;
@@ -212,11 +235,13 @@ impl Session {
             };
             let plaintext = noise::decrypt(&mut self.transport, &frame)?;
             let message = wire::decode(&plaintext)?;
-            // 文件块不受 2 MiB/s 剪贴板限速约束（否则传输慢到不可用）；信任门槛
-            // 与单文件/总量上限仍由传输状态机把关。
-            if !matches!(message, Wire::TransferChunk { .. })
-                && !self.rate.allow(frame.len() + FRAME_OVERHEAD)
-            {
+            // 文件块走单独的较高限额（16 MiB/s）：不占用剪贴板 2 MiB/s，也不能无上限灌盘。
+            let limiter = if matches!(message, Wire::TransferChunk { .. }) {
+                &mut self.transfer_rate
+            } else {
+                &mut self.rate
+            };
+            if !limiter.allow(frame.len() + FRAME_OVERHEAD) {
                 self.inner
                     .push_error(format!("rate limit exceeded by {}", self.peer));
                 return Err(ClipError::invalid("peer rate limit"));

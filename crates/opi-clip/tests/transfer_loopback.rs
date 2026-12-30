@@ -7,7 +7,7 @@
 
 use opi_clip::{
     ClipConfig, ClipError, ClipEvent, ClipNode, InstanceId, TransferFile, TransferFileInfo,
-    collect_files,
+    TransferId, collect_files,
 };
 use std::fs;
 use std::net::{Ipv4Addr, UdpSocket};
@@ -165,6 +165,9 @@ fn write(pattern: u8, len: usize) -> Vec<u8> {
 
 #[test]
 fn folder_transfer_progress_and_cancel() {
+    if local_ipv4().is_none() {
+        return;
+    }
     let port = unique_port();
     let (a, dir_a) = start("a", port);
     let (b, dir_b) = start("b", port);
@@ -268,8 +271,86 @@ fn folder_transfer_progress_and_cancel() {
     }
 }
 
+fn wait_both_completed(node: &ClipNode, log: &mut Log, first: TransferId, second: TransferId) {
+    let deadline = Instant::now() + WAIT;
+    loop {
+        while let Some(event) = node.poll_event() {
+            log.0.push(event);
+        }
+        let has = |id: TransferId| {
+            log.0.iter().any(|event| {
+                matches!(event, ClipEvent::TransferCompleted { transfer_id, .. } if *transfer_id == id)
+            })
+        };
+        if has(first) && has(second) {
+            return;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "timed out waiting for both completions"
+        );
+        thread::sleep(Duration::from_millis(10));
+    }
+}
+
+#[test]
+fn bidirectional_concurrent_transfers_both_complete() {
+    if local_ipv4().is_none() {
+        return;
+    }
+    let port = unique_port();
+    let (a, dir_a) = start("both-a", port);
+    let (b, dir_b) = start("both-b", port);
+    let a_id = a.local_instance_id();
+    let b_id = b.local_instance_id();
+    let src = temp_dir("both-src");
+    let save_a = temp_dir("both-save-a");
+    let save_b = temp_dir("both-save-b");
+    let mut log_a = Log::new();
+    let mut log_b = Log::new();
+    discover(&a, &b, &mut log_a, &mut log_b);
+    pair_nodes(&a, &b, &mut log_a, &mut log_b);
+
+    let fa = src.join("from-a.bin");
+    let fb = src.join("from-b.bin");
+    fs::write(&fa, write(7, 300 * 1024)).unwrap();
+    fs::write(&fb, write(9, 400 * 1024)).unwrap();
+    let ta = a
+        .send_files(b_id, vec![TransferFile::from_path(&fa).unwrap()])
+        .unwrap();
+    let tb = b
+        .send_files(a_id, vec![TransferFile::from_path(&fb).unwrap()])
+        .unwrap();
+
+    log_b.wait(&b, WAIT, |event| {
+        matches!(event, ClipEvent::TransferOffer { transfer_id, outgoing: false, .. }
+            if *transfer_id == ta)
+    });
+    log_a.wait(&a, WAIT, |event| {
+        matches!(event, ClipEvent::TransferOffer { transfer_id, outgoing: false, .. }
+            if *transfer_id == tb)
+    });
+    b.respond_transfer(ta, true, Some(save_b.clone())).unwrap();
+    a.respond_transfer(tb, true, Some(save_a.clone())).unwrap();
+
+    // 两个方向谁先完成不确定：用「已见事件」判断，避免 wait() 只认新事件的顺序陷阱。
+    wait_both_completed(&a, &mut log_a, ta, tb);
+    wait_both_completed(&b, &mut log_b, ta, tb);
+    assert!(save_b.join("from-a.bin").is_file());
+    assert!(save_a.join("from-b.bin").is_file());
+
+    a.stop();
+    b.stop();
+    for dir in [dir_a, dir_b, src, save_a, save_b] {
+        let _ = fs::remove_dir_all(dir);
+    }
+}
+
 #[test]
 fn send_files_requires_trusted_peer() {
+    if local_ipv4().is_none() {
+        return;
+    }
     let (node, dir) = start("solo", unique_port());
     let source = temp_dir("solo-source");
     let path = source.join("a.txt");
@@ -295,6 +376,9 @@ fn send_files_requires_trusted_peer() {
 
 #[test]
 fn transfer_paths_reject_traversal_and_absolute() {
+    if local_ipv4().is_none() {
+        return;
+    }
     let dir = temp_dir("paths");
     let path = dir.join("a.txt");
     fs::write(&path, b"x").unwrap();

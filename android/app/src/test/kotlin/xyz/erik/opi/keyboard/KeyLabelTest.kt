@@ -50,7 +50,8 @@ class KeyLabelTest {
     fun composingAnnouncementCountsCandidates() {
         assertEquals("拼音 nihao，5 个候选", composingAnnouncement("nihao", 5))
         assertEquals("拼音 nihao，无候选", composingAnnouncement("nihao", 0))
-        // 2026-10-14：五笔态那格放的是码串 —— 念成「编码」，别把码串说成拼音。
+        // 五笔态顶部预览：纯五笔显示主字根组合（念成「字根」），混输仍按码串念「编码」。
+        assertEquals("字根 人 金，3 个候选", composingAnnouncement("人 金", 3, label = "字根"))
         assertEquals("编码 wqvb，3 个候选", composingAnnouncement("wqvb", 3, label = "编码"))
     }
 
