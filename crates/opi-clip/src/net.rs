@@ -285,12 +285,12 @@ pub(crate) fn supervisor_loop(inner: Arc<NodeInner>) {
                 if core.sessions.contains_key(peer) || core.connecting.contains(peer) {
                     continue;
                 }
-                if let Some(backoff) = core.backoff.get(peer) {
-                    if now < backoff.next {
-                        continue;
-                    }
-                    // 已信任设备绝不自动重配：自动重配会信任未认证信标给出的新公钥。
-                    // 对端重装或换钥匙后需要用户在设置里移除设备再手动配对。
+                // 已信任设备绝不自动重配：自动重配会信任未认证信标给出的新公钥。
+                // 对端重装或换钥匙后需要用户在设置里移除设备再手动配对。
+                if let Some(backoff) = core.backoff.get(peer)
+                    && now < backoff.next
+                {
+                    continue;
                 }
                 if let Some(trusted) = core.trust.get(*peer) {
                     actions.push((*peer, discovered.addr, trusted.public_key.clone()));
