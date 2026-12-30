@@ -155,12 +155,12 @@ class CustomPhraseCodecTest {
 
     @Test
     fun csvMustHaveTwoColumns() {
-        assertTrue(invalid("dz,地址,多余").contains("两列"))
+        assertTrue(invalid("dz,地址,多余").contains("two columns"))
     }
 
     @Test
     fun unclosedQuoteRejected() {
-        assertTrue(invalid("dz,\"未闭合").contains("引号"))
+        assertTrue(invalid("dz,\"未闭合").contains("Unclosed quote"))
     }
 
     @Test
@@ -184,12 +184,12 @@ class CustomPhraseCodecTest {
 
     @Test
     fun lineWithoutSeparatorRejected() {
-        assertTrue(invalid("dz地址").contains("分隔符"))
+        assertTrue(invalid("dz地址").contains("separator"))
     }
 
     @Test
     fun blankLinesSkippedButEmptyImportRejected() {
-        assertTrue(invalid("  \n\n").contains("空的"))
+        assertTrue(invalid("  \n\n").contains("file is empty"))
         assertEquals(1, ok("\n\ndz=地址\n\n").phrases.size)
     }
 

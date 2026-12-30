@@ -24,7 +24,7 @@ class ImeState(
     val controller: EngineController,
     /** IME 提交通道（OpiImeService 在 onCreateInputView 注入 commitWithRetry）。 */
     var commit: (String) -> Unit = {},
-    private val debouncer: Debouncer = HandlerDebouncer(),
+    internal val debouncer: Debouncer = HandlerDebouncer(),
 ) {
     enum class View { QWERTY, NUMBER, SYMBOL, RARE, SKIN, INPUT_MODE, KEYBOARD_MODE, SYMBOL_PAGE, ABOUT, SETTINGS, TRANSFER, CANDIDATES_TILED }
 
@@ -34,21 +34,21 @@ class ImeState(
     }
 
     var view by mutableStateOf(View.QWERTY)
-        private set
+        internal set
 
     /** 搜索框焦点：true 时下方叠 qwerty 搜索盘。 */
     var searchActive by mutableStateOf(false)
-        private set
+        internal set
 
     /** 搜索框实时文本（绑定 TextField）。 */
     var searchText by mutableStateOf("")
-        private set
+        internal set
 
     /** 防抖后生效的查询（trim；面板据此出结果）。 */
     var searchQuery by mutableStateOf("")
-        private set
+        internal set
 
-    private var pendingDebounce: (() -> Unit)? = null
+    internal var pendingDebounce: (() -> Unit)? = null
 
     /**
      * 进数字面板前的字母模式（拼音/繁体/英文）。面板期间引擎切到 NUMBER，离开时恢复：
@@ -394,37 +394,6 @@ class ImeState(
         restoreLetterMode()
     }
 
-    // ---- 平铺候选视图（2026-10-16 裁决：左右翻页改「替换键盘平铺」+ 上下滑翻页；
-    // 视图实现 CandidateTiledView、状态机 ImeStateTiledTest）----
-
-    /** 折叠行右端 ⌄ 进入：占满「候选｜工具条」共用格与键盘区（竖向滑动翻页）。 */
-    fun expandCandidates() {
-        controller.setTiledFetch(true)
-        view = View.CANDIDATES_TILED
-    }
-
-    /** 平铺视图「返回」：回键盘，**不动引擎、不清缓冲**（还要接着选就接着打）。 */
-    fun collapseCandidates() {
-        if (view == View.CANDIDATES_TILED) { controller.setTiledFetch(false); view = View.QWERTY }
-    }
-
-    /** 「候选｜工具条」共用格的**单一判据**（英文提示条 / 缓冲非空 / 有候选）：
-     * ImeScreen 用它选画候选还是工具条，平铺自动收拢用同一支。 */
-    val candidatesShowable: Boolean
-        get() = controller.mode == EngineMode.ENGLISH ||
-            controller.buffer.isNotEmpty() ||
-            controller.candidates.isNotEmpty()
-
-    /** 平铺里候选用尽（选词 / ⌫ 退到空）→ 自动收拢，否则键盘回不来。 */
-    fun collapseIfNoCandidates() {
-        if (!candidatesShowable) collapseCandidates()
-    }
-
-    /** 仅关闭搜索叠盘（对齐 flutter _closeSearch：失焦但保留输入）。 */
-    fun closeSearch() {
-        searchActive = false
-    }
-
     /**
      * 全量重置搜索态。**面板切换时必须调用**：符号面板的 TextField 随 view 变化被
      * 移出组合，`onFocusChanged(false)` 不会回调，`searchActive` 会卡在 true ——
@@ -436,34 +405,6 @@ class ImeState(
         searchActive = false
         searchText = ""
         searchQuery = ""
-    }
-
-    // ---- 搜索态 qwerty 路由（叠盘键位） ----
-
-    /** 搜索文本统一入口：TextField 键入与 qwerty 搜索盘共用，防抖由此触发。 */
-    fun updateSearchText(text: String) {
-        searchText = text
-        cancelDebounce()
-        pendingDebounce = debouncer.schedule(SEARCH_DEBOUNCE_MS) {
-            searchQuery = searchText.trim()
-        }
-    }
-
-    fun searchKey(ch: String) = updateSearchText(searchText + ch)
-
-    fun searchSpace() = searchKey(" ")
-
-    /** 按码点删除（emoji 等代理对不拆半）。 */
-    fun searchBackspace() {
-        val t = searchText
-        if (t.isEmpty()) return
-        val cp = t.codePointBefore(t.length)
-        updateSearchText(t.dropLast(Character.charCount(cp)))
-    }
-
-    /** 搜索框焦点联动（TextField onFocusChanged）。 */
-    fun onSearchFocus(focused: Boolean) {
-        searchActive = focused
     }
 
     /** 整块键盘被隐藏时的重置（2026-10-17 用户裁决「隐藏整个键盘的时候，就重置到
@@ -490,7 +431,7 @@ class ImeState(
         if (controller.mode == EngineMode.NUMBER) controller.switchMode(letterMode)
     }
 
-    private fun cancelDebounce() {
+    internal fun cancelDebounce() {
         pendingDebounce?.invoke()
         pendingDebounce = null
     }

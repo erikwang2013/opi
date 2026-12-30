@@ -20,32 +20,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.sun.jna.Memory
-import com.sun.jna.Pointer
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
-
-private sealed interface SpeechCommand {
-    // 开始/停止在入队时就定死：外层先把 ui.phase 置成 PREPARING，若 worker 再按
-    // phase 判断「现在是不是该取消」，会把自己刚置的准备态当成第二次点击而立刻取消。
-    data class Start(val commit: (String) -> String?) : SpeechCommand
-    data object Stop : SpeechCommand
-    data class Audio(val bytes: ByteArray) : SpeechCommand
-    data class AudioError(val message: String) : SpeechCommand
-    data object Cancel : SpeechCommand
-    data object Dismiss : SpeechCommand
-    data object Warm : SpeechCommand
-}
-
-private data class SpeechConfig(val enabled: Boolean = false, val language: SpeechLanguage = SpeechLanguage.AUTO)
-
-private class LoadedAsr(
-    val ffi: OpiAsrFfi,
-    val engine: SpeechEngine,
-    val handle: Pointer,
-    /** `max_event_bytes + 1`：Rust 的 write_c_string 要求 JSON 长度严格小于 cap。 */
-    val eventBuf: Memory,
-    val eventCap: Int,
-)
 
 
 /**

@@ -63,7 +63,7 @@ class BackspaceLongPressWiringTest {
             src.contains("handleBackspaceLongPress"),
         )
         // 搜索叠盘是搜索框文本，不是引擎组合：不许开连续删。
-        val searchCall = src.indexOf("onBackspace = state::searchBackspace")
+        val searchCall = src.indexOf("onBackspace = { state.searchBackspace() }")
         assertTrue(searchCall >= 0)
         val searchBlock = src.substring(searchCall, (searchCall + 400).coerceAtMost(src.length))
         assertFalse(

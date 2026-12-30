@@ -230,10 +230,10 @@ internal fun checkForUpdate(
 internal fun updateLabel(state: UpdateCheck?, checking: Boolean): String = when {
     checking -> UiLang.t("Checking for updates…")
     state is UpdateCheck.UpToDate ->
-        String.format(java.util.Locale.ROOT, UiLang.t("Up to date (v%@)"), OPI_VERSION)
+        String.format(java.util.Locale.ROOT, UiLang.t("Up to date (v%@)").replace("%@", "%s"), OPI_VERSION)
     state is UpdateCheck.Available -> String.format(
         java.util.Locale.ROOT,
-        UiLang.t("New version available v%@ (current v%@)"),
+        UiLang.t("New version available v%@ (current v%@)").replace("%@", "%s"),
         state.latest,
         OPI_VERSION,
     )

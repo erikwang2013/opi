@@ -7,15 +7,8 @@ package xyz.erik.opi.candidate
 
 import com.sun.jna.Pointer
 import java.nio.file.Files
-import java.security.SecureRandom
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
-
-private const val PEER_REFRESH_MS = 1000L
-private const val EVENT_POLL_MS = 100
-private const val IDLE_POLL_MS = 200L
-private const val LOCAL_POLL_MS = 300L
-private const val CORE_RETRY_NS = 2_000_000_000L
 
 internal class ClipService {
     private val windows = isWindows()
@@ -492,13 +485,5 @@ internal class ClipService {
 
     private fun publishSnapshot() {
         snapshot = encodeClipStatus(buildStatus())
-    }
-
-    private fun randomToken(): String {
-        val bytes = ByteArray(16)
-        SecureRandom().nextBytes(bytes)
-        return buildString(32) {
-            for (b in bytes) append((b.toInt() and 0xFF).toString(16).padStart(2, '0'))
-        }
     }
 }
