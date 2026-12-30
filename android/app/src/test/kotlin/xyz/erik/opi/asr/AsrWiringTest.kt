@@ -63,7 +63,7 @@ class AsrWiringTest {
     @Test
     fun searchOverlayKeepsSpaceOnly() {
         val src = moduleFile("src/main/kotlin/xyz/erik/opi/ime/ImeScreen.kt")
-        val searchCall = src.indexOf("onSpace = state::searchSpace")
+        val searchCall = src.indexOf("onSpace = { state.searchSpace() }")
         assertTrue(searchCall >= 0)
         val block = src.substring(searchCall, (searchCall + 400).coerceAtMost(src.length))
         assertFalse("搜索叠盘的长按不能进录音", block.contains("micSpace"))

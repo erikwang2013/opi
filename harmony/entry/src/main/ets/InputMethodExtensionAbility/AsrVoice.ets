@@ -17,6 +17,7 @@ import * as AsrEngine from './AsrEngine';
 import * as AsrNative from './AsrNative';
 import * as AsrModels from './AsrModels';
 import { t } from './I18n';
+import { openCapture, releaseCapturer } from './AsrCapture';
 
 export enum VoicePhase {
   Disabled = 0,
@@ -158,19 +159,6 @@ export function prewarm(): void {
 
 // ---------------------------------------------------------------- 录音
 
-async function releaseCapturer(c: audio.AudioCapturer): Promise<void> {
-  try {
-    await c.stop();
-  } catch (e) {
-    // 已停止/未启动
-  }
-  try {
-    await c.release();
-  } catch (e) {
-    // 已释放
-  }
-}
-
 async function closeCapture(): Promise<void> {
   const c = capturer;
   capturer = null;
@@ -178,22 +166,6 @@ async function closeCapture(): Promise<void> {
     return;
   }
   await releaseCapturer(c);
-}
-
-async function openCapture(): Promise<audio.AudioCapturer> {
-  const options: audio.AudioCapturerOptions = {
-    streamInfo: {
-      samplingRate: audio.AudioSamplingRate.SAMPLE_RATE_16000,
-      channels: audio.AudioChannel.CHANNEL_1,
-      sampleFormat: audio.AudioSampleFormat.SAMPLE_FORMAT_S16LE,
-      encodingType: audio.AudioEncodingType.ENCODING_TYPE_RAW
-    },
-    capturerInfo: {
-      source: audio.SourceType.SOURCE_TYPE_MIC,
-      capturerFlags: 0
-    }
-  };
-  return await audio.createAudioCapturer(options);
 }
 
 function drain(h: number, gen: number): void {

@@ -126,7 +126,7 @@ class CustomPhraseStoreTest {
             readEnabledValue = true // 推 false，却读回 true
         }
         val error = store(target(), engine).push(CustomPhraseStore.State(false, emptyList()))
-        val mismatch = error != null && error.contains("启用")
+        val mismatch = error != null && error.contains("enabled state")
         assertTrue("实际：$error", mismatch)
     }
 

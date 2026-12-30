@@ -24,6 +24,7 @@ import { bracketPairing } from './BracketPairing';
 import * as ClipSync from './ClipSync';
 import * as AsrVoice from './AsrVoice';
 import { ensureLanguage } from './I18n';
+import { englishDirect, shiftStates } from './KeyState';
 import { sendEnterToEditor } from './EnterKey';
 
 export class KeyboardController {
@@ -235,7 +236,7 @@ export class KeyboardController {
 
   /** 面板上的字符键。英文 pro 关时直提（不经过引擎），其余走统一路由。 */
   tapChar(ch: string): void {
-    if (this.englishDirect()) {
+    if (englishDirect()) {
       this.insertText(OpiEngine.shiftState() === OpiShift.Off ? ch : ch.toUpperCase());
       if (OpiEngine.shiftState() === OpiShift.Single) {
         OpiEngine.keyEvent(OpiEngine.KEY_SHIFT, 0); // single 用掉即复位
@@ -243,7 +244,7 @@ export class KeyboardController {
       this.publish();
       return;
     }
-    this.pressKey(OpiEngine.charKeyval(ch), this.shiftStates());
+    this.pressKey(OpiEngine.charKeyval(ch), shiftStates());
   }
 
   /** 9 键「分词」：有拼音插 `'`，没拼音打「1」（2026-10-23 用户订正）。 */
@@ -261,7 +262,7 @@ export class KeyboardController {
   /** 缓冲变化时静默解钉，不嵌套 publish。 */ clearPinnedReading(): void { OpiEngine.pinReading(''); }
 
   /** 空格 —— 是**可打印段**的 0x20，走路由（缓冲非空时提交候选）。 */
-  tapSpace(): void { this.pressKey(OpiEngine.KEY_SPACE, this.shiftStates()); }
+  tapSpace(): void { this.pressKey(OpiEngine.KEY_SPACE, shiftStates()); }
 
   tapBackspace(): void { this.pressKey(OpiEngine.KEY_BACK_SPACE, 0); }
   /** 长按 ⌫：true = 开始连续退格（先删一格，之后每 60ms 一格）；false = 松手/取消停止。 */
@@ -369,11 +370,6 @@ export class KeyboardController {
   retype(): void {
     OpiEngine.clear();
     this.publish();
-  }
-
-  /** 当前 ⇧ 是否点亮（供按键高亮 + 送进 states）。 */
-  private shiftStates(): number {
-    return OpiEngine.shiftState() === OpiShift.Off ? 0 : OpiEngine.STATE_SHIFT;
   }
 
   // -------------------------------------------------------------- 工具条 / 面板（2026-10-20）
@@ -486,11 +482,6 @@ export class KeyboardController {
     } else {
       this.switchMode(InputModes.INPUT_MODES[InputModes.lastChineseModeIndex()].mode);
     }
-  }
-
-  /** 英文 pro 关 = 字母直提（不经过引擎，Android 的直接输出档）。 */
-  private englishDirect(): boolean {
-    return OpiEngine.mode() === OpiMode.English && !KeyboardModes.englishProEnabled();
   }
 
   // -------------------------------------------------------------- 状态推送

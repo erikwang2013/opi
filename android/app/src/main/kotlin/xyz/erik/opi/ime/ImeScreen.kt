@@ -152,7 +152,7 @@ fun ImeScreen(
                             controller = controller,
                             onTap = router::handleCandidate,
                             onLongPress = controller::removeUserWord,
-                            onExpand = state::expandCandidates,
+                            onExpand = { state.expandCandidates() },
                             inEnglish = slots.englishMode,
                             onSwitchToChinese = state::cycleMode,
                         )
@@ -301,8 +301,8 @@ private fun KeyboardArea(
                     searchText = state.searchText,
                     searchActive = state.searchActive,
                     searchQuery = state.searchQuery,
-                    onSearchText = state::updateSearchText,
-                    onSearchFocus = state::onSearchFocus,
+                    onSearchText = { state.updateSearchText(it) },
+                    onSearchFocus = { state.onSearchFocus(it) },
                     onCommit = router::commitText,
                     onPickPet = onPickPet,
                     onClose = state::backToLetters,
@@ -328,10 +328,10 @@ private fun KeyboardArea(
                 // ⇧ 在搜索串上没有意义 → 传 null，由 KeyButton 标成「已停用」。
                 QwertyKeyboard(
                     modifier = Modifier.height(96.dp),
-                    onKey = state::searchKey,
-                    onSpace = state::searchSpace,
-                    onBackspace = state::searchBackspace,
-                    onEnter = state::closeSearch, // ↵ 收起叠盘（搜索串与结果保留）
+                    onKey = { state.searchKey(it) },
+                    onSpace = { state.searchSpace() },
+                    onBackspace = { state.searchBackspace() },
+                    onEnter = { state.closeSearch() }, // ↵ 收起叠盘（搜索串与结果保留）
                     onModeSwitch = state::cycleMode,
                     onNumber = state::openNumber,  // 同字母盘：进数字面板
                     onShift = null,
