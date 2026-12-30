@@ -327,6 +327,85 @@
     badge.textContent = isZh ? '当前系统' : 'Current OS';
     currentCard.append(badge);
   }
+  if (currentOS) $$('.os-cta').forEach((el) => {
+    if (el.dataset.os === currentOS) el.classList.add('is-os-match');
+  });
+
+  // Big top download button + in-app browser hint. Mobile browsers / WeChat-WebView often block APK links.
+  const inAppBrowser = () => {
+    const ua = navigator.userAgent || '';
+    if (/MicroMessenger/i.test(ua)) return isZh ? '微信' : 'WeChat';
+    if (/\bQQ\//i.test(ua)) return 'QQ';
+    if (/Weibo/i.test(ua)) return isZh ? '微博' : 'Weibo';
+    if (/DingTalk/i.test(ua)) return isZh ? '钉钉' : 'DingTalk';
+    if (/AlipayClient/i.test(ua)) return isZh ? '支付宝' : 'Alipay';
+    if (/aweme|BytedanceWebview|Douyin/i.test(ua)) return isZh ? '抖音' : 'Douyin';
+    if (/baiduboxapp/i.test(ua)) return isZh ? '百度 App' : 'Baidu app';
+    return '';
+  };
+  const downloadShell = $('#download .shell');
+  const downloadHead = downloadShell?.querySelector('.section-head');
+  if (downloadShell && downloadHead) {
+    let anchor = downloadHead;
+    const inApp = inAppBrowser();
+    if (inApp) {
+      const note = document.createElement('div');
+      note.className = 'download-inapp';
+      note.setAttribute('role', 'note');
+      const title = document.createElement('strong');
+      title.textContent = isZh
+        ? `当前在${inApp}内置浏览器中打开，可能拦截安装包下载`
+        : `You are in the ${inApp} in-app browser, which may block downloads`;
+      const text = document.createElement('p');
+      text.textContent = isZh
+        ? '请点右上角「…」选择「在浏览器打开」，或复制本页链接到系统浏览器；下方也有百度网盘镜像。'
+        : 'Tap “…” at the top right and choose “Open in browser”, or copy this page link to your system browser; a Baidu Netdisk mirror is below too.';
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'btn btn-ghost';
+      copy.textContent = isZh ? '复制本页链接' : 'Copy page link';
+      copy.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(location.href);
+          copy.textContent = isZh ? '已复制，去浏览器粘贴打开' : 'Copied — paste it in your browser';
+        } catch (_) {
+          window.prompt(isZh ? '复制本页链接' : 'Copy page link', location.href);
+        }
+      });
+      note.append(title, text, copy);
+      anchor.insertAdjacentElement('afterend', note);
+      anchor = note;
+    }
+    const normalCta = currentOS && $(`.download-grid .download-card .os-cta[data-os="${currentOS}"]`);
+    const platformCard = currentOS && $(`a.download-card[data-os="${currentOS}"]`);
+    if (currentOS && (normalCta || platformCard)) {
+      const quick = normalCta ? normalCta.cloneNode(true) : document.createElement('a');
+      if (normalCta) {
+        quick.insertBefore(document.createTextNode(isZh ? '下载 ' : 'Download '), quick.firstChild);
+      } else {
+        quick.href = platformCard.getAttribute('href');
+        quick.setAttribute('download', '');
+        const name = platformCard.querySelector('.os-name')?.textContent.trim() || currentOS;
+        const size = platformCard.querySelector('.pkg-size')?.cloneNode(true);
+        quick.append(`${isZh ? '下载' : 'Download'} ${name} `);
+        if (size) quick.append(size);
+      }
+      quick.className = 'btn btn-primary download-quick-btn';
+      const panel = document.createElement('div');
+      panel.className = 'download-quick';
+      const copy = document.createElement('div');
+      copy.className = 'download-quick-copy';
+      const title = document.createElement('strong');
+      title.textContent = isZh ? '下载小欧 · 当前系统' : 'Download Opi · this device';
+      const hint = document.createElement('span');
+      hint.textContent = isZh
+        ? '已匹配当前设备；浏览器提示「不安全 / 可能有害」时选择「仍要下载 / 允许」。'
+        : 'Matched to this device; if the browser warns about the file, choose “Download anyway” or “Keep”.';
+      copy.append(title, hint);
+      panel.append(copy, quick);
+      anchor.insertAdjacentElement('afterend', panel);
+    }
+  }
 
   // three.js is decorative; load it after first paint, and never with reduced motion or Save-Data.
   const hasHardwareWebGL = () => {
