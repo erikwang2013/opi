@@ -41,6 +41,8 @@ on:
       - 'ios/**'
       - 'macos/**'
       - 'crates/**'
+      - 'shared/**'
+      - 'android/app/src/main/assets/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'scripts/apple/**'
@@ -50,6 +52,8 @@ on:
       - 'ios/**'
       - 'macos/**'
       - 'crates/**'
+      - 'shared/**'
+      - 'android/app/src/main/assets/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'scripts/apple/**'
@@ -61,7 +65,7 @@ permissions:
 # 同一 ref 只留最新一次（三个 job 共用这一组；新 push 顶掉旧构建）。
 concurrency:
   group: apple-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   rust:
@@ -249,7 +253,7 @@ jobs:
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: opi-macos-ime-v${{ steps.ver.outputs.v }}
+          name: opi-macos-ime-${{ github.event.inputs.tier || 'normal' }}-v${{ steps.ver.outputs.v }}
           # 用户 2026-10-21 裁决：macOS 只发一个可安装的 .pkg，不要 .app/.zip 等额外文件。
           path: dist/apple/macos/*.pkg
           if-no-files-found: error

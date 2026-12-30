@@ -30,8 +30,9 @@ pub struct ClipConfig {
     /// 不传则按 /24 处理（家宽最常见）。
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub advertise_prefix: Option<u8>,
-    /// 发现到同一局域网的 opi 设备后自动配对并建立会话（默认开）。
-    /// 首次信任是 TOFU：只接受同样开启自动连接的 opi 设备；关闭后回到手动配对。
+    /// 发现到同一局域网的 opi 设备后自动配对并建立会话（默认开，TOFU）。
+    /// 仅当对端在发现里通告 `CAP_AUTO_PAIR` 且静态公钥指纹与发现记录一致时
+    /// 才跳过 6 位 SAS 确认；其余情况一律回落手动确认。
     #[serde(default = "default_auto_connect")]
     pub auto_connect: bool,
 }
@@ -215,6 +216,13 @@ mod tests {
         }
         assert!(!device_name_valid(&"桌".repeat(22))); // 66 bytes
         assert!(device_name_valid(&"桌".repeat(21))); // 63 bytes
+    }
+
+    #[test]
+    fn auto_connect_defaults_on() {
+        assert!(ClipConfig::new("/tmp/x").auto_connect);
+        let parsed: ClipConfig = serde_json::from_str(r#"{"data_dir":"/tmp/x"}"#).unwrap();
+        assert!(parsed.auto_connect, "同版本默认自动配对（TOFU）");
     }
 
     #[test]

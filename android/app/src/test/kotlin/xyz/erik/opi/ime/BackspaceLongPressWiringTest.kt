@@ -31,6 +31,40 @@ class BackspaceLongPressWiringTest {
     private fun keyboardFile(name: String): String =
         moduleFile("src/main/kotlin/xyz/erik/opi/keyboard/$name")
 
+    /** 提取每个 `KeyButton( ... )` 调用块（按括号配对，跳过字符串里的括号）。 */
+    private fun keyButtonBlocks(src: String): List<String> {
+        val out = mutableListOf<String>()
+        var i = 0
+        while (true) {
+            val start = src.indexOf("KeyButton(", i)
+            if (start < 0) break
+            var depth = 0
+            var j = start + "KeyButton".length
+            var inStr = false
+            while (j < src.length) {
+                val c = src[j]
+                if (inStr) {
+                    if (c == '\\') j++ else if (c == '"') inStr = false
+                } else if (c == '"') {
+                    inStr = true
+                } else if (c == '(') {
+                    depth++
+                } else if (c == ')') {
+                    depth--
+                    if (depth == 0) break
+                }
+                j++
+            }
+            if (j < src.length) {
+                out += src.substring(start, j + 1)
+                i = j + 1
+            } else {
+                break
+            }
+        }
+        return out
+    }
+
     @Test
     fun everyKeyboardEnablesRepeatOnLongPressForBackspace() {
         // QwertyKeyboard 有两个 ⌫（英文 pro 底行 / 中文底行），其余各一个。
@@ -43,10 +77,12 @@ class BackspaceLongPressWiringTest {
         )
         for ((file, keyCount) in expectedKeys) {
             val src = keyboardFile(file)
-            assertEquals(
+            // 逐个 KeyButton 调用块检查：⌫ 键块里必须同时有 onBackspace 与 repeatOnLongPress。
+            val backspaceBlocks = keyButtonBlocks(src).filter { it.contains("onTap = onBackspace") }
+            assertEquals("$file 的 ⌫ 绑定数量", keyCount, backspaceBlocks.size)
+            assertTrue(
                 "$file 的每个 ⌫ 都必须开 repeatOnLongPress",
-                keyCount,
-                Regex("repeatOnLongPress = true").findAll(src).count(),
+                backspaceBlocks.all { it.contains("repeatOnLongPress = true") },
             )
             assertFalse(
                 "$file 不能再挂旧的一次性清组合长按",

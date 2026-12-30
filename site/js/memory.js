@@ -222,11 +222,21 @@
     memoryOverlay?.classList.remove('is-paused');
   };
 
+  const setMemoryBackgroundInert = (on) => {
+    ['header', 'main', 'footer', '.back-to-top'].forEach((sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return;
+      if (on) el.setAttribute('inert', '');
+      else el.removeAttribute('inert');
+    });
+  };
+
   const closeMemory = () => {
     if (!memoryOverlay || !memoryOverlay.classList.contains('is-open')) return;
     stopMemory();
     memoryOverlay.classList.remove('is-open');
     document.body.classList.remove('memory-open');
+    setMemoryBackgroundInert(false);
     memoryPreviousFocus?.focus?.({ preventScroll: true });
     window.setTimeout(() => {
       if (memoryOverlay && !memoryOverlay.classList.contains('is-open')) memoryOverlay.hidden = true;
@@ -356,15 +366,19 @@
     if (memoryPauseButton) memoryPauseButton.textContent = '暂停';
     memoryOverlay.hidden = false;
     document.body.classList.add('memory-open');
+    let memoryWasSeen = false;
+    try { memoryWasSeen = localStorage.getItem(memorySeenKey) === '1'; } catch (_) { /* private mode */ }
     markMemorySeen();
     window.requestAnimationFrame(() => {
       // Shell first: the overlay responds immediately, the heavy card content
       // paints on the next frame (both well inside the 50 ms budget).
       memoryOverlay.classList.add('is-open', 'is-shell');
-      memoryClose?.focus?.({ preventScroll: true });
       window.requestAnimationFrame(() => {
         memoryOverlay.classList.remove('is-shell');
-        startMemoryIntro();
+        // 等弹层可见后再聚焦/设 inert：visibility:hidden 期间 focus() 会被丢弃。
+        setMemoryBackgroundInert(true);
+        memoryClose?.focus?.({ preventScroll: true });
+        if (memoryWasSeen) playMemory(); else startMemoryIntro();
       });
     });
   };
@@ -382,8 +396,13 @@
       applyMemoryPause(memoryHoverPaused || memoryUserPaused);
     });
     memoryOverlay.addEventListener('click', (event) => { if (event.target === memoryOverlay) closeMemory(); });
-    memoryOverlay.addEventListener('keydown', (event) => {
-      if (event.key !== 'Tab') return;
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab' || !memoryOverlay.classList.contains('is-open')) return;
+      if (!memoryOverlay.contains(document.activeElement)) {
+        event.preventDefault();
+        memoryClose?.focus?.({ preventScroll: true });
+        return;
+      }
       const focusable = $$('button:not(:disabled), [href], [tabindex]:not([tabindex="-1"])', memoryOverlay)
         .filter((el) => el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden');
       if (!focusable.length) return;

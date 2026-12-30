@@ -23,11 +23,30 @@ extension TransferViewController {
                 self.reload()
             }
         }
+        let auto = UISwitch()
+        auto.isOn = opiTransferAutoAccept()
+        auto.addTarget(self, action: #selector(autoAcceptChanged(_:)), for: .valueChanged)
         addCard([
             makeLabel("接收目录", style: .headline),
             makeRow([field, save], equal: false),
             makeNote("接收文件落在 Documents/opi/<子目录>/<传输 ID 前 8 位>；留空用 Documents/opi。"
                      + "iOS 沙盒不允许任意绝对路径。"),
+            makeRow([makeLabel("默认接收", style: .body), auto], equal: false),
+            makeNote("开启后已配对设备发来的传输会直接接收并保存到上面的接收目录，不再弹窗确认。"),
         ])
+    }
+
+    @objc func autoAcceptChanged(_ sender: UISwitch) {
+        opiTransferSetAutoAccept(sender.isOn)
+    }
+
+    func startServiceIfEnabled() {
+        if opiTransferEnabled() { service.start() }
+    }
+
+    @objc func transferEnabledChanged(_ sender: UISwitch) {
+        opiTransferSetEnabled(sender.isOn)
+        if sender.isOn { service.start() } else { service.stop() }
+        reload()
     }
 }

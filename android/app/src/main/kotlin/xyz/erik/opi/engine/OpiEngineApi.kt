@@ -37,6 +37,9 @@ interface OpiEngineApi {
      * ⚠️ 引擎侧每次调用全量重算（O(26×前缀查询)）—— **只在缓冲变化时取一次**
      * （[EngineController.refresh] 里），别在每帧渲染里调。 */
     fun wubiNextKeys(): String
+
+    /** 五笔风格读侧：0=纯五笔 1=五笔拼音混输（未装载 → 0 哨兵）。预览在纯五笔下按字根显示。 */
+    fun wubiStyle(): Int = 0
     fun switchMode(mode: Int)
     fun setShift(on: Boolean)
     fun inputSpace(): String

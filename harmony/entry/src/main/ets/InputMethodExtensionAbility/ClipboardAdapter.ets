@@ -12,6 +12,7 @@
 //     这一次读取拿到系统的临时授权。
 // 内容**不写日志**（只记失败事实），由调用方决定写到哪里。
 
+import { utf8ByteLen } from './TextLimits';
 import { pasteboard } from '@kit.BasicServicesKit';
 
 /** 内核按 UTF-8 字节限 256 KiB；这里按 UTF-16 字符数近似挡。 */
@@ -87,8 +88,8 @@ export class ClipboardAdapter {
         return '';
       }
       const text: string = data.getPrimaryText();
-      // shortcut: 按字符数近似 256 KiB 字节上限；需要精确字节时再转 UTF-8 量。
-      return text.length > MAX_TEXT_CHARS ? '' : text;
+      // 内核按 UTF-8 字节限 256 KiB。
+      return utf8ByteLen(text) > MAX_TEXT_CHARS ? '' : text;
     } catch (e) {
       // 201 = 没有 READ_PASTEBOARD / 临时授权；后台监听里是常态，不是错误。
       this.blocked = true;

@@ -33,9 +33,14 @@ class SettingsScrollableTest {
         assertTrue("源文件不在了（搬家了？）：$rel", Files.exists(p))
         // ⚠️ readAllBytes 而不是 Files.readString（Java 11 API，本模块单测编译级别不可见）。
         val src = String(Files.readAllBytes(p), Charsets.UTF_8)
+        // 锚定到外层内容列的 SettingsMascot 附近，不能只看全文件任意一处
+        //（AlertDialog 里的局部 Column 也有 verticalScroll，会把缺失的滚动检查骗绿）。
+        val mascot = src.indexOf("SettingsMascot(dictionaryDegraded, learner)")
+        assertTrue("找不到外层设置列（SettingsMascot 调用）", mascot >= 0)
+        val outer = src.substring((mascot - 700).coerceAtLeast(0), mascot)
         assertTrue(
             "外层 Column 上又没了 verticalScroll —— 设置页下半截会重新变成看不到也滑不动",
-            src.contains(".verticalScroll(rememberScrollState())"),
+            outer.contains(".verticalScroll(rememberScrollState())"),
         )
         assertTrue(
             "verticalScroll 与 rememberScrollState 都要 import（缺一个编译就红，这条是给改名让路）",

@@ -165,7 +165,7 @@ fn unclaimed_keydown_disarms_shift_tap() {
 
 #[test]
 fn ctrl_combinations_are_not_claimed() {
-    let s = session();
+    let mut s = session();
     assert!(!s.claim('c' as u32, tsf_opi::logic::KEY_STATE_CTRL));
     assert!(s.claim('n' as u32, 0));
     assert!(s.claim(KEY_SHIFT, 0));
@@ -174,4 +174,12 @@ fn ctrl_combinations_are_not_claimed() {
         s.claim(KEY_SHIFT, KEY_STATE_RELEASED),
         "Shift 抬起必须进 IME"
     );
+}
+
+#[test]
+fn unclaimed_digit_updates_punctuation_context() {
+    let mut s = session();
+    assert!(!s.claim('2' as u32, KEY_STATE_RELEASED), "数字抬起不认领");
+    let out = s.process('.' as u32, 0);
+    assert!(has_result(&out, "."), "直通数字后句号应保持 ASCII：{out:?}");
 }

@@ -72,6 +72,10 @@ extension KeyboardViewController {
         if shown.isEmpty, !layout.wantsReadings {
             shown = buffer
         }
+        // 纯五笔：码串换成主字根组合（混输可能是拼音，原样显示）；Android `ComposingBar` 同款。
+        if engine.scheme() == .wubi && engine.wubiStyle() == 0 {
+            shown = wubiRootsText(shown)
+        }
         layout.setComposingText(shown)
         syncMarkedText()
     }

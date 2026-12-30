@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://busuanzi.ibruce.info; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://busuanzi.ibruce.info; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Privacy Policy — opi · Open People Input</title>
   <meta name="description" content="opi privacy policy: no personal data collected or uploaded, no accounts so no deletion process. Network access is limited to update checks, user-initiated downloads, optional LAN transfer (text/clipboard/files/folders/media) and optional voice-engine/model downloads; the home page loads a visitor counter. Contact erik@erik.xyz.">
@@ -58,7 +59,7 @@
       <p><strong>Issued by:</strong> the opi project (“小欧输入法”)</p>
       <p><strong>Operator and contact:</strong> erik (艾瑞可erik), individual developer</p>
       <p><strong>Contact email:</strong> <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></p>
-      <p><strong>Effective date:</strong> December 28, 2026</p>
+      <p><strong>Effective date:</strong> December 31, 2026</p>
       <p><strong>Applies to:</strong> the Android, iOS, HarmonyOS, Windows, Linux and macOS clients, and this website (opi.erik.xyz)</p>
     </div>
 
@@ -81,8 +82,8 @@
       <li><strong>Update checks:</strong> some clients offer “Check for updates”, which sends one ordinary HTTPS request to <code>https://opi.erik.xyz/version.json</code> to read the latest version number. It does <strong>not</strong> carry input, user words, clipboard contents or device identifiers, and is not used for statistics or profiling.</li>
       <li><strong>In-app updates:</strong> when you press Download, the client fetches the installer/hot-update package and verifies its size and SHA-256; no input or user data is sent.</li>
       <li><strong>Voice engine and model download (optional, when voice input is enabled):</strong> normal/basic packages bundle the voice engine native libraries; recognition models are fetched over HTTPS, their size and SHA-256 are read from the site manifest, and they are installed only after verification and enabled automatically. Audio is recognised on-device and is <strong>never uploaded or written to disk</strong>.</li>
-      <li><strong>Cross-device clipboard (optional, off by default):</strong> only after you enable it and pair devices does the client open an encrypted connection (Noise + ChaCha20-Poly1305) to paired devices on the same LAN. Text/clipboard (≤256 KiB) plus files/folders/media you explicitly choose are transferred; there is <strong>no cloud, no account and no history</strong>, and you can stop/revoke at any time. Discovery uses LAN multicast, broadcast and unicast probes; discovery packets contain only a random instance ID, key fingerprint, connection parameters and capability bits, never clipboard contents. Your OS’s own cloud clipboard may sync independently; turn it off in system settings if you do not want that.</li>
-      <li><strong>Website visitor counter (home page only):</strong> the home page loads a Busuanzi (busuanzi.ibruce.info) script to display page views/visitors. The request contains ordinary web data such as page URL, referrer and IP, and never input, clipboard or account data. Blocking the script does not affect the rest of the page.</li>
+      <li><strong>Cross-device clipboard (optional, off by default):</strong> only after you enable it does the client open an encrypted connection (Noise + ChaCha20-Poly1305) to paired devices on the same LAN; same-version opi devices pair automatically (TOFU), while older clients or devices with auto-pairing off still confirm the same 6-digit code on both sides. Text/clipboard (≤256 KiB) plus files/folders/media you explicitly choose are transferred; there is <strong>no cloud, no account and no history</strong>, and you can stop/revoke at any time. Transfers ask for confirmation by default; with the “default receive” switch on, transfers from paired devices are saved automatically into your configured receive folder. Discovery uses LAN multicast, broadcast and unicast probes; discovery packets contain only a random instance ID, key fingerprint, connection parameters and capability bits, never clipboard contents. Your OS’s own cloud clipboard may sync independently; turn it off in system settings if you do not want that.</li>
+      <li><strong>Website visitor counter (home page only):</strong> the home page ships a self-hosted Busuanzi counter script (which requests the busuanzi.ibruce.info API at runtime) to display page views/visitors. The request contains ordinary web data such as page URL, referrer and IP, and never input, clipboard or account data. Blocking the script does not affect the rest of the page.</li>
     </ul>
 
     <h2>4. System permissions</h2>

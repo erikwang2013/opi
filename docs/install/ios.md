@@ -346,7 +346,9 @@ Payload/Opi.app/
   英文 26 有 0–9 数字行、键面小写；字母弹层 `[大写, 符号, 小写]`、默认中间项
   （`ModeKeySymbols.letterSpec`，`popupDefaultIndex = 1`）。**五笔**：键面同拼音 26，
   第三行最左换成「拼」（`.selectInputMode(.pinyin26)` → 既有 `InputModeApply.applyInputMode`，
-  不是只改 UI）、空格键面写「五笔」（发送仍是空格）。
+  不是只改 UI）、空格键面写「五笔」（发送仍是空格）；字母键头顶显示该键主字根
+  （`ModeKeySymbols.wubiMainRoots`，无数字角标），纯五笔输入预览在 `KeyboardCandidates.refresh`
+  中按主字根组合显示（`wubiRootsText`），混输保留原缓冲。
 - **9 键读数（2026-10-24 修复）**：`KeyboardCandidates.refresh` 先读
   `engine.displayBuffer()`；为空且 `layout.wantsReadings` 时用 `readings.first` 兜底，
   仍空就**留空**，绝不回退 `buffer` 的数字串（`hou` → `468` 的成因）。非读数方案
@@ -381,6 +383,17 @@ appex 的 `scenes/`）；选中后**整页背景**铺该主题插画、配色取
 
 > **2026-11-04**：接收目录保持 `Documents/opi`；配对提示显示设备名；发现使用独立组播
 > `224.0.0.168`，不再占用 LocalSend 的 `224.0.0.167`。
+>
+> **2026-12-30**：宿主传输页「接收目录」卡片新增「默认接收」开关（`UserDefaults` 键
+> `TransferAutoAccept`，默认关）；开启后已配对设备的入站传输由 `OpiTransferService`
+> 直接接收并保存到 `Documents/opi/<子目录>/<id 前 8 位>`，不再弹窗确认。跨设备自动配对
+> 由内核默认开启（一对多、发现补齐后自动互信），文件分块限速上限 2 GiB/s。
+>
+> **2026-12-31（v1.31.21）**：宿主传输页状态卡片新增「启用跨设备传输」总开关（`UserDefaults` 键
+> `TransferEnabled`，默认关）；开启才启动发现/加密会话，关闭立即停止；默认接收还要求
+> 该开关与「默认接收」同时开启。已接受的入站传输立即显示为传输中，不再重复出现
+> 接收/拒绝按钮。
+> 同时，撤销设备持久生效，配对与入站传输落盘由共享内核加固（不覆盖同名文件、不截断已有 `.part`、配对防冒名与限流）。
 
 - **入口与默认值**：键盘内设置面板的「跨设备剪贴板」节
   （`ios/ClipboardSettingsSection.swift`），默认关（`KeyboardPreferences.clipEnabled`）。

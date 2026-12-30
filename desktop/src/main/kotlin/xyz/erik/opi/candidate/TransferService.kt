@@ -30,6 +30,14 @@ internal class TransferService(
 ) {
     var state: TransferUiState = TransferUiState()
         private set
+    private var autoAccept = false
+    private var saveDir = ""
+
+    /** 设置宿主侧「默认接收」策略；saveDir 为空 = Downloads/opi。 */
+    fun setPolicy(autoAccept: Boolean, saveDir: String) {
+        this.autoAccept = autoAccept
+        this.saveDir = saveDir
+    }
 
     /** 关闭传输时清空：既不显示旧卡片，也不保留任何待处理 ID。 */
     fun reset() {
@@ -43,6 +51,10 @@ internal class TransferService(
 
     fun apply(event: TransferEvent) {
         state = state.apply(event)
+        if (autoAccept && enabled() && event is TransferEvent.Offer && !event.outgoing) {
+            val custom = if (transferSaveDirError(saveDir) == null) saveDir else ""
+            respond(event.transferId, true, effectiveTransferSaveDir(custom).toString())
+        }
     }
 
     fun send(peer: String, filesJson: String) {

@@ -202,7 +202,7 @@ fun StatusBarApp(symbolCommit: (String) -> String?) {
         }
     }
     // 跨设备剪贴板（2026-11-01）：宿主随设置启停；FFI 句柄由宿主自己的线程独占。
-    LaunchedEffect(s.clipEnabled, s.clipDeviceName) { ClipHost.setEnabled(s.clipEnabled); ClipHost.setDeviceName(s.clipDeviceName) }
+    LaunchedEffect(s.clipEnabled, s.clipDeviceName, s.transferAutoAccept, s.transferSaveDir) { ClipHost.setEnabled(s.clipEnabled); ClipHost.setDeviceName(s.clipDeviceName); ClipHost.setTransferPolicy(s.transferAutoAccept, s.transferSaveDir) }
     // 语音总开关/引擎跟随输入模式（英文 26 键且 Pro = Whisper，其余 = SenseVoice）。
     LaunchedEffect(s.speechEnabled, mode, imeState.englishPro, imeState.im) {
         val lang = if (mode == "en26" && imeState.englishPro) SpeechLanguage.EN else SpeechLanguage.ZH
@@ -278,8 +278,10 @@ fun StatusBarApp(symbolCommit: (String) -> String?) {
         // 2026-10-31：纯色 11 款 → 动态 19 套依次循环，Skin 跟着主题走。
         val (theme, skin) = nextSkinChoice(s.background, s.skin)
         val next = s.copy(background = theme, skin = skin)
+        val previous = s
         s = next
-        report(if (saveSettings(next)) null else saveStatusMessage(live = false))
+        // 只写真正变化的键：1 秒轮询窗口内设置窗可能刚改过别的键，整份保存会把它覆盖回去。
+        report(if (saveSettingsDelta(previous, next)) null else saveStatusMessage(live = false))
     }
 
     fun dispatch(b: StatusBarButton) {

@@ -25,4 +25,8 @@ internal object ClipHost {
     fun setDeviceName(name: String) {
         ensureStarted().setDeviceName(name)
     }
+
+    fun setTransferPolicy(autoAccept: Boolean, saveDir: String) {
+        ensureStarted().setTransferPolicy(autoAccept, saveDir)
+    }
 }

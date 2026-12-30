@@ -32,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,7 +46,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import xyz.erik.opi.engine.UserWordStore
 import xyz.erik.opi.keyboard.OpiIcons
 import java.io.IOException
@@ -58,6 +63,11 @@ private sealed interface PhraseDialog {
     data object Add : PhraseDialog
     data class Edit(val index: Int) : PhraseDialog
 }
+
+private data class ImportOutcome(
+    val merged: CustomPhraseCodec.MergeResult,
+    val pushError: String?,
+)
 
 /**
  * 「自定义短语」设置页（2026-10-23）：启用开关 / 分页列表（每页 10 条）/
@@ -79,42 +89,66 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
     val store = remember(english) {
         if (english) CustomPhraseStore.englishFrom(context) else CustomPhraseStore.from(context)
     }
-    val initial = remember(store) { store.load() }
-    var enabled by remember { mutableStateOf(initial.enabled) }
-    var phrases by remember { mutableStateOf(initial.phrases) }
+    var loaded by remember { mutableStateOf(false) }
+    var enabled by remember { mutableStateOf(false) }
+    var phrases by remember { mutableStateOf<List<CustomPhrase>>(emptyList()) }
+    val mutex = remember { Mutex() }
     var page by remember { mutableStateOf(0) }
     var dialog by remember { mutableStateOf<PhraseDialog?>(null) }
     var exportMenu by remember { mutableStateOf(false) }
+
+    // 读盘放在 IO 线程：非法/超大文件不至于卡住主线程（读盘失败仍由 store 留备份）。
+    LaunchedEffect(store) {
+        val state = withContext(Dispatchers.IO) { store.load() }
+        enabled = state.enabled
+        phrases = state.phrases
+        loaded = true
+    }
 
     fun toast(msg: String) {
         scope.launch { snackbar.showSnackbar(msg) }
     }
 
-    /** 一次变更的唯一落点：先存盘 → 再改 UI → 再推引擎。 */
+    /** 一次变更的唯一落点：先存盘 → 再改 UI → 再推引擎（磁盘/引擎调用都走 IO 线程）。 */
     fun apply(nextEnabled: Boolean, next: List<CustomPhrase>, okMessage: String? = null) {
-        val state = CustomPhraseStore.State(nextEnabled, next)
-        val saveError = store.save(state)
-        if (saveError != null) {
-            toast("保存失败：$saveError")
+        if (!loaded) {
+            toast("Loading phrases, please wait")
             return
         }
-        enabled = nextEnabled
-        phrases = next
-        page = CustomPhraseCodec.clampPage(page, next.size)
-        val pushError = store.push(state)
-        when {
-            pushError != null -> toast("已保存，但引擎未接受：$pushError")
-            okMessage != null -> toast(okMessage)
+        scope.launch {
+            mutex.withLock {
+                val state = CustomPhraseStore.State(nextEnabled, next)
+                val saveError = withContext(Dispatchers.IO) { store.save(state) }
+                if (saveError != null) {
+                    toast("保存失败：$saveError")
+                    return@withLock
+                }
+                enabled = nextEnabled
+                phrases = next
+                page = CustomPhraseCodec.clampPage(page, next.size)
+                val pushError = withContext(Dispatchers.IO) { store.push(state) }
+                when {
+                    pushError != null -> toast("已保存，但引擎未接受：$pushError")
+                    okMessage != null -> toast(okMessage)
+                }
+            }
         }
     }
 
     fun export(uri: Uri, text: String) {
-        try {
-            val out = context.contentResolver.openOutputStream(uri) ?: throw IOException("打不开目标文件")
-            out.bufferedWriter(Charsets.UTF_8).use { it.write(text) }
-            toast("Exported")
-        } catch (e: Throwable) {
-            toast("导出失败：${e.message ?: e::class.simpleName}")
+        if (!loaded) {
+            toast("Loading phrases, please wait")
+            return
+        }
+        scope.launch {
+            val error = withContext(Dispatchers.IO) {
+                runCatching {
+                    val out = context.contentResolver.openOutputStream(uri) ?: throw IOException("打不开目标文件")
+                    out.bufferedWriter(Charsets.UTF_8).use { it.write(text) }
+                }.exceptionOrNull()
+            }
+            if (error == null) toast("Exported")
+            else toast("导出失败：${error.message ?: error::class.simpleName}")
         }
     }
 
@@ -132,43 +166,59 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
 
     val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult // 用户取消不是失败
-        val raw = try {
-            val stream = context.contentResolver.openInputStream(uri)
-                ?: throw IOException("打不开所选文件")
-            stream.bufferedReader().use { r ->
-                UserWordStore.readImportText(r, MAX_IMPORT_CHARS)
-                    ?: throw IOException("文件超过 ${MAX_IMPORT_CHARS / 1024} KB")
-            }
-        } catch (e: Throwable) {
-            toast("无法读取所选文件（${e.message ?: e::class.simpleName}）")
+        if (!loaded) {
+            toast("Loading phrases, please wait")
             return@rememberLauncherForActivityResult
         }
-        when (val decoded = CustomPhraseCodec.decode(raw)) {
-            is CustomPhraseDecode.Invalid -> toast("导入失败：${decoded.reason}")
-            is CustomPhraseDecode.Ok -> {
-                val merged = CustomPhraseCodec.merge(phrases, decoded.phrases)
-                if (merged.phrases.size > CustomPhraseCodec.MAX_PHRASES) {
-                    toast(
-                        "导入失败：合并后达到上限（最多 ${CustomPhraseCodec.MAX_PHRASES} 条，" +
-                            "当前 ${merged.phrases.size} 条）",
-                    )
-                    return@rememberLauncherForActivityResult
+        scope.launch {
+            mutex.withLock {
+            val currentEnabled = enabled
+            val currentPhrases = phrases
+            val result = withContext(Dispatchers.IO) {
+                val raw = try {
+                    val stream = context.contentResolver.openInputStream(uri)
+                        ?: throw IOException("打不开所选文件")
+                    stream.bufferedReader().use { r ->
+                        UserWordStore.readImportText(r, MAX_IMPORT_CHARS)
+                            ?: throw IOException("文件超过 ${MAX_IMPORT_CHARS / 1024} KB")
+                    }
+                } catch (e: Throwable) {
+                    return@withContext "无法读取所选文件（${e.message ?: e::class.simpleName}）"
                 }
-                val state = CustomPhraseStore.State(enabled, merged.phrases)
-                val saveError = store.save(state)
-                if (saveError != null) {
-                    // 整份拒收（不是部分写入）：解析已经全成功，只是没落盘成功。
-                    toast("导入失败，未保存：$saveError")
-                    return@rememberLauncherForActivityResult
+                when (val decoded = CustomPhraseCodec.decode(raw)) {
+                    is CustomPhraseDecode.Invalid -> "导入失败：${decoded.reason}"
+                    is CustomPhraseDecode.Ok -> {
+                        val merged = CustomPhraseCodec.merge(currentPhrases, decoded.phrases)
+                        if (merged.phrases.size > CustomPhraseCodec.MAX_PHRASES) {
+                            return@withContext (
+                                "导入失败：合并后达到上限（最多 ${CustomPhraseCodec.MAX_PHRASES} 条，" +
+                                    "当前 ${merged.phrases.size} 条）"
+                            )
+                        }
+                        val state = CustomPhraseStore.State(currentEnabled, merged.phrases)
+                        val saveError = store.save(state)
+                        if (saveError != null) {
+                            return@withContext "导入失败，未保存：$saveError"
+                        }
+                        val pushError = store.push(state)
+                        ImportOutcome(merged, pushError)
+                    }
                 }
-                phrases = merged.phrases
-                page = 0
-                val pushError = store.push(state)
-                if (pushError != null) {
-                    toast("已导入，但引擎未接受：$pushError")
-                } else {
-                    toast("导入完成：新增 ${merged.added} 条，更新 ${merged.updated} 条")
+            }
+            when (result) {
+                is String -> toast(result)
+                is ImportOutcome -> {
+                    phrases = result.merged.phrases
+                    page = 0
+                    val pushError = result.pushError
+                    if (pushError != null) {
+                        toast("已导入，但引擎未接受：$pushError")
+                    } else {
+                        toast("导入完成：新增 ${result.merged.added} 条，更新 ${result.merged.updated} 条")
+                    }
                 }
+                else -> toast(result.toString())
+            }
             }
         }
     }
@@ -185,6 +235,11 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
+      if (!loaded) {
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            Text("Loading…")
+        }
+      } else {
         Box(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentAlignment = Alignment.TopCenter,
@@ -308,6 +363,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                 )
             }
         }
+      }
     }
 
     if (exportMenu) {

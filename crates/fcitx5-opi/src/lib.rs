@@ -19,6 +19,7 @@ use engine_core::composer::Mode;
 
 mod cabi;
 pub mod candidate;
+mod candidate_pages;
 mod candidate_settings;
 pub mod custom_phrases;
 pub mod data_dir;

@@ -20,6 +20,22 @@ extension ModeKeyTables {
     /// 拼音 26 键的引号提示（英文 26 键仍是 ' 与 &，见参考图 aa）。
     static let pinyinHintOverrides: [Character: String] = ["h": "“", "j": "”"]
 
+    /// 五笔 86 每键主字根（与 Android `keyboard/WubiRoots.kt` 同步）。
+    static let wubiMainRoots: [Character: String] = [
+        "q": "金", "w": "人", "e": "月", "r": "白", "t": "禾",
+        "y": "言", "u": "立", "i": "水", "o": "火", "p": "之",
+        "a": "工", "s": "木", "d": "大", "f": "土", "g": "王",
+        "h": "目", "j": "日", "k": "口", "l": "田",
+        "x": "纟", "c": "又", "v": "女", "b": "子", "n": "已", "m": "山",
+    ]
+
+    /// 键字母 → 主字根；非 a-z（或 z 万能键）→ nil。
+    static func wubiRootHint(for key: Character) -> String? {
+        let lower = String(key).lowercased()
+        guard lower.count == 1, let ch = lower.first else { return nil }
+        return wubiMainRoots[ch]
+    }
+
     /// 某个字母键的符号提示。找不到 → 空串（浮层里不摆空项）。
     static func symbolHint(for key: Character, english: Bool) -> String {
         if !english, let override = pinyinHintOverrides[key] { return override }
@@ -30,22 +46,27 @@ extension ModeKeyTables {
         return ""
     }
 
-    /// 26 键字母键：`badge` = 右上角数字（拼音顶行 Q–P）；其余字母头顶放符号提示。
+    /// 26 键字母键：`badge` = 右上角数字（拼音顶行 Q–P）；其余字母头顶放符号提示；
+    /// 五笔态头顶放该键主字根（不画数字角标）。浮层中间项保持符号/数字（不把字根当输入）。
     ///
     /// 发送的始终是**小写**码点（大小写归引擎的 ⇧ 状态机，见 `letterRows` 注释）。
     /// 浮层 = [大写, 符号/数字, 小写]，与键面提示一致；**默认中间项**
     /// （符号提示 / 拼音顶行的数字 —— Android `qwertyAlternatives` 同序）。
-    static func letterSpec(_ letter: Character, english: Bool, badge: String? = nil) -> KeySpec {
+    static func letterSpec(
+        _ letter: Character, english: Bool, badge: String? = nil, wubi: Bool = false
+    ) -> KeySpec {
         let lower = String(letter).lowercased()
         let upper = lower.uppercased()
         let display = english ? lower : upper
-        let hint = symbolHint(for: letter, english: english)
+        let symbol = symbolHint(for: letter, english: english)
+        let hint = wubi ? (wubiRootHint(for: letter) ?? "") : symbol
         // 拼音顶行有数字角标时不再画符号提示（参考图 cc；与 Android cornerHint 同）。
+        // 五笔：角标传 nil、头顶画主字根。
         let head = badge == nil ? hint : ""
         let label = head.isEmpty ? display : "\(head)\n\(display)"
         let scales: [CGFloat] = head.isEmpty ? [1] : [0.62, 1]
         let kv = lower.unicodeScalars.first.map { OpiKey.printable($0) } ?? 0
-        let middle = badge ?? hint
+        let middle = badge ?? symbol
         let items = middle.isEmpty
             ? [KeyPopupItem(upper, direct: true), KeyPopupItem(lower)]
             : [KeyPopupItem(upper, direct: true), KeyPopupItem(middle, direct: true), KeyPopupItem(lower)]
@@ -84,4 +105,11 @@ extension ModeKeyTables {
             popupItems: items, popupDefaultIndex: items.isEmpty ? 0 : 1
         )
     }
+}
+
+/// 五笔码串 → 主字根组合（空格分隔）；未知字符原样保留（Android `wubiRootsText` 同款）。
+func wubiRootsText(_ code: String) -> String {
+    code.map { ch in
+        ModeKeyTables.wubiRootHint(for: ch) ?? String(ch)
+    }.joined(separator: " ")
 }

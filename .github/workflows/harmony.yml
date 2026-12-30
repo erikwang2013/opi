@@ -16,12 +16,22 @@ on:
       - 'harmony/**'
       - 'crates/**'
       - 'shared/**'
+      - 'android/app/src/main/assets/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'scripts/prepare_harmony_asr.sh'
+      - 'scripts/prepare_harmony_dicts.sh'
       - '.github/workflows/harmony.yml'
   pull_request:
     paths:
       - 'harmony/**'
       - 'crates/**'
       - 'shared/**'
+      - 'android/app/src/main/assets/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'scripts/prepare_harmony_asr.sh'
+      - 'scripts/prepare_harmony_dicts.sh'
       - '.github/workflows/harmony.yml'
   workflow_dispatch:
     inputs:
@@ -35,8 +45,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: harmony-${{ github.ref }}
-  cancel-in-progress: true
+  group: harmony-${{ github.ref }}-${{ github.event.inputs.tier || 'normal' }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
   HARMONY_CLI_HOME: ${{ vars.HARMONY_CLI_HOME || '/home/component/command-line-tools' }}
@@ -54,6 +64,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Verify toolchain
         run: |

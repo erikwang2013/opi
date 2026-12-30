@@ -21,6 +21,8 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 const MAX_EVENTS: usize = 1024;
+/// 远端事件 HLC 允许领先本机时钟的最大偏移；超出的 wall_ms 视为恶意/损坏并拒绝。
+const MAX_HLC_SKEW_MS: u64 = 5 * 60 * 1000;
 /// 见 `events.rs`。
 pub(super) const MAX_DISCOVERED: usize = 256;
 const MAX_SEEN: usize = 1024;
@@ -46,7 +48,8 @@ pub(crate) struct Core {
     pub pairing: HashMap<InstanceId, mpsc::SyncSender<bool>>,
     pub pairing_attempts: HashSet<InstanceId>,
     pub pairing_enabled: bool,
-    pub pair_rate: HashMap<IpAddr, Instant>,
+    /// 来源 IP → 上次弹出配对确认的时间：未认证连接不能刷 SAS 弹窗。
+    pub pair_prompt_rate: HashMap<IpAddr, Instant>,
     /// transfer id → 对端/方向/清单；并发上限与 respond/cancel 路由都查这里。
     pub transfers: HashMap<TransferId, TransferRoute>,
     pub events: VecDeque<ClipEvent>,
@@ -140,7 +143,7 @@ impl Core {
             pairing: HashMap::new(),
             pairing_attempts: HashSet::new(),
             pairing_enabled: true,
-            pair_rate: HashMap::new(),
+            pair_prompt_rate: HashMap::new(),
             transfers: HashMap::new(),
             events: VecDeque::new(),
             stopped: false,
@@ -201,7 +204,11 @@ impl Core {
         if hash != event.hash || event_id(sender, event.version.hlc(), &hash) != event.event_id {
             return Apply::Invalid;
         }
-        self.hlc.merge(event.version.hlc());
+        // 先校验 HLC 漂移再 merge：一条 wall_ms=u64::MAX 的事件会把 HLC 推到永久最大，
+        // 之后所有真实对端的更新都会被判 stale，直到重启。
+        if event.version.wall_ms > crate::types::now_ms().saturating_add(MAX_HLC_SKEW_MS) {
+            return Apply::Invalid;
+        }
 
         if self.seen_events.contains_key(&event.event_id) {
             return Apply::Duplicate;
@@ -211,6 +218,7 @@ impl Core {
         if stale {
             return Apply::Stale;
         }
+        self.hlc.merge(event.version.hlc());
 
         self.current = Some(event.version);
         if self
@@ -353,7 +361,7 @@ impl Core {
         self.trim_seen();
         self.remote_hashes
             .retain(|_, at| now.duration_since(*at) < HASH_SUPPRESS_TTL);
-        self.pair_rate
+        self.pair_prompt_rate
             .retain(|_, at| now.duration_since(*at) < Duration::from_secs(60));
 
         let expired: Vec<_> = self
@@ -370,13 +378,18 @@ impl Core {
 
     pub(crate) fn trust_peer(&mut self, peer: TrustedPeer) -> Result<(), ClipError> {
         let previous = self.trust.get(peer.instance_id).cloned();
+        let was_revoked = self.trust.is_revoked(peer.instance_id);
         self.trust.insert(peer.clone());
+        self.trust.clear_revoked(peer.instance_id);
         if let Err(error) = self.trust.save(&self.trust_path) {
             match previous {
                 Some(previous) => self.trust.insert(previous),
                 None => {
                     self.trust.remove(peer.instance_id);
                 }
+            }
+            if was_revoked {
+                self.trust.mark_revoked(peer.instance_id);
             }
             return Err(error);
         }
@@ -387,10 +400,15 @@ impl Core {
         let Some(previous) = self.trust.get(id).cloned() else {
             return Ok(());
         };
+        let was_revoked = self.trust.is_revoked(id);
         self.trust.remove(id);
+        self.trust.mark_revoked(id);
         self.retry_outbound.remove(&id);
         if let Err(error) = self.trust.save(&self.trust_path) {
             self.trust.insert(previous);
+            if !was_revoked {
+                self.trust.clear_revoked(id);
+            }
             return Err(error);
         }
         Ok(())
@@ -418,7 +436,7 @@ impl Core {
         self.discovered.clear();
         self.backoff.clear();
         self.pairing_attempts.clear();
-        self.pair_rate.clear();
+        self.pair_prompt_rate.clear();
     }
 
     fn remember_event(&mut self, id: crate::types::EventId, now: Instant) {

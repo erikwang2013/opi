@@ -33,3 +33,42 @@ func opiTransferSetSaveSubdir(_ raw: String) -> String? {
     )
     return nil
 }
+
+/// 默认接收：已配对设备发来的传输直接保存到接收目录（UserDefaults 键 `TransferAutoAccept`）。
+func opiTransferAutoAccept() -> Bool {
+    UserDefaults.standard.bool(forKey: "TransferAutoAccept")
+}
+
+func opiTransferSetAutoAccept(_ on: Bool) {
+    UserDefaults.standard.set(on, forKey: "TransferAutoAccept")
+}
+
+/// 传输总开关（UserDefaults 键 `TransferEnabled`；默认关，与 macOS 一致）。
+func opiTransferEnabled() -> Bool {
+    UserDefaults.standard.bool(forKey: "TransferEnabled")
+}
+
+func opiTransferSetEnabled(_ on: Bool) {
+    UserDefaults.standard.set(on, forKey: "TransferEnabled")
+}
+
+extension OpiTransferService {
+    /// 接受/拒绝后立刻离开待确认态，防止再点一次把进行中的传输判失败。
+    func markTransferResponded(id: String, accept: Bool) {
+        withLock {
+            guard let i = transfersCache.firstIndex(where: { $0.id == id }),
+                  transfersCache[i].state == .waiting else { return }
+            transfersCache[i].state = accept ? .active : .canceled
+            transfersCache[i].message = accept ? "" : "已取消"
+        }
+    }
+
+    func rollbackTransferAccept(id: String) {
+        withLock {
+            guard let i = transfersCache.firstIndex(where: { $0.id == id }),
+                  transfersCache[i].state == .active else { return }
+            transfersCache[i].state = .waiting
+            transfersCache[i].message = "待确认接收"
+        }
+    }
+}

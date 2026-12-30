@@ -125,6 +125,8 @@ data class OpSettings(
     val clipDeviceName: String = "",
     /** 接收文件的默认目录（绝对路径）；空串 = Downloads/opi。键 `TransferSaveDir`。 */
     val transferSaveDir: String = "",
+    /** 默认接收：已配对设备发来的传输直接保存到接收目录，不逐次确认。键 `TransferAutoAccept`。 */
+    val transferAutoAccept: Boolean = false,
     /**
      * 语音输入总开关（2026-11-02；键 `SpeechEnabled`）：**默认 true**（三档一致）。
      * 关着时状态栏话筒仍在（用户要求「符号后加话筒」），点击只提示去设置开启 ——
@@ -188,6 +190,7 @@ data class OpSettings(
         appendLine("ClipEnabled=${boolText(clipEnabled)}")
         appendLine("ClipDeviceName=$clipDeviceName")
         appendLine("TransferSaveDir=$transferSaveDir")
+        appendLine("TransferAutoAccept=${boolText(transferAutoAccept)}")
         // 语音输入（2026-11-02；2026-11-03 默认开）：状态栏宿主 1s 轮询后启停采集。
         appendLine("SpeechEnabled=${boolText(speechEnabled)}")
         appendLine("SpeechLanguage=$speechLanguage")
@@ -198,8 +201,14 @@ data class OpSettings(
         /** 解析 ini。缺键/坏值一律回默认 —— **不抛**：手改坏的配置不该让设置窗打不开。 */
         fun fromIni(text: String): OpSettings {
             val map = text.lineSequence()
-                // 行内注释也认（fcitx5 的 ini 允许 `Key=True # 说明`）。
-                .map { it.substringBefore('#').trim() }
+                // 行内注释只认「空白 + #」（fcitx5 的 `Key=True # 说明`）；值里的
+                // `#`（路径/设备名）不能被截断。
+                .map { raw ->
+                    val line = raw.trim()
+                    if (line.startsWith("#")) return@map ""
+                    val hash = line.indexOf(" #").let { if (it < 0) line.indexOf("\t#") else it }
+                    if (hash >= 0) line.substring(0, hash).trim() else line
+                }
                 .filter { it.contains('=') }
                 .associate {
                     val k = it.substringBefore('=').trim()
@@ -261,6 +270,7 @@ data class OpSettings(
                 clipEnabled = bool("ClipEnabled", false),
                 clipDeviceName = map["ClipDeviceName"] ?: "",
                 transferSaveDir = map["TransferSaveDir"] ?: "",
+                transferAutoAccept = bool("TransferAutoAccept", false),
                 // 缺键 = 关：语音是新增能力，老配置升级后不悄悄开麦。
                 speechEnabled = bool("SpeechEnabled", true),
                 // 认不得的值回 auto（枚举的 fromValue 是唯一收口）。

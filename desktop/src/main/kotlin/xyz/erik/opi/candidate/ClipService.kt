@@ -83,6 +83,10 @@ internal class ClipService {
         if (!closed) commands.offer(ClipCommand.SetDeviceName(name))
     }
 
+    fun setTransferPolicy(autoAccept: Boolean, saveDir: String) {
+        if (!closed) commands.offer(ClipCommand.SetTransferPolicy(autoAccept, saveDir))
+    }
+
     fun close() {
         if (closed) return
         closed = true
@@ -160,7 +164,7 @@ internal class ClipService {
                     publishSnapshot()
                     return
                 }
-                if (cmd.text.length > CLIP_TEXT_MAX_CHARS) {
+                if (clipTextTooLarge(cmd.text)) {
                     ui = ui.copy(lastError = "Text exceeds the 256 KiB limit and was not sent")
                     publishSnapshot()
                 } else {
@@ -186,6 +190,7 @@ internal class ClipService {
                 transfers.respond(cmd.id, cmd.accept, cmd.saveDir)
                 publishSnapshot()
             }
+            is ClipCommand.SetTransferPolicy -> transfers.setPolicy(cmd.autoAccept, cmd.saveDir)
             is ClipCommand.CancelTransfer -> { transfers.cancel(cmd.id); publishSnapshot() }
             is ClipCommand.ClearFinishedTransfers -> { transfers.clearFinished(); publishSnapshot() }
         }
@@ -360,7 +365,7 @@ internal class ClipService {
             publishSnapshot()
             null
         } ?: return
-        if (text.length > CLIP_TEXT_MAX_CHARS) {
+        if (clipTextTooLarge(text)) {
             ui = ui.copy(lastError = "Local clipboard text exceeds 256 KiB and was not sent")
             publishSnapshot()
             return

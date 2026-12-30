@@ -52,6 +52,7 @@ internal fun TransferSettingsSection(toast: (String) -> Unit) {
     var folderNote by remember { mutableStateOf("") }
     val prefs = remember { ImePreferences(AndroidPrefStore(context)) }
     var saveSubdirDraft by remember { mutableStateOf(prefs.transferSaveSubdir) }
+    var autoAccept by remember { mutableStateOf(prefs.transferAutoAccept) }
 
     LaunchedEffect(connected.joinToString { it.instanceId }) {
         if (ClipRouting.selectedPeer.isEmpty() && connected.isNotEmpty()) {
@@ -142,6 +143,21 @@ internal fun TransferSettingsSection(toast: (String) -> Unit) {
     if (ClipRuntime.transferMessage.isNotEmpty()) {
         ListItem(headlineContent = { Text(ClipRuntime.transferMessage) })
     }
+
+    ListItem(
+        headlineContent = { Text("默认接收") },
+        supportingContent = { Text("开启后收到已配对设备的传输会直接保存到接收目录，不再逐次确认") },
+        trailingContent = {
+            Switch(
+                checked = autoAccept,
+                onCheckedChange = { on ->
+                    autoAccept = on
+                    prefs.transferAutoAccept = on
+                    toast(if (on) "已开启默认接收" else "已关闭默认接收")
+                },
+            )
+        },
+    )
 
     HorizontalDivider()
     ListItem(

@@ -21,10 +21,14 @@
     margin: 0;
     padding: 8px clamp(18px, 4.2vw, 48px) 14px;
     border-bottom: 1px solid var(--line-strong);
+    max-height: calc(100dvh - var(--header));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--bg-elev);
     box-shadow: 0 26px 44px -26px rgba(15, 58, 39, .28);
   }
   .site-nav.is-open { display: flex; }
+  .header-actions { margin-left: auto; }
   .site-nav a { display: flex; align-items: center; min-height: 46px; padding: 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
   .site-nav a:last-child { border-bottom: 0; }
   .site-nav a::after { display: none; }

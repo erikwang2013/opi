@@ -29,7 +29,7 @@ permissions:
 # 同一 ref 只留最新一次；tier 进 group，full/basic 的手动构建不会互相取消。
 concurrency:
   group: android-release-${{ github.ref }}-${{ inputs.tier || 'normal' }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   android-release:

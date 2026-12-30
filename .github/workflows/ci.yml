@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
 
 permissions:
@@ -70,6 +70,7 @@ jobs:
           set -euo pipefail
           curl -fsSL -o /tmp/actionlint.tar.gz \
             https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  /tmp/actionlint.tar.gz" | sha256sum -c -
           tar -xzf /tmp/actionlint.tar.gz -C /tmp actionlint
       - name: actionlint .github/workflows
         run: /tmp/actionlint -color -shellcheck=
@@ -299,6 +300,11 @@ jobs:
       # 只编 + 测：packageDeb 要 jpackage 与联网拉运行时，归 packages.yml 手动流水线。
       # 在 desktop/ 里跑：本模块有自己的 gradlew + settings.gradle.kts（阿里云镜像
       # 约定与 android/ 一致）。
+      # 桌面 ClipFfiTest 用真库校验 JNI/OpiString 布局：CI 先把 release 引擎编出来，
+      # 否则测试会 assumeTrue 跳过（库不存在），ABI 回归一路绿到装机才炸。
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - name: Build desktop FFI library for tests
+        run: cargo build --release -p opi_ffi
       - name: ./gradlew compileKotlin compileTestKotlin test
         run: ./gradlew compileKotlin compileTestKotlin test --no-daemon
         working-directory: desktop

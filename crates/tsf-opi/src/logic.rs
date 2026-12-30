@@ -203,6 +203,13 @@ impl TsfLogic {
         self.reset_page_if_buffer_changed();
     }
 
+    /// `OnTestKeyDown` / `ImeProcessKey` 判为不认领时调用：记录这次直通给应用的
+    /// 可打印字符（或非字符键 `None`），让引擎的 `after_digit` 跟上。不改缓冲/页码。
+    pub fn note_unclaimed_key(&mut self, keycode: u32) {
+        let ch = char::from_u32(keycode).filter(|c| c.is_ascii_graphic() || *c == ' ');
+        self.engine.note_passthrough_char(ch);
+    }
+
     /// 测试探针：四个开关的当前值。生产侧**没有读需求**（设置窗读的是配置文件，
     /// 不从引擎回读），故打成 `cfg(test)` —— 不在生产面上多开一个出口。
     #[cfg(test)]
@@ -434,7 +441,13 @@ impl TsfLogic {
 
     /// 上一页，越界钳制到首页；返回新页码。
     pub fn prev_page(&mut self) -> usize {
-        self.page = self.page.saturating_sub(1);
+        let count = self.page_count();
+        let current = if count == 0 {
+            0
+        } else {
+            self.page.min(count - 1)
+        };
+        self.page = current.saturating_sub(1);
         self.page
     }
 

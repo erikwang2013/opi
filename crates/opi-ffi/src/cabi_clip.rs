@@ -11,8 +11,7 @@
 //! - create → start：create 只解析配置，start 才起线程/绑端口；`start` 重复调用幂等。
 //! - `stop` 幂等；`poll_event(timeout_ms=0)` 立即返回（非阻塞），>0 最多等 1 秒。
 //! - 失败统一返回哨兵（NULL / false / -1 / 空 `OpiString`），原因读 `opi_clip_last_error()`。
-//! - 事件 JSON 上限 **1 MiB**（超限的那条被丢弃并记 last_error）；文本本身仍受内核
-//!   256 KiB 上限约束。
+//! - 事件 JSON 上限 **4 MiB**（覆盖 256 KiB 文本最坏 6 倍转义）；超限才丢弃。
 //!
 //! 生命周期：`opi_clip_destroy` 释放句柄（内部 `stop` + join）；NULL 安全。
 //!

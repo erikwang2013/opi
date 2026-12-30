@@ -26,6 +26,17 @@ impl Engine {
         self.input_punct_at(ch, 0)
     }
 
+    /// 宿主未认领（直通给应用）的可打印字符通知：Windows TSF/IMM32 的数字键直接
+    /// 交给应用时 `input_punct` 不会运行，需要靠这里同步「上一可打印字符是否数字」。
+    /// 非数字可打印字符（或 `None` 表示非字符键）会清除数字上下文。
+    pub fn note_passthrough_char(&mut self, ch: Option<char>) {
+        if self.buffer().is_empty() && self.pending_segments.is_empty() {
+            self.after_digit = ch.is_some_and(|c| c.is_ascii_digit());
+        } else {
+            self.after_digit = false;
+        }
+    }
+
     /// 标点收尾的**页首**变体：`skip` 同 [`Self::input_space_at`]（桌面轨传页偏移）。
     pub fn input_punct_at(&mut self, ch: char, skip: usize) -> Option<String> {
         self.dismiss_association(); // 标点 = 联想态结束

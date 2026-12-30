@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import xyz.erik.opi.clip.ClipPeer
 import xyz.erik.opi.clip.ClipRuntime
 import xyz.erik.opi.clip.ClipSyncService
+import xyz.erik.opi.clip.clipLocalAddress
 import xyz.erik.opi.clip.deviceNameError
 
 /**
@@ -80,7 +81,7 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
             ClipSyncService.stop(context)
             toast("已停止跨设备剪贴板")
         } else {
-            toast("已关闭剪贴板开关；传输模式仍会同步纯文本")
+            toast("已关闭剪贴板开关（文件传输仍保持运行）")
         }
     }
 
@@ -114,7 +115,7 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
         headlineContent = { Text("Enable cross-device clipboard") },
         supportingContent = {
             val device = ClipRuntime.status?.deviceName.orEmpty()
-            val local = remember { ClipRuntime.localAddress(context) }
+            val local = remember { clipLocalAddress(context) }
             val status = ClipRuntime.status
             Text(
                 when {

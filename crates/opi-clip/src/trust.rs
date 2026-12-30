@@ -8,7 +8,7 @@ use crate::config::atomic_write;
 use crate::crypto::fingerprint;
 use crate::types::InstanceId;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::Path;
 
@@ -24,12 +24,15 @@ pub(crate) struct TrustedPeer {
 #[derive(Default)]
 pub(crate) struct TrustStore {
     peers: HashMap<InstanceId, TrustedPeer>,
+    revoked: HashSet<InstanceId>,
 }
 
 #[derive(Serialize, Deserialize)]
 struct TrustFile {
     version: u8,
     peers: Vec<TrustedPeerFile>,
+    #[serde(default)]
+    revoked: Vec<String>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -75,7 +78,14 @@ impl TrustStore {
                 },
             );
         }
-        Ok(Self { peers })
+        let mut revoked = HashSet::with_capacity(file.revoked.len());
+        for id in file.revoked {
+            revoked.insert(
+                InstanceId::from_hex(&id)
+                    .map_err(|e| ClipError::Trust(format!("revoked id: {e}")))?,
+            );
+        }
+        Ok(Self { peers, revoked })
     }
 
     pub(crate) fn save(&self, path: &Path) -> Result<(), ClipError> {
@@ -91,7 +101,13 @@ impl TrustStore {
                 paired_at: peer.paired_at,
             })
             .collect();
-        let file = TrustFile { version: 1, peers };
+        let mut revoked: Vec<_> = self.revoked.iter().map(|id| id.to_hex()).collect();
+        revoked.sort();
+        let file = TrustFile {
+            version: 1,
+            peers,
+            revoked,
+        };
         let bytes =
             serde_json::to_vec(&file).map_err(|e| ClipError::Trust(format!("encode: {e}")))?;
         atomic_write(path, &bytes, 0o600).map_err(|e| ClipError::Trust(e.to_string()))?;
@@ -112,6 +128,18 @@ impl TrustStore {
 
     pub(crate) fn remove(&mut self, id: InstanceId) -> bool {
         self.peers.remove(&id).is_some()
+    }
+
+    pub(crate) fn is_revoked(&self, id: InstanceId) -> bool {
+        self.revoked.contains(&id)
+    }
+
+    pub(crate) fn mark_revoked(&mut self, id: InstanceId) -> bool {
+        self.revoked.insert(id)
+    }
+
+    pub(crate) fn clear_revoked(&mut self, id: InstanceId) -> bool {
+        self.revoked.remove(&id)
     }
 }
 
@@ -141,6 +169,22 @@ mod tests {
         assert_eq!(peer.public_key, vec![3u8; 32]);
         assert_eq!(peer.fingerprint, fingerprint(&peer.public_key));
         assert!(loaded.contains(id));
+        let _ = fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn revoked_ids_persist_across_roundtrip() {
+        let dir = temp_dir("trust-revoked");
+        let path = dir.join("trust.json");
+        let id = InstanceId::from_bytes([8; 16]);
+        let mut store = TrustStore::load(&path).unwrap();
+        store.mark_revoked(id);
+        store.save(&path).unwrap();
+        let mut loaded = TrustStore::load(&path).unwrap();
+        assert!(loaded.is_revoked(id));
+        loaded.clear_revoked(id);
+        loaded.save(&path).unwrap();
+        assert!(!TrustStore::load(&path).unwrap().is_revoked(id));
         let _ = fs::remove_dir_all(dir);
     }
 

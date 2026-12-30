@@ -179,7 +179,7 @@ impl Engine {
         if !plain
             && limit != usize::MAX
             && matches!(s.mode, Mode::Pinyin | Mode::Traditional)
-            && let Some(fast) = crate::candidates_finite::finite_prefix(
+            && let Some(mut fast) = crate::candidates_finite::finite_prefix(
                 self.active_dict(),
                 &self.learner,
                 &s.buffer,
@@ -188,6 +188,8 @@ impl Engine {
                 s.mode == Mode::Pinyin,
             )
         {
+            // 与全管线保持同一前缀契约：精确关键字单位/符号也要插入同一位置。
+            crate::name_keywords::prepend_exact_symbols(&mut fast, &s.buffer, s.mode, 3, limit);
             return fast;
         }
         let mut cands = rank_and_pick_with(

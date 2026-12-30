@@ -153,12 +153,11 @@ pub(crate) fn prepend_exact_symbols(
     let prefix = buffer.to_ascii_lowercase().replace('\'', "");
     if prefix.chars().count() < 2
         || !prefix.bytes().all(|b| b.is_ascii_alphanumeric())
-        || out.len() >= limit
+        || limit == 0
     {
         return;
     }
     let mut insert_at = after.min(out.len());
-    let mut seen: HashSet<&str> = out.iter().map(|c| c.text.as_str()).collect();
     let mut add: Vec<&'static str> = Vec::new();
     for entry in entries() {
         if entry.kind != Kind::Symbol || !allowed(entry.lang, mode) {
@@ -167,18 +166,22 @@ pub(crate) fn prepend_exact_symbols(
         if !entry.keywords.iter().any(|kw| *kw == prefix) {
             continue;
         }
-        if !seen.insert(entry.text) {
+        if add.contains(&entry.text) {
             continue;
         }
-        if out.len() + add.len() >= limit {
-            break;
+        // 全量列表里 symbols.search 可能已经把它追加在很后面：移到前面同一位置，
+        // 否则有限窗口（截断后没有它）与全量列表的前缀契约会分叉。
+        if let Some(pos) = out.iter().position(|c| c.text == entry.text) {
+            if pos <= insert_at {
+                continue;
+            }
+            out.remove(pos);
         }
         add.push(entry.text);
         if add.len() >= 2 {
             break;
         }
     }
-    drop(seen);
     for text in add {
         out.insert(
             insert_at,
@@ -189,6 +192,9 @@ pub(crate) fn prepend_exact_symbols(
             },
         );
         insert_at += 1;
+    }
+    if out.len() > limit {
+        out.truncate(limit);
     }
 }
 

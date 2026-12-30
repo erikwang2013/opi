@@ -85,7 +85,9 @@ private fun jsonLong(obj: String, key: String): Long? =
 
 private fun parsePackage(obj: String): UpdatePackage? {
     val url = jsonString(obj, "url")?.trim()?.takeIf { it.startsWith("https://") } ?: return null
+    // 缺 SHA-256 的包直接丢弃（失败关闭）：不能把未经校验的安装包当可下载项。
     val sha = jsonString(obj, "sha256")?.trim()?.takeIf { SHA256_RE.matches(it) }?.lowercase()
+        ?: return null
     val size = jsonLong(obj, "size")?.takeIf { it > 0 }
     return UpdatePackage(url, sha, size)
 }
@@ -181,7 +183,22 @@ internal fun httpGet(url: String, timeoutMs: Int): String {
     }
     try {
         if (conn.responseCode !in 200..299) error("HTTP ${conn.responseCode}")
-        return conn.inputStream.bufferedReader().use { it.readText() }
+        // 跟随重定向后最终 URL 仍必须是 HTTPS。
+        if (!conn.url.protocol.equals("https", ignoreCase = true)) {
+            error("重定向到非 HTTPS，已拒绝")
+        }
+        val limit = 256 * 1024
+        val out = java.io.ByteArrayOutputStream()
+        conn.inputStream.use { input ->
+            val buf = ByteArray(8192)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                if (out.size() + n > limit) error("响应超过 ${limit / 1024} KiB 上限")
+                out.write(buf, 0, n)
+            }
+        }
+        return out.toString(Charsets.UTF_8.name())
     } finally {
         conn.disconnect()
     }

@@ -16,6 +16,7 @@ import androidx.compose.material3.Switch
 import xyz.erik.opi.i18n.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,31 +46,33 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
     // from(context) 无状态（目录 + JNI 四出口），每次组合建一个即可
     val store = remember { DictStore.from(context) }
     // 启动装载：目录里每个 *.tsv 进引擎，停用名单装载后重放。放本节而不是 Activity：
-    // 失败提示就显示在下面，不必再往外传一层（跑在组合线程上，与既有各装载同一档）。
-    var report by remember {
-        mutableStateOf(
-            run {
-                // 内置词库首启种子（2026-10-16 康熙；2026-11-08 高频词库）：与服务
-                // 启动同一句——首次进词库页先把随包 TSV 种进目录（标记门控；删过的
-                // 不复活），再装载。high_freq 先种，导入顺序与文件名字典序一致。
-                for (name in listOf("high_freq", "kangxi")) {
-                    store.seedBundled(name) {
-                        try {
-                            context.assets.open("$name.tsv")
-                        } catch (e: IOException) {
-                            null
-                        }
-                    }
-                }
-                store.loadAll(DictStore.parseDisabled(prefs.disabledDicts))
-            },
-        )
-    }
-    var entries by remember { mutableStateOf(store.list()) }
+    // 失败提示就显示在下面。文件拷贝与 JNI 装载都放到 IO 线程，避免打开设置页卡顿。
+    var report by remember { mutableStateOf(DictStore.LoadReport(0, emptyList())) }
+    var entries by remember { mutableStateOf<List<DictStore.Entry>>(emptyList()) }
     var confirmDelete by remember { mutableStateOf<String?>(null) }
 
+    LaunchedEffect(Unit) {
+        val r = withContext(Dispatchers.IO) {
+            // 内置词库首启种子（2026-10-16 康熙；2026-11-08 高频词库）：与服务
+            // 启动同一句——首次进词库页先把随包 TSV 种进目录（标记门控；删过的
+            // 不复活），再装载。high_freq 先种，导入顺序与文件名字典序一致。
+            for (name in listOf("high_freq", "kangxi")) {
+                store.seedBundled(name) {
+                    try {
+                        context.assets.open("$name.tsv")
+                    } catch (e: IOException) {
+                        null
+                    }
+                }
+            }
+            store.loadAll(DictStore.parseDisabled(prefs.disabledDicts))
+        }
+        report = r
+        entries = withContext(Dispatchers.IO) { store.list() }
+    }
+
     fun refresh() {
-        entries = store.list()
+        scope.launch { entries = withContext(Dispatchers.IO) { store.list() } }
     }
 
     ListItem(
@@ -101,13 +104,15 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
                         Switch(
                             checked = e.enabled,
                             onCheckedChange = { v ->
-                                if (store.setEnabled(e.name, v)) {
-                                    // 引擎认了才写名单：拒了（认不得的名字）不改持久状态
-                                    prefs.disabledDicts =
-                                        DictStore.withDisabled(prefs.disabledDicts, e.name, v)
-                                    refresh()
-                                } else {
-                                    toast("改不了「${e.name}」：引擎拒绝")
+                                scope.launch {
+                                    if (withContext(Dispatchers.IO) { store.setEnabled(e.name, v) }) {
+                                        // 引擎认了才写名单：拒了（认不得的名字）不改持久状态
+                                        prefs.disabledDicts =
+                                            DictStore.withDisabled(prefs.disabledDicts, e.name, v)
+                                        refresh()
+                                    } else {
+                                        toast("改不了「${e.name}」：引擎拒绝")
+                                    }
                                 }
                             },
                         )
@@ -172,12 +177,14 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = null
-                    store.remove(name)
-                    // 名单里这一条顺手清掉（名单只对存在的词库有意义）
-                    prefs.disabledDicts =
-                        DictStore.withDisabled(prefs.disabledDicts, name, enabled = true)
-                    refresh()
-                    toast("已删除「$name」")
+                    scope.launch {
+                        withContext(Dispatchers.IO) { store.remove(name) }
+                        // 名单里这一条顺手清掉（名单只对存在的词库有意义）
+                        prefs.disabledDicts =
+                            DictStore.withDisabled(prefs.disabledDicts, name, enabled = true)
+                        refresh()
+                        toast("已删除「$name」")
+                    }
                 }) { Text("Delete") }
             },
             dismissButton = {

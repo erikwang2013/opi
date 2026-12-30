@@ -35,8 +35,8 @@ import androidx.compose.ui.unit.dp
  * ⚠️ 两条如实写、不许写成「已生效」：
  * · **回车行为**：引擎侧判据已接线（`Engine::enter_action`，fcitx5 / Windows 已消费），
  *   **Android 的 JNI 出口尚未接** —— 文案如实写「等待接线」，不写「已生效」；
- * · **编码提示**：Android 候选栏已接（2026-10-14，缓冲右边的暗色小字）—— 本节不摆开关
- *   （摆一个「显示提示」的开关在设置页会让人以为默认是关的；它跟着五笔态自动出现）。
+ * · **键面字根 / 输入预览**：五笔键面显示每键主字根，顶部预览把键入的码串换成
+ *   字根组合（`keyboard/WubiRoots.kt`）—— 两者跟着五笔态自动出现，本节不摆开关。
  */
 @Composable
 internal fun WubiSection(prefs: ImePreferences, toast: (String) -> Unit) {
@@ -170,10 +170,9 @@ internal fun WubiSection(prefs: ImePreferences, toast: (String) -> Unit) {
             )
         },
     )
-    // 编码提示（2026-10-14 接线）：Android 候选栏已把它画在缓冲右边（暗色小字），
-    // 无需开关 —— 这里只留一句「在哪里看」的指引。
+    // 五笔态键面显示每键主字根，输入预览显示字根组合（无需开关，这里只留一句指引）。
     Text(
-        "编码提示（还能接哪些键）显示在候选栏缓冲右边（五笔态、打码时出现）。",
+        "五笔键面显示主字根；键入时顶部预览按字根组合显示（如 wq → 人 金）。",
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.padding(horizontal = 16.dp),
     )

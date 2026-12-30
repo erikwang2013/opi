@@ -86,6 +86,7 @@ private fun importViaMediaStore(
 ): String {
     val resolver = context.contentResolver
     var failed = 0
+    val created = mutableListOf<android.net.Uri>()
     for (file in files) {
         val parent = file.parentFile?.let { it.relativeTo(source).path }?.replace('\\', '/') ?: ""
         val relative = transferRelativePath(subdir, parent)
@@ -110,6 +111,7 @@ private fun importViaMediaStore(
         if (copied) {
             val done = ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }
             runCatching { resolver.update(uri, done, null, null) }
+            created += uri
         } else {
             runCatching { resolver.delete(uri, null, null) }
             failed++
@@ -119,6 +121,8 @@ private fun importViaMediaStore(
         source.deleteRecursively()
         publicTransferPath(subdir)
     } else {
+        // 部分失败：回滚本次已写出的条目，避免用户重试时在公共目录出现重复文件。
+        created.forEach { uri -> runCatching { resolver.delete(uri, null, null) } }
         source.absolutePath
     }
 }
@@ -136,18 +140,37 @@ private fun importViaLegacyStorage(
     if (!granted) return source.absolutePath
     val public = File(publicTransferPath(subdir))
     var failed = 0
+    val created = mutableListOf<File>()
     for (file in files) {
-        val dst = File(public, file.relativeTo(source).path)
+        var dst = File(public, file.relativeTo(source).path)
+        dst = uniqueDestination(dst)
         val ok = runCatching {
             dst.parentFile?.mkdirs()
-            file.copyTo(dst, overwrite = true)
+            file.copyTo(dst, overwrite = false)
         }.isSuccess
-        if (!ok) failed++
+        if (ok) created += dst else failed++
     }
     return if (failed == 0) {
         source.deleteRecursively()
         public.absolutePath
     } else {
+        // 回滚本次新增的文件（不覆盖已有文件）。
+        created.forEach { runCatching { it.delete() } }
         source.absolutePath
     }
+}
+
+/** 目标已存在时追加 (1)/(2)…，避免覆盖公共目录里的同名用户文件。 */
+private fun uniqueDestination(dst: File): File {
+    if (!dst.exists()) return dst
+    val parent = dst.parentFile ?: return dst
+    val name = dst.name
+    val dot = name.lastIndexOf('.')
+    val stem = if (dot > 0) name.substring(0, dot) else name
+    val ext = if (dot > 0) name.substring(dot) else ""
+    for (i in 1..999) {
+        val candidate = File(parent, "$stem ($i)$ext")
+        if (!candidate.exists()) return candidate
+    }
+    return dst
 }

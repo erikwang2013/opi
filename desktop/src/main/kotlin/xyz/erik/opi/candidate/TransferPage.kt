@@ -46,6 +46,8 @@ internal fun TransferPage(
     report: (String) -> Unit,
     saveDir: String,
     onSaveDir: (String) -> Unit,
+    autoAccept: Boolean,
+    onAutoAccept: (Boolean) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val targets = sendablePeers(status.peers)
@@ -210,6 +212,20 @@ internal fun TransferPage(
             }
         }
     }
+    Spacer(Modifier.height(6.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "默认接收：已配对设备的传输直接保存到接收目录，不逐次确认",
+            fontSize = 12.sp,
+            color = Muted,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(8.dp))
+        ClipButton(if (autoAccept) "默认接收 ✓" else "默认接收", enabled = true) {
+            onAutoAccept(!autoAccept)
+            report(if (!autoAccept) "已开启默认接收" else "已关闭默认接收")
+        }
+    }
     Spacer(Modifier.height(10.dp))
 
     SectionTitle("发送目标")
@@ -308,7 +324,7 @@ internal fun TransferPage(
                 val clip = withContext(Dispatchers.IO) { readLocalClipboardText() }
                 if (clip.isNullOrEmpty()) {
                     report("本机剪贴板里没有文本")
-                } else if (clip.length > CLIP_TEXT_MAX_CHARS) {
+                } else if (clipTextTooLarge(clip)) {
                     report("Text exceeds the 256 KiB limit and was not sent")
                 } else {
                     val ok = withContext(Dispatchers.IO) { ClipClient.sendText(clip) }

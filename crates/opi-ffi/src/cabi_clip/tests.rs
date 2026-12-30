@@ -68,7 +68,7 @@ fn handle_is_rejected_on_another_thread() {
 }
 
 #[test]
-fn event_json_escapes_text_and_enforces_1mib_cap() {
+fn event_json_escapes_text_and_enforces_4mib_cap() {
     let text = "引号\" 换行\n 控制\u{1} 😄";
     let json = encode_event(ClipEvent::ClipboardReceived {
         instance_id: InstanceId::from_bytes([7; 16]),
@@ -85,10 +85,25 @@ fn event_json_escapes_text_and_enforces_1mib_cap() {
     assert_eq!(value["type"], "clipboard_received");
     assert_eq!(value["text"], text, "转义后必须能原样解码");
 
-    // 256 KiB 的 U+0001 JSON 转义后 > 1 MiB，必须被拒（防单事件无界膨胀）。
-    let huge = "\u{1}".repeat(256 * 1024);
+    // 合法上限的 256 KiB 控制字符文本 JSON 转义后约 1.5 MiB，必须仍可编码。
+    let legal = "\u{1}".repeat(256 * 1024);
+    let ok = encode_event(ClipEvent::ClipboardReceived {
+        instance_id: InstanceId::from_bytes([7; 16]),
+        text: legal,
+        version: Version {
+            wall_ms: 1,
+            counter: 2,
+            instance_id: InstanceId::from_bytes([7; 16]),
+            event_id: EventId::from_bytes([9; 16]),
+        },
+    })
+    .unwrap();
+    assert!(ok.len() > 1024 * 1024 && ok.len() < 4 * 1024 * 1024);
+
+    // 再超 4 MiB 上限才拒绝，防止单事件无界膨胀。
+    let huge = "\u{1}".repeat(800 * 1024);
     let err = encode_event(ClipEvent::Error { message: huge }).unwrap_err();
-    assert!(err.contains("limit is"), "超过 1 MiB 必须报错：{err}");
+    assert!(err.contains("limit is"), "超过 4 MiB 必须报错：{err}");
 }
 
 #[test]

@@ -130,8 +130,8 @@ internal class ClipBridge(
         worker.post(0) { open(configJson) }
     }
 
-    fun publishLocalText(text: String) {
-        if (!started) return
+    fun publishLocalText(text: String): Boolean {
+        if (!started) return false
         worker.post(0) {
             if (!started || handle == 0L) return@post
             val code = runCatching { api.localText(handle, text) }
@@ -139,6 +139,7 @@ internal class ClipBridge(
             // 0=已发布 1=防回环抑制（正常）；-1 已由内核记 last_error。
             if (code < 0) fail(lastError())
         }
+        return true
     }
 
     /** 文本/剪贴板路由：空串 = 该方向全部已配对设备。 */

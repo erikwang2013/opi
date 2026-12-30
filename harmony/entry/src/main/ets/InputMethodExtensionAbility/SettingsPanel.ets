@@ -50,12 +50,14 @@ export struct SettingsPanel {
   @State clipNameNote: string = '';
   @State saveDirDraft: string = '';
   @State saveDirNote: string = '';
+  @State autoAccept: boolean = false;
   private ctrl: KeyboardController = KeyboardController.getInstance();
 
   aboutToAppear(): void {
     ensureLanguage();
     this.clipNameDraft = SettingsStore.load().clipDeviceName;
     this.saveDirDraft = SettingsStore.load().transferSaveSubdir;
+    this.autoAccept = SettingsStore.load().transferAutoAccept;
   }
 
   private pal(): Palette {
@@ -196,6 +198,12 @@ export struct SettingsPanel {
             this.transfer === 1, () => {
               TransferSync.setEnabled(this.transfer !== 1);
               this.ctrl.publish();
+            })
+          this.SwitchRow(t('Receive transfers by default'),
+            t('Automatically accept transfers from paired devices and save to the receive folder'),
+            this.autoAccept, () => {
+              this.autoAccept = !this.autoAccept;
+              SettingsStore.saveTransferAutoAccept(this.autoAccept);
             })
           Row() {
             TextInput({ text: this.clipNameDraft, placeholder: t('Chinese/English letters, digits, - _ (full-width allowed); leave empty for the system default name') })

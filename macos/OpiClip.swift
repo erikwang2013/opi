@@ -135,6 +135,8 @@ final class OpiClipService {
         if on {
             runner.start(configJSON: Self.configJSON(deviceName: Self.localDeviceName()))
         } else {
+            abortActiveTransfers("传输服务已停止")
+            withLock { pendingCache = []; transferCache = [] }
             stopIfIdle()
         }
         onChange?()

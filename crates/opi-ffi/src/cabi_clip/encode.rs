@@ -8,7 +8,7 @@ use opi_clip::{ClipEvent, PeerInfo, TransferFileInfo, Version};
 use serde_json::{Value, json};
 
 /// 单条事件 JSON 的输出上限。
-const MAX_EVENT_JSON_BYTES: usize = 1024 * 1024;
+const MAX_EVENT_JSON_BYTES: usize = 4 * 1024 * 1024;
 
 pub(super) fn to_json(value: &Value) -> Result<String, String> {
     serde_json::to_string(value).map_err(|e| format!("JSON encode: {e}"))

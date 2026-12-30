@@ -427,20 +427,6 @@ impl CandidateState {
         self.engine.candidates(FETCH_LIMIT)
     }
 
-    /// 当前页候选文本（最多 PAGE_SIZE 条）。
-    pub fn candidates(&self) -> Vec<String> {
-        self.fetched()
-            .iter()
-            .skip(self.page * PAGE_SIZE)
-            .take(PAGE_SIZE)
-            .map(|c| c.text.clone())
-            .collect()
-    }
-
-    pub fn page(&self) -> usize {
-        self.page
-    }
-
     /// 总页数（无候选 → 0）。
     ///
     /// 命中缓存时只数条数；未命中则取回全量表并**留下**给紧接着的 `candidates()`
@@ -457,24 +443,6 @@ impl CandidateState {
         let count = list.len().div_ceil(PAGE_SIZE);
         *self.fetch_cache.borrow_mut() = Some((key.0, key.1, list));
         count
-    }
-
-    /// 下一页，越界钳制到最后一页；返回新页码。
-    pub fn next_page(&mut self) -> usize {
-        self.set_page(self.page + 1)
-    }
-
-    /// 上一页，越界钳制到首页；返回新页码。
-    pub fn prev_page(&mut self) -> usize {
-        self.page = self.page.saturating_sub(1);
-        self.page
-    }
-
-    /// 直接跳到第 `p` 页（0 起），钳制到 [0, page_count-1]；返回实际页码。
-    pub fn set_page(&mut self, p: usize) -> usize {
-        let count = self.page_count();
-        self.page = if count == 0 { 0 } else { p.min(count - 1) };
-        self.page
     }
 }
 

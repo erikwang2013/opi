@@ -403,3 +403,16 @@ fn period_with_nine_key_code_buffer_stays_chinese() {
         "缓冲非空（输入码）时数字上下文规则不生效"
     );
 }
+
+/// Windows 直接交给应用的数字键不会走 `input_punct`：宿主调用 note_passthrough_char
+/// 后，紧邻的 `.` 仍必须保持 ASCII（`2026.` 不变成 `2026。`）。
+#[test]
+fn passthrough_digit_keeps_ascii_period_rule() {
+    let mut e = engine();
+    e.switch_mode(Mode::Pinyin);
+    e.note_passthrough_char(Some('2'));
+    assert_eq!(e.input_key('.'), ".");
+    e.clear();
+    e.note_passthrough_char(Some('a'));
+    assert_eq!(e.input_key('.'), "。");
+}

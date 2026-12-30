@@ -32,7 +32,8 @@ On Linux, add OPI to the fcitx5 input-method group after installing; see [Linux 
 - **One engine, six native clients**: Android, Windows, Linux, iOS, macOS, HarmonyOS.
 - **Local first**: input, clipboard and speech stay on-device by default; no account, ads or telemetry.
 - **Auditable privacy**: open dependencies and source; the About page opens the privacy policy in-app.
-- **Cross-device transfer**: LAN discovery and encrypted sessions for files, folders, photos, text and clipboard; choose the peer when several devices are online.
+- **Cross-device transfer**: LAN discovery and encrypted sessions for files, folders, photos, text and clipboard; automatic pairing supports one-to-many devices online, file transfer is capped at 2 GiB/s, and a “default receive” switch is available in Settings; choose the peer when several devices are online.
+- **Wubi**: each key on the 26-key keyboard shows its main root, and pure-Wubi input previews the root combination (Android / iOS / HarmonyOS).
 - **On-device speech**: SenseVoice / Whisper recognition; audio is neither persisted nor uploaded.
 - **Opi the pet, twelve moods**: input state drives Opi's expressions; mobile keyboards also cycle twelve moods — smiling, cheerful, crying, downcast, terrified, angry, coquettish, cute, pleasing, knocking, face-palm and tongue-out.
 - **Measured performance**: engine hot paths, first frame and candidate fetch have budgets and tests; see [performance notes](docs/performance.md).

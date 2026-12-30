@@ -33,12 +33,12 @@ final class TransferViewController: UIViewController, UIDocumentPickerDelegate {
             guard let self, self.isViewLoaded, self.view.window != nil else { return }
             self.presentOffer(transfer)
         }
-        service.start(); restoreRoutingState()
+        startServiceIfEnabled(); restoreRoutingState()
         reload()
     }
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        service.start(); restoreRoutingState()
+        startServiceIfEnabled(); restoreRoutingState()
         reload()
     }
     private func buildScroll() {
@@ -85,7 +85,7 @@ final class TransferViewController: UIViewController, UIDocumentPickerDelegate {
     }
     private func addStatusCard() {
         var views: [UIView] = []
-        let state = service.isRunning ? "运行中" : "启动中或已停止"
+        let state = service.isRunning ? "运行中" : "未启动"
         views.append(makeLabel("本机：\(service.deviceName) · \(state)", style: .body))
         let error = service.lastErrorText
         if !error.isEmpty {
@@ -93,7 +93,11 @@ final class TransferViewController: UIViewController, UIDocumentPickerDelegate {
             label.textColor = .systemRed
             views.append(label)
         }
-        views.append(makeNote("打开本页时启动发现与加密会话；App 退到后台会被系统挂起，传输可能中断。"))
+        let enabled = UISwitch()
+        enabled.isOn = opiTransferEnabled()
+        enabled.addTarget(self, action: #selector(transferEnabledChanged(_:)), for: .valueChanged)
+        views.append(makeRow([makeLabel("启用跨设备传输", style: .body), enabled], equal: false))
+        views.append(makeNote("关闭后停止发现与传输；App 退到后台会被系统挂起，传输可能中断。"))
         addCard(views)
     }
     private func addDeviceNameCard() {

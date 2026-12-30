@@ -28,11 +28,10 @@ internal const val CLIP_CONTROL_MAX_LINE = 1024 * 1024
 private const val CLIP_CONTROL_READ_MS = 2000
 private const val CLIP_CONTROL_TIMEOUT_MS = 1500
 
-/**
- * shortcut: 内核的 256 KiB 上限按 UTF-8 字节算，这里用 UTF-16 长度做便宜预检；
- * 非 ASCII 文本可能过宽，最终由 core 拒绝并回报准确字节数。
- */
-internal const val CLIP_TEXT_MAX_CHARS = 256 * 1024
+/** 内核的 256 KiB 上限按 UTF-8 字节算；宿主必须用同一口径预检。 */
+internal const val CLIP_TEXT_MAX_BYTES = 256 * 1024
+internal fun clipTextTooLarge(text: String): Boolean =
+    text.toByteArray(Charsets.UTF_8).size > CLIP_TEXT_MAX_BYTES
 
 internal fun clipDataDir(): Path = dictsDir().parent.resolve("clip")
 
@@ -56,6 +55,8 @@ internal sealed interface ClipCommand {
     /** 文件/文件夹传输：清单只含本机绝对路径，FFI 在宿主线程上展开目录。 */
     data class SendFiles(val peer: String, val filesJson: String) : ClipCommand
     data class RespondTransfer(val id: String, val accept: Boolean, val saveDir: String?) : ClipCommand
+    /** 默认接收策略：入站 offer 到达时按此自动答复（saveDir 为空 = 默认接收目录）。 */
+    data class SetTransferPolicy(val autoAccept: Boolean, val saveDir: String) : ClipCommand
     data class CancelTransfer(val id: String) : ClipCommand
     /** 清掉已结束（完成/失败/取消）的传输记录。 */
     data object ClearFinishedTransfers : ClipCommand
@@ -223,7 +224,7 @@ internal class ClipControlServer(
             "send" -> {
                 val text = (m["text"] as? JVal.JStr)?.v
                     ?: return replyError(socket, "send 缺少 text")
-                if (text.length > CLIP_TEXT_MAX_CHARS) {
+                if (clipTextTooLarge(text)) {
                     return replyError(socket, "文本超过 256 KiB 上限")
                 }
                 enqueue(ClipCommand.SendText(text))
@@ -254,6 +255,14 @@ internal class ClipControlServer(
             "cancel_transfer" -> {
                 val id = transferArg(m) ?: return replyError(socket, "transfer id 必须是 32 位十六进制")
                 enqueue(ClipCommand.CancelTransfer(id))
+                writeJson(socket, "{\"ok\":true}")
+            }
+            "transfer_policy" -> {
+                val autoAccept = (m["auto_accept"] as? JVal.JBool)?.v
+                    ?: return replyError(socket, "transfer_policy 缺少 auto_accept")
+                val saveDir = (m["save_dir"] as? JVal.JStr)?.v.orEmpty()
+                if (saveDir.length > 4096) return replyError(socket, "save_dir 过长")
+                enqueue(ClipCommand.SetTransferPolicy(autoAccept, saveDir))
                 writeJson(socket, "{\"ok\":true}")
             }
             "clear_finished_transfers" -> {
@@ -376,6 +385,11 @@ internal object ClipClient {
 
     fun cancelTransfer(id: String): Boolean =
         command("\"cancel_transfer\",\"id\":${jsonString(id)}")
+
+    fun setTransferPolicy(autoAccept: Boolean, saveDir: String): Boolean =
+        command(
+            "\"transfer_policy\",\"auto_accept\":$autoAccept,\"save_dir\":${jsonString(saveDir)}",
+        )
 
     fun clearFinishedTransfers(): Boolean = command("\"clear_finished_transfers\"")
 

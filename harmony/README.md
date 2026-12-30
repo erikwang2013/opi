@@ -1488,7 +1488,8 @@ grep -rn "opiBuffer\|opiCandidates\|opiPage\|opiPageCount\|opiMode\|opiShift\|op
     A/Z 行上方符号提示；英文 26 有 0–9 行、键面小写；浮层
     `[大写, 符号, 小写]`、默认中间项（拼音 Q 行中间项是角标数字）。
     五笔键面同拼音 26，第三行最左换成「拼」（走输入模式状态机回拼音 26），
-    空格键面写「五笔」。
+    空格键面写「五笔」；字母键上方显示主字根（`WubiRoots.ets` 的 `wubiRootHint`，
+    无数字角标），纯五笔输入预览按字根组合显示（`wubiRootsText`，混输保留原缓冲）。
 - **9 键读数修复（不再显示按键数字）**：`TopBar.ets` 的 `composingText()` 先取
   `displayBuffer`；9 键下若为空取 `readings[0]`，仍空**留空行**，绝不回退数字
   缓冲（`468` 那类）。退格/空格/回车的行为判定仍读 `buffer`，两个出口别合并。

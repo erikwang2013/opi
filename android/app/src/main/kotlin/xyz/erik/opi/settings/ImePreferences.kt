@@ -171,6 +171,11 @@ class ImePreferences(private val store: PrefStore) {
         get() = store.getBoolean(KEY_TRANSFER_ENABLED, false)
         set(v) = store.put(KEY_TRANSFER_ENABLED, v)
 
+    /** 跨设备传输「默认接收」（2026-12-30）：收到已配对设备的传输直接接收，不逐次确认。缺省关。 */
+    var transferAutoAccept: Boolean
+        get() = store.getBoolean(KEY_TRANSFER_AUTO_ACCEPT, false)
+        set(v) = store.put(KEY_TRANSFER_AUTO_ACCEPT, v)
+
     /**
      * 模糊音**逐对**列表（2026-10-13 用户裁决「可多选类似 z=zh」）：
      * 逗号分隔组名（[FUZZY_PAIRS_ANDROID] 的条目）。**空串 = 未设置 ⇒ 回落
@@ -261,6 +266,7 @@ class ImePreferences(private val store: PrefStore) {
      * 与 [applyEngineSwitches] 分开是刻意的：那一族是「拼音旋钮」，五笔是另一个面。
      */
     fun applyWubiSettings() {
+        if (!OpiEngine.nativeAvailable) return
         OpiEngine.setWubiStyle(wubiStyleIndexOf(wubiStyle))
         OpiEngine.setWubiMixedEntry(wubiMixedEntryIndexOf(wubiMixedEntry))
         OpiEngine.setWubiCandidateLimit(wubiCandidateLimit)
@@ -307,6 +313,7 @@ class ImePreferences(private val store: PrefStore) {
         const val KEY_CLIP_DEVICE_NAME = "clip_device_name"
         const val KEY_TRANSFER_SAVE_SUBDIR = "transfer_save_subdir"
         const val KEY_TRANSFER_ENABLED = "transfer_enabled"
+        const val KEY_TRANSFER_AUTO_ACCEPT = "transfer_auto_accept"
         const val KEY_ASR_WHISPER = "asr_whisper"
         const val KEY_CUSTOM_PUNCT = "nine_custom_punct"
         const val KEY_SHUANGPIN_LAYOUT = "engine_shuangpin_layout"

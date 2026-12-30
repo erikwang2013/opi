@@ -40,6 +40,8 @@ fn finite_candidates_are_exact_prefixes_of_unlimited() {
     let inputs = [
         "a", "b", "c", "d", "e", "f", "g", "h", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s",
         "t", "w", "x", "y", "z", "ni", "hao", "nihao", "xian", "niha", "zhongguo",
+        // 精确命中单位/符号的关键字：全量列表会在第 4 位插入符号，有限窗口必须一致。
+        "xin", "xing", "yuan", "du", "ke", "mi", "dun", "sheng", "cha", "yun", "miao",
     ];
     for learner in [false, true] {
         let mut e = engine(learner);
@@ -58,14 +60,20 @@ fn finite_candidates_are_exact_prefixes_of_unlimited() {
 #[test]
 fn select_commits_the_candidate_that_was_displayed() {
     let mut e = engine(true);
-    for input in ["b", "n", "c", "zh", "g"] {
-        e.clear();
-        for ch in input.chars() {
-            e.input_key(ch);
+    for input in ["b", "n", "c", "zh", "g", "xin", "yuan"] {
+        for index in [0usize, 3] {
+            e.clear();
+            for ch in input.chars() {
+                e.input_key(ch);
+            }
+            let shown = e.candidates(64);
+            let want = shown[index].text.clone();
+            assert_eq!(
+                e.select(index),
+                want,
+                "input={input} index={index} 显示与上屏不一致"
+            );
         }
-        let shown = e.candidates(64);
-        let first = shown[0].text.clone();
-        assert_eq!(e.select(0), first, "input={input} 显示与上屏不一致");
     }
 }
 

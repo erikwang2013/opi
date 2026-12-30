@@ -400,6 +400,7 @@ pub(crate) struct SessionEntry {
     pub tx: mpsc::SyncSender<Outbound>,
     pub generation: u64,
     pub addr: SocketAddr,
+    pub preferred: bool,
 }
 
 /// 内核里的传输路由：把 transfer id 映射回对端会话，同时用于并发上限。

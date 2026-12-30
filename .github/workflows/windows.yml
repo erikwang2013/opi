@@ -59,6 +59,10 @@ on:
       - 'crates/opi-asr/**'
       - 'crates/opi-ffi/**'
       - 'desktop/**'
+      - 'shared/**'
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
       - 'android/app/src/main/assets/luna.opid'
       - 'android/app/src/main/assets/trad.opid'
       - 'shared/pet/emoji-font/**'
@@ -75,6 +79,10 @@ on:
       - 'crates/opi-asr/**'
       - 'crates/opi-ffi/**'
       - 'desktop/**'
+      - 'shared/**'
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
       - 'android/app/src/main/assets/luna.opid'
       - 'android/app/src/main/assets/trad.opid'
       - 'shared/pet/emoji-font/**'
@@ -88,7 +96,7 @@ permissions:
 # 同一 ref/tier 只留最新一次；full/basic 手动构建不会与 normal 互相取消。
 concurrency:
   group: windows-${{ github.workflow }}-${{ github.ref }}-${{ inputs.tier || 'normal' }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 jobs:
   # 版本号只在这里解析一次，两个构建 job 都从这里取 —— 顺带把「跨端版本号漂移」变成一条
@@ -269,6 +277,8 @@ jobs:
       # 才真正被编译+运行。测的是 `compile` 拒绝覆盖自己的输入（含硬链接别名）。
       - name: cargo test -p opi-tools（Windows 专属硬链接判据）
         run: cargo test --locked -p opi-tools --test cli_boundary compile_must_not_overwrite_its_own_input
+      - name: cargo test -p tsf_opi（Windows 专属 caret/DPI 单测）
+        run: cargo test --locked -p tsf_opi --lib
 
       # 原独立 job 并进来：同一 runner、同一份缓存，省一次 checkout/装工具链。
       # ci.yml 的 clippy 只跑主机目标，看不到 #[cfg(target_os = "windows")] 的模块。
@@ -623,7 +633,12 @@ jobs:
           # WixSilentExec64 的原因；同时确认该二进制真的导出 64 位入口。
           msiinfo extract "$MSI" Binary.WixCA > /tmp/WixCA.dll
           objdump -f /tmp/WixCA.dll | grep -q 'pei-i386' || { echo "::error::Binary.WixCA 不是 PE32 i386（WixCA 形状变了，重新核对 64 位变体）"; fail=1; }
-          objdump -p /tmp/WixCA.dll | grep -qP '^\s*\[[^]]+\]\s+WixSilentExec64$' || { echo "::error::Binary.WixCA 没有 WixSilentExec64 导出"; fail=1; }
+          objdump -p /tmp/WixCA.dll > /tmp/WixCA.exports
+          if ! grep -qw 'WixSilentExec64' /tmp/WixCA.exports; then
+            echo "::error::Binary.WixCA 没有 WixSilentExec64 导出"
+            tail -40 /tmp/WixCA.exports
+            fail=1
+          fi
           [ "$fail" -eq 0 ] || exit 1
           echo "表级验证通过：OpRegisterTsf(Type 1)/WixSilentExec64(regsvr32) / 5900 / INSTALLDIR=opi / WixCA=PE32-i386 / OPI_POSTPROCESSED"
 

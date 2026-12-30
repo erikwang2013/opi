@@ -58,6 +58,7 @@ pub(super) struct Incoming {
     id: TransferId,
     files: Vec<TransferFileInfo>,
     save_dir: PathBuf,
+    work_dir: PathBuf,
     parts: Vec<Option<PathBuf>>,
     total: u64,
     received: u64,
@@ -67,6 +68,7 @@ pub(super) struct Incoming {
     hasher: Sha256,
     last_progress: Instant,
     last_progress_bytes: u64,
+    deadline: Instant,
 }
 
 impl Session {
@@ -247,13 +249,14 @@ impl Session {
                     buffer.truncate(filled);
                     let file_index = u16::try_from(out.next_file)
                         .map_err(|_| ClipError::invalid("file index overflow"))?;
-                    self.send(&Wire::TransferChunk {
+                    out.hasher.update(&buffer);
+                    let message = Wire::TransferChunk {
                         transfer_id: out.id,
                         file_index,
                         offset: out.offset,
-                        bytes: buffer.clone(),
-                    })?;
-                    out.hasher.update(&buffer);
+                        bytes: buffer,
+                    };
+                    self.send(&message)?;
                     out.sent += filled as u64;
                     out.offset += filled as u64;
                     out.deadline = Instant::now() + TRANSFER_TIMEOUT;
@@ -323,6 +326,32 @@ impl Session {
         outgoing.deadline = Instant::now() + TRANSFER_TIMEOUT;
         self.outgoing = Some(outgoing);
         Ok(())
+    }
+
+    /// 正在连续发文件块：会话循环据此把读轮询切成短间隔，避免阻塞在等待对端数据上。
+    pub(super) fn outgoing_streaming(&self) -> bool {
+        matches!(
+            self.outgoing.as_ref().map(|out| &out.phase),
+            Some(OutgoingPhase::Streaming)
+        )
+    }
+
+    /// 入站传输超时：发送端只发 ping 或慢慢滴块也不能无限占住 `.part` 与配额。
+    pub(super) fn check_incoming_deadline(&mut self) {
+        let Some(incoming) = self.incoming.take() else {
+            return;
+        };
+        if Instant::now() < incoming.deadline {
+            self.incoming = Some(incoming);
+            return;
+        }
+        let id = incoming.id;
+        let _ = self.send(&Wire::TransferError {
+            transfer_id: id,
+            message: "transfer timed out".into(),
+        });
+        cleanup(&incoming);
+        self.fail_incoming(id, "transfer timed out".into());
     }
 
     pub(super) fn abort_transfers(&mut self, reason: &str) {
@@ -408,6 +437,7 @@ impl Session {
 }
 
 fn cleanup(incoming: &Incoming) {
+    let _ = fs::remove_dir_all(&incoming.work_dir);
     for part in incoming.parts.iter().flatten() {
         let _ = fs::remove_file(part);
     }

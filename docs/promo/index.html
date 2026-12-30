@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>opi · 小欧输入法 — 9:16 宣传片</title>
+<link rel="stylesheet" href="promo.css">
+</head>
+<body>
+<div id="stage">
+  <div class="bg"></div>
+  <div class="bg-dots"></div>
+  <div class="bg-vignette"></div>
+
+  <header class="topbar" id="topbar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="10" y="18" width="44" height="34" rx="10" fill="#fff" stroke="#2E8B80" stroke-width="4"/>
+        <path d="M32 18v-7" stroke="#2E8B80" stroke-width="4" stroke-linecap="round"/>
+        <path d="M25 9h14" stroke="#D9553F" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="24" cy="34" r="3.6" fill="#1E6B63"/>
+        <circle cx="40" cy="34" r="3.6" fill="#1E6B63"/>
+        <ellipse cx="32" cy="43" rx="5" ry="4" fill="none" stroke="#1E6B63" stroke-width="3"/>
+      </svg>
+      <span class="brand-name">opi</span>
+      <span class="brand-sub">小欧输入法</span>
+    </div>
+    <span class="brand-tag">OPEN PEOPLE INPUT</span>
+  </header>
+  <div class="progress"><i id="progress-fill"></i></div>
+
+  <!-- 01 · 开场 -->
+  <section class="scene" id="s1">
+    <div class="rings" aria-hidden="true"><i></i><i></i></div>
+    <div class="s1-copy">
+      <div class="eyebrow eyebrow--center" id="s1-eyebrow">OPEN PEOPLE INPUT · 本地优先</div>
+      <h1 class="hero">
+        <span class="line"><span class="line-in" id="h-l1">把输入，</span></span>
+        <span class="line"><span class="line-in" id="h-l2">还给<span class="hl">输入本身<i class="hl-bar" id="hl-bar"></i></span>。</span></span>
+      </h1>
+      <p class="s1-sub" id="s1-sub">一款回归本质、人人可用的多端输入法</p>
+      <div class="chips" id="s1-chips">
+        <span class="chip">开源</span>
+        <span class="chip">离线</span>
+        <span class="chip">无广告</span>
+        <span class="chip">可审计</span>
+      </div>
+    </div>
+    <div class="s1-pet" id="s1-pet">
+      <div class="pet-glow"></div>
+      <div class="keycap kc-a">n</div>
+      <div class="keycap kc-b">i</div>
+      <div class="keycap kc-c">O</div>
+    </div>
+  </section>
+
+  <!-- 02 · 输入 -->
+  <section class="scene" id="s2">
+    <div class="scene-head">
+      <div class="eyebrow" id="s2-eyebrow"><span class="num">01</span> 输入</div>
+      <h2 class="title" id="s2-title">只把字打对。</h2>
+      <p class="sub" id="s2-sub">拼音 · 双拼 · 五笔 · 笔画 · 简繁 · 9 / 14 / 26 键</p>
+    </div>
+
+    <div class="cand-card" id="cand">
+      <div class="cand-top">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <span class="cand-title">OPI · 候选栏</span>
+        <span class="pill-mini">拼音</span>
+      </div>
+      <div class="cand-body">
+        <div class="cand-pet">
+          <img id="cand-pet-a" src="../../shared/pet/stickers/idle.png" alt="">
+          <img id="cand-pet-b" src="../../shared/pet/stickers/cute.png" alt="">
+        </div>
+        <div class="compose">
+          <div class="compose-row">
+            <div class="comp-text"><span id="typed"></span><i class="caret" id="caret"></i></div>
+            <div class="cands" id="cands">
+              <span class="cand active" id="cand1"><b>1</b>你好</span>
+              <span class="cand" id="cand2"><b>2</b>你</span>
+              <span class="cand" id="cand3"><b>3</b>尼</span>
+              <span class="cand" id="cand4"><b>4</b>呢</span>
+            </div>
+          </div>
+          <div class="out-row">
+            <span class="out-label">上屏</span>
+            <span class="out-text" id="out-text">你好</span>
+          </div>
+        </div>
+      </div>
+      <div class="cand-foot">
+        <span><kbd>1–4</kbd>选词</span>
+        <span><kbd>Space</kbd>上屏</span>
+        <span><kbd>Shift</kbd>中 / 英</span>
+        <span class="foot-right">RUST 引擎 · 本机</span>
+      </div>
+    </div>
+
+    <div class="stat-row" id="s2-chips">
+      <span class="stat-chip"><b>0</b>云端</span>
+      <span class="stat-chip"><b>0</b>遥测</span>
+      <span class="stat-chip"><b>0</b>广告</span>
+    </div>
+  </section>
+
+  <!-- 03 · 六端 -->
+  <section class="scene" id="s3">
+    <div class="scene-head">
+      <div class="eyebrow" id="s3-eyebrow"><span class="num">02</span> 六端</div>
+      <h2 class="title" id="s3-title">一份 Rust 引擎，<br>六端原生。</h2>
+    </div>
+
+    <div class="engine-card" id="engine">
+      <div class="engine-num">1</div>
+      <div class="engine-copy">
+        <div class="engine-title">份 Rust 引擎</div>
+        <div class="engine-sub">ENGINE-CORE · 本地运行 · MIT</div>
+      </div>
+      <div class="engine-side">
+        <span class="rust-pill">RUST</span>
+        <span class="live-dot" id="live-dot"><i></i>本机运行</span>
+      </div>
+    </div>
+
+    <div class="ends" id="ends">
+      <div class="end-tile">
+        <span class="end-ico"><svg viewBox="0 0 56 56"><rect x="12" y="22" width="32" height="22" rx="8"/><circle cx="21" cy="32" r="2.4" fill="currentColor" stroke="none"/><circle cx="35" cy="32" r="2.4" fill="currentColor" stroke="none"/><path d="M18 20l-4-5M38 20l4-5"/></svg></span>
+        <span class="end-meta"><b>Android</b><em>APK · 9 / 14 / 26 键</em></span>
+      </div>
+      <div class="end-tile">
+        <span class="end-ico"><svg viewBox="0 0 56 56"><rect x="11" y="11" width="15" height="15" rx="2"/><rect x="30" y="11" width="15" height="15" rx="2"/><rect x="11" y="30" width="15" height="15" rx="2"/><rect x="30" y="30" width="15" height="15" rx="2"/></svg></span>
+        <span class="end-meta"><b>Windows</b><em>TSF · IMM32</em></span>
+      </div>
+      <div class="end-tile">
+        <span class="end-ico"><svg viewBox="0 0 56 56"><rect x="9" y="13" width="38" height="30" rx="8"/><path d="M17 24l7 5-7 5M28 34h11"/></svg></span>
+        <span class="end-meta"><b>Linux</b><em>fcitx5 · DEB / RPM</em></span>
+      </div>
+      <div class="end-tile">
+        <span class="end-ico"><svg viewBox="0 0 56 56"><rect x="17" y="8" width="22" height="40" rx="7"/><path d="M24 14h8"/></svg></span>
+        <span class="end-meta"><b>iOS</b><em>iPhone · iPad</em></span>
+      </div>
+      <div class="end-tile">
+        <span class="end-ico"><svg viewBox="0 0 56 56"><rect x="11" y="13" width="34" height="23" rx="4"/><path d="M7 40h42"/></svg></span>
+        <span class="end-meta"><b>macOS</b><em>Mac 原生输入法</em></span>
+      </div>
+      <div class="end-tile">
+        <span class="end-ico"><svg viewBox="0 0 56 56"><path d="M28 8l16 9v22l-16 9-16-9V17z"/><circle cx="28" cy="28" r="6.5"/></svg></span>
+        <span class="end-meta"><b>鸿蒙</b><em>HarmonyOS · HAP</em></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · 本地优先 -->
+  <section class="scene" id="s4">
+    <div class="scene-head">
+      <div class="eyebrow" id="s4-eyebrow"><span class="num">03</span> 本地优先</div>
+      <h2 class="title" id="s4-title">字字留在本机。</h2>
+      <p class="sub" id="s4-sub">无账号 · 无广告 · 无遥测</p>
+    </div>
+
+    <div class="feature-card" id="f-voice">
+      <div class="wave" id="wave"></div>
+      <div class="feat-copy">
+        <b><span class="rec-dot" id="rec-dot"></span>本地语音</b>
+        <span>SenseVoice / Whisper 本机识别</span>
+        <em>音频不落盘，不上传</em>
+      </div>
+    </div>
+
+    <div class="feature-card" id="f-xfer">
+      <svg class="xfer" viewBox="0 0 380 150" aria-hidden="true">
+        <rect x="26" y="30" width="54" height="92" rx="14"/>
+        <path d="M46 108h14"/>
+        <rect x="250" y="44" width="104" height="68" rx="8"/>
+        <path d="M238 118h128"/>
+        <path class="xfer-link" d="M108 76H236" stroke-dasharray="3 9"/>
+        <rect class="xfer-lock" x="160" y="46" width="16" height="13" rx="3"/>
+        <path class="xfer-lock" d="M164 46v-4a4 4 0 018 0v4"/>
+        <circle class="pkt" id="pkt1" r="7" fill="#2E8B80"/>
+        <circle class="pkt" id="pkt2" r="7" fill="#D9553F"/>
+        <circle class="pkt" id="pkt3" r="7" fill="#2E8B80"/>
+      </svg>
+      <div class="feat-copy">
+        <b>跨设备传输</b>
+        <span>局域网发现 · 加密会话 · 不经云端</span>
+        <em>文件 / 照片 / 文本 / 剪贴板</em>
+      </div>
+    </div>
+
+    <div class="feature-card feature-card--priv" id="f-priv">
+      <div class="feat-copy">
+        <b>可核对的隐私</b>
+        <span>代码与依赖表开源 · 应用内隐私政策</span>
+      </div>
+      <div class="priv-badges" id="priv-badges">
+        <span class="priv-badge">无账号</span>
+        <span class="priv-badge">无广告</span>
+        <span class="priv-badge">无遥测</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 · 收尾 -->
+  <section class="scene" id="s5">
+    <div class="endcard">
+      <div class="end-pet" id="s5-pet"><div class="pet-glow"></div></div>
+      <div class="end-brand" id="end-brand">小欧输入法</div>
+      <div class="end-latin" id="end-latin">opi · OPEN PEOPLE INPUT</div>
+      <div class="end-tagline" id="end-tagline">把输入，还给输入本身。</div>
+      <div class="chips end-chips" id="end-chips">
+        <span class="chip">开源</span>
+        <span class="chip">离线</span>
+        <span class="chip">无广告</span>
+        <span class="chip">六端原生</span>
+      </div>
+      <div class="end-stats" id="end-stats">
+        <div class="stat"><b data-count="937780">937,780</b><span>简体词条</span></div>
+        <div class="stat"><b data-count="139355">139,355</b><span>繁体词条</span></div>
+        <div class="stat"><b data-count="12">12</b><span>小欧形态</span></div>
+        <div class="stat stat--keys"><b data-static="9 / 14 / 26">9 / 14 / 26</b><span>键布局</span></div>
+      </div>
+      <div class="end-foot" id="end-foot">MIT License · Rust 引擎 · 本地优先</div>
+    </div>
+  </section>
+</div>
+<script src="promo.js"></script>
+</body>
+</html>

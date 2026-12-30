@@ -92,17 +92,24 @@ impl TsfLogic {
             };
         }
         let fetched = self.fetched();
+        let page_count = fetched.len().div_ceil(PAGE_SIZE);
+        // 设置变更可能让候选集在缓冲不变时缩小：页码必须钳到最后一页，否则候选窗空。
+        let page = if page_count == 0 {
+            0
+        } else {
+            self.page.min(page_count - 1)
+        };
         let candidates: Vec<String> = fetched
             .iter()
-            .skip(self.page * PAGE_SIZE)
+            .skip(page * PAGE_SIZE)
             .take(PAGE_SIZE)
             .map(|c| c.text.clone())
             .collect();
         StateSnapshot {
             buffer,
             candidates,
-            page: self.page,
-            page_count: fetched.len().div_ceil(PAGE_SIZE),
+            page,
+            page_count,
             mode: self.mode(),
             composing: self.has_composing(),
             association,
@@ -167,6 +174,22 @@ mod tests {
         assert_eq!(snap.candidates[0], "词08");
         assert_eq!(snap.mode, Mode::Pinyin);
         assert!(snap.composing);
+    }
+
+    #[test]
+    fn snapshot_clamps_page_when_candidate_set_shrinks() {
+        use engine_core::candidates::{Candidate, CandidateKind};
+        let mut s = state();
+        s.page = 2;
+        s.store_fetch_cache(vec![Candidate {
+            text: "词00".into(),
+            kind: CandidateKind::Hanzi,
+            score: 1,
+        }]);
+        let snap = s.snapshot();
+        assert_eq!(snap.page_count, 1);
+        assert_eq!(snap.page, 0, "候选集缩小后页码必须钳到最后一页");
+        assert_eq!(snap.candidates, vec!["词00".to_string()]);
     }
 
     #[test]

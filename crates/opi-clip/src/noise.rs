@@ -137,21 +137,27 @@ fn recv_handshake<S: Read>(
     Ok(())
 }
 
-/// 加密并写入一帧应用消息。
+/// 加密并写入一帧应用消息：长度前缀与密文一次 write_all，避免每块拆成两次
+/// 系统调用/两个 TCP 段（文件传输的关键热路径）。
 pub(crate) fn send_encrypted<S: Write>(
     stream: &mut S,
     transport: &mut TransportState,
     plaintext: &[u8],
 ) -> Result<(), ClipError> {
-    let mut buffer = vec![0u8; plaintext.len() + 64];
-    let len = transport.write_message(plaintext, &mut buffer)?;
-    write_frame(stream, &buffer[..len])?;
+    let mut buffer = vec![0u8; plaintext.len() + 4 + 64];
+    let len = transport.write_message(plaintext, &mut buffer[4..])?;
+    if len == 0 || len > MAX_FRAME_BYTES {
+        return Err(ClipError::invalid("session frame too large"));
+    }
+    buffer[..4].copy_from_slice(&(len as u32).to_be_bytes());
+    stream.write_all(&buffer[..4 + len])?;
+    stream.flush()?;
     Ok(())
 }
 
-/// 解密一帧应用消息；帧本身由调用方分帧读取。
+/// 解密一帧应用消息；帧本身由调用方分帧读取。输出按密文长度分配，不整块零初始化 64 KiB。
 pub(crate) fn decrypt(transport: &mut TransportState, frame: &[u8]) -> Result<Vec<u8>, ClipError> {
-    let mut output = vec![0u8; MAX_FRAME_BYTES];
+    let mut output = vec![0u8; frame.len()];
     let len = transport.read_message(frame, &mut output)?;
     output.truncate(len);
     Ok(output)
