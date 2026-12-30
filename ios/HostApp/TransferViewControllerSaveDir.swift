@@ -39,4 +39,14 @@ extension TransferViewController {
     @objc func autoAcceptChanged(_ sender: UISwitch) {
         opiTransferSetAutoAccept(sender.isOn)
     }
+
+    func startServiceIfEnabled() {
+        if opiTransferEnabled() { service.start() }
+    }
+
+    @objc func transferEnabledChanged(_ sender: UISwitch) {
+        opiTransferSetEnabled(sender.isOn)
+        if sender.isOn { service.start() } else { service.stop() }
+        reload()
+    }
 }

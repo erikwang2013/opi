@@ -164,7 +164,7 @@ internal class ClipService {
                     publishSnapshot()
                     return
                 }
-                if (cmd.text.length > CLIP_TEXT_MAX_CHARS) {
+                if (clipTextTooLarge(cmd.text)) {
                     ui = ui.copy(lastError = "Text exceeds the 256 KiB limit and was not sent")
                     publishSnapshot()
                 } else {
@@ -365,7 +365,7 @@ internal class ClipService {
             publishSnapshot()
             null
         } ?: return
-        if (text.length > CLIP_TEXT_MAX_CHARS) {
+        if (clipTextTooLarge(text)) {
             ui = ui.copy(lastError = "Local clipboard text exceeds 256 KiB and was not sent")
             publishSnapshot()
             return

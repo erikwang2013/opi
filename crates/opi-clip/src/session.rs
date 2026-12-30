@@ -85,9 +85,10 @@ pub(crate) fn start(
     peer: InstanceId,
     handshake: PairHandshake,
     addr: SocketAddr,
+    initiator: InstanceId,
 ) {
     let (tx, rx) = std::sync::mpsc::sync_channel(OUTBOUND_QUEUE);
-    let Some((generation, initial)) = inner.register_session(peer, addr, tx) else {
+    let Some((generation, initial)) = inner.register_session(peer, addr, tx, initiator) else {
         // 已有同对端会话；直接关闭新连接。
         return;
     };
@@ -173,6 +174,7 @@ impl Session {
             if self.read_available().is_err() || self.pump_outgoing().is_err() {
                 break;
             }
+            self.check_incoming_deadline();
             let now = Instant::now();
             if now.duration_since(self.last_received) >= IDLE_TIMEOUT {
                 break;

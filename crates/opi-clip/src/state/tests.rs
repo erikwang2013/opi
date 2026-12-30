@@ -412,3 +412,29 @@ fn future_hlc_is_rejected_without_poisoning() {
     );
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn duplicate_transfer_registration_keeps_the_live_route() {
+    let (mut core, dir) = core();
+    let id = TransferId::from_bytes([3; 16]);
+    core.register_transfer(
+        id,
+        TransferRoute {
+            peer: sender(2),
+            outgoing: true,
+        },
+    )
+    .unwrap();
+    let err = core.register_transfer(
+        id,
+        TransferRoute {
+            peer: sender(3),
+            outgoing: false,
+        },
+    );
+    assert!(err.is_err());
+    let route = core.transfer_route(id).unwrap();
+    assert_eq!(route.peer, sender(2));
+    assert!(route.outgoing, "重复登记不能覆盖进行中的路由");
+    let _ = std::fs::remove_dir_all(dir);
+}

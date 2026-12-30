@@ -253,12 +253,12 @@ final class OpiTransferService {
                 return
             }
         }
+        markTransferResponded(id: id, accept: accept)
         runner.respondTransfer(id: id, accept: accept, saveDir: dir) { [weak self] ok in
-            guard let self else { return }
-            if !ok {
-                self.withLock { self.errorCache = "传输应答失败（可能已超时）" }
-                self.notifyMain()
-            }
+            guard let self, !ok else { return }
+            if accept { self.rollbackTransferAccept(id: id) }
+            self.withLock { self.errorCache = "传输应答失败（可能已超时）" }
+            self.notifyMain()
         }
     }
 
@@ -389,7 +389,7 @@ final class OpiTransferService {
             let scoped = withLock { accessCache.removeValue(forKey: id) }
             scoped?.forEach { $0.stopAccessingSecurityScopedResource() }
         }
-        if let offer, opiTransferAutoAccept() {
+        if let offer, opiTransferAutoAccept(), opiTransferEnabled() {
             respondTransfer(id: offer.id, accept: true)
         } else if let offer {
             DispatchQueue.main.async { [weak self] in self?.onIncomingOffer?(offer) }

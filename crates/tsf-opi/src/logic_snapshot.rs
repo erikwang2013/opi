@@ -177,6 +177,22 @@ mod tests {
     }
 
     #[test]
+    fn snapshot_clamps_page_when_candidate_set_shrinks() {
+        use engine_core::candidates::{Candidate, CandidateKind};
+        let mut s = state();
+        s.page = 2;
+        s.store_fetch_cache(vec![Candidate {
+            text: "词00".into(),
+            kind: CandidateKind::Hanzi,
+            score: 1,
+        }]);
+        let snap = s.snapshot();
+        assert_eq!(snap.page_count, 1);
+        assert_eq!(snap.page, 0, "候选集缩小后页码必须钳到最后一页");
+        assert_eq!(snap.candidates, vec!["词00".to_string()]);
+    }
+
+    #[test]
     fn empty_engine_snapshot_is_not_composing() {
         let snap = TsfLogic::load(None).expect("内置回退词库").snapshot();
         assert_eq!(snap.buffer, "");

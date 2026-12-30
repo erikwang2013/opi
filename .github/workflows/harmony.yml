@@ -19,6 +19,19 @@ on:
       - 'android/app/src/main/assets/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
+      - 'scripts/prepare_harmony_asr.sh'
+      - 'scripts/prepare_harmony_dicts.sh'
+      - '.github/workflows/harmony.yml'
+  pull_request:
+    paths:
+      - 'harmony/**'
+      - 'crates/**'
+      - 'shared/**'
+      - 'android/app/src/main/assets/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'scripts/prepare_harmony_asr.sh'
+      - 'scripts/prepare_harmony_dicts.sh'
       - '.github/workflows/harmony.yml'
   workflow_dispatch:
     inputs:
@@ -32,7 +45,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: harmony-${{ github.ref }}
+  group: harmony-${{ github.ref }}-${{ github.event.inputs.tier || 'normal' }}
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:

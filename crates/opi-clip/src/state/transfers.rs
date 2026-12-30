@@ -17,9 +17,10 @@ impl Core {
                 "too many concurrent transfers (limit {MAX_CONCURRENT_TRANSFERS})"
             )));
         }
-        if self.transfers.insert(id, route).is_some() {
+        if self.transfers.contains_key(&id) {
             return Err(ClipError::invalid("duplicate transfer id"));
         }
+        self.transfers.insert(id, route);
         Ok(())
     }
 

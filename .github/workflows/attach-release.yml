@@ -6,13 +6,24 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag（必须已存在）'
-        required: true
+        description: 'Release tag（必须已存在；manifest_only 时可留空）'
+        required: false
+        default: ''
         type: string
       version:
-        description: '版本号（必须与 tag 的 v 前缀一致，如 1.31.19）'
+        description: '版本号（必须与 tag 的 v 前缀一致，如 1.31.21）'
         required: true
         type: string
+      build_sha:
+        description: '可选：产物构建提交 SHA（默认取 tag 提交；回填清单后重打 tag 时填原构建提交）'
+        required: false
+        default: ''
+        type: string
+      manifest_only:
+        description: '只下载 artifact 并生成资产大小/SHA-256 清单，不上传 release'
+        required: false
+        default: false
+        type: boolean
       cutoff:
         description: '忽略早于该 UTC 时间的 artifact（带版本号的也算，2026-11-01T19:30:00Z）'
         required: false
@@ -37,12 +48,20 @@ jobs:
           V: ${{ inputs.version }}
           CUTOFF: ${{ inputs.cutoff }}
           REPO: ${{ github.repository }}
+          BUILD_SHA: ${{ inputs.build_sha }}
+          MANIFEST_ONLY: ${{ inputs.manifest_only }}
         run: |
           set -euo pipefail
-          [ -n "$TAG" ] && [ -n "$V" ] || { echo "::error::需要 tag 与 version 输入"; exit 1; }
-          [ "$TAG" = "v$V" ] || { echo "::error::tag ($TAG) 与 version ($V) 不一致"; exit 1; }
-          tag_sha="$(gh api "repos/$REPO/commits/$TAG" --jq .sha)"
-          [ -n "$tag_sha" ] || { echo "::error::取不到 $TAG 对应提交"; exit 1; }
+          [ -n "$V" ] || { echo "::error::需要 version 输入"; exit 1; }
+          if [ "$MANIFEST_ONLY" = "true" ]; then
+            [ -n "$BUILD_SHA" ] || { echo "::error::manifest_only 需要 build_sha 输入"; exit 1; }
+            tag_sha="$BUILD_SHA"
+          else
+            [ -n "$TAG" ] || { echo "::error::需要 tag 输入"; exit 1; }
+            [ "$TAG" = "v$V" ] || { echo "::error::tag ($TAG) 与 version ($V) 不一致"; exit 1; }
+            tag_sha="${BUILD_SHA:-$(gh api "repos/$REPO/commits/$TAG" --jq .sha)}"
+            [ -n "$tag_sha" ] || { echo "::error::取不到 $TAG 对应提交"; exit 1; }
+          fi
           mkdir -p assets work
           wrote=()
           # 只取构建提交 == tag 提交（workflow_run.head_sha）且未过期的 artifact，同名只留最新一份。
@@ -65,7 +84,7 @@ jobs:
               *) continue ;;
             esac
             case "$name" in
-              opi-android-release-*|opi-windows-exe-*|opi-packages|opi-ios-keyboard-*|opi-macos-ime-*|opi-harmony*|opi-asr-engine-*) ;;
+              opi-android-release-*|opi-windows-exe-*|opi-packages|opi-ios-keyboard-*|opi-macos-ime-normal-*|opi-macos-ime-v*|opi-harmony-unsigned|opi-harmony-unsigned-normal|opi-asr-engine-*) ;;
               *) continue ;;
             esac
             d="work/$id-$(echo "$name" | tr -c 'A-Za-z0-9._-' '_')"
@@ -150,8 +169,30 @@ jobs:
           dupes="$(printf '%s\n' "${wrote[@]}" | sort | uniq -d)"
           [ -z "$dupes" ] || { echo "::error::多个 artifact 落到同一发布文件名："; printf '%s\n' "$dupes"; exit 1; }
           [ "${#wrote[@]}" -gt 0 ] || { echo "::error::没有可上传的资产（检查 version/tag/cutoff 输入）"; exit 1; }
-          # 校验发布矩阵齐全：缺任何一个平台/档位都失败（手工补传的资产可已在 release 上）。
+          if [ "$MANIFEST_ONLY" = "true" ]; then
+            python3 - <<'PY' > work/assets-manifest.json
+          import hashlib, json
+          from pathlib import Path
+          out = {}
+          for p in sorted(Path("assets").iterdir()):
+              if p.is_file():
+                  h = hashlib.sha256()
+                  with p.open("rb") as f:
+                      for chunk in iter(lambda: f.read(1 << 20), b""):
+                          h.update(chunk)
+                  out[p.name] = {"size": p.stat().st_size, "sha256": h.hexdigest()}
+          print(json.dumps(out, ensure_ascii=False, indent=2))
+          PY
+            echo "manifest written to work/assets-manifest.json"
+            exit 0
+          fi
+          # tag 内清单必须已回填产物大小/摘要，否则从该 tag 无法复现发布。
           existing_release="$(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' 2>/dev/null || true)"
+          printf '%s\n' "$existing_release" > work/existing-release.txt
+          gh api "repos/$REPO/contents/site/version.json?ref=$TAG" --jq .content \
+            | base64 -d > work/tag-version.json
+          python3 scripts/check-tag-manifest.py --manifest work/tag-version.json --assets assets --existing work/existing-release.txt
+          # 校验发布矩阵齐全：缺任何一个平台/档位都失败（手工补传的资产可已在 release 上）。
           expected=(
             "opi-$V-android-universal.apk"
             "opi-$V-android-universal-full.apk"
@@ -186,3 +227,10 @@ jobs:
           fi
           ls -lh assets
           gh release upload "$TAG" assets/* --clobber
+
+      - if: ${{ inputs.manifest_only }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: opi-release-manifest-v${{ inputs.version }}
+          path: work/assets-manifest.json
+          if-no-files-found: error

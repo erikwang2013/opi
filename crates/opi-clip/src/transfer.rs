@@ -204,11 +204,17 @@ pub(crate) fn validate_offer(files: &[TransferFileInfo]) -> Result<u64, ClipErro
         )));
     }
     let mut seen = std::collections::HashSet::with_capacity(files.len());
+    let mut folded = std::collections::HashSet::with_capacity(files.len());
     let mut total = 0u64;
     for file in files {
         validate_relative_path(&file.relative_path)?;
         if !seen.insert(file.relative_path.as_str()) {
             return Err(ClipError::invalid("duplicate path in transfer offer"));
+        }
+        if !folded.insert(file.relative_path.to_lowercase()) {
+            return Err(ClipError::invalid(
+                "duplicate path after case folding in transfer offer",
+            ));
         }
         if file.mime.len() > 128 {
             return Err(ClipError::invalid("mime is longer than 128 bytes"));
@@ -228,6 +234,25 @@ pub(crate) fn validate_offer(files: &[TransferFileInfo]) -> Result<u64, ClipErro
                     "transfer exceeds {MAX_TRANSFER_TOTAL_BYTES} bytes total"
                 ))
             })?;
+    }
+    for (i, a) in files.iter().enumerate() {
+        for b in &files[i + 1..] {
+            let (parent, child) = if a.relative_path.len() <= b.relative_path.len() {
+                (a, b)
+            } else {
+                (b, a)
+            };
+            if child
+                .relative_path
+                .strip_prefix(&parent.relative_path)
+                .is_some_and(|rest| rest.starts_with('/'))
+                && !parent.is_dir
+            {
+                return Err(ClipError::invalid(
+                    "transfer offer has a file that is an ancestor of another path",
+                ));
+            }
+        }
     }
     Ok(total)
 }
@@ -353,6 +378,16 @@ mod tests {
             .is_err()
         );
         assert_eq!(validate_offer(&[file("a", 3), file("b", 4)]).unwrap(), 7);
+        assert!(validate_offer(&[file("a", 1), file("a/b", 1)]).is_err());
+        assert!(validate_offer(&[file("a/b", 1), file("a", 1)]).is_err());
+        assert!(validate_offer(&[file("A", 1), file("a", 1)]).is_err());
+        let dir_entry = TransferFileInfo {
+            relative_path: "d".into(),
+            size: 0,
+            mime: String::new(),
+            is_dir: true,
+        };
+        assert!(validate_offer(&[dir_entry, file("d/f", 1)]).is_ok());
         let many: Vec<_> = (0..MAX_TRANSFER_FILES + 1)
             .map(|i| file(&format!("f{i}"), 0))
             .collect();

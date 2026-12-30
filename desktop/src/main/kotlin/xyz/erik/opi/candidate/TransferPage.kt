@@ -324,7 +324,7 @@ internal fun TransferPage(
                 val clip = withContext(Dispatchers.IO) { readLocalClipboardText() }
                 if (clip.isNullOrEmpty()) {
                     report("本机剪贴板里没有文本")
-                } else if (clip.length > CLIP_TEXT_MAX_CHARS) {
+                } else if (clipTextTooLarge(clip)) {
                     report("Text exceeds the 256 KiB limit and was not sent")
                 } else {
                     val ok = withContext(Dispatchers.IO) { ClipClient.sendText(clip) }

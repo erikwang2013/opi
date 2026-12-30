@@ -58,6 +58,7 @@ pub(super) struct Incoming {
     id: TransferId,
     files: Vec<TransferFileInfo>,
     save_dir: PathBuf,
+    work_dir: PathBuf,
     parts: Vec<Option<PathBuf>>,
     total: u64,
     received: u64,
@@ -67,6 +68,7 @@ pub(super) struct Incoming {
     hasher: Sha256,
     last_progress: Instant,
     last_progress_bytes: u64,
+    deadline: Instant,
 }
 
 impl Session {
@@ -334,6 +336,24 @@ impl Session {
         )
     }
 
+    /// 入站传输超时：发送端只发 ping 或慢慢滴块也不能无限占住 `.part` 与配额。
+    pub(super) fn check_incoming_deadline(&mut self) {
+        let Some(incoming) = self.incoming.take() else {
+            return;
+        };
+        if Instant::now() < incoming.deadline {
+            self.incoming = Some(incoming);
+            return;
+        }
+        let id = incoming.id;
+        let _ = self.send(&Wire::TransferError {
+            transfer_id: id,
+            message: "transfer timed out".into(),
+        });
+        cleanup(&incoming);
+        self.fail_incoming(id, "transfer timed out".into());
+    }
+
     pub(super) fn abort_transfers(&mut self, reason: &str) {
         if let Some(outgoing) = self.outgoing.take() {
             self.fail_outgoing(outgoing.id, reason.to_owned());
@@ -417,6 +437,7 @@ impl Session {
 }
 
 fn cleanup(incoming: &Incoming) {
+    let _ = fs::remove_dir_all(&incoming.work_dir);
     for part in incoming.parts.iter().flatten() {
         let _ = fs::remove_file(part);
     }

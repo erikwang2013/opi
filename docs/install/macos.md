@@ -207,7 +207,7 @@ bundle → ad-hoc 签名 → 只产出一个 `.pkg`；`.app` 是构建中间物�
 
 ```bash
 gh run list --workflow apple.yml                  # 找 run id（或网页 Actions 页）
-gh run download <run-id> -n "opi-macos-ime-v$(bash scripts/apple/version.sh)"
+gh run download <run-id> -n "opi-macos-ime-normal-v$(bash scripts/apple/version.sh)"
 gh run download <run-id> -n "opi-apple-rust-v$(bash scripts/apple/version.sh)"   # 只要 Rust 库时
 ```
 
@@ -215,7 +215,7 @@ v1.26.0 起同一 pkg 也作为 `opi-<版本>-macos-universal.pkg` 附到 GitHub
 
 | 产物名（版本号 = `Cargo.toml` 的 `[workspace.package] version`，唯一取法在 `scripts/apple/version.sh`） | 内容 |
 |---|---|
-| `opi-macos-ime-v<版本>` | 只有 `opi-<版本>-macos-universal.pkg` 一个文件（**唯一产物**；2026-10-21 起不再附 `.app`/`.zip`）：内含完整 `OpiInputMethod.app` —— **通用** arm64+x86_64、ad-hoc 签名、`Contents/Frameworks/libopi_ffi.dylib`、`Resources/` 下的符号类目表（22 类真源）/表情/颜文字/贴纸/图标与 `luna`/`trad`/`stroke`/`wubi86` 四部词库；装到 `/Library/Input Methods/`；2026-10-17 起 pkgbuild 带 `--scripts macos/scripts`：**装/升级前自动 killall 旧 IME 进程**，构建期有 `sh -n` 语法门禁；**未在真 macOS 上装过** |
+| `opi-macos-ime-<档位>-v<版本>`（档位 normal/full；Release 只取 normal） | 只有 `opi-<版本>-macos-universal.pkg` 一个文件（**唯一产物**；2026-10-21 起不再附 `.app`/`.zip`）：内含完整 `OpiInputMethod.app` —— **通用** arm64+x86_64、ad-hoc 签名、`Contents/Frameworks/libopi_ffi.dylib`、`Resources/` 下的符号类目表（22 类真源）/表情/颜文字/贴纸/图标与 `luna`/`trad`/`stroke`/`wubi86` 四部词库；装到 `/Library/Input Methods/`；2026-10-17 起 pkgbuild 带 `--scripts macos/scripts`：**装/升级前自动 killall 旧 IME 进程**，构建期有 `sh -n` 语法门禁；**未在真 macOS 上装过** |
 | `opi-apple-rust-v<版本>`（rust job） | `macos/libopi_ffi.dylib` 与 `macos/libopi_ffi.a`（都是**通用**库）· `headers/OpiFFI.h` · `opi_ffi.xcframework`（iOS 用） |
 
 **这次 run 真实证明了什么**（run 37935240583，证据都在 job 日志里，可复核）：
@@ -379,6 +379,8 @@ cp luna.opid ~/Library/Application\ Support/opi/luna.opid
 > 默认关；`OpiClipService.transferAutoAccept`）；传输开关开启且默认接收打开时，已配对
 > 设备的入站传输直接接收并保存到接收目录，不再逐次确认。跨设备自动配对由内核默认开启
 > （一对多、发现补齐后自动互信），文件分块限速上限 2 GiB/s。
+>
+> **2026-12-31（v1.31.21）**：已接受/拒绝的入站传输立即离开待确认态（不再重复出现接收/拒绝按钮，避免二次点击把进行中传输判失败）；撤销设备持久生效，配对与入站传输落盘由共享内核加固（不覆盖同名文件、不截断已有 `.part`、配对防冒名与限流）。
 
 - **入口**：输入法菜单的「跨设备剪贴板」子菜单（开关、待确认 SAS、对端概览、最近
   来源、停止）与设置窗「剪贴板」页（`macos/OpiMenu.swift` / `OpiClipSettings.swift` /

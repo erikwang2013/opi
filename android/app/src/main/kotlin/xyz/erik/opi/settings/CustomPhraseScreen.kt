@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import xyz.erik.opi.engine.UserWordStore
 import xyz.erik.opi.keyboard.OpiIcons
@@ -87,17 +89,20 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
     val store = remember(english) {
         if (english) CustomPhraseStore.englishFrom(context) else CustomPhraseStore.from(context)
     }
+    var loaded by remember { mutableStateOf(false) }
     var enabled by remember { mutableStateOf(false) }
     var phrases by remember { mutableStateOf<List<CustomPhrase>>(emptyList()) }
+    val mutex = remember { Mutex() }
     var page by remember { mutableStateOf(0) }
     var dialog by remember { mutableStateOf<PhraseDialog?>(null) }
     var exportMenu by remember { mutableStateOf(false) }
 
     // 读盘放在 IO 线程：非法/超大文件不至于卡住主线程（读盘失败仍由 store 留备份）。
     LaunchedEffect(store) {
-        val loaded = withContext(Dispatchers.IO) { store.load() }
-        enabled = loaded.enabled
-        phrases = loaded.phrases
+        val state = withContext(Dispatchers.IO) { store.load() }
+        enabled = state.enabled
+        phrases = state.phrases
+        loaded = true
     }
 
     fun toast(msg: String) {
@@ -106,25 +111,35 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
 
     /** 一次变更的唯一落点：先存盘 → 再改 UI → 再推引擎（磁盘/引擎调用都走 IO 线程）。 */
     fun apply(nextEnabled: Boolean, next: List<CustomPhrase>, okMessage: String? = null) {
+        if (!loaded) {
+            toast("Loading phrases, please wait")
+            return
+        }
         scope.launch {
-            val state = CustomPhraseStore.State(nextEnabled, next)
-            val saveError = withContext(Dispatchers.IO) { store.save(state) }
-            if (saveError != null) {
-                toast("保存失败：$saveError")
-                return@launch
-            }
-            enabled = nextEnabled
-            phrases = next
-            page = CustomPhraseCodec.clampPage(page, next.size)
-            val pushError = withContext(Dispatchers.IO) { store.push(state) }
-            when {
-                pushError != null -> toast("已保存，但引擎未接受：$pushError")
-                okMessage != null -> toast(okMessage)
+            mutex.withLock {
+                val state = CustomPhraseStore.State(nextEnabled, next)
+                val saveError = withContext(Dispatchers.IO) { store.save(state) }
+                if (saveError != null) {
+                    toast("保存失败：$saveError")
+                    return@withLock
+                }
+                enabled = nextEnabled
+                phrases = next
+                page = CustomPhraseCodec.clampPage(page, next.size)
+                val pushError = withContext(Dispatchers.IO) { store.push(state) }
+                when {
+                    pushError != null -> toast("已保存，但引擎未接受：$pushError")
+                    okMessage != null -> toast(okMessage)
+                }
             }
         }
     }
 
     fun export(uri: Uri, text: String) {
+        if (!loaded) {
+            toast("Loading phrases, please wait")
+            return
+        }
         scope.launch {
             val error = withContext(Dispatchers.IO) {
                 runCatching {
@@ -151,7 +166,12 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
 
     val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult // 用户取消不是失败
+        if (!loaded) {
+            toast("Loading phrases, please wait")
+            return@rememberLauncherForActivityResult
+        }
         scope.launch {
+            mutex.withLock {
             val currentEnabled = enabled
             val currentPhrases = phrases
             val result = withContext(Dispatchers.IO) {
@@ -199,6 +219,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                 }
                 else -> toast(result.toString())
             }
+            }
         }
     }
 
@@ -214,6 +235,11 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
+      if (!loaded) {
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+            Text("Loading…")
+        }
+      } else {
         Box(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentAlignment = Alignment.TopCenter,
@@ -337,6 +363,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                 )
             }
         }
+      }
     }
 
     if (exportMenu) {

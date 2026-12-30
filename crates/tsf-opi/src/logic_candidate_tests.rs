@@ -440,3 +440,12 @@ fn traditional_mode_queries_trad_dict() {
     }
     assert_eq!(s.select(0), "後", "Traditional 模式必须查 trad 词库");
 }
+
+#[test]
+fn unclaimed_digit_updates_punctuation_context() {
+    let mut s = state();
+    s.note_unclaimed_key('2' as u32);
+    assert_eq!(s.input_punct('.'), Some(".".to_string()));
+    s.note_unclaimed_key('a' as u32);
+    assert_eq!(s.input_punct('.'), Some("。".to_string()));
+}

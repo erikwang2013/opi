@@ -55,6 +55,24 @@ class WubiRootsTest {
     }
 
     @Test
+    fun wubiRootTableStaysInSyncAcrossClients() {
+        val expected = WUBI86_MAIN_ROOTS.mapKeys { (k, _) -> k.toString() }
+        val ios = File("../../ios/ModeKeySymbols.swift").readText()
+            .substringAfter("static let wubiMainRoots")
+            .substringAfter("= [")
+            .substringBefore("]")
+        val iosRoots = Regex("\"([a-z])\"\\s*:\\s*\"([^\"]+)\"").findAll(ios)
+            .associate { it.groupValues[1] to it.groupValues[2] }
+        assertEquals("iOS 五笔主字根表必须与 Android 一致", expected, iosRoots)
+        val harmony = File(
+            "../../harmony/entry/src/main/ets/InputMethodExtensionAbility/WubiRoots.ets",
+        ).readText().substringAfter("const WUBI86_MAIN_ROOTS").substringBefore("};")
+        val harmonyRoots = Regex("'([a-z])'\\s*:\\s*'([^']+)'").findAll(harmony)
+            .associate { it.groupValues[1] to it.groupValues[2] }
+        assertEquals("鸿蒙五笔主字根表必须与 Android 一致", expected, harmonyRoots)
+    }
+
+    @Test
     fun wubiHintsAndPreviewAreWiredIntoTheUi() {
         val kb = File("src/main/kotlin/xyz/erik/opi/keyboard/QwertyKeyboard.kt").readText()
         assertTrue("字母键必须走 qwertyKeyHint", kb.contains("hint = qwertyKeyHint("))

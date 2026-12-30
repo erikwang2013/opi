@@ -79,9 +79,7 @@ internal class ClipboardAdapter(
         if (clip.itemCount <= 0) return
         if (!declaresPlainText(clip.description)) return
         val text = clip.getItemAt(0)?.text?.toString() ?: return
-        // shortcut: 只按字符数挡超大剪贴板（内核按 UTF-8 字节限 256 KiB），
-        // 真需要精确字节数再在这里转码。
-        if (text.length > MAX_TEXT_CHARS) return
+        if (clipTextExceedsLimit(text)) return
         if (echo.shouldSuppress(text)) return
         onLocalText(text)
     }
@@ -96,6 +94,5 @@ internal class ClipboardAdapter(
 
     private companion object {
         const val LABEL = "opi-clip"
-        const val MAX_TEXT_CHARS = 256 * 1024
     }
 }

@@ -7,7 +7,7 @@
 use super::{Incoming, PendingOffer, Session, cleanup};
 use crate::ClipError;
 use crate::transfer;
-use crate::types::{ClipEvent, TransferFileInfo, TransferId};
+use crate::types::{ClipEvent, TRANSFER_TIMEOUT, TransferFileInfo, TransferId};
 use crate::wire::Wire;
 use sha2::{Digest, Sha256};
 use std::io::Write;
@@ -56,8 +56,8 @@ impl Session {
             self.fail_incoming(id, "save_dir is required".into());
             return Ok(());
         };
-        let parts = match prepare(&offer.files, &save_dir) {
-            Ok(parts) => parts,
+        let (work_dir, parts) = match prepare(&offer.files, &save_dir) {
+            Ok(prepared) => prepared,
             Err(reason) => {
                 let _ = self.send(&Wire::TransferDecision {
                     transfer_id: id,
@@ -73,6 +73,7 @@ impl Session {
             id,
             files: offer.files,
             save_dir,
+            work_dir,
             parts,
             total: offer.total,
             received: 0,
@@ -82,6 +83,7 @@ impl Session {
             hasher: Sha256::new(),
             last_progress: Instant::now(),
             last_progress_bytes: 0,
+            deadline: Instant::now() + TRANSFER_TIMEOUT,
         });
         self.send(&Wire::TransferDecision {
             transfer_id: id,
@@ -198,6 +200,7 @@ impl Session {
             self.fail_incoming(id, reason);
             return Ok(());
         }
+        incoming.deadline = Instant::now() + TRANSFER_TIMEOUT;
         let index = usize::from(file_index);
         let sent = incoming.received;
         let total = incoming.total;

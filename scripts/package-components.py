@@ -3,10 +3,11 @@
 # SPDX-License-Identifier: MIT
 """三档打包的组件准备（2026-11-01）。
 
-产出：
+产出（与 site/version.json 的 components 布局一致）：
   <out>/asr-bundle/asr/{sensevoice,whisper-small.en,vad}/...  完整包/桌面镜像用
-  <out>/components/dicts/opi-dicts-<版本>.zip                  基础包设置页下载（含拼音主词库）
-  <out>/components/asr/*.zip                                  普通/基础包按需下载（可选）
+  <out>/dicts/opi-dicts.zip                                  基础包设置页下载（含拼音主词库）
+  <out>/asr/opi-asr-models.zip                               普通/基础包按需下载的语音模型
+  （asr-engine/*.zip 由各平台构建任务单独产出，不在本脚本内。）
 
 模型不进 git；源目录由 --models 指到本机已下载的模型根（含 sensevoice、
 whisper-small.en、vad 三个子目录与各自的 manifest.json）。本脚本只搬运与打包，
@@ -77,6 +78,17 @@ def build_dict_zip(out: Path, _version: str) -> Path:
     return dst
 
 
+def build_asr_zip(out: Path) -> Path:
+    root = out / "asr-bundle" / "asr"
+    dst = out / "asr" / "opi-asr-models.zip"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
+        for path in sorted(root.rglob("*")):
+            if path.is_file():
+                z.write(path, arcname="asr/" + path.relative_to(root).as_posix())
+    return dst
+
+
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
@@ -96,9 +108,15 @@ def main() -> None:
     out = args.out
     stage_models(args.models, out)
     z = build_dict_zip(out, args.version)
+    asr_zip = build_asr_zip(out)
     info = {
         "version": args.version,
         "dicts": {"name": z.name, "size": z.stat().st_size, "sha256": sha256(z)},
+        "asr": {
+            "name": asr_zip.name,
+            "size": asr_zip.stat().st_size,
+            "sha256": sha256(asr_zip),
+        },
     }
     print(json.dumps(info, ensure_ascii=False, indent=2))
     print(f"模型目录：{(out / 'asr-bundle' / 'asr')}")

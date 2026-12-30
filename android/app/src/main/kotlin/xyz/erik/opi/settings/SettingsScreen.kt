@@ -395,10 +395,11 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                     supportingContent = { Text("复制到剪贴板（为云同步预留格式）") },
                     trailingContent = {
                         TextButton(onClick = {
-                            val json = if (OpiEngine.nativeAvailable) runCatching { OpiEngine.exportUserWords() }.getOrElse { "" } else ""
-                            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            cm.setPrimaryClip(ClipData.newPlainText("opi-words", json))
-                            toast("Copied to clipboard")
+                            val json = if (OpiEngine.nativeAvailable) runCatching { OpiEngine.exportUserWords() }.getOrNull() else null
+                            if (json.isNullOrEmpty()) toast("Export failed; clipboard unchanged") else {
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                cm.setPrimaryClip(ClipData.newPlainText("opi-words", json)); toast("Copied to clipboard")
+                            }
                         }) { Text("Copy") }
                     },
                 )

@@ -14,7 +14,7 @@ use crate::trust::TrustedPeer;
 use crate::types::{ClipEvent, InstanceId, PAIRING_TIMEOUT, PROTOCOL_VERSION, unix_secs};
 use crate::wire::{self, Wire};
 use std::io::{Read, Write};
-use std::net::{SocketAddr, TcpStream};
+use std::net::{IpAddr, SocketAddr, TcpStream};
 use std::sync::Arc;
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::{Duration, Instant};
@@ -45,6 +45,9 @@ fn auto_ok(inner: &Arc<NodeInner>, peer: InstanceId, remote_static: &[u8]) -> bo
     loop {
         {
             let core = inner.lock();
+            if core.trust.is_revoked(peer) {
+                return false;
+            }
             if let Some(trusted) = core.trust.get(peer) {
                 return trusted.fingerprint == fingerprint;
             }
@@ -71,16 +74,17 @@ pub(crate) fn run_initiator(inner: Arc<NodeInner>, peer: InstanceId, addr: Socke
     finish(&inner, peer, outcome);
 }
 
-pub(crate) fn run_responder(inner: Arc<NodeInner>, mut stream: TimedStream, header: LinkHeader) {
+pub(crate) fn run_responder(
+    inner: Arc<NodeInner>,
+    mut stream: TimedStream,
+    header: LinkHeader,
+    source: IpAddr,
+) {
     let peer = header.initiator;
-    let outcome = match respond(&inner, &mut stream, peer) {
-        Ok(outcome) => outcome,
-        Err(error) => PairOutcome {
-            trusted: false,
-            reason: Some(error.to_string()),
-        },
-    };
-    finish(&inner, peer, outcome);
+    // 未认证失败不写退避/不发事件，避免攻击者借受信任 ID 污染状态。
+    if let Ok(outcome) = respond(&inner, &mut stream, peer, source) {
+        finish(&inner, peer, outcome);
+    }
 }
 
 fn finish(inner: &Arc<NodeInner>, peer: InstanceId, outcome: PairOutcome) {
@@ -164,6 +168,7 @@ fn initiate(
         &code,
         false,
         auto_ok(inner, peer, &remote_static),
+        addr.ip(),
     )?;
     stream.set_read_timeout(Some(PAIRING_TIMEOUT + Duration::from_secs(5)))?;
     send_wire(
@@ -188,6 +193,7 @@ fn respond(
     inner: &Arc<NodeInner>,
     stream: &mut TimedStream,
     peer: InstanceId,
+    source: IpAddr,
 ) -> Result<PairOutcome, ClipError> {
     let own = inner.identity.instance_id;
     let prologue = crypto::prologue(2, peer, own);
@@ -202,31 +208,68 @@ fn respond(
     // 握手/信息交换完成：解除总截止时间，等待用户确认 SAS 期间不能断开。
     stream.clear_deadline(PAIRING_TIMEOUT + Duration::from_secs(5));
 
-    let code = crypto::sas(&prologue, &handshake_hash);
-    let local_accept = prompt(
-        inner,
-        peer,
-        &peer_name,
-        &code,
-        true,
-        auto_ok(inner, peer, &remote_static),
-    )?;
-    send_wire(
-        stream,
-        &mut transport,
-        &Wire::PairDecision {
-            accept: local_accept,
-        },
-    )?;
-    let peer_accept = read_decision(stream, &mut transport)?;
-    complete(
-        inner,
-        peer,
-        peer_name,
-        remote_static,
-        local_accept,
-        peer_accept,
-    )
+    let fingerprint = crypto::fingerprint(&remote_static);
+    validate_responder_peer(inner, peer, &fingerprint)?;
+    {
+        let mut core = inner.lock();
+        if !core.pairing_attempts.insert(peer) {
+            return Err(ClipError::Busy("pairing already in progress".into()));
+        }
+    }
+    let outcome = (|| -> Result<PairOutcome, ClipError> {
+        let code = crypto::sas(&prologue, &handshake_hash);
+        let local_accept = prompt(
+            inner,
+            peer,
+            &peer_name,
+            &code,
+            true,
+            auto_ok(inner, peer, &remote_static),
+            source,
+        )?;
+        send_wire(
+            stream,
+            &mut transport,
+            &Wire::PairDecision {
+                accept: local_accept,
+            },
+        )?;
+        let peer_accept = read_decision(stream, &mut transport)?;
+        complete(
+            inner,
+            peer,
+            peer_name,
+            remote_static,
+            local_accept,
+            peer_accept,
+        )
+    })();
+    if outcome.is_err() {
+        inner.lock().pairing_attempts.remove(&peer);
+    }
+    outcome
+}
+
+/// 应答方先核对 Noise 静态公钥与已知身份记录，防止伪造 ID 触发弹窗或退避。
+fn validate_responder_peer(
+    inner: &Arc<NodeInner>,
+    peer: InstanceId,
+    fingerprint: &crate::types::Fingerprint,
+) -> Result<(), ClipError> {
+    let core = inner.lock();
+    if core
+        .trust
+        .get(peer)
+        .is_some_and(|trusted| trusted.fingerprint != *fingerprint)
+        || (!core.trust.contains(peer)
+            && core
+                .discovered
+                .get(&peer)
+                .is_some_and(|discovered| discovered.fingerprint != *fingerprint))
+    {
+        return Err(ClipError::invalid("peer static key mismatch"));
+    }
+    Ok(())
 }
 
 fn complete(
@@ -353,6 +396,7 @@ fn prompt(
     code: &str,
     incoming: bool,
     allow_auto: bool,
+    source: IpAddr,
 ) -> Result<bool, ClipError> {
     // 只有显式开启 auto_connect 且对端已在发现表、指纹一致并通告 CAP_AUTO_PAIR
     // 时才跳过 SAS 确认；否则一律走手动 6 位 SAS 确认。
@@ -362,9 +406,18 @@ fn prompt(
     let (sender, receiver) = mpsc::sync_channel(1);
     {
         let mut core = inner.lock();
+        let now = Instant::now();
+        if core
+            .pair_prompt_rate
+            .get(&source)
+            .is_some_and(|last| now.duration_since(*last) < Duration::from_secs(3))
+        {
+            return Err(ClipError::Busy("pairing prompt rate limited".into()));
+        }
         if core.pairing.contains_key(&peer) {
             return Err(ClipError::Busy("pairing prompt already active".into()));
         }
+        core.pair_prompt_rate.insert(source, now);
         core.pairing.insert(peer, sender);
         core.push_event(ClipEvent::PairingPrompt {
             instance_id: peer,

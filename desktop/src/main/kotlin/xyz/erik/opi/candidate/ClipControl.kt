@@ -28,11 +28,10 @@ internal const val CLIP_CONTROL_MAX_LINE = 1024 * 1024
 private const val CLIP_CONTROL_READ_MS = 2000
 private const val CLIP_CONTROL_TIMEOUT_MS = 1500
 
-/**
- * shortcut: 内核的 256 KiB 上限按 UTF-8 字节算，这里用 UTF-16 长度做便宜预检；
- * 非 ASCII 文本可能过宽，最终由 core 拒绝并回报准确字节数。
- */
-internal const val CLIP_TEXT_MAX_CHARS = 256 * 1024
+/** 内核的 256 KiB 上限按 UTF-8 字节算；宿主必须用同一口径预检。 */
+internal const val CLIP_TEXT_MAX_BYTES = 256 * 1024
+internal fun clipTextTooLarge(text: String): Boolean =
+    text.toByteArray(Charsets.UTF_8).size > CLIP_TEXT_MAX_BYTES
 
 internal fun clipDataDir(): Path = dictsDir().parent.resolve("clip")
 
@@ -225,7 +224,7 @@ internal class ClipControlServer(
             "send" -> {
                 val text = (m["text"] as? JVal.JStr)?.v
                     ?: return replyError(socket, "send 缺少 text")
-                if (text.length > CLIP_TEXT_MAX_CHARS) {
+                if (clipTextTooLarge(text)) {
                     return replyError(socket, "文本超过 256 KiB 上限")
                 }
                 enqueue(ClipCommand.SendText(text))

@@ -836,3 +836,6 @@ Built-in model installation verification failed	内置模型安装后校验失�
 Verification failed after download	下载后校验失败
 Receive transfers by default	默认接收
 Automatically accept transfers from paired devices and save to the receive folder	自动接收已配对设备发来的传输并保存到接收目录
+Export failed; clipboard unchanged	导出失败，未修改剪贴板
+Loading…	正在加载…
+Loading phrases, please wait	正在加载短语，请稍候

@@ -44,6 +44,13 @@ class ClipSettingsTest {
     }
 
     @Test
+    fun `clip text limit is measured in utf8 bytes`() {
+        assertFalse(clipTextTooLarge("a".repeat(CLIP_TEXT_MAX_BYTES)))
+        assertTrue(clipTextTooLarge("a".repeat(CLIP_TEXT_MAX_BYTES + 1)))
+        assertTrue(clipTextTooLarge("汉".repeat(100_000)))
+    }
+
+    @Test
     fun `merge updates clip without dropping unknown lines`() {
         val merged = mergeIni(
             "Learn=True\nClipEnabled=False\nCustom=1\n",

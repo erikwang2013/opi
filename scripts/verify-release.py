@@ -40,24 +40,44 @@ def check_entry(label: str, entry: dict, base: str, want_hash: bool, errors: lis
     if not isinstance(sha, str) or len(sha) != 64:
         errors.append(f"{label}: 缺少有效 sha256")
         return
+    if not isinstance(size, int):
+        errors.append(f"{label}: 缺少有效 size")
+        return
     try:
         with fetch(url, method="HEAD") as resp:
             if resp.status != 200:
                 errors.append(f"{label}: HTTP {resp.status}")
                 return
             length = resp.headers.get("Content-Length")
-            if isinstance(size, int) and length is not None and int(length) != size:
+            if length is not None and int(length) != size:
                 errors.append(f"{label}: Content-Length {length} ≠ size {size}")
+                return
         if want_hash:
             digest = hashlib.sha256()
+            total = 0
             with fetch(url) as resp:
                 while True:
                     chunk = resp.read(1 << 20)
                     if not chunk:
                         break
+                    total += len(chunk)
                     digest.update(chunk)
-            if digest.hexdigest() != sha.lower():
+            if total != size:
+                errors.append(f"{label}: 实际大小 {total} ≠ size {size}")
+            elif digest.hexdigest() != sha.lower():
                 errors.append(f"{label}: sha256 不符")
+        elif length is None:
+            # 无 Content-Length（chunked）时用 Range 探测总长度，不能再静默跳过。
+            try:
+                with fetch(url, headers={"Range": "bytes=0-0"}) as resp:
+                    cr = resp.headers.get("Content-Range", "")
+                    total = int(cr.rsplit("/", 1)[-1]) if "/" in cr else None
+            except (urllib.error.URLError, TimeoutError, ValueError):
+                total = None
+            if total is None:
+                errors.append(f"{label}: 无法获取文件大小（无 Content-Length/Content-Range）")
+            elif total != size:
+                errors.append(f"{label}: 实际大小 {total} ≠ size {size}")
     except (urllib.error.URLError, TimeoutError, ValueError) as exc:
         errors.append(f"{label}: 请求失败 {exc}")
 

@@ -168,6 +168,24 @@ extension OpiClipService {
 
     // MARK: - 接收
 
+    func markTransferResponded(id: String, accept: Bool) {
+        withLock {
+            guard let i = transferCache.firstIndex(where: { $0.id == id }),
+                  transferCache[i].state == .waiting else { return }
+            transferCache[i].state = accept ? .active : .canceled
+            transferCache[i].message = accept ? "" : "已取消"
+        }
+    }
+
+    func rollbackTransferAccept(id: String) {
+        withLock {
+            guard let i = transferCache.firstIndex(where: { $0.id == id }),
+                  transferCache[i].state == .active else { return }
+            transferCache[i].state = .waiting
+            transferCache[i].message = "待确认接收"
+        }
+    }
+
     /// 接受时保存到 `~/Downloads/opi/<id 前 8 位>`；拒绝不需要目录。
     func respondTransfer(id: String, accept: Bool) {
         guard isRunning else { return }
@@ -185,12 +203,12 @@ extension OpiClipService {
                 return
             }
         }
+        markTransferResponded(id: id, accept: accept)
         runner.respondTransfer(id: id, accept: accept, saveDir: dir) { [weak self] ok in
-            guard let self else { return }
-            if !ok {
-                self.withLock { self.errorText = "传输应答失败（可能已超时）" }
-                self.notifyMain()
-            }
+            guard let self, !ok else { return }
+            if accept { self.rollbackTransferAccept(id: id) }
+            self.withLock { self.errorText = "传输应答失败（可能已超时）" }
+            self.notifyMain()
         }
     }
 

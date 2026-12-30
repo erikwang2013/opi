@@ -187,16 +187,16 @@ internal object ClipRuntime {
             null
         }
         if (text.isNullOrEmpty()) return "剪贴板里没有文本"
-        if (text.length > 256 * 1024) return "文本超过 256 KiB 上限"
-        bridge?.publishLocalText(text) ?: return "剪贴板内核未启动"
+        if (clipTextExceedsLimit(text)) return "文本超过 256 KiB 上限"
+        if (bridge?.publishLocalText(text) != true) return "剪贴板内核未启动"
         return "已发送 ${text.length} 字（内容不显示、不记录）"
     }
 
     /** 传输面板「文本」：与系统剪贴板同一条 publish_text（内核只发给 trusted 会话）。 */
     fun publishText(text: String): String {
         if (text.isEmpty()) return "文本为空"
-        if (text.length > 256 * 1024) return "文本超过 256 KiB 上限"
-        bridge?.publishLocalText(text) ?: return "传输内核未启动"
+        if (clipTextExceedsLimit(text)) return "文本超过 256 KiB 上限"
+        if (bridge?.publishLocalText(text) != true) return "传输内核未启动"
         return "已发送 ${text.length} 字（内容不显示、不记录）"
     }
 

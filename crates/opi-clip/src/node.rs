@@ -72,17 +72,25 @@ impl NodeInner {
         });
     }
 
-    /// 注册会话；已有同对端会话时返回 `None`（调用方直接关闭新连接）。
+    /// 注册会话；双方同时发起时按「发起方 ID 较大者胜出」保留同一条连接，
+    /// 否则两边可能各留一条对端已关闭的半连接。
     pub(crate) fn register_session(
         &self,
         peer: InstanceId,
         addr: SocketAddr,
         tx: std::sync::mpsc::SyncSender<Outbound>,
+        initiator: InstanceId,
     ) -> Option<(u64, Option<StoredEvent>)> {
+        let own = self.identity.instance_id;
+        let responder = if initiator == own { peer } else { own };
+        let preferred = initiator > responder;
         let generation = self.generation.fetch_add(1, Ordering::SeqCst) + 1;
         let mut core = self.lock();
-        if core.sessions.contains_key(&peer) {
-            return None;
+        if let Some(existing) = core.sessions.get(&peer) {
+            if existing.preferred || !preferred {
+                return None;
+            }
+            core.sessions.remove(&peer);
         }
         core.sessions.insert(
             peer,
@@ -90,6 +98,7 @@ impl NodeInner {
                 tx,
                 generation,
                 addr,
+                preferred,
             },
         );
         core.connecting.remove(&peer);
@@ -110,8 +119,8 @@ impl NodeInner {
         if removed {
             core.sessions.remove(&peer);
             core.retry_outbound.remove(&peer);
+            core.connecting.remove(&peer);
         }
-        core.connecting.remove(&peer);
         if removed && !self.is_stopped() {
             let attempts = if started.elapsed() >= STABLE_SESSION {
                 0
@@ -381,6 +390,7 @@ impl ClipNode {
     pub fn forget_peer(&self, peer: InstanceId) -> Result<(), ClipError> {
         let mut core = self.inner.lock();
         core.forget_peer(peer)?;
+        core.discovered.remove(&peer);
         core.sessions.remove(&peer);
         core.pairing.remove(&peer);
         core.connecting.remove(&peer);

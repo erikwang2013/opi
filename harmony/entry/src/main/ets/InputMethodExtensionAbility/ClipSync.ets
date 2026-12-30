@@ -385,6 +385,9 @@ function handleEvent(json: string): void {
     return;
   }
   if (type === 'clipboard_received') {
+    if (!sharingEnabled()) {
+      return;
+    }
     const id: string = typeof event.instance_id === 'string' ? event.instance_id : '';
     const text: string = typeof event.text === 'string' ? event.text : '';
     lastSource = peerName(id);

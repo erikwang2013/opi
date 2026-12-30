@@ -828,6 +828,8 @@ JSON）。`OpiImeService.onCreateInputView` 每次建视图时把两套整表重
   开关（`ImePreferences` 键 `transfer_auto_accept`，缺省 `false`）——仅当传输开关与
   默认接收都开启时，收到已配对设备的入站 offer 会直接接受并导入公共 `Download/opi`，
   不再逐次点接。
+
+**2026-12-31（v1.31.21）**：文本上限统一按 UTF-8 字节校验（修复约 10 万汉字被假报“已发送”），导出用户词失败不再用空串覆盖剪贴板并提示成功；自定义短语页加载完成前禁用写操作并用互斥串行化保存；撤销设备持久生效，入站传输不截断已有 `.part`、不覆盖同名文件，配对应答校验静态公钥指纹并按来源 IP 限流。
 - **落盘**：身份/信任/配置在 `filesDir/clip`；`res/xml/backup_rules.xml` 与
   `data_extraction_rules.xml` 已把该目录排除在云备份和换机迁移之外（同一身份出现在
   两台设备会破坏实例 ID 与信任语义）。

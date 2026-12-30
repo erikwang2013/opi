@@ -48,8 +48,8 @@ pub(crate) struct Core {
     pub pairing: HashMap<InstanceId, mpsc::SyncSender<bool>>,
     pub pairing_attempts: HashSet<InstanceId>,
     pub pairing_enabled: bool,
-    /// (来源 IP, 发起方) → 上次接受配对时间：同一设备重试限速，同一 IP 下不同设备可并行一对多配对。
-    pub pair_rate: HashMap<(IpAddr, InstanceId), Instant>,
+    /// 来源 IP → 上次弹出配对确认的时间：未认证连接不能刷 SAS 弹窗。
+    pub pair_prompt_rate: HashMap<IpAddr, Instant>,
     /// transfer id → 对端/方向/清单；并发上限与 respond/cancel 路由都查这里。
     pub transfers: HashMap<TransferId, TransferRoute>,
     pub events: VecDeque<ClipEvent>,
@@ -143,7 +143,7 @@ impl Core {
             pairing: HashMap::new(),
             pairing_attempts: HashSet::new(),
             pairing_enabled: true,
-            pair_rate: HashMap::new(),
+            pair_prompt_rate: HashMap::new(),
             transfers: HashMap::new(),
             events: VecDeque::new(),
             stopped: false,
@@ -361,7 +361,7 @@ impl Core {
         self.trim_seen();
         self.remote_hashes
             .retain(|_, at| now.duration_since(*at) < HASH_SUPPRESS_TTL);
-        self.pair_rate
+        self.pair_prompt_rate
             .retain(|_, at| now.duration_since(*at) < Duration::from_secs(60));
 
         let expired: Vec<_> = self
@@ -378,13 +378,18 @@ impl Core {
 
     pub(crate) fn trust_peer(&mut self, peer: TrustedPeer) -> Result<(), ClipError> {
         let previous = self.trust.get(peer.instance_id).cloned();
+        let was_revoked = self.trust.is_revoked(peer.instance_id);
         self.trust.insert(peer.clone());
+        self.trust.clear_revoked(peer.instance_id);
         if let Err(error) = self.trust.save(&self.trust_path) {
             match previous {
                 Some(previous) => self.trust.insert(previous),
                 None => {
                     self.trust.remove(peer.instance_id);
                 }
+            }
+            if was_revoked {
+                self.trust.mark_revoked(peer.instance_id);
             }
             return Err(error);
         }
@@ -395,10 +400,15 @@ impl Core {
         let Some(previous) = self.trust.get(id).cloned() else {
             return Ok(());
         };
+        let was_revoked = self.trust.is_revoked(id);
         self.trust.remove(id);
+        self.trust.mark_revoked(id);
         self.retry_outbound.remove(&id);
         if let Err(error) = self.trust.save(&self.trust_path) {
             self.trust.insert(previous);
+            if !was_revoked {
+                self.trust.clear_revoked(id);
+            }
             return Err(error);
         }
         Ok(())
@@ -426,7 +436,7 @@ impl Core {
         self.discovered.clear();
         self.backoff.clear();
         self.pairing_attempts.clear();
-        self.pair_rate.clear();
+        self.pair_prompt_rate.clear();
     }
 
     fn remember_event(&mut self, id: crate::types::EventId, now: Instant) {

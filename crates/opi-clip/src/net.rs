@@ -278,24 +278,11 @@ fn handle_pairing_connection(
     header: LinkHeader,
     source: SocketAddr,
 ) {
-    let now = Instant::now();
-    {
-        let mut core = inner.lock();
-        if !core.pairing_enabled
-            || core
-                .pair_rate
-                .get(&(source.ip(), header.initiator))
-                .is_some_and(|last| now.duration_since(*last) < Duration::from_secs(3))
-            || !core.pairing_attempts.insert(header.initiator)
-        {
-            return;
-        }
-        // 已信任也允许重配：两端信任表可能一边有、一边没有（重装/清数据后
-        // 常见），或静态公钥变了。拒绝会让「已信任的一侧不发起、未信任的一侧
-        // 按 ID 规则不发起」永久卡死。auto_connect 下 SAS 仍是自动接受。
-        core.pair_rate.insert((source.ip(), header.initiator), now);
+    if !inner.lock().pairing_enabled {
+        return;
     }
-    pairing::run_responder(inner.clone(), stream, header);
+    // 认证/限速/占位全部在 Noise 握手校验公钥之后，不按未认证 header 记账。
+    pairing::run_responder(inner.clone(), stream, header, source.ip());
 }
 
 fn handle_session_connection(
@@ -322,6 +309,7 @@ fn handle_session_connection(
         header.initiator,
         handshake,
         source,
+        header.initiator,
     );
 }
 
@@ -347,6 +335,7 @@ pub(crate) fn supervisor_loop(inner: Arc<NodeInner>) {
                     // 双方都开启自动连接才 TOFU；老客户端没有 CAP_AUTO_PAIR，保持手动 SAS。
                     if inner.config.auto_connect
                         && core.pairing_enabled
+                        && !core.trust.is_revoked(*peer)
                         && discovered.capabilities & CAP_AUTO_PAIR != 0
                         && !core.pairing_attempts.contains(peer)
                         && !core.pairing.contains_key(peer)
@@ -456,7 +445,14 @@ fn connect_session(inner: Arc<NodeInner>, peer: InstanceId, addr: SocketAddr, pu
         if handshake.remote_static != public_key {
             return Err(ClipError::invalid("peer static key mismatch"));
         }
-        session::start(inner.clone(), stream, peer, handshake, addr);
+        session::start(
+            inner.clone(),
+            stream,
+            peer,
+            handshake,
+            addr,
+            inner.identity.instance_id,
+        );
         Ok(())
     })();
     if result.is_err() {

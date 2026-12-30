@@ -187,7 +187,7 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
                 report("本机剪贴板里没有文本")
                 return@launch
             }
-            if (text.length > CLIP_TEXT_MAX_CHARS) {
+            if (clipTextTooLarge(text)) {
                 report("Text exceeds the 256 KiB limit and was not sent")
                 return@launch
             }

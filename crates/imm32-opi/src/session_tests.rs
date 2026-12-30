@@ -175,3 +175,11 @@ fn ctrl_combinations_are_not_claimed() {
         "Shift 抬起必须进 IME"
     );
 }
+
+#[test]
+fn unclaimed_digit_updates_punctuation_context() {
+    let mut s = session();
+    assert!(!s.claim('2' as u32, KEY_STATE_RELEASED), "数字抬起不认领");
+    let out = s.process('.' as u32, 0);
+    assert!(has_result(&out, "."), "直通数字后句号应保持 ASCII：{out:?}");
+}
