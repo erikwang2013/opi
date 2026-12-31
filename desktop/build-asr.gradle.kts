@@ -30,7 +30,7 @@ fun checkAsrLibs(dir: File) {
     }
 }
 
-val asrEngineBundled = true // 三档都带引擎：普通/基础包只按需下载模型
+val asrEngineBundled = false // 2027-01-01：三档都不内置引擎，首次安装/升级后提示是否下载
 
 if (asrEngineBundled) {
     tasks.withType<org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask>()

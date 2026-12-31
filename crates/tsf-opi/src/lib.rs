@@ -142,4 +142,8 @@ pub mod custom_phrases;
 /// Windows 专属的 `EngineShared::check_clear_generation`（见 `clear_generation.rs`）。
 pub mod clear_generation;
 
+/// 用户词（学习结果）落盘：`%LOCALAPPDATA%\opi\opi_user_words.json`（2027-01-01 加）。
+/// 平台中立：判定/路径错了的表现是「学了没保存 / 升级后丢了」，有主机单测覆盖。
+pub mod user_words;
+
 pub use logic::{KeyOutcome, ShiftState, TsfLogic};

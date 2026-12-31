@@ -40,8 +40,8 @@ internal object DictPack {
     val FALLBACK: String
         get() = "https://github.com/erikwang2013/opi/releases/download/v${BuildConfig.VERSION_NAME}/" +
             "opi-dicts-${BuildConfig.VERSION_NAME}.zip"
-    const val BYTES = 25_184_625L
-    const val SHA256 = "56ef3c1cf907a79fb83d1d5235b4979b2eb21e3b949cce5b70b0dc2fd39189a1"
+    const val BYTES = 20_799_033L
+    const val SHA256 = "f1426255be9095f68a9c0ff1d947a0a9656a334281421def5f320e0c24022ef0"
 
     /** 解压后落点（全部在 filesDir 根，与 EngineLoader 的 FILE_NAME 一致）。 */
     val FILES = listOf(

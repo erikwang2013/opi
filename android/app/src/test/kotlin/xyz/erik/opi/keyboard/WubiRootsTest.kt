@@ -30,6 +30,22 @@ class WubiRootsTest {
     }
 
     @Test
+    fun everyKeyExposesAllRootsForLongPressSelection() {
+        assertEquals(25, WUBI86_ALL_ROOTS.size)
+        for (ch in "abcdefghijklmnopqrstuvwxy") {
+            val all = WUBI86_ALL_ROOTS[ch]!!
+            val shown = WUBI86_KEY_ROOTS[ch]!!
+            assertTrue("$ch 全部字根至少包含键面字根", all.length in shown.length..9)
+            for (r in shown) assertTrue("$ch 全部字根缺 $r", all.contains(r))
+        }
+        assertEquals("金钅勺儿夕犭勹鱼氏", wubiAllRoots("Q").joinToString(""))
+        val alts = wubiRootAlternatives("q")
+        assertEquals(wubiAllRoots("q"), alts.map { it.label })
+        assertTrue("选字根应直接上屏", alts.all { it.direct })
+        assertTrue(wubiAllRoots("z").isEmpty())
+    }
+
+    @Test
     fun rootTextMapsTypedCodeAndFallsBackToLetters() {
         assertEquals("", wubiRootsText(""))
         assertEquals("人 金 女 子", wubiRootsText("wqvb"))
@@ -72,6 +88,22 @@ class WubiRootsTest {
         val harmonyRoots = Regex("'([a-z])'\\s*:\\s*'([^']+)'").findAll(harmony)
             .associate { it.groupValues[1] to it.groupValues[2] }
         assertEquals("鸿蒙五笔键面字根表必须与 Android 一致", expected, harmonyRoots)
+
+        // 长按全部字根表（2027-01-01）同样两端同源。
+        val expectedAll = WUBI86_ALL_ROOTS.mapKeys { (k, _) -> k.toString() }
+        val iosAll = File("../../ios/ModeKeySymbols.swift").readText()
+            .substringAfter("static let wubiAllKeyRoots")
+            .substringAfter("= [")
+            .substringBefore("]")
+        val iosAllRoots = Regex("\"([a-z])\"\\s*:\\s*\"([^\"]+)\"").findAll(iosAll)
+            .associate { it.groupValues[1] to it.groupValues[2] }
+        assertEquals("iOS 五笔全部字根表必须与 Android 一致", expectedAll, iosAllRoots)
+        val harmonyAll = File(
+            "../../harmony/entry/src/main/ets/InputMethodExtensionAbility/WubiRoots.ets",
+        ).readText().substringAfter("const WUBI86_ALL_ROOTS").substringBefore("};")
+        val harmonyAllRoots = Regex("'([a-z])'\\s*:\\s*'([^']+)'").findAll(harmonyAll)
+            .associate { it.groupValues[1] to it.groupValues[2] }
+        assertEquals("鸿蒙五笔全部字根表必须与 Android 一致", expectedAll, harmonyAllRoots)
     }
 
     @Test
@@ -79,6 +111,7 @@ class WubiRootsTest {
         val kb = File("src/main/kotlin/xyz/erik/opi/keyboard/QwertyKeyboard.kt").readText()
         assertTrue("字母键必须走 qwertyKeyHint", kb.contains("hint = qwertyKeyHint("))
         assertTrue("五笔态不能再画数字角标", kb.contains("cornerHint = qwertyCornerHint("))
+        assertTrue("五笔长按必须走全部字根备选", kb.contains("wubiRootAlternatives("))
         val bar = File("src/main/kotlin/xyz/erik/opi/ime/ComposingBar.kt").readText()
         assertTrue("输入预览必须走 composingPreviewText", bar.contains("composingPreviewText("))
         assertFalse("长串编码提示不能再画进预览", bar.contains("编码提示 \${hint"))

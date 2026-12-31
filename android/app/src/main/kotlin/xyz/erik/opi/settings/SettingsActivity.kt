@@ -3,12 +3,17 @@
 
 package xyz.erik.opi.settings
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.Gravity
 import android.widget.TextView
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
+import xyz.erik.opi.BuildConfig
+import xyz.erik.opi.asr.AsrEngine
+import xyz.erik.opi.asr.AsrEngineDownloader
+import xyz.erik.opi.i18n.UiLang
 import xyz.erik.opi.ime.LocalSceneTheme
 import xyz.erik.opi.jni.EngineLoader
 
@@ -43,8 +48,30 @@ class SettingsActivity : ComponentActivity() {
                             SettingsScreen(dictionaryDegraded = !dictionaryLoaded)
                         }
                     }
+                    maybePromptSpeechEngine()
                 }
             }
         }
+    }
+
+    /**
+     * 语音引擎不再内置（2027-01-01）：安装/升级后首次打开设置，若引擎未安装且本版本
+     * 还没问过，提示是否下载；选「暂不」记下版本号不再打扰（设置 → 语音仍可手动安装）。
+     */
+    private fun maybePromptSpeechEngine() {
+        UiLang.ensure(applicationContext)
+        if (AsrEngine.spec() == null || AsrEngine.ready(this)) return
+        val prefs = getSharedPreferences("opi_asr_prompt", MODE_PRIVATE)
+        if (prefs.getString("dismissed_version", "") == BuildConfig.VERSION_NAME) return
+        AlertDialog.Builder(this)
+            .setTitle(UiLang.t("Speech engine not installed"))
+            .setMessage(UiLang.t("Download the speech engine (about 8 MB) to use offline voice input? Choose Not now to skip; you can still download it later in Settings → Speech."))
+            .setPositiveButton(UiLang.t("Download")) { _, _ ->
+                AsrEngineDownloader.download(applicationContext)
+            }
+            .setNegativeButton(UiLang.t("Not now")) { _, _ ->
+                prefs.edit().putString("dismissed_version", BuildConfig.VERSION_NAME).apply()
+            }
+            .show()
     }
 }

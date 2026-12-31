@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.ZipInputStream
 
 /**
- * 普通包/基础包的语音引擎下载（2026-11-01 用户裁决：引擎只随完整包）。
+ * 语音引擎下载（2027-01-01 起三档都不内置引擎，首次安装/升级后提示或设置页按需下载）。
  *
  * 组件地址、大小、SHA-256 都来自官网 `version.json`；下载后先整包校验，再只解压
  * [AsrEngine.LIBS] 四个库到 `filesDir/asr/engine/<abi>/`，最后尝试动态加载。

@@ -79,7 +79,9 @@ max_freq 抬到 FMAX 之上，会连带改变中文侧「一次选词压过全�
     cd <repo 根> && python3 scripts/gen_en_dict.py
 
 升级路径：换 SRC_URL 的 commit + SRC_SHA256（`curl -sSL <url> | sha256sum`），重跑本脚本，
-再重编译 `.opid` 看装载耗时。摘要不符即报错 —— 宁可失败也不静默换数据（同 gen_luna_dict）。
+再重跑 `python3 scripts/gen_en_pack.py` 生成引擎内嵌的压缩包 `data/raw/en_words.pack`
+（源片段 + 组合编码，2027-01-01 起；`en_words.tsv` 仍是可读真源/测试输入）。
+摘要不符即报错 —— 宁可失败也不静默换数据（同 gen_luna_dict）。
 """
 import csv
 import hashlib

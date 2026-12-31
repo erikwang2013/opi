@@ -395,3 +395,39 @@ fn load_trad_corrupt_only_is_none() {
         load.notes
     );
 }
+
+#[test]
+fn user_data_root_prefers_install_data_dir_when_present() {
+    use super::resolve_data_root;
+    let root = TempDir::new("install-data-root");
+    let app = root.path().join("app");
+    let data = root.path().join("data");
+    fs::create_dir_all(&app).unwrap();
+    fs::create_dir_all(&data).unwrap();
+    let got = resolve_data_root(
+        Some(std::ffi::OsStr::new("C:/Users/u/AppData/Local")),
+        Some(&app),
+    );
+    assert_eq!(got, data, "安装目录 data 存在 → 优先");
+    let root2 = TempDir::new("install-data-root-missing");
+    let missing_app = root2.path().join("app");
+    fs::create_dir_all(&missing_app).unwrap();
+    let legacy = resolve_data_root(
+        Some(std::ffi::OsStr::new("C:/Users/u/AppData/Local")),
+        Some(&missing_app),
+    );
+    let _ = fs::remove_dir_all(root2.path());
+    assert_eq!(
+        legacy,
+        PathBuf::from("C:/Users/u/AppData/Local").join("opi")
+    );
+    let _ = fs::remove_dir_all(root.path());
+}
+
+#[test]
+fn user_data_root_falls_back_to_dicts_parent_without_remembered_root() {
+    use super::{data_root_from_dicts, legacy_data_root_from_dicts};
+    let dicts = Path::new("/tmp/opi/dicts");
+    assert_eq!(data_root_from_dicts(dicts), Path::new("/tmp/opi"));
+    assert_eq!(legacy_data_root_from_dicts(dicts), Path::new("/tmp/opi"));
+}

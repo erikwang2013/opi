@@ -1,9 +1,11 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
 
-//! 语音引擎组件（2026-11-01 用户裁决）：只有完整包随安装包带原生库；普通包/基础包
-//! 在「设置 → 语音」按需下载。组件清单（大小 + SHA-256）来自官网 `version.json`，
-//! 下载整包校验通过后只解压四个库到用户模型目录的 `engine/` 下。
+//! 语音引擎组件（2026-11-01 用户裁决；2027-01-01 改为**不随任何安装包内置**）：
+//! 首次安装/升级后若用户还没装，软件会提示是否下载（不下载就不再打扰）；安装位置在
+//! 用户模型目录的 `engine/` 下，升级不删；卸载时由安装器询问是否保留用户数据。
+//! 组件清单（大小 + SHA-256）来自官网 `version.json`，下载整包校验通过后只解压
+//! 四个库到 `engine/` 下。
 
 package xyz.erik.opi.candidate
 
@@ -38,9 +40,38 @@ internal object SpeechEnginePack {
             listOf("libopi_asr.so", "libsherpa-onnx-c-api.so", "libsherpa-onnx-cxx-api.so", "libonnxruntime.so")
         }
 
-    fun root(): Path = speechModelRoot().resolve("engine")
+    /**
+     * 引擎安装目录：Windows 有 `<install>\data` 时放安装目录（升级同一安装目录不删）；
+     * 否则回退用户模型目录下的 `engine/`（Linux/macOS 用户数据目录，升级同样保留）。
+     */
+    fun root(): Path {
+        val install = installDataDirFor(windows, System.getProperty("jpackage.app-path"))
+        return (install ?: speechModelRoot()).resolve("engine")
+    }
 
-    fun bundled(): Boolean = true // 三档都带引擎；仅模型按档位下载
+    /** 引擎与模型都不随安装包内置；这里恒为 false（保留旧调用点/文案分支）。 */
+    fun bundled(): Boolean = false
+
+    /** 本版本是否已忽略「下载语音引擎」提示（选过 Not now 后不再打扰）。 */
+    fun promptDismissed(): Boolean {
+        if (promptDismissedOverride) return true
+        val f = speechModelRoot().resolve("engine_prompt_version")
+        return runCatching { Files.readString(f).trim() == OPI_VERSION }.getOrDefault(false)
+    }
+
+    /** 记录「本版本不再提示」；写失败下次仍会提示，不影响功能。 */
+    fun dismissPrompt() {
+        promptDismissedOverride = true
+        runCatching {
+            val f = speechModelRoot().resolve("engine_prompt_version")
+            Files.createDirectories(f.parent)
+            writeTextAtomically(f, OPI_VERSION)
+        }
+    }
+
+    /** 测试/进程内去重：同一个设置窗会话里 Not now 后不再弹。 */
+    @Volatile
+    var promptDismissedOverride: Boolean = false
 
     fun key(): String? = when {
         windows -> "asr-engine-windows-x64"

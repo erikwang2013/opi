@@ -190,8 +190,9 @@ jobs:
               echo "::error::基础包不应带扩展词库（应改为设置内下载）"; exit 1; }
           fi
           for lib in libopi_asr_jni.so libopi_asr.so libsherpa-onnx-c-api.so libonnxruntime.so; do
-            grep -qF "lib/arm64-v8a/$lib" <<<"$entries" || {
-              echo "::error::APK 缺语音引擎原生库 $lib"; exit 1; }
+            if grep -qE "lib/[^/]+/$lib" <<<"$entries"; then
+              echo "::error::APK 不应内置语音引擎原生库 $lib（2027-01-01 起改为按需下载）"; exit 1
+            fi
           done
           ls -l "$out"
 

@@ -69,12 +69,16 @@ def build_dict_zip(out: Path, _version: str) -> Path:
     # 站点布局是 <out>/dicts/opi-dicts.zip（out = components 根目录）。
     dst = out / "dicts" / "opi-dicts.zip"
     dst.parent.mkdir(parents=True, exist_ok=True)
+    # 固定时间戳：包内 DictPack.BYTES/SHA256 是写死的，zip 必须在任意机器上可复现。
     with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for name in DICT_FILES:
             src = assets / name
             if not src.is_file():
                 raise SystemExit(f"缺少词库文件：{src}")
-            z.write(src, arcname=name)
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            z.writestr(info, src.read_bytes(), compresslevel=9)
     return dst
 
 
@@ -82,7 +86,7 @@ def build_asr_zip(out: Path) -> Path:
     root = out / "asr-bundle" / "asr"
     dst = out / "asr" / "opi-asr-models.zip"
     dst.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as z:
+    with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for path in sorted(root.rglob("*")):
             if path.is_file():
                 z.write(path, arcname="asr/" + path.relative_to(root).as_posix())

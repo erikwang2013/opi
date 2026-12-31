@@ -346,3 +346,29 @@ def load_terms(syls: set, is_trad, key_ok, counter) -> list[tuple[str, str, int]
                 raise RuntimeError(f"组合名拼音非法：{full!r} -> {fpy!r}")
             out.append((full, fpy, T_COMPOSITE))
     return out
+
+# 2026-12-31：全国村名/自然地理/景区名胜/古称别称/神话传说/人名影视游戏赛事等扩展层。
+# 文件格式 `word\tpinyin`（人工/脚本已注音；gen_village_terms / 数据生成脚本产出）。
+EXTRA_TERMS = (
+    ("村镇地名", "village_terms.tsv", 1600),
+    ("自然地名", "geo_terms.tsv", 1700),
+    ("景区名胜", "scenic_terms.tsv", 1700),
+    ("神话传说", "legend_terms.tsv", 1700),
+    ("影视游戏人名", "name_terms.tsv", 1650),
+)
+EXTRA_TERMS_MAX_LEN = 32
+
+
+def parse_extra_terms(path, tier) -> list[tuple[str, str, int]]:
+    """读 `word\\tpinyin` 两列表 → [(word, pinyin, tier)]；格式坏即 FATAL。"""
+    if not path.is_file():
+        raise RuntimeError(f"缺少扩展词表 {path} —— 先运行数据生成脚本")
+    rows: list[tuple[str, str, int]] = []
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        cols = line.split("\t")
+        if len(cols) != 2 or not cols[0] or not cols[1]:
+            raise RuntimeError(f"{path.name}:{i} 不是 word\\tpinyin 两列：{line[:40]!r}")
+        rows.append((cols[0], cols[1], tier))
+    return rows

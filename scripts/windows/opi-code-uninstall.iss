@@ -134,3 +134,21 @@ begin
   if FileExists(Path) and (not DeleteFile(Path)) then
     Log('opi: could not remove registration log ' + Path);
 end;
+
+// 2027-01-01: 卸载时询问是否保留用户数据（函数主体从 opi.iss 移入以守 500 行门禁）。
+function InitializeUninstall(): Boolean;
+begin
+  DeleteUserData := CmdLineParamExists('/DELETEUSERDATA');
+  // 2027-01-01: 自定义短语、学习词频、设置、词库与语音引擎属于用户数据（安装目录 data
+  // 或旧 %LOCALAPPDATA%\opi，升级不删除）。交互式卸载先问是否保留；静默卸载默认保留，
+  // 只有 /DELETEUSERDATA 才彻底清除。
+  if (not DeleteUserData) and (not UninstallSilent) then
+  begin
+    if MsgBox(
+      '是否保留本机用户数据（自定义短语、学习词频、设置、词库与语音引擎）？' + #13#10 +
+      '选择“是”将保留，重新安装后可继续使用；选择“否”将一并删除。',
+      mbConfirmation, MB_YESNO or MB_DEFBUTTON1) = IDNO then
+      DeleteUserData := True;
+  end;
+  Result := True;
+end;

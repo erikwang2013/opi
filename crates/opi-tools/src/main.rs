@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: MIT
 
 use engine_data::{Dictionary, load_bytes};
-use opi_tools::compiler::{compile_file_with_extras, parse_assoc, parse_dict_report};
+use opi_tools::compiler::{
+    compile_file_compact, compile_file_packed, compile_file_with_extras, parse_assoc,
+    parse_dict_report,
+};
 use std::io::Write;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -65,14 +68,24 @@ fn main() {
         }
         Some("compile") => {
             const USAGE: &str = "usage: opi-tools compile [--word-index] [--assoc <assoc.tsv>] \
-                                 <input.tsv|dict.yaml> <output.opid>";
+                                 [--compact|--packed] <input.tsv|dict.yaml> <output.opid>";
             let mut word_index = false;
+            let mut compact = false;
+            let mut packed = false;
             let mut assoc_path: Option<&String> = None;
             let mut i = 2;
             while let Some(arg) = args.get(i) {
                 match arg.as_str() {
                     "--word-index" => {
                         word_index = true;
+                        i += 1;
+                    }
+                    "--compact" => {
+                        compact = true;
+                        i += 1;
+                    }
+                    "--packed" => {
+                        packed = true;
                         i += 1;
                     }
                     "--assoc" => {
@@ -139,13 +152,30 @@ fn main() {
                 }
                 None => Vec::new(),
             };
-            if let Err(e) = compile_file_with_extras(
-                report,
-                Path::new(input),
-                Path::new(output),
-                word_index,
-                &assoc_rows,
-            ) {
+            if compact && packed {
+                errln!("{USAGE}");
+                std::process::exit(2);
+            }
+            let compiled = if compact {
+                compile_file_compact(
+                    report,
+                    Path::new(input),
+                    Path::new(output),
+                    word_index,
+                    &assoc_rows,
+                )
+            } else if packed {
+                compile_file_packed(report, Path::new(input), Path::new(output))
+            } else {
+                compile_file_with_extras(
+                    report,
+                    Path::new(input),
+                    Path::new(output),
+                    word_index,
+                    &assoc_rows,
+                )
+            };
+            if let Err(e) = compiled {
                 errln!("{e}");
                 std::process::exit(1);
             }

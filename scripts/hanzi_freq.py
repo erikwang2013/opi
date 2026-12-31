@@ -27,6 +27,7 @@ Unihan.zip 本就是 gen_trad_dict.py 的记录上游，许可证 Unicode Licens
 import codecs
 import hashlib
 import io
+import os
 import re
 import unicodedata
 import urllib.request
@@ -79,10 +80,19 @@ _ZIP: dict[str, str] = {}
 
 
 def unihan_member(member: str) -> str:
-    """下载 Unihan.zip（进程内缓存，校验 pin 的 SHA-256）并解出成员文本。"""
+    """下载 Unihan.zip（进程内缓存，校验 pin 的 SHA-256）并解出成员文本。
+
+    `OPI_UNIHAN_ZIP` 指向本地已下载的同版本 zip 时可跳过下载（仍校验摘要）；
+    离线/弱网构建与一次性数据生成用，未设置时行为与旧版一致。
+    """
     if member not in _ZIP:
-        with urllib.request.urlopen(UNIHAN_ZIP_URL, timeout=180) as r:
-            data = r.read()
+        local = os.environ.get("OPI_UNIHAN_ZIP", "")
+        if local and os.path.isfile(local):
+            with open(local, "rb") as f:
+                data = f.read()
+        else:
+            with urllib.request.urlopen(UNIHAN_ZIP_URL, timeout=180) as r:
+                data = r.read()
         got = hashlib.sha256(data).hexdigest()
         if got != UNIHAN_ZIP_SHA256:
             raise RuntimeError(

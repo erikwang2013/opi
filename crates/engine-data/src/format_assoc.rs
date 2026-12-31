@@ -101,12 +101,40 @@ pub fn serialize_with_extras(dict: &OpDict, word_index: bool, assoc_rows: &[Asso
     out
 }
 
-/// 从 `tail` 反推尾部边界并做结构校验。调用前 `validate` 已校验 checksum/flags。
+/// 从 `tail` 反推尾部边界并做结构校验（v1：词索引 count × u32）。
 pub(crate) fn parse_tail(
     data: &[u8],
     count: usize,
     word_start: usize,
     tail: usize,
+) -> Result<TailInfo, FormatError> {
+    let has_index = data[6] & 0b01 != 0;
+    let index_len = if has_index {
+        count.checked_mul(4).ok_or(FormatError::Truncated)?
+    } else {
+        0
+    };
+    let info = parse_tail_len(data, count, word_start, tail, index_len)?;
+    if has_index {
+        let start = info.word_index.expect("flags bit0 已置位");
+        for i in 0..count {
+            let off = start + i * 4;
+            let idx = u32::from_le_bytes(data[off..off + 4].try_into().unwrap()) as usize;
+            if idx >= count {
+                return Err(FormatError::BadOffsets);
+            }
+        }
+    }
+    Ok(info)
+}
+
+/// 同 [`parse_tail`]，但词索引段长度由调用方给（v2 用位压缩，长度 != count×4）。
+pub(crate) fn parse_tail_len(
+    data: &[u8],
+    count: usize,
+    word_start: usize,
+    tail: usize,
+    index_len: usize,
 ) -> Result<TailInfo, FormatError> {
     let flags = data[6];
     let mut index_start = tail;
@@ -127,11 +155,6 @@ pub(crate) fn parse_tail(
         index_start = assoc_start;
     }
 
-    let index_len = if flags & 0b01 != 0 {
-        count.checked_mul(4).ok_or(FormatError::Truncated)?
-    } else {
-        0
-    };
     let word_end = index_start
         .checked_sub(index_len)
         .ok_or(FormatError::BadOffsets)?;
@@ -140,17 +163,11 @@ pub(crate) fn parse_tail(
     }
 
     let word_index = if flags & 0b01 != 0 {
-        for i in 0..count {
-            let off = word_end + i * 4;
-            let idx = u32::from_le_bytes(data[off..off + 4].try_into().unwrap()) as usize;
-            if idx >= count {
-                return Err(FormatError::BadOffsets);
-            }
-        }
         Some(word_end)
     } else {
         None
     };
+    let _ = count;
 
     Ok(TailInfo {
         word_end,
@@ -159,7 +176,7 @@ pub(crate) fn parse_tail(
     })
 }
 
-fn build_assoc(rows: &[AssocRow]) -> Vec<u8> {
+pub(crate) fn build_assoc(rows: &[AssocRow]) -> Vec<u8> {
     let mut groups: BTreeMap<&str, Vec<&AssocRow>> = BTreeMap::new();
     let mut seen: BTreeSet<(&str, &str)> = BTreeSet::new();
     for row in rows {

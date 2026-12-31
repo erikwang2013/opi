@@ -15,6 +15,8 @@
 
 use crate::checksum::fnv1a64;
 use crate::format_assoc::AssocView;
+use crate::format_compact::CompactLayout;
+use crate::format_packed::PackedLayout;
 
 pub const MAGIC: &[u8; 4] = b"OPID";
 pub const VERSION: u16 = 1;
@@ -111,6 +113,10 @@ pub struct Validated {
     pub word_end: usize,
     pub word_index: Option<usize>,
     pub assoc: Option<AssocView>,
+    /// v2 紧凑布局；v1 为 None。
+    pub compact: Option<CompactLayout>,
+    /// v3 去偏移紧凑布局（非拼音码表）；其余为 None。
+    pub packed: Option<PackedLayout>,
 }
 
 /// 解析并完整校验 .opid v1。
@@ -126,6 +132,12 @@ pub fn validate(data: &[u8]) -> Result<Validated, FormatError> {
         return Err(FormatError::BadMagic);
     }
     let version = u16::from_le_bytes(data[4..6].try_into().unwrap());
+    if version == crate::format_compact::VERSION2 {
+        return crate::format_compact::validate_v2(data);
+    }
+    if version == crate::format_packed::VERSION3 {
+        return crate::format_packed::validate_v3(data);
+    }
     if version != VERSION {
         return Err(FormatError::BadVersion(version));
     }
@@ -235,11 +247,25 @@ pub fn validate(data: &[u8]) -> Result<Validated, FormatError> {
         word_end: tail_info.word_end,
         word_index: tail_info.word_index,
         assoc: tail_info.assoc,
+        compact: None,
+        packed: None,
     })
 }
 
 /// 校验 + 物化全部条目（opi-tools 与测试用；加载路径走 `validate`）。
 pub fn parse(data: &[u8]) -> Result<OpDict, FormatError> {
+    if data.len() >= 6
+        && &data[0..4] == MAGIC
+        && u16::from_le_bytes(data[4..6].try_into().unwrap()) == crate::format_compact::VERSION2
+    {
+        return crate::format_compact::parse_v2(data);
+    }
+    if data.len() >= 6
+        && &data[0..4] == MAGIC
+        && u16::from_le_bytes(data[4..6].try_into().unwrap()) == crate::format_packed::VERSION3
+    {
+        return crate::format_packed::parse_v3(data);
+    }
     let v = validate(data)?;
     let pinyin_start = HEADER_LEN + v.count * ENTRY_LEN;
     let word_start = pinyin_start + v.pinyin_total;
@@ -382,8 +408,8 @@ mod tests {
     #[test]
     fn bad_version_rejected() {
         let mut bytes = serialize(&sample());
-        bytes[4] = 2;
-        assert_eq!(parse(&bytes).unwrap_err(), FormatError::BadVersion(2));
+        bytes[4] = 4;
+        assert_eq!(parse(&bytes).unwrap_err(), FormatError::BadVersion(4));
     }
 
     #[test]

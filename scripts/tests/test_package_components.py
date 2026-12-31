@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: MIT
 
 import importlib.util
+import re
 import tempfile
 import unittest
 import zipfile
@@ -16,6 +17,21 @@ spec.loader.exec_module(pc)
 
 
 class PackageComponentsTest(unittest.TestCase):
+    def test_dict_zip_matches_client_constants(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            z = pc.build_dict_zip(Path(tmp), "test")
+            data = z.read_bytes()
+            size, sha = len(data), pc.sha256(z)
+        for rel in (
+            "android/app/src/main/kotlin/xyz/erik/opi/settings/DictPack.kt",
+            "desktop/src/main/kotlin/xyz/erik/opi/candidate/DictPack.kt",
+        ):
+            text = (pc.ROOT / rel).read_text(encoding="utf-8")
+            m = re.search(r"const val BYTES = ([\d_]+)L", text)
+            self.assertEqual(int(m.group(1).replace("_", "")), size, rel)
+            m = re.search(r'const val SHA256 = "([0-9a-f]{64})"', text)
+            self.assertEqual(m.group(1), sha, rel)
+
     def test_asr_models_zip_matches_site_layout(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)

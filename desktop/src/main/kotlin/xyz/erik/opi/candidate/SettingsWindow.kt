@@ -37,9 +37,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.AlertDialog
 import androidx.compose.material.Divider
 import androidx.compose.material.Switch
 import androidx.compose.material.SwitchDefaults
+import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -188,6 +190,9 @@ fun SettingsWindow() {
     // 按**版本号**记「已关闭」：关掉 1.21.1 的横幅后，同一会话里手动检测出 1.22.0
     // 仍应再弹一次（旧布尔会永久压住后续版本的横幅，review 2026-10-22）。
     var dismissedUpdate by remember { mutableStateOf<String?>(null) }
+    // 语音引擎提示（2027-01-01）：引擎不再随包内置；安装/升级后首次打开若未安装则问一次，
+    // 选 Not now 记版本不再打扰（可在「语音」页手动下载）。
+    var enginePrompt by remember { mutableStateOf(false) }
     // 应用内下载（2026-10-31）：进程级单例，切页/关设置窗再开仍是同一个下载。
     val updateDownloader = SharedUpdateDownloader
 
@@ -230,6 +235,13 @@ fun SettingsWindow() {
     }
     // 用户裁决（2026-10-22）：打开设置时自动检测一次；发现新版本走顶部横幅。
     LaunchedEffect(Unit) { triggerUpdateCheck() }
+    LaunchedEffect(Unit) {
+        if (SpeechEnginePack.supported() && !SpeechEnginePack.ready() &&
+            !SpeechEnginePack.promptDismissed()
+        ) {
+            enginePrompt = true
+        }
+    }
 
     fun apply(next: OpSettings) {
         // 候选字号（2026-10-14）：**只在改这一档时**才写 classicui.conf —— 每次保存都写会
@@ -353,6 +365,37 @@ fun SettingsWindow() {
                 initialEmoji = emoji,
             )
         }
+    }
+    if (enginePrompt) {
+        AlertDialog(
+            onDismissRequest = {
+                SpeechEnginePack.dismissPrompt()
+                enginePrompt = false
+            },
+            title = { Text("Speech engine not installed") },
+            text = {
+                Text(
+                    UiLang.t("Download the speech engine (about ") +
+                        "${SpeechEnginePack.approxMb()}" +
+                        UiLang.t(
+                            " MB) to use offline voice input? Choose Not now to skip; you can still download it later in Settings → Speech.",
+                        ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    enginePrompt = false
+                    SpeechEnginePack.download()
+                    status = "Downloading speech engine…"
+                }) { Text("Download") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    SpeechEnginePack.dismissPrompt()
+                    enginePrompt = false
+                }) { Text("Not now") }
+            },
+        )
     }
 }
 

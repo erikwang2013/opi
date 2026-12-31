@@ -332,6 +332,54 @@ pub fn load_trad(
     }
 }
 
+// ---------- 用户数据根目录（2027-01-01）----------
+//
+// 自定义短语 / 学习词频 / （下载的）语音引擎要跨升级保留：Windows 安装器在同一安装
+// 目录建 `<install>\data` 并只给用户写权限。TSF DLL 位于 `<install>\app\tsf_opi.dll`：
+// 若 `<install>\data` 已存在就优先用它，否则回退旧的 `%LOCALAPPDATA%\opi`。
+// 首次解析后缓存（安装目录在进程内不变）；Linux 主机测试不调用 remember，沿用旧路径。
+
+use std::sync::OnceLock;
+
+static USER_DATA_ROOT: OnceLock<PathBuf> = OnceLock::new();
+
+/// 由 `dll_dir` / `local_app_data` 推导用户数据根目录（纯函数，测试可核）。
+pub fn resolve_data_root(local_app_data: Option<&OsStr>, dll_dir: Option<&Path>) -> PathBuf {
+    if let Some(dir) = dll_dir {
+        // <install>\app -> <install>\data
+        if let Some(install) = dir.parent() {
+            let data = install.join("data");
+            if data.is_dir() {
+                return data;
+            }
+        }
+    }
+    local_app_data
+        .filter(|v| !v.is_empty())
+        .map(PathBuf::from)
+        .unwrap_or_default()
+        .join("opi")
+}
+
+/// 进程内记住用户数据根目录（`com_server` 创建时调一次；幂等）。
+pub fn remember_data_root(local_app_data: Option<&OsStr>, dll_dir: Option<&Path>) {
+    let _ = USER_DATA_ROOT.get_or_init(|| resolve_data_root(local_app_data, dll_dir));
+}
+
+/// 用户数据根目录：优先已记住的安装目录 data，否则回退到 `dicts_dir` 的父目录
+/// （`%LOCALAPPDATA%\opi`）。`dicts_dir` 为 `<root>/dicts`。
+pub fn data_root_from_dicts(dicts_dir: &Path) -> PathBuf {
+    if let Some(root) = USER_DATA_ROOT.get() {
+        return root.clone();
+    }
+    dicts_dir.parent().unwrap_or(dicts_dir).to_path_buf()
+}
+
+/// 旧版用户数据根目录（升级迁移的读取回退）：始终是 `dicts_dir` 的父目录。
+pub fn legacy_data_root_from_dicts(dicts_dir: &Path) -> PathBuf {
+    dicts_dir.parent().unwrap_or(dicts_dir).to_path_buf()
+}
+
 // 单测独立成文件（`#[path]` 引入）以保持各文件 <500 行：dict_path_tests.rs
 #[cfg(test)]
 #[path = "dict_path_tests.rs"]

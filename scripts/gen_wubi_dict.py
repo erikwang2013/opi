@@ -274,7 +274,10 @@ def audit(name: str, rows: list[tuple[str, str, int]]) -> None:
 
 def compile_opid(tsv: Path, opid: Path, expect_rows: int) -> None:
     """真命令编译 + 两条自检：条数 == 生成行数；stderr 不许有「跳过」警告。"""
-    for step, args in (("compile", ["compile", str(tsv), str(opid)]), ("verify", ["verify", str(opid)])):
+    for step, args in (
+        ("compile", ["compile", "--packed", str(tsv), str(opid)]),
+        ("verify", ["verify", str(opid)]),
+    ):
         proc = subprocess.run(
             # --bin 必给：opi-tools 包里有 opi-ctl + opi-tools 两个二进制，缺它 cargo 直接拒绝
             ["cargo", "run", "--release", "-p", "opi-tools", "--bin", "opi-tools", "--", *args],

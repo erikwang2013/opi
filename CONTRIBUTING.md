@@ -63,36 +63,42 @@ cd desktop && ./gradlew package             # Windows 候选窗（Compose Deskto
 #                （离线；只补 trad/luna 还没有的 (字,读音)，生成
 #                data/raw/kangxi_{trad,luna}.tsv。部署副本已含差集时必须给基线，
 #                否则 luna 差集会算成 0 条）
+#    村名/扩展专名（2027-01-01）：
+#      python3 scripts/gen_village_terms.py   # 需网络/缓存：modood villages.csv → village_terms.tsv
+#      data/raw/{geo,scenic,legend,name}_terms.tsv 为人工/Wikidata 快照词表（word\tpinyin）
 #    简体外部层：python3 scripts/gen_extra_phrases.py（需网络；生成 data/raw/extra_phrases.tsv，
 #                gen_luna_dict 会自动读它 —— 只改 brand_terms / new_words / reading_overrides
-#                / surnames / slang 这些人工表时也要重跑它）
+#                / surnames / slang / 上述 *_terms.tsv 时也要重跑它）
+#    英文压缩包：python3 scripts/gen_en_pack.py（离线；en_words.tsv → en_words.pack）
 #    简体：python3 scripts/gen_luna_dict.py <luna_pinyin.dict.yaml> > /tmp/luna_merged.tsv
 
 # 2. 合并并编译成 .opid（compile 一次只吃一个输入；繁体是四份 TSV 拼接后编译）
 cat data/raw/trad_hanzi.tsv data/raw/trad_phrases.tsv \
     data/raw/trad_modern.tsv data/raw/kangxi_trad.tsv > /tmp/trad_merged.tsv
-cargo run -p opi-tools -- compile /tmp/trad_merged.tsv  data/generated/trad.opid
+# 辅助码表（笔画/五笔）用 v3 去偏移紧凑格式：python3 scripts/gen_wubi_dict.py / gen_stroke_dict.py
+# 内部已执行 compile --packed；手编等价命令：opi-tools compile --packed <tsv> <opid>
 # luna：gen_luna_dict 的 stdout 是基线；先编成临时 opid，再与康熙差集合并
 # （也可对已有部署副本幂等重跑：python3 scripts/merge_luna_kangxi.py > /tmp/luna_merged.tsv）
 cargo run -p opi-tools -- compile /tmp/luna_merged.tsv /tmp/luna_base.opid
 python3 scripts/merge_luna_kangxi.py --luna /tmp/luna_base.opid > /tmp/luna_merged.tsv
-cargo run -p opi-tools -- compile /tmp/luna_merged.tsv  data/generated/luna.opid
+cargo run -p opi-tools -- compile --compact /tmp/luna_merged.tsv  data/generated/luna.opid
 cargo run -p opi-tools -- compile data/raw/fallback.tsv data/generated/fallback.opid
 
 # 联想资产（Spec §3.8）：发布产物必须带词索引与小表，否则没有联想。
-# 小表从已编好的库抽根（2–3 字 CJK 词按短语出现次数取前 5000，每条根留 3 个后缀）
+# 小表从已编好的库抽根（2–3 字 CJK 词按短语出现次数取前 8000，每条根留 4 个后缀，
+# 出现次数 <2 的噪声组合过滤掉；rank = 后缀出现次数）
 python3 scripts/gen_assoc_table.py --opid android/app/src/main/assets/luna.opid \
     --phrases data/raw/extra_phrases.tsv \
-    --out data/generated/luna.assoc.tsv --roots 5000 --cap 3
+    --out data/generated/luna.assoc.tsv --roots 8000 --cap 4 --min-count 2
 python3 scripts/gen_assoc_table.py --opid data/generated/trad.opid \
     --phrases data/raw/trad_phrases.tsv \
-    --out data/generated/trad.assoc.tsv --roots 5000 --cap 3
-# 第 2 步的 luna/trad 最终编译改成带这两个开关：
+    --out data/generated/trad.assoc.tsv --roots 8000 --cap 4 --min-count 2
+# 第 2 步的 luna/trad 最终编译改成带这两个开关（luna 用 v2 紧凑格式，源词库+组合编码）：
 cargo run --release -p opi-tools --bin opi-tools -- compile \
-    --word-index --assoc data/generated/luna.assoc.tsv \
+    --compact --word-index --assoc data/generated/luna.assoc.tsv \
     /tmp/luna_merged.tsv data/generated/luna.opid
 cargo run --release -p opi-tools --bin opi-tools -- compile \
-    --word-index --assoc data/generated/trad.assoc.tsv \
+    --compact --word-index --assoc data/generated/trad.assoc.tsv \
     /tmp/trad_merged.tsv data/generated/trad.opid
 
 # 3. 校验（校验和 + 条目顺序两道）

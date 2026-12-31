@@ -490,8 +490,10 @@ jobs:
           if ($env:TIER -eq 'basic' -and (Test-Path (Join-Path $app 'app\trad.opid'))) {
             throw "基础包不应带扩展词库 app\trad.opid（应改为设置内下载）"
           }
-          foreach ($f in @('app\opi_asr.dll', 'app\onnxruntime.dll')) {
-            if (-not (Test-Path (Join-Path $app $f))) { throw "app image 缺语音引擎 $f" }
+          foreach ($f in @('app\opi_asr.dll', 'app\sherpa-onnx-c-api.dll', 'app\onnxruntime.dll')) {
+            if (Test-Path (Join-Path $app $f)) {
+              throw "安装包不应内置语音引擎 $f（2027-01-01 起改为按需下载，首次启动提示）"
+            }
           }
           if ($env:TIER -eq 'full') {
             # 模型作为 JAR 资源随包（运行期首次录音解压）；确认主 jar 确实变大。

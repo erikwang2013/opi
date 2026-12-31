@@ -83,6 +83,9 @@ pub struct EngineShared {
     /// 按键线程 message-only 窗口（`tsf_timer.rs`）；0 = 尚未 Activate / 已销毁。
     /// 读线程入队直插文本后 SendMessage 叫醒它，不再等下一次按键。
     drain_hwnd: AtomicIsize,
+    /// 用户词落盘：上次写入的 JSON 与时间（防抖），见 `state_user_words.rs`。
+    pub(crate) user_words_last: Mutex<Option<String>>,
+    pub(crate) user_words_saved_at: Mutex<Option<std::time::Instant>>,
 }
 
 impl EngineShared {
@@ -113,6 +116,8 @@ impl EngineShared {
             pending: Mutex::new(VecDeque::new()),
             pending_text: Mutex::new(VecDeque::new()),
             drain_hwnd: AtomicIsize::new(0),
+            user_words_last: Mutex::new(None),
+            user_words_saved_at: Mutex::new(None),
         }
     }
 
@@ -333,6 +338,7 @@ impl TsfSharedState {
         if text.is_empty() {
             return None;
         }
+        self.engine.save_default_user_words(false);
         // 同样不持 target 锁去走 COM：克隆一份（AddRef）就够了。
         let pic = self.target.lock().ok().and_then(|g| g.clone());
         if let Some(pic) = pic {
@@ -482,3 +488,7 @@ mod insert;
 // 直插文本的入队 + 唤醒（语音每 3 秒即时落地）拆出守 500 行。
 #[path = "state_text.rs"]
 mod text;
+
+// 用户词（学习结果）落盘：`%LOCALAPPDATA%\opi\opi_user_words.json`（拆出守 500 行）。
+#[path = "state_user_words.rs"]
+mod user_words_sync;

@@ -53,18 +53,21 @@
     <h1>词库许可与导入</h1>
     <p class="body-lg">内置词库、可选词库与外部导入数据的许可证</p>
 
-    <p class="summary"><strong>一句话：</strong>项目代码是 MIT；<strong>词库数据不是 MIT</strong>。简体主库因并入 GPL-3.0 数据而整体按 GPL-3.0 分发；繁体、笔画、五笔 86 按 LGPL-3.0；五笔 98 按 Unlicense；康熙按 MIT；生僻字索引按 Unicode License。可选导入的 CustomPinyinDictionary 是 CC BY-SA 4.0，rime-wanxiang 是 CC BY 4.0 —— 再分发时必须保留署名、许可链接与改动说明。</p>
+    <p class="summary"><strong>一句话：</strong>项目代码是 MIT；<strong>词库数据不是 MIT</strong>。简体主库因并入 GPL-3.0 数据而整体按 GPL-3.0 分发；繁体、笔画、五笔 86 按 LGPL-3.0；五笔 98 按 Unlicense；康熙按 MIT；生僻字索引按 Unicode License。村名来自 WTFPL 的 modood 区划数据；自然地理/景区/传说/人名等部分条目含 Wikidata CC0 数据；英文联想词表按 CC-BY 3.0。可选导入的 CustomPinyinDictionary 是 CC BY-SA 4.0，rime-wanxiang 是 CC BY 4.0 —— 再分发时必须保留署名、许可链接与改动说明。</p>
 
     <h2>1. 随安装包分发的词库</h2>
     <table>
       <thead><tr><th>词库</th><th>内容</th><th>许可证与义务</th></tr></thead>
       <tbody>
-        <tr><td><strong>简体主库</strong><br>luna.opid</td><td>单字 + 常用词组 + 外部词库并入段</td><td><strong>GPL-3.0</strong>。单字层来自 rime-luna-pinyin（LGPL-3.0），词组层含 rime-pinyin-simp（Apache-2.0），另并入 GPL-3.0-only 数据 ⇒ 产物整体按 GPL-3.0 分发。</td></tr>
+        <tr><td><strong>简体主库</strong><br>luna.opid</td><td>单字 + 常用词组 + 外部词库并入段 + 全国村名/自然地理/景区/传说/人名等扩展层（v2 源词库组合编码压缩）</td><td><strong>GPL-3.0</strong>。单字层来自 rime-luna-pinyin（LGPL-3.0），词组层含 rime-pinyin-simp（Apache-2.0），另并入 GPL-3.0-only 数据 ⇒ 产物整体按 GPL-3.0 分发。</td></tr>
         <tr><td><strong>地名与机构词</strong><br>并入 luna.opid</td><td>全国省、市、区县、乡镇四级地名与政府/政务/公共机构名称</td><td><strong>MIT</strong>。区划名来自 xiangyuecn/AreaCity-JsSpider-StatsGov（MIT，Copyright (c) 2019 xiangyuecn，数据整理自公开行政区划）；机构名表为项目人工撰写（MIT）。</td></tr>
+        <tr><td><strong>全国村级地名</strong><br>并入 luna.opid</td><td>全国村委会/社区居委会地名本体与「村 / 社区」称谓（约 40 万条）</td><td><strong>WTFPL</strong>。来自 modood/Administrative-divisions-of-China 的 villages.csv（钉 commit 与数据摘要），由 scripts/gen_village_terms.py 去行政后缀并注音。</td></tr>
+        <tr><td><strong>自然地理 · 景区名胜 · 历史古称 · 神话传说 · 人名影视游戏</strong><br>并入 luna.opid</td><td>山川河流湖泊岛屿、景区地标、历史古称别称、神话传说，以及常用人名/影视/古今人物/娱乐/体育赛事/游戏等</td><td>项目人工整理 <strong>MIT</strong>；部分条目取自 <strong>Wikidata</strong> 快照（<strong>CC0 1.0</strong>，Wikimedia Foundation）。</td></tr>
         <tr><td><strong>繁体库</strong><br>trad.opid</td><td>繁体单字、常用繁体词组、现代繁体词组层</td><td><strong>LGPL-3.0</strong>。rime-terra-pinyin（LGPL-3.0）+ rime-pinyin-simp / OpenCC（Apache-2.0）+ Unicode License + 项目人工段（MIT）。</td></tr>
         <tr><td><strong>笔画码表</strong><br>stroke.opid</td><td>五笔画输入与生僻字按笔画查字</td><td><strong>LGPL-3.0</strong>。来自 rime-stroke，钉 commit 后原样编译。</td></tr>
         <tr><td><strong>五笔 86</strong><br>wubi86.opid</td><td>五笔 86 码表</td><td><strong>LGPL-3.0</strong>。来自 rime-wubi，钉 commit 后转换。</td></tr>
         <tr><td><strong>五笔 98</strong><br>wubi98.opid</td><td>五笔 98 单字 + 词组</td><td><strong>Unlicense</strong>。来自 98wubi-tables，钉 commit 后转换。</td></tr>
+        <tr><td><strong>英文联想词表</strong><br>en_words.pack</td><td>英文模式单词联想（内嵌压缩二进制）</td><td><strong>CC-BY 3.0</strong>。Google Books Ngrams 英文 1-gram 清洗数据（orgtre/google-books-ngram-frequency），按源片段字典 + 组合编码压缩。</td></tr>
         <tr><td><strong>康熙词库</strong><br>kangxi.tsv</td><td>康熙字典全字头读音</td><td><strong>MIT</strong>。须保留 <em>Copyright (c) Shunshi.AI</em>。词频是项目排序常数，不是上游数据。</td></tr>
         <tr><td><strong>生僻字索引</strong><br>rare_index.tsv</td><td>部首 / 笔画索引</td><td><strong>Unicode License</strong>。来自 Unicode Unihan 的 kRSUnicode 与 kTotalStrokes。</td></tr>
       </tbody>
