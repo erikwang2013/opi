@@ -94,9 +94,7 @@ fn align_entry(e: &RawEntry) -> Option<Align> {
         if !e.pinyin.is_empty() {
             return None;
         }
-        for _ in &chars {
-            py_off.push(0);
-        }
+        py_off.resize(chars.len() + 1, 0);
         return Some(Align {
             word_off,
             py_off,
