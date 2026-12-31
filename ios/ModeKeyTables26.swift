@@ -17,7 +17,7 @@ extension ModeKeyTables {
     /// - 拼音 26 键：**没有独立数字行**，Q–P 头上是小号数字徽标；大写键面。
     /// - 英文 26 键：独立数字行 + 小写键面；每个字母头上是符号提示。
     /// - 五笔：键面同拼音，第三行最左是「拼」（回拼音 26 键），空格键面写「五笔」；
-    ///   字母键头顶显示该键主字根（`ModeKeySymbols.swift` 的 `wubiMainRoots`），无数字角标。
+    ///   字母键头顶显示该键字根（`ModeKeySymbols.swift` 的 `wubiKeyRoots`），无数字角标。
     /// 其余两行（A–L、Z–M）头上都是符号提示；提示表在 `ModeKeySymbols.swift`。
     ///
     /// 字母键一律送**小写码点 + states 0**，不自己做大写化：keys.rs 的约定是
@@ -39,7 +39,7 @@ extension ModeKeyTables {
             // 五笔（参考图 ads）第三行最左是「拼」：与菜单里的拼音 26 键**同一条路**
             // （`.selectInputMode` → `applyInputMode`，含换方案/清缓冲）。
             wubi
-                ? KeySpec("拼", function: .selectInputMode(.pinyin26), widthUnits: 1.4)
+                ? KeySpec("Pin", function: .selectInputMode(.pinyin26), widthUnits: 1.4)
                 : KeySpec("⇧", keyval: OpiKey.shift, widthUnits: 1.4)
         ]
         bottom += "zxcvbnm".map { letterSpec($0, english: english, wubi: wubi) }
@@ -61,7 +61,7 @@ extension ModeKeyTables {
     /// 五笔态空格键面写「五笔」（参考图 ads），发送仍是空格。
     /// 模式键键面按参考图固定写「中英」：26 键没有独立英文键，点它走三态循环。
     private static func funcRow26(english: Bool, wubi: Bool) -> [KeySpec] {
-        let symbolLabel = english ? "!?#" : "符"
+        let symbolLabel = english ? "!?#" : "Sym"
         let comma = english
             ? KeySpec(",", function: .commitText(","))
             : punctSpec("，", ",")
@@ -73,16 +73,16 @@ extension ModeKeyTables {
             KeySpec(symbolLabel, function: .showSymbols),
             KeySpec("123", function: .showNumbers),
             comma,
-            KeySpec(wubi ? "五笔" : "空格", keyval: OpiKey.space, fallback: .text(" "), widthUnits: 4.2),
+            KeySpec(wubi ? "Wubi" : "Space", keyval: OpiKey.space, fallback: .text(" "), widthUnits: 4.2),
             period,
             // 2026-10-25：键面 = 目标语言（中文面「英」、英文面「中」），一次点击直达；
             // 繁体仍从长按输入模式面板选。
             KeySpec(
-                english ? "中" : "英",
+                english ? "CN" : "EN",
                 function: .toggleChineseEnglish,
                 longPressFunction: .showModes
             ),
-            KeySpec("换行", keyval: OpiKey.ret, fallback: .text("\n"), widthUnits: 1.4),
+            KeySpec("Enter", keyval: OpiKey.ret, fallback: .text("\n"), widthUnits: 1.4),
         ]
     }
 }

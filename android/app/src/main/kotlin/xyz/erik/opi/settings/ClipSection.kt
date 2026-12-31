@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.settings
 
+import xyz.erik.opi.i18n.UiLang
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -61,7 +62,7 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
         // 拒绝不阻止服务：Android 13+ 只是不显示前台服务通知。
-        if (!granted) toast("未授予通知权限：共享仍会运行，但通知不可见")
+        if (!granted) toast("Notification permission not granted: sharing still runs, but notifications are hidden")
     }
 
     fun setEnabled(on: Boolean) {
@@ -79,9 +80,9 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
         } else if (!prefs.transferEnabled) {
             ClipRuntime.stop(context)
             ClipSyncService.stop(context)
-            toast("已停止跨设备剪贴板")
+            toast("Cross-device clipboard stopped")
         } else {
-            toast("已关闭剪贴板开关（文件传输仍保持运行）")
+            toast("Clipboard switched off (file transfer keeps running)")
         }
     }
 
@@ -101,15 +102,15 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
         } else if (!prefs.clipEnabled) {
             ClipRuntime.stop(context)
             ClipSyncService.stop(context)
-            toast("已停止跨设备传输")
+            toast("Cross-device transfer stopped")
         } else {
-            toast("已关闭传输入口；剪贴板共享仍在运行")
+            toast("Transfer entry disabled; clipboard sharing keeps running")
         }
     }
 
     ListItem(
         headlineContent = { Text("Cross-device clipboard") },
-        supportingContent = { Text("同一局域网内已配对设备之间共享纯文本；默认关闭") },
+        supportingContent = { Text("Share plain text between paired devices on the same LAN; off by default") },
     )
     ListItem(
         headlineContent = { Text("Enable cross-device clipboard") },
@@ -120,11 +121,17 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
             Text(
                 when {
                     ClipRuntime.running && device.isNotEmpty() ->
-                        "运行中 · $device · ${local?.let { "${it.ip}/${it.prefix}" } ?: "无局域网 IPv4"}" +
-                            " · 发现报文 ${status?.beaconsSent ?: 0} 发 / ${status?.beaconsReceived ?: 0} 收"
+                        UiLang.t("Running · ") + "$device · " +
+                            (local?.let { "${it.ip}/${it.prefix}" } ?: UiLang.t("No LAN IPv4")) +
+                            UiLang.t(" · discovery packets: ") +
+                            "${status?.beaconsSent ?: 0}" + UiLang.t(" sent / ") +
+                            "${status?.beaconsReceived ?: 0}" + UiLang.t(" received")
                     ClipRuntime.running ->
-                        "运行中 · ${local?.let { "${it.ip}/${it.prefix}" } ?: "无局域网 IPv4"}" +
-                            " · 发现报文 ${status?.beaconsSent ?: 0} 发 / ${status?.beaconsReceived ?: 0} 收"
+                        UiLang.t("Running · ") +
+                            (local?.let { "${it.ip}/${it.prefix}" } ?: UiLang.t("No LAN IPv4")) +
+                            UiLang.t(" · discovery packets: ") +
+                            "${status?.beaconsSent ?: 0}" + UiLang.t(" sent / ") +
+                            "${status?.beaconsReceived ?: 0}" + UiLang.t(" received")
                     enabled -> "Enabled; starting core…"
                     else -> "Off: no clipboard listening and no network access"
                 },
@@ -134,12 +141,12 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
     )
 
     ListItem(
-        headlineContent = { Text("开启跨设备传输") },
+        headlineContent = { Text("Enable cross-device transfer") },
         supportingContent = {
             Text(
                 when {
-                    transfer -> "工具条齿轮前已显示传输入口 · 文件/文件夹/媒体/文本/剪贴板"
-                    else -> "默认关闭；开启后键盘工具条出现传输入口，与剪贴板共用已配对设备"
+                    transfer -> "Transfer entry shown before the toolbar gear · files/folders/media/text/clipboard"
+                    else -> "Off by default; when enabled a transfer entry appears in the keyboard toolbar, sharing paired devices with the clipboard"
                 },
             )
         },
@@ -148,10 +155,10 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
 
     var nameDraft by remember { mutableStateOf(prefs.clipDeviceName) }
     ListItem(
-        headlineContent = { Text("设备名称") },
+        headlineContent = { Text("Device name") },
         supportingContent = {
             Column {
-                Text("附近设备看到的名字：${ClipRuntime.status?.deviceName ?: "…"}")
+                Text(UiLang.t("Nearby devices see this name: ") + (ClipRuntime.status?.deviceName ?: "…"))
                 OutlinedTextField(
                     value = nameDraft,
                     onValueChange = { nameDraft = it },
@@ -168,7 +175,7 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
                         } else {
                             prefs.clipDeviceName = nameDraft.trim()
                             if (enabled || transfer) ClipRuntime.restart(context)
-                            toast(if (nameDraft.isBlank()) "已恢复系统默认设备名" else "Device name saved")
+                            toast(if (nameDraft.isBlank()) "Restored system default device name" else "Device name saved")
                         }
                     }) { Text("Save name") }
                     if (nameDraft.isNotEmpty()) {
@@ -176,8 +183,8 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
                             nameDraft = ""
                             prefs.clipDeviceName = ""
                             if (enabled || transfer) ClipRuntime.restart(context)
-                            toast("已恢复系统默认设备名")
-                        }) { Text("恢复默认") }
+                            toast("Restored system default device name")
+                        }) { Text("Restore default") }
                     }
                 }
             }
@@ -198,14 +205,14 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
                 // 只显示来源设备，不显示内容（剪贴板内容不落到任何 UI 文案/日志）。
                 Text(
                     if (ClipRuntime.lastSource.isEmpty()) "Nothing received yet"
-                    else "来自 ${ClipRuntime.lastSource}",
+                    else UiLang.t("From ") + ClipRuntime.lastSource,
                 )
             },
         )
     }
     if (ClipRuntime.lastError.isNotEmpty()) {
         ListItem(
-            headlineContent = { Text("跨设备剪贴板错误") },
+            headlineContent = { Text("Cross-device clipboard error") },
             supportingContent = { Text(ClipRuntime.lastError) },
         )
     }
@@ -219,7 +226,7 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
     if (enabled || transfer) {
         ListItem(
             headlineContent = { Text("Nearby devices") },
-            supportingContent = { Text("默认自动连接：发现到同版本 opi 设备后自动配对并建立会话，多台设备可同时连接") },
+            supportingContent = { Text("Auto-connect paired devices: paired devices reconnect automatically; new devices require a 6-digit code confirmation") },
         )
         if (ClipRuntime.peers.isEmpty()) {
             ListItem(
@@ -271,7 +278,7 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
                     if (peer.trusted) {
                         TextButton(onClick = { confirmForget = peer }) { Text("Remove") }
                     } else {
-                        TextButton(onClick = { ClipRuntime.pairStart(peer.instanceId) }) { Text("手动配对") }
+                        TextButton(onClick = { ClipRuntime.pairStart(peer.instanceId) }) { Text("Pair manually") }
                     }
                 },
             )
@@ -283,9 +290,9 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
             headlineContent = { Text("Security & network") },
             supportingContent = {
                 Text(
-                    "· 默认关闭；开启后只在同一局域网同步纯文本/文件。\n" +
-                        "· 新版本默认自动配对（TOFU）：发现即连接，多台设备可同时在线；旧版仍走 6 位数字核对。\n" +
-                        "· 远端内容只写入本机剪贴板，不自动粘贴；不记录剪贴板内容，状态文件只存设备与开关。",
+                    UiLang.t("· Off by default; when enabled it syncs plain text and files only within the same LAN.") + "\n" +
+                        UiLang.t("· Paired devices reconnect automatically; new devices require both sides to confirm the same 6-digit code. Auto-trusting unknown LAN devices is disabled.") + "\n" +
+                        UiLang.t("· Remote content is written only to the local clipboard and never pasted automatically; clipboard content is not logged, and the state file stores only devices and switches."),
                 )
             },
         )
@@ -300,7 +307,7 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
                     prefs.transferEnabled = false
                     ClipRuntime.stop(context)
                     ClipSyncService.stop(context)
-                    toast("已停止跨设备剪贴板与传输")
+                    toast("Cross-device clipboard and transfer stopped")
                 }) { Text("Stop") }
             },
         )
@@ -317,7 +324,10 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
             title = { Text("Verify pairing code") },
             text = {
                 Column {
-                    Text("与「$name」核对下面这组数字。两台设备显示完全相同才允许配对。")
+                    Text(
+                        UiLang.t("Device: ") + name +
+                            UiLang.t(" — verify this code on both devices; pair only if identical."),
+                    )
                     Text(
                         text = prompt.sas.chunked(3).joinToString(" "),
                         fontSize = 34.sp,
@@ -325,7 +335,7 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
                     )
-                    Text("数字不一致说明可能存在中间人，务必拒绝。", fontSize = 12.sp)
+                    Text("Different numbers may indicate a man-in-the-middle attack; be sure to reject.", fontSize = 12.sp)
                 }
             },
             confirmButton = {
@@ -345,13 +355,18 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
         val name = peer.name.ifEmpty { peer.instanceId.take(8) }
         AlertDialog(
             onDismissRequest = { confirmForget = null },
-            title = { Text("移除配对设备") },
-            text = { Text("「$name」将立即断开，之后需要重新核对数字才能再同步。") },
+            title = { Text("Remove paired device") },
+            text = {
+                Text(
+                    UiLang.t("Remove \"") + name +
+                        UiLang.t(" — it will disconnect immediately; verify the numbers again to sync later."),
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
                     confirmForget = null
                     ClipRuntime.forgetPeer(peer.instanceId)
-                    toast("已移除「$name」")
+                    toast(UiLang.t("Removed device: ") + name)
                 }) { Text("Remove") }
             },
             dismissButton = {

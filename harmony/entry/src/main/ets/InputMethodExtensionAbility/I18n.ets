@@ -11,16 +11,39 @@
 
 import * as SettingsStore from './SettingsStore';
 import { Palette, paletteFor } from './Palette';
+
+
+
+
 import { I18N_TABLE_A } from './I18nTableA';
 import { I18N_TABLE_B } from './I18nTableB';
+import { I18N_TABLE_C } from './I18nTableC';
+import { I18N_TABLE_D } from './I18nTableD';
+import { I18N_TABLE_E } from './I18nTableE';
+import { I18N_TABLE_F } from './I18nTableF';
 
 export const LANG_KEY: string = 'opiLang';
 
-const TABLE: string = I18N_TABLE_A + I18N_TABLE_B;
+const TABLE: string = I18N_TABLE_A + I18N_TABLE_B + I18N_TABLE_C + I18N_TABLE_D + I18N_TABLE_E + I18N_TABLE_F;
+
+
+
+
+
+
+
+
 
 interface LangPair {
   en: string;
   zh: string;
+}
+
+interface LangTemplate {
+  en: string;
+  zh: string;
+  enParts: string[];
+  zhParts: string[];
 }
 
 function parsePairs(text: string): LangPair[] {
@@ -57,6 +80,23 @@ for (let i = 0; i < pairs.length; i++) {
     enToZh.set(p.en, p.zh);
   }
 }
+const templates: LangTemplate[] = [];
+for (let i = 0; i < pairs.length; i++) {
+  const p: LangPair = pairs[i];
+  if (p.en.indexOf('%s') < 0) {
+    continue;
+  }
+  const enParts: string[] = p.en.split('%s');
+  const zhParts: string[] = p.zh.split('%s');
+  if (enParts.length === zhParts.length) {
+    templates.push({ en: p.en, zh: p.zh, enParts: enParts, zhParts: zhParts });
+  }
+}
+function templateFixedLen(tpl: LangTemplate): number {
+  return tpl.zh.split('%s').join('').length;
+}
+templates.sort((a: LangTemplate, b: LangTemplate): number =>
+  templateFixedLen(b) - templateFixedLen(a));
 const zhPrefixes: string[] = [];
 const enPrefixes: string[] = [];
 zhToEn.forEach((_v: string, k: string) => {
@@ -72,6 +112,46 @@ enToZh.forEach((_v: string, k: string) => {
 });
 enPrefixes.sort((a: string, b: string): number => b.length - a.length);
 
+function captureParts(parts: string[], text: string): string[] | null {
+  if (parts.length === 1) {
+    return text === parts[0] ? [] : null;
+  }
+  if (!text.startsWith(parts[0])) {
+    return null;
+  }
+  let idx: number = parts[0].length;
+  const caps: string[] = [];
+  for (let i = 1; i < parts.length; i++) {
+    const part: string = parts[i];
+    if (i === parts.length - 1) {
+      if (!text.endsWith(part) || text.length - part.length < idx) {
+        return null;
+      }
+      caps.push(text.substring(idx, text.length - part.length));
+    } else {
+      const j: number = text.indexOf(part, idx);
+      if (j < 0) {
+        return null;
+      }
+      caps.push(text.substring(idx, j));
+      idx = j + part.length;
+    }
+  }
+  return caps;
+}
+
+function fillTemplate(template: string, caps: string[]): string {
+  let out: string = template;
+  for (let i = 0; i < caps.length; i++) {
+    const at: number = out.indexOf('%s');
+    if (at < 0) {
+      break;
+    }
+    out = out.substring(0, at) + caps[i] + out.substring(at + 2);
+  }
+  return out;
+}
+
 /** 英文键/旧中文文案双向查表：英文界面返回英文，中文界面返回中文。 */
 export function t(text: string): string {
   if (text.length === 0) {
@@ -82,6 +162,13 @@ export function t(text: string): string {
     const hit: string | undefined = zhToEn.get(text);
     if (hit !== undefined) {
       return hit;
+    }
+    for (let i = 0; i < templates.length; i++) {
+      const tpl: LangTemplate = templates[i];
+      const caps: string[] | null = captureParts(tpl.zhParts, text);
+      if (caps !== null) {
+        return fillTemplate(tpl.en, caps);
+      }
     }
     for (let i = 0; i < zhPrefixes.length; i++) {
       const key: string = zhPrefixes[i];
@@ -97,6 +184,13 @@ export function t(text: string): string {
   const hit: string | undefined = enToZh.get(text);
   if (hit !== undefined) {
     return hit;
+  }
+  for (let i = 0; i < templates.length; i++) {
+    const tpl: LangTemplate = templates[i];
+    const caps: string[] | null = captureParts(tpl.enParts, text);
+    if (caps !== null) {
+      return fillTemplate(tpl.zh, caps);
+    }
   }
   for (let i = 0; i < enPrefixes.length; i++) {
     const key: string = enPrefixes[i];

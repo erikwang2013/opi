@@ -66,7 +66,7 @@ function syncOne(rm: resourceManager.ResourceManager, dir: string, name: string)
     }
     const src: Uint8Array = rm.getRawFileContentSync(name);
     if (src.byteLength === 0) {
-      console.error(`[opi] rawfile/${name} 为空，词库不可用`);
+      console.error(`[opi] rawfile/${name} is empty; dictionary unavailable`);
       return '';
     }
     try {
@@ -81,20 +81,20 @@ function syncOne(rm: resourceManager.ResourceManager, dir: string, name: string)
     try {
       const written: number = fileIo.writeSync(file.fd, toArrayBuffer(src));
       if (written !== src.byteLength) {
-        console.error(`[opi] rawfile/${name} 写入不完整：${written}/${src.byteLength}`);
+        console.error(`[opi] rawfile/${name} incomplete write: ${written}/${src.byteLength}`);
         return '';
       }
     } finally {
       fileIo.closeSync(file);
     }
     if (fileIo.statSync(dest).size !== src.byteLength) {
-      console.error(`[opi] rawfile/${name} 落盘后大小不符，词库不可用`);
+      console.error(`[opi] rawfile/${name} size mismatch after write; dictionary unavailable`);
       return '';
     }
     return dest;
   } catch (e) {
     // 资源缺失 / 磁盘满 / 权限：都按「该表不可用」处理，绝不上报成功。
-    console.error(`[opi] 拷贝 rawfile/${name} 失败：${e}`);
+    console.error(`[opi] failed to copy rawfile/${name}: ${e}`);
     return '';
   }
 }

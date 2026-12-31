@@ -12,7 +12,7 @@
 // ⚠️ 这里是**手抄的第二份**：Kotlin 那份跨端共享，Swift 够不到它；
 // 改映射时两边一起改，别只改一边。
 //
-// 贴纸 PNG 的字节内嵌在 `PetStickerImages.swift`（12 张 280×280，源
+// 贴纸 PNG 的字节内嵌在 `PetStickerImages.swift`（12 张 560×560，源
 // `shared/pet/stickers/`）；点击只复制图片到系统剪贴板，**不提交任何文本**。
 
 import Foundation

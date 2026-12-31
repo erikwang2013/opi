@@ -37,7 +37,7 @@ enum PetStickerClipboard {
         // 触觉只是锦上添花；扩展里被忽略也不影响复制本身。
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         UIAccessibility.post(
-            notification: .announcement, argument: "已复制\(form.label)贴纸，去粘贴"
+            notification: .announcement, argument: OpiText.t("Copied ") + OpiText.t(form.label) + OpiText.t(" sticker; paste it now")
         )
         return true
     }
@@ -66,7 +66,7 @@ final class ToastLabel: UILabel {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     override func drawText(in rect: CGRect) {
         super.drawText(in: rect.insetBy(dx: 10, dy: 5))

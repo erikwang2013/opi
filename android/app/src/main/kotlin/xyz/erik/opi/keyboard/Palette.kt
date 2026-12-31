@@ -46,7 +46,7 @@ val LightPalette = KeyboardPalette(
     keyHighlightFg = Color(0xFFFFFFFF),
     barBg = Color(0xFFEEEEEE),
     barBufferFg = Color(0x8A000000),
-    barDimFg = Color(0xFF757575),
+    barDimFg = Color(0xFF666666),
     accent = Color(0xFF455A64),
     panelBg = Color(0xFFEEEEEE),
     panelFg = Color(0xFF1F1F1F),
@@ -96,12 +96,12 @@ val PaperPalette = KeyboardPalette(
     keyHighlightFg = Color(0xFFFFFBF2),
     barBg = Color(0xFFF5EFE1),
     barBufferFg = Color(0xCC3D3222),
-    barDimFg = Color(0xFF8A7A5B),
+    barDimFg = Color(0xFF75664A),
     accent = Color(0xFF8A5A2B),
     panelBg = Color(0xFFF5EFE1),
     panelFg = Color(0xFF3D3222),
     toolbarBg = Color(0xFFE7DFCC),
-    toolbarFg = Color(0xFF8A5A2B),
+    toolbarFg = Color(0xFF7A4E22),
 )
 
 /** 朱砂皮肤：fcitx5 opi-cinnabar 主题同套（#B3272D / #FFF6EC / #FFD9A0），
@@ -130,12 +130,12 @@ val FreshPalette = KeyboardPalette(
     keyHighlightFg = Color(0xFFFFFFFF),
     barBg = Color(0xFFE6F5EE),
     barBufferFg = Color(0xCC16332B),
-    barDimFg = Color(0xFF4F7A6C),
+    barDimFg = Color(0xFF3F695B),
     accent = Color(0xFF2E7D6B),
     panelBg = Color(0xFFE6F5EE),
     panelFg = Color(0xFF16332B),
     toolbarBg = Color(0xFFCFE9DF),
-    toolbarFg = Color(0xFF2E7D6B),
+    toolbarFg = Color(0xFF1F6353),
 )
 
 /** 湛蓝皮肤：深天空蓝 —— fcitx5 opi-azure 同套（#3A679E / #F4F8FD / #FFE3A8），
@@ -147,7 +147,7 @@ val AzurePalette = KeyboardPalette(
     keyHighlightFg = Color(0xFF12395C),
     barBg = Color(0xFF3A679E),
     barBufferFg = Color(0xF0F4F8FD),
-    barDimFg = Color(0xFFC9DCF2),
+    barDimFg = Color(0xFFD6E6F8),
     accent = Color(0xFFFFE3A8),
     panelBg = Color(0xFF3A679E),
     panelFg = Color(0xFFF4F8FD),
@@ -183,12 +183,12 @@ val SunsetPalette = KeyboardPalette(
     keyHighlightFg = Color(0xFFFFF3E8),
     barBg = Color(0xFFF7C79C),
     barBufferFg = Color(0xCC4A2317),
-    barDimFg = Color(0xFF8E5A40),
+    barDimFg = Color(0xFF7A4A32),
     accent = Color(0xFFA63412),
     panelBg = Color(0xFFF7C79C),
     panelFg = Color(0xFF4A2317),
     toolbarBg = Color(0xFFF4BC8A),
-    toolbarFg = Color(0xFFB4441F),
+    toolbarFg = Color(0xFF8C3012),
 )
 
 /** 星光皮肤（深色）：深靛蓝夜空底 + 亮星金强调 —— fcitx5 opi-starlight 同套
@@ -259,18 +259,18 @@ val PinePalette = KeyboardPalette(
  * 「不改动」= 不指定皮肤（默认观感，等于此前只有浅色板的行为）。
  */
 enum class SkinOption(val id: String, val label: String) {
-    FOLLOW("follow", "不改动"),
-    LIGHT("light", "浅色"),
-    DARK("dark", "深色"),
-    PAPER("paper", "宣纸"),
-    CINNABAR("cinnabar", "朱砂"),
-    FRESH("fresh", "清爽"),
-    AZURE("azure", "湛蓝"),
-    LEMON("lemon", "柠檬"),
-    SUNSET("sunset", "晚霞"),
-    STARLIGHT("starlight", "星光"),
-    WISTERIA("wisteria", "紫藤"),
-    PINE("pine", "松林"),
+    FOLLOW("follow", "Keep"),
+    LIGHT("light", "Light"),
+    DARK("dark", "Dark"),
+    PAPER("paper", "Rice paper"),
+    CINNABAR("cinnabar", "Cinnabar"),
+    FRESH("fresh", "Fresh"),
+    AZURE("azure", "Azure"),
+    LEMON("lemon", "Lemon"),
+    SUNSET("sunset", "Sunset"),
+    STARLIGHT("starlight", "Starlight"),
+    WISTERIA("wisteria", "Wisteria"),
+    PINE("pine", "Pine"),
     ;
 
     /** 皮肤 → 色板。「不改动」与「浅色」同板（默认观感）。 */

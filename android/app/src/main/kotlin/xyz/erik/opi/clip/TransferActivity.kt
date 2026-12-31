@@ -3,6 +3,8 @@
 
 package xyz.erik.opi.clip
 
+import xyz.erik.opi.i18n.UiLang
+
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
@@ -71,11 +73,13 @@ class TransferActivity : Activity() {
         try {
             startActivityForResult(intent, REQUEST_PICK)
         } catch (t: Throwable) {
-            toastAndFinish("无法打开系统选择器：${t.message ?: "未知错误"}")
+            toastAndFinish(
+                UiLang.t("Cannot open system picker: ") + (t.message ?: UiLang.t("Unknown error")),
+            )
         }
     }
 
-    @Deprecated("IME 宿主用 transparent Activity 承接 SAF 结果，无需 Activity Result API")
+    @Deprecated("IME host handles SAF results in a transparent Activity; no Activity Result API needed")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != REQUEST_PICK) return
@@ -97,13 +101,13 @@ class TransferActivity : Activity() {
 
     private fun process(uris: List<Uri>) {
         try {
-            if (peerId.isEmpty()) throw IllegalStateException("没有已配对且已连接的设备")
+            if (peerId.isEmpty()) throw IllegalStateException("No paired connected devices")
             if (mode == MODE_FOLDER) sendFolder(uris.first()) else sendFiles(uris)
         } catch (t: Throwable) {
             runOnUiThread {
                 Toast.makeText(
                     applicationContext,
-                    "无法发送：${t.message ?: t.javaClass.simpleName}",
+                    UiLang.t("Cannot send: ") + (t.message ?: t.javaClass.simpleName),
                     Toast.LENGTH_LONG,
                 ).show()
                 if (!destroyed) finish()
@@ -141,7 +145,10 @@ class TransferActivity : Activity() {
                 total += written
                 specs += TransferSpec(dest.absolutePath, file.name, file.mime)
             }
-            send(transferFilesJson(specs), stage, "正在发送 ${specs.size} 项…")
+            send(
+                transferFilesJson(specs), stage,
+                UiLang.t("Sending ") + "${specs.size}" + UiLang.t(" items…"),
+            )
         } catch (t: Throwable) {
             stage.deleteRecursively()
             throw t
@@ -155,13 +162,13 @@ class TransferActivity : Activity() {
         val stage = ClipRuntime.newStageDir(this)
         val dest = File(stage, rootName)
         try {
-            if (!dest.mkdirs()) throw IllegalStateException("无法创建传输缓存目录")
+            if (!dest.mkdirs()) throw IllegalStateException("Cannot create transfer staging directory")
             val entries = ArrayList<TransferEntry>()
             entries += TransferEntry(rootName, 0, "", isDir = true)
             copyTree(treeUri, DocumentsContract.getTreeDocumentId(treeUri), rootName, dest, entries)
             transferLimitError(entries)?.let { throw IllegalStateException(it) }
             val json = transferFilesJson(listOf(TransferSpec(dest.absolutePath)))
-            send(json, stage, "正在发送文件夹…")
+            send(json, stage, "Sending folder…")
         } catch (t: Throwable) {
             stage.deleteRecursively()
             throw t
@@ -182,7 +189,7 @@ class TransferActivity : Activity() {
             DocumentsContract.Document.COLUMN_MIME_TYPE,
         )
         val cursor = contentResolver.query(children, projection, null, null, null)
-            ?: throw IllegalStateException("无法读取文件夹")
+            ?: throw IllegalStateException("Cannot read folder")
         cursor.use {
             val used = HashSet<String>()
             while (it.moveToNext()) {
@@ -196,7 +203,7 @@ class TransferActivity : Activity() {
                     limitOrThrow(entries)
                     val childDir = File(destDir, name)
                     if (!childDir.mkdirs()) {
-                        throw IllegalStateException("无法创建目录：$relative")
+                        throw IllegalStateException(UiLang.t("Cannot create folder: ") + relative)
                     }
                     copyTree(treeUri, docId, relative, childDir, entries)
                 } else {
@@ -223,7 +230,7 @@ class TransferActivity : Activity() {
     /** 复制一个 URI；[priorTotal] 是已复制字节，用于 8 GiB 总上限的即时兜底。 */
     private fun copyTo(dest: File, uri: Uri, priorTotal: Long): Long {
         val input = contentResolver.openInputStream(uri)
-            ?: throw IllegalStateException("无法读取：${displayNameOf(uri)}")
+            ?: throw IllegalStateException(UiLang.t("Cannot read: ") + displayNameOf(uri))
         var written = 0L
         var total = priorTotal
         input.use { source ->
@@ -235,11 +242,11 @@ class TransferActivity : Activity() {
                     if (read < 0) break
                     written += read
                     if (written > MAX_TRANSFER_FILE_BYTES) {
-                        throw IllegalStateException("单个文件超过 2 GiB")
+                        throw IllegalStateException("A single file exceeds 2 GiB")
                     }
                     total += read
                     if (total > MAX_TRANSFER_TOTAL_BYTES) {
-                        throw IllegalStateException("总大小超过 8 GiB，请分批发送")
+                        throw IllegalStateException("Total size exceeds 8 GiB; send in batches")
                     }
                     sink.write(buffer, 0, read)
                 }
@@ -288,7 +295,7 @@ class TransferActivity : Activity() {
                 return@runOnUiThread
             }
             ClipRuntime.sendStagedFiles(peerId, filesJson, stage)
-            Toast.makeText(applicationContext, message, Toast.LENGTH_SHORT).show()
+            Toast.makeText(applicationContext, UiLang.t(message), Toast.LENGTH_SHORT).show()
             finish()
         }
     }
@@ -297,14 +304,14 @@ class TransferActivity : Activity() {
 
     private fun showTextDialog() {
         val edit = EditText(this).apply {
-            hint = "要发送的文本"
+            hint = UiLang.t("Text to send")
             minLines = 3
             maxLines = 8
             setSingleLine(false)
         }
         val dialog = AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert)
             .setTitle(xyz.erik.opi.i18n.UiLang.t("Send text"))
-            .setMessage("发送给所有已配对且在线的设备")
+            .setMessage(UiLang.t("Send to all paired online devices"))
             .setView(edit)
             .setPositiveButton(xyz.erik.opi.i18n.UiLang.t("Send"), null)
             .setNegativeButton(xyz.erik.opi.i18n.UiLang.t("Cancel")) { _, _ -> finish() }
@@ -314,14 +321,14 @@ class TransferActivity : Activity() {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val text = edit.text?.toString().orEmpty()
                 if (text.isEmpty()) {
-                    edit.error = "文本为空"
+                    edit.error = UiLang.t("Text is empty")
                     return@setOnClickListener
                 }
                 if (!hasTrustedTarget(ClipRuntime.peers)) {
-                    Toast.makeText(this, "没有已配对设备", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, UiLang.t("No paired devices"), Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
-                Toast.makeText(this, ClipRuntime.publishText(text), Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, UiLang.t(ClipRuntime.publishText(text)), Toast.LENGTH_SHORT).show()
                 dialog.dismiss()
                 finish()
             }

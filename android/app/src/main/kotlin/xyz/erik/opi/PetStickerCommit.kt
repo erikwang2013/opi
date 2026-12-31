@@ -45,8 +45,8 @@ internal fun petStickerOutcome(imageInserted: Boolean, clipboardCopied: Boolean)
 /** 各结局给用户看的话；[PetStickerOutcome.INSERTED] 不需要提示（图已经出现在输入框里）。 */
 internal fun petStickerNotice(outcome: PetStickerOutcome): String? = when (outcome) {
     PetStickerOutcome.INSERTED -> null
-    PetStickerOutcome.COPIED -> "表情图片已复制，请在输入框长按选择「粘贴」"
-    PetStickerOutcome.TEXT_FALLBACK -> "当前应用不支持插入图片，已用文字标签"
+    PetStickerOutcome.COPIED -> "Sticker image copied; long-press the text field and choose Paste"
+    PetStickerOutcome.TEXT_FALLBACK -> "Current app does not support images; text label inserted"
 }
 
 /** 图片通道的尝试顺序：GIF → PNG（有动图先发动图；宿主不收 GIF 再退回透明 PNG）。 */
@@ -83,12 +83,12 @@ internal fun OpiImeService.commitPetSticker(mood: PetMood) {
 }
 
 private fun OpiImeService.commitPetStickerTo(ic: InputConnection, mood: PetMood) {
-    // PNG 优先（2026-10-20）：宿主最认的格式；GIF 是动图加分项，PNG 被拒再试。
+    // GIF 优先（动图宿主直接显示），PNG 作为静态兜底。
     val gif = petStickerFile(PetEmoji.gifAssetPath(mood), PetStickerAssets.gifFile(mood))
     val png = petStickerFile(PetEmoji.assetPath(mood), PetStickerAssets.stickerFile(mood))
     val images = petStickerImageOrder(gif, png)
     if (images.isEmpty()) {
-        toast("小欧表情暂不可用")
+        toast("Opi sticker unavailable")
         return
     }
     dropComposing(ic)
@@ -118,7 +118,7 @@ private fun OpiImeService.copyPetStickerToClipboard(file: File): Boolean = try {
         ?.takeIf { it.isNotEmpty() && it != packageName }
         ?.let { grantUriPermission(it, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
     val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-    cm.setPrimaryClip(ClipData.newUri(contentResolver, "小欧表情", uri))
+    cm.setPrimaryClip(ClipData.newUri(contentResolver, xyz.erik.opi.i18n.UiLang.t("Opi sticker"), uri))
     Log.i(TAG, "pet sticker copied to clipboard: ${file.name}")
     true
 } catch (e: Exception) {
@@ -137,12 +137,12 @@ private fun OpiImeService.commitPetStickerImage(
         FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
     } catch (e: IllegalArgumentException) {
         // file_paths.xml 与 cacheDir/pet 对不上（配置错误）—— 不让 IME 崩，交给下一档回退。
-        Log.w(TAG, "FileProvider 配置错误，跳过 $mime：$e")
+        Log.w(TAG, "FileProvider configuration error, skipping $mime: $e")
         return false
     }
     val info = InputContentInfoCompat(
         uri,
-        ClipDescription("小欧表情", arrayOf(mime)),
+        ClipDescription(xyz.erik.opi.i18n.UiLang.t("Opi sticker"), arrayOf(mime)),
         null,
     )
     // currentInputEditorInfo 正常非空；旧 API 的兼容路径会读它，空 EditorInfo 只会让它返回 false。
@@ -190,5 +190,5 @@ private fun OpiImeService.commitPetStickerTextFallback(ic: InputConnection, mood
 }
 
 private fun OpiImeService.toast(text: String) {
-    Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+    Toast.makeText(this, xyz.erik.opi.i18n.UiLang.t(text), Toast.LENGTH_SHORT).show()
 }

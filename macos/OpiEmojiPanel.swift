@@ -106,7 +106,7 @@ final class OpiEmojiPanel: NSObject, NSSearchFieldDelegate {
         let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: Self.panelW, height: Self.panelH),
                         styleMask: [.titled, .closable, .nonactivatingPanel],
                         backing: .buffered, defer: false)
-        p.title = "表情与贴纸"
+        p.title = OpiText.t("Emoji & stickers")
         p.isFloatingPanel = true
         p.level = .floating
         p.hidesOnDeactivate = false
@@ -121,7 +121,7 @@ final class OpiEmojiPanel: NSObject, NSSearchFieldDelegate {
         p.contentView = root
         self.root = root
 
-        let title = NSTextField(labelWithString: "表情与贴纸")
+        let title = NSTextField(labelWithString: OpiText.t("Emoji & stickers"))
         title.frame = NSRect(x: 14, y: 10, width: 170, height: 22)
         title.font = .boldSystemFont(ofSize: 16)
         root.addSubview(title)
@@ -129,7 +129,7 @@ final class OpiEmojiPanel: NSObject, NSSearchFieldDelegate {
 
         let search = NSSearchField(frame: NSRect(x: Self.panelW - 234, y: 8,
                                                  width: 220, height: 26))
-        search.placeholderString = "搜索表情 / 颜文字 / 贴纸"
+        search.placeholderString = OpiText.t("Search emoji / kaomoji / stickers")
         search.delegate = self
         search.autoresizingMask = [.minXMargin]
         root.addSubview(search)
@@ -158,7 +158,7 @@ final class OpiEmojiPanel: NSObject, NSSearchFieldDelegate {
         root.addSubview(notice)
         noticeLabel = notice
 
-        let prev = NSButton(title: "‹ 上一页", target: self, action: #selector(prevPage))
+        let prev = NSButton(title: "‹ " + OpiText.t("Previous"), target: self, action: #selector(prevPage))
         prev.frame = NSRect(x: 12, y: 402, width: 90, height: 26)
         prev.bezelStyle = .rounded
         prev.autoresizingMask = [.minYMargin]
@@ -172,7 +172,7 @@ final class OpiEmojiPanel: NSObject, NSSearchFieldDelegate {
         root.addSubview(label)
         pageLabel = label
 
-        let next = NSButton(title: "下一页 ›", target: self, action: #selector(nextPage))
+        let next = NSButton(title: OpiText.t("Next") + " ›", target: self, action: #selector(nextPage))
         next.frame = NSRect(x: 422, y: 402, width: 90, height: 26)
         next.bezelStyle = .rounded
         next.autoresizingMask = [.minYMargin]
@@ -189,9 +189,9 @@ final class OpiEmojiPanel: NSObject, NSSearchFieldDelegate {
         emojiGroups = Self.loadEmoji()
         kaomojiGroups = Self.loadKaomoji()
         stickers = Self.loadStickers()
-        if emojiGroups.isEmpty { NSLog("opi: 包里没有可用的 emoji.tsv —— 表情页为空") }
-        if kaomojiGroups.isEmpty { NSLog("opi: 包里没有可用的 kaomoji.tsv —— 颜文字页为空") }
-        if stickers.isEmpty { NSLog("opi: 包里没有贴纸/贴纸映射 —— 贴纸页不可用") }
+        if emojiGroups.isEmpty { NSLog("opi: no usable emoji.tsv in bundle — emoji page is empty") }
+        if kaomojiGroups.isEmpty { NSLog("opi: no usable kaomoji.tsv in bundle — kaomoji page is empty") }
+        if stickers.isEmpty { NSLog("opi: no stickers/sticker mapping in bundle — sticker page unavailable") }
     }
 
     // ---------- 重建 ----------
@@ -210,8 +210,8 @@ final class OpiEmojiPanel: NSObject, NSSearchFieldDelegate {
         tabButtons.forEach { $0.removeFromSuperview() }
         tabButtons = []
         guard let host = tabsHost else { return }
-        var tabs: [(Tab, String)] = [(.emoji, "表情"), (.kaomoji, "颜文字")]
-        if stickersVisible { tabs.append((.stickers, "贴纸")) }
+        var tabs: [(Tab, String)] = [(.emoji, OpiText.t("Emoji")), (.kaomoji, OpiText.t("Kaomoji"))]
+        if stickersVisible { tabs.append((.stickers, OpiText.t("Stickers"))) }
         if !tabs.contains(where: { $0.0 == tab }) { tab = .emoji }
         for (i, pair) in tabs.enumerated() {
             let b = NSButton(title: pair.1, target: self, action: #selector(tabClicked(_:)))
@@ -240,7 +240,7 @@ final class OpiEmojiPanel: NSObject, NSSearchFieldDelegate {
         guard let host = categoriesHost else { return }
         guard tab != .stickers else { return }
         for (i, group) in groups.enumerated() {
-            let b = NSButton(title: group.name, target: self, action: #selector(categoryClicked(_:)))
+            let b = NSButton(title: OpiText.t(group.name), target: self, action: #selector(categoryClicked(_:)))
             let width = max(54, CGFloat(group.name.count) * 14 + 20)
             let x = categoryButtons.reduce(CGFloat(0)) { $0 + $1.frame.width + 6 }
             b.frame = NSRect(x: x, y: 0, width: width, height: 24)
@@ -285,7 +285,7 @@ final class OpiEmojiPanel: NSObject, NSSearchFieldDelegate {
                 button.target = self
                 button.action = #selector(pickSticker(_:))
                 cell.addSubview(button)
-                let label = NSTextField(labelWithString: item.label)
+                let label = NSTextField(labelWithString: OpiText.t(item.label))
                 label.frame = NSRect(x: 0, y: 60, width: cellW, height: 22)
                 label.alignment = .center
                 label.font = .systemFont(ofSize: 11)
@@ -307,7 +307,7 @@ final class OpiEmojiPanel: NSObject, NSSearchFieldDelegate {
         let slice = start < items.count ? Array(items[start..<min(start + pageSize, items.count)]) : []
         pageTexts = slice
         if slice.isEmpty {
-            let empty = NSTextField(labelWithString: query.isEmpty ? "（这一类没有内容）" : "（没有匹配项）")
+            let empty = NSTextField(labelWithString: OpiText.t(query.isEmpty ? "(Nothing in this category)" : "(No matches)"))
             empty.frame = NSRect(x: 0, y: 0, width: 400, height: 24)
             empty.textColor = palette.dim
             grid.addSubview(empty)
@@ -323,7 +323,7 @@ final class OpiEmojiPanel: NSObject, NSSearchFieldDelegate {
             b.isBordered = false
             b.font = .systemFont(ofSize: isKaomoji ? 14 : 20)
             b.tag = i
-            b.toolTip = tab == .emoji ? "\(item.name) · \(item.group)" : item.group
+            b.toolTip = tab == .emoji ? "\(item.name) · \(OpiText.t(item.group))" : OpiText.t(item.group)
             grid.addSubview(b)
         }
         pageLabel?.stringValue = pagerText(total: items.count,
@@ -346,7 +346,7 @@ final class OpiEmojiPanel: NSObject, NSSearchFieldDelegate {
     }
 
     private func pagerText(total: Int, pages: Int) -> String {
-        "\(page + 1) / \(pages) · \(total) 个"
+        OpiText.t("Page ") + "\(page + 1)" + " / \(pages) · \(total) " + OpiText.t("items")
     }
 
     private func updatePager(count: Int, pageSize: Int) {
@@ -412,7 +412,8 @@ final class OpiEmojiPanel: NSObject, NSSearchFieldDelegate {
             searchStickers = []
         } else if tab == .stickers {
             searchStickers = stickers.filter {
-                $0.label.lowercased().contains(needle)
+                OpiText.t($0.label).lowercased().contains(needle)
+                    || $0.label.lowercased().contains(needle)
                     || $0.shortcode.lowercased().contains(needle)
             }
         } else {
@@ -455,14 +456,14 @@ final class OpiEmojiPanel: NSObject, NSSearchFieldDelegate {
             objects.append(board)
         }
         guard pb.writeObjects(objects), !objects.isEmpty else {
-            showNotice("贴纸资源缺失，复制失败")
+            showNotice(OpiText.t("Sticker asset missing; copy failed"))
             return
         }
-        showNotice("已复制「\(item.label)」（PNG + GIF）—— 按 ⌘V 粘贴")
+        showNotice(OpiText.t("Copied “") + OpiText.t(item.label) + OpiText.t("” (PNG + GIF) — press ⌘V to paste"))
     }
 
     private func showNotice(_ text: String) {
-        noticeLabel?.stringValue = text
+        noticeLabel?.stringValue = OpiText.t(text)
         noticeLabel?.textColor = OpiTheme.palette.accent
         noticeTimer?.invalidate()
         noticeTimer = Timer.scheduledTimer(withTimeInterval: 4, repeats: false) { [weak self] _ in

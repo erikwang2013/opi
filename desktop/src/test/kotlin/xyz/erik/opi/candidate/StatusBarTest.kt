@@ -1,6 +1,5 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
-
 //! 状态栏的**纯逻辑**门禁（无 UI、无进程、无 JNA）：可见性判定、命令映射、条宽、
 //! 状态解析与图标选择、动作后补读。
 //!
@@ -19,7 +18,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StatusBarTest {
-
     @Test
     fun `default shows every button except the soft keyboard`() {
         // 2026-10-10 早先裁决「8 按钮全上」被**同日中午**的用户裁决收窄：软键盘默认关
@@ -53,8 +51,9 @@ class StatusBarTest {
         // **2026-11-02 用户裁决「话筒放到简键前面」**：紧挨标点之后、简繁之前。
         assertEquals(
             listOf(
-                "logo", "中英文切换", "中英标点", "语音输入", "简繁转换", "英文专业",
-                "模式", "全半角", "软键盘", "符号大全", "设置",
+                "logo", "Chinese / English", "Chinese/English punctuation", "Voice input",
+                "Simplified/Traditional toggle", "English Pro", "Mode", "Full/Half width",
+                "Virtual keyboard", "Symbols", "Settings",
             ),
             StatusBarButton.entries.map { it.label },
         )
@@ -72,10 +71,10 @@ class StatusBarTest {
         assertEquals("。，", iconText(StatusBarButton.PUNCT, ImeState(punct = true)))
         assertEquals(".,", iconText(StatusBarButton.PUNCT, ImeState(punct = false)))
         // 单字随状态（与 tradIcon/langIcon 同源，两处漂了这里会红）
-        assertEquals("繁", iconText(StatusBarButton.TRAD, ImeState(trad = true)))
-        assertEquals("简", iconText(StatusBarButton.TRAD, ImeState(trad = false)))
-        assertEquals("英", iconText(StatusBarButton.LANG, ImeState(zh = false)))
-        assertEquals("中", iconText(StatusBarButton.LANG, ImeState(zh = true)))
+        assertEquals("Trad", iconText(StatusBarButton.TRAD, ImeState(trad = true)))
+        assertEquals("Simp", iconText(StatusBarButton.TRAD, ImeState(trad = false)))
+        assertEquals("EN", iconText(StatusBarButton.LANG, ImeState(zh = false)))
+        assertEquals("CN", iconText(StatusBarButton.LANG, ImeState(zh = true)))
         // 画图标的五个不出字（出字就会在自绘图形上叠一层文字）
         for (b in listOf(
             StatusBarButton.VK, StatusBarButton.LOGO,
@@ -142,12 +141,12 @@ class StatusBarTest {
         // 侧钉（check_mode_shape）+ Actions.cycleModeToken 只放行这三个 ⇒ 桌面侧的字面
         // 与那三处**同改**。默认档 = 拼音（用户裁决「默认拼音」）。
         assertEquals("pinyin", MODE_DEFAULT)
-        assertEquals("拼", modeFace("pinyin"))
-        assertEquals("五", modeFace("wubi"))
+        assertEquals("Pin", modeFace("pinyin"))
+        assertEquals("Wu", modeFace("wubi"))
         assertEquals("en", modeFace("en26"))
         // 认不得的值落「拼」（中性档位，不是空白按钮）；角标只有 en26 有
-        assertEquals("拼", modeFace(""))
-        assertEquals("拼", modeFace("english")) // 候选窗那套 token（modeLabel）不在这张表里
+        assertEquals("Pin", modeFace(""))
+        assertEquals("Pin", modeFace("english")) // 候选窗那套 token（modeLabel）不在这张表里
         // **锁步**：凡是被 `cycleModeToken` 放行的 token，都必须有**自己的面**，不许落进
         // else 的「拼」—— 那正是「引擎报 wubi、条上画拼音」这条**给用户看假档位**的坏法
         // （本文件两处警告过「别只改一处」）。取值域在 modeplumb 那边的 MODE_TOKENS
@@ -172,6 +171,7 @@ class StatusBarTest {
 
     @Test
     fun `mode slots split the face without overlapping`() {
+        UiLang.init("zh")
         // 摆法：无角标 ⇒ 单槽占满整块面；en26 ⇒ 「en」居中 + 「26」占右下，两槽**按分数
         // 就不相交**（en 的底 0.66 ≤ 角标顶 0.69）—— 这一条是**与字体无关**的保证（像素
         // 判据在 KeycapRenderTest，量的是键帽内真画出来的墨迹）。
@@ -326,10 +326,10 @@ class StatusBarTest {
         // 「样例串 → 图标选择」端到端：简/繁、中/英、标点两态随状态翻转；月相看
         // fullwidth 位（满月 = 全角、半月 = 半角，见 BarGlyphs.kt 的 MoonIcon —— 2026-10-14
         // 从 StatusBar.kt 搬到那儿，几何改成按面取最大）。
-        assertEquals("繁", tradIcon(parseImeState("trad=on")))
-        assertEquals("简", tradIcon(parseImeState("trad=off")))
-        assertEquals("英", langIcon(parseImeState("lang=en")))
-        assertEquals("中", langIcon(parseImeState("lang=zh")))
+        assertEquals("Trad", tradIcon(parseImeState("trad=on")))
+        assertEquals("Simp", tradIcon(parseImeState("trad=off")))
+        assertEquals("EN", langIcon(parseImeState("lang=en")))
+        assertEquals("CN", langIcon(parseImeState("lang=zh")))
         // 标点双态（2026-10-10 中午订正）：整行状态串 → 按钮面
         assertEquals("。，", iconText(StatusBarButton.PUNCT, parseImeState("lang=zh;punct=on;fw=off")))
         assertEquals(".,", iconText(StatusBarButton.PUNCT, parseImeState("lang=zh;punct=off;fw=off")))
@@ -409,9 +409,9 @@ class StatusBarTest {
         // 繁体仍由自己的 TRAD 位表达 ⇒ 「拿 mode 反推简繁」恒假，别哪天「顺手」去推。
         val tradLine = parseImeState("lang=zh;trad=on;punct=on;fw=off;im=opi;mode=pinyin")
         assertEquals("繁体态报拼音档（旧的 en26 形态已改判，别改回去）", "pinyin", barMode(tradLine))
-        assertEquals("繁体态条上画「拼」，不是「en26」", "拼", modeFace(barMode(tradLine)))
+        assertEquals("繁体态条上画「拼」，不是「en26」", "Pin", modeFace(barMode(tradLine)))
         assertTrue("繁体由 TRAD 那一枚表达，与 mode 各管各", tradLine.trad)
-        assertEquals("繁体态 TRAD 按钮照旧出「繁」", "繁", iconText(StatusBarButton.TRAD, tradLine))
+        assertEquals("繁体态 TRAD 按钮照旧出「繁」", "Trad", iconText(StatusBarButton.TRAD, tradLine))
         // 反推恒假的机制面：拼音态与繁体态的 `mode` 位**逐字相同**，只有 trad 位分得开
         // ⇒ mode 这一位里没有「是不是繁体」这个信息（上面那两条断言说的是看到的效果）。
         assertEquals(

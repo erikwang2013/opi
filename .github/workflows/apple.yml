@@ -36,7 +36,7 @@ on:
           - normal
           - full
   push:
-    branches: [main]
+    branches: [main, dev]
     paths:
       - 'ios/**'
       - 'macos/**'

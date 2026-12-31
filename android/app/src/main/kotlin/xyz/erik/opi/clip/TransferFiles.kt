@@ -3,6 +3,8 @@
 
 package xyz.erik.opi.clip
 
+import xyz.erik.opi.i18n.UiLang
+
 /**
  * 文件传输的宿主侧清单构造与前置限额（纯 JVM，无 android.*）。
  *
@@ -75,23 +77,27 @@ internal fun transferFilesJson(specs: List<TransferSpec>): String = buildString 
 
 /** 超限原因；null = 可发送。与内核 `validate_offer` 的判据同序（数量→路径→单文件→总量）。 */
 internal fun transferLimitError(entries: List<TransferEntry>): String? {
-    if (entries.isEmpty()) return "没有可发送的文件"
+    if (entries.isEmpty()) return "No files to send"
     if (entries.size > MAX_TRANSFER_FILES) {
-        return "条目超过 $MAX_TRANSFER_FILES 个（当前 ${entries.size} 个），请减少文件"
+        return UiLang.t("Entries exceed ") + "$MAX_TRANSFER_FILES" + UiLang.t(" (currently ") +
+            "${entries.size}" + UiLang.t("), choose fewer files")
     }
     val seen = HashSet<String>(entries.size)
     var total = 0L
     for (entry in entries) {
         if (entry.relativePath.toByteArray(Charsets.UTF_8).size > MAX_TRANSFER_PATH_BYTES) {
-            return "路径过长（超过 $MAX_TRANSFER_PATH_BYTES 字节）：${entry.relativePath.take(48)}…"
+            return UiLang.t("Path is too long (over ") + "$MAX_TRANSFER_PATH_BYTES" +
+                UiLang.t(" bytes): ") + "${entry.relativePath.take(48)}…"
         }
-        if (!seen.add(entry.relativePath)) return "存在重名路径：${entry.relativePath}"
+        if (!seen.add(entry.relativePath)) {
+            return UiLang.t("Duplicate path: ") + entry.relativePath
+        }
         if (!entry.isDir) {
             if (entry.size > MAX_TRANSFER_FILE_BYTES) {
-                return "单个文件超过 2 GiB：${entry.relativePath}"
+                return UiLang.t("A single file exceeds 2 GiB: ") + entry.relativePath
             }
             total += entry.size
-            if (total > MAX_TRANSFER_TOTAL_BYTES) return "总大小超过 8 GiB，请分批发送"
+            if (total > MAX_TRANSFER_TOTAL_BYTES) return "Total size exceeds 8 GiB; send in batches"
         }
     }
     return null
@@ -109,7 +115,7 @@ internal fun safeTransferName(raw: String): String {
             else -> c
         }
     }.joinToString("").trim().trim('.')
-    return cleaned.ifEmpty { "文件" }
+    return cleaned.ifEmpty { "File" }
 }
 
 /** 同一批选择里的重名文件：保留扩展名，在主干后加 ` (n)`（内核拒绝重复相对路径）。 */

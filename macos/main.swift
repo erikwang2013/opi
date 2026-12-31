@@ -21,7 +21,7 @@ import InputMethodKit
 /// 直接从命令行跑可执行文件（而不是 .app）时会拿不到，故显式判一次，
 /// 否则症状是「进程起来了但系统里没有这个输入法」，很难查。
 guard let bundleID = Bundle.main.bundleIdentifier else {
-    NSLog("opi: 没有 CFBundleIdentifier —— 请从 .app 启动，不要直接跑可执行文件")
+    NSLog("opi: missing CFBundleIdentifier — launch from the .app instead of running the executable directly")
     exit(1)
 }
 
@@ -38,7 +38,7 @@ let connectionName = (Bundle.main.infoDictionary?["InputMethodConnectionName"] a
 // 打日志 + 退出，不静默降级、也不用 `!` 直接崩（崩掉的进程没有任何可读原因）。
 // 仍未验证：是否需要先起 NSApplication（见文件尾）。
 guard let server = IMKServer(name: connectionName, bundleIdentifier: bundleID) else {
-    NSLog("opi: IMKServer 建不起来 —— 连接名 \(connectionName) 可能已被占用（另一个实例还在跑？）")
+    NSLog("opi: cannot create IMKServer — connection name \(connectionName) may already be in use (another instance running?)")
     exit(1)
 }
 

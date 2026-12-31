@@ -74,7 +74,7 @@ final class CandidateSideColumn: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 候选侧栏全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic candidate side column") }
 
     /// 换一批条目。`resetKey` 变化（通常是拼音缓冲）→ 滚回顶部，别停在旧位置。
     func setEntries(_ new: [String], pinned: String, resetKey: String) {

@@ -26,11 +26,11 @@ enum OpiTransferState {
 
     var title: String {
         switch self {
-        case .waiting: return "等待中"
-        case .active: return "传输中"
-        case .done: return "已完成"
-        case .failed: return "失败"
-        case .canceled: return "已取消"
+        case .waiting: return "Waiting"
+        case .active: return "Transferring"
+        case .done: return "Done"
+        case .failed: return "Failed"
+        case .canceled: return "Canceled"
         }
     }
 
@@ -96,7 +96,7 @@ extension OpiClipService {
         var t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if !t.isEmpty {
             t = (t as NSString).expandingTildeInPath
-            if !(t as NSString).isAbsolutePath { return "请填绝对路径，例如 ~/Downloads/接收" }
+            if !(t as NSString).isAbsolutePath { return "Enter an absolute path, e.g. ~/Downloads/Receive" }
         }
         UserDefaults.standard.set(t, forKey: "TransferSaveDir")
         return nil
@@ -116,10 +116,10 @@ extension OpiClipService {
 
     /// nil = 已交给内核；否则是前置拒绝原因（未信任/离线/超限）。
     func sendFiles(_ urls: [URL], to peerId: String) -> String? {
-        guard let peer = peers.first(where: { $0.id == peerId }) else { return "目标设备不存在" }
-        guard peer.trusted else { return "只能发送给已配对/已信任设备" }
-        guard peer.connected else { return "目标设备不在线" }
-        guard isRunning else { return "传输服务未启动，请先打开传输开关" }
+        guard let peer = peers.first(where: { $0.id == peerId }) else { return "Target device does not exist" }
+        guard peer.trusted else { return "Can only send to paired/trusted devices" }
+        guard peer.connected else { return "Target device is offline" }
+        guard isRunning else { return "Transfer service is not running; turn on transfer first" }
         // 安全作用域 URL 要先取得访问权再读大小（macOS 非沙盒通常返回 false，无需释放）。
         let scoped = urls.filter { $0.startAccessingSecurityScopedResource() }
         if let violation = OpiTransferLimits.violation(urls) {
@@ -128,7 +128,7 @@ extension OpiClipService {
         }
         guard let json = OpiTransferLimits.filesJSON(paths: urls.map { $0.path }) else {
             scoped.forEach { $0.stopAccessingSecurityScopedResource() }
-            return "无法生成文件清单"
+            return "Cannot build file list"
         }
         withLock { errorText = "" }
         runner.sendFiles(peerId: peerId, filesJSON: json) { [weak self] id in
@@ -150,10 +150,10 @@ extension OpiClipService {
 
     /// 文本走内核的剪贴板通道；是否定向由 `setTextRoutes` 决定。
     func sendText(_ text: String) -> String? {
-        guard !text.isEmpty else { return "文本为空" }
-        guard text.utf8.count <= 256 * 1024 else { return "文本超过 256 KiB 上限" }
-        guard isRunning else { return "传输服务未启动，请先打开传输开关" }
-        guard peers.contains(where: { $0.trusted }) else { return "没有已配对/已信任设备" }
+        guard !text.isEmpty else { return "Text is empty" }
+        guard text.utf8.count <= 256 * 1024 else { return "Text exceeds the 256 KiB limit" }
+        guard isRunning else { return "Transfer service is not running; turn on transfer first" }
+        guard peers.contains(where: { $0.trusted }) else { return "No paired/trusted devices" }
         withLock { errorText = "" }
         runner.publish(text)
         return nil
@@ -161,7 +161,7 @@ extension OpiClipService {
 
     func sendClipboardText() -> String? {
         guard let text = NSPasteboard.general.string(forType: .string), !text.isEmpty else {
-            return "本机剪贴板没有纯文本"
+            return "No plain text in the local clipboard"
         }
         return sendText(text)
     }
@@ -173,7 +173,7 @@ extension OpiClipService {
             guard let i = transferCache.firstIndex(where: { $0.id == id }),
                   transferCache[i].state == .waiting else { return }
             transferCache[i].state = accept ? .active : .canceled
-            transferCache[i].message = accept ? "" : "已取消"
+            transferCache[i].message = accept ? "" : "Canceled"
         }
     }
 
@@ -182,7 +182,7 @@ extension OpiClipService {
             guard let i = transferCache.firstIndex(where: { $0.id == id }),
                   transferCache[i].state == .active else { return }
             transferCache[i].state = .waiting
-            transferCache[i].message = "待确认接收"
+            transferCache[i].message = "Waiting for confirmation"
         }
     }
 
@@ -198,7 +198,7 @@ extension OpiClipService {
                     at: url, withIntermediateDirectories: true)
                 dir = url.path
             } catch {
-                withLock { errorText = "无法创建接收目录：\(error.localizedDescription)" }
+                withLock { errorText = "Cannot create receive folder: \(error.localizedDescription)" }
                 notifyMain()
                 return
             }
@@ -207,7 +207,7 @@ extension OpiClipService {
         runner.respondTransfer(id: id, accept: accept, saveDir: dir) { [weak self] ok in
             guard let self, !ok else { return }
             if accept { self.rollbackTransferAccept(id: id) }
-            self.withLock { self.errorText = "传输应答失败（可能已超时）" }
+            self.withLock { self.errorText = "Transfer response failed (may have timed out)" }
             self.notifyMain()
         }
     }
@@ -217,7 +217,7 @@ extension OpiClipService {
         runner.cancelTransfer(id: id) { [weak self] ok in
             guard let self else { return }
             if !ok {
-                self.withLock { self.errorText = "取消失败（可能已结束）" }
+                self.withLock { self.errorText = "Cancel failed (may already be finished)" }
                 self.notifyMain()
             }
         }
@@ -249,7 +249,7 @@ extension OpiClipService {
         let fileIndex = Int(Self.u64(event["file_index"]))
         let fileCount = Int(Self.u64(event["file_count"]))
         let savedDir = event["saved_dir"] as? String
-        let reason = event["reason"] as? String ?? "传输失败"
+        let reason = event["reason"] as? String ?? "Transfer failed"
         var terminal = false
         var incomingOffer = false
 
@@ -266,7 +266,7 @@ extension OpiClipService {
                 if total > 0 { item.totalBytes = total }
                 if item.fileCount == 0 { item.fileCount = item.files.count }
                 item.state = .waiting
-                item.message = outgoing ? "等待对方接收" : "待确认接收"
+                item.message = outgoing ? "Waiting for the other device to accept" : "Waiting for confirmation"
                 incomingOffer = !outgoing
             case "transfer_progress":
                 item.state = .active
@@ -280,7 +280,7 @@ extension OpiClipService {
                 item.transferredBytes = total > 0 ? total : item.totalBytes
                 if let savedDir { item.savedDir = savedDir }
                 if !eventFiles.isEmpty { item.files = eventFiles }
-                item.message = outgoing ? "已发送" : "已接收"
+                item.message = outgoing ? "Sent" : "Received"
                 terminal = true
             case "transfer_failed":
                 item.state = .failed
@@ -288,7 +288,7 @@ extension OpiClipService {
                 terminal = true
             case "transfer_canceled":
                 item.state = .canceled
-                item.message = "已取消"
+                item.message = "Canceled"
                 terminal = true
             default:
                 return

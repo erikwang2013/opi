@@ -6,6 +6,7 @@
 // setInterval + pollEvent(handle, 0)，绝不在 UI 线程传 timeout > 0。
 // 安全：不记录内容、不自动粘贴、不自动打开链接；身份/信任文件在 ctx.filesDir/clip。
 
+import { t } from './I18n';
 import { utf8ByteLen } from './TextLimits';
 import { common } from '@kit.AbilityKit';
 import opiime from 'libopiime.so';
@@ -281,21 +282,21 @@ export function forgetPeer(instanceId: string): void {
 export function publishCurrentClipboard(): void {
   lastError = '';
   if (adapter === null || handle === 0) {
-    lastError = '跨设备剪贴板未运行';
+    lastError = 'Cross-device clipboard is not running';
     return;
   }
   const text: string = adapter.readText();
   if (adapter.readBlocked()) {
     readLimited = true;
-    lastError = '系统未授予剪贴板读取权限';
+    lastError = 'Clipboard read permission not granted';
     return;
   }
   if (text.length === 0) {
-    lastError = '系统剪贴板里没有纯文本';
+    lastError = 'No plain text in the system clipboard';
     return;
   }
   if (utf8ByteLen(text) > MAX_TEXT_CHARS) {
-    lastError = '剪贴板内容超过 256 KiB，未同步';
+    lastError = 'Clipboard content exceeds 256 KiB; not synced';
     return;
   }
   readLimited = false;
@@ -305,13 +306,13 @@ export function publishCurrentClipboard(): void {
 /** 传输面板的「剪贴板」入口：返回一句面板反馈（不记录内容）。 */
 export function publishClipboardNow(): string {
   publishCurrentClipboard();
-  return lastError.length > 0 ? lastError : '已发送剪贴板文本（仅已配对设备）';
+  return lastError.length > 0 ? lastError : 'Clipboard text sent (paired devices only)';
 }
 
 /** PasteButton 返回授权失败：不重试、不弹窗，只在设置页给提示。 */
 export function markReadDenied(): void {
   readLimited = true;
-  lastError = '未获得剪贴板读取授权';
+  lastError = 'Clipboard read permission not granted';
 }
 
 function publishText(text: string): void {
@@ -380,8 +381,9 @@ function handleEvent(json: string): void {
     const reason: string = typeof event.reason === 'string' ? event.reason : '';
     const name: string = peerName(id);
     lastPairing = event.trusted === true
-      ? `已与 ${name} 配对`
-      : `与 ${name} 的配对未完成${reason.length > 0 ? `：${reason}` : ''}`;
+      ? t('Paired with %s').replace('%s', name)
+      : t('Pairing with %s incomplete%s').replace('%s', name)
+        .replace('%s', reason.length > 0 ? t(': ') + reason : '');
     return;
   }
   if (type === 'clipboard_received') {
@@ -393,18 +395,18 @@ function handleEvent(json: string): void {
     lastSource = peerName(id);
     if (text.length > 0 && utf8ByteLen(text) <= MAX_TEXT_CHARS && adapter !== null) {
       if (!adapter.applyRemote(text)) {
-        lastError = '写入系统剪贴板失败';
+        lastError = 'Failed to write to the system clipboard';
       }
     }
     return;
   }
   if (type === 'send_failed') {
-    lastError = '发送到一台已配对设备失败';
+    lastError = 'Failed to send to a paired device';
     return;
   }
   if (type === 'error') {
     lastError = typeof event.message === 'string' && event.message.length > 0
-      ? event.message : '剪贴板内核错误';
+      ? event.message : 'Clipboard core error';
   }
 }
 
@@ -486,5 +488,5 @@ function stopNow(): void {
 
 function lastErrorText(): string {
   const message: string = opiime.clipLastError();
-  return message.length > 0 ? message : '跨设备剪贴板调用失败';
+  return message.length > 0 ? message : 'Clipboard engine error';
 }

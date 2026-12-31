@@ -81,17 +81,19 @@ final class OpiVoice {
     var tooltip: String {
         switch state {
         case .idle:
-            if !lastError.isEmpty { return "语音输入不可用：\(lastError)；单击重试" }
+            if !lastError.isEmpty {
+                return OpiText.t("Voice input unavailable: ") + OpiText.t(lastError) + OpiText.t("; click to retry")
+            }
             if OpiVoiceModels.readyRoot(OpiVoice.engine) == nil {
                 let mb = Int(OpiVoice.engine.files.reduce(Int64(0)) { $0 + $1.size } + OpiVoiceModels.vad.size) / (1024 * 1024)
-                return "语音输入：单击下载模型并启用（约 \(mb) MB，本地识别）"
+                return OpiText.t("Voice input: click to download the model and enable (about ") + "\(mb)" + OpiText.t(" MB, on-device)")
             }
-            return "语音输入：单击开始录音"
-        case .downloading: return "正在下载语音模型 \(Int(progress * 100))%：单击取消"
-        case .loading: return "正在加载语音模型，请稍候"
-        case .recording: return "正在录音：单击停止，Option 单击取消"
-        case .transcribing: return "正在识别：单击取消"
-        case .error: return "语音输入出错：\(lastError)；单击重试"
+            return OpiText.t("Voice input: click to start recording")
+        case .downloading: return OpiText.t("Downloading speech model ") + "\(Int(progress * 100))%" + OpiText.t(": click to cancel")
+        case .loading: return OpiText.t("Loading speech model, please wait")
+        case .recording: return OpiText.t("Recording: click to stop, Option-click to cancel")
+        case .transcribing: return OpiText.t("Transcribing: click to cancel")
+        case .error: return OpiText.t("Voice input error: ") + OpiText.t(lastError) + OpiText.t("; click to retry")
         }
     }
 
@@ -132,7 +134,7 @@ final class OpiVoice {
             refreshBar()
         case .loading:
             if loadingQuiet { pendingStart = true }
-            OpiStatusBar.shared.showNotice("语音模型加载中，请稍候")
+            OpiStatusBar.shared.showNotice("Speech model loading, please wait")
         case .idle, .error:
             state = .idle
             lastError = ""
@@ -149,13 +151,13 @@ final class OpiVoice {
                 DispatchQueue.main.async {
                     guard let self else { return }
                     if granted { self.prepareAndRecord() }
-                    else { self.fail("麦克风权限被拒绝：系统设置 → 隐私与安全性 → 麦克风") }
+                    else { self.fail("Microphone permission denied: System Settings → Privacy & Security → Microphone") }
                 }
             }
         case .denied, .restricted:
-            fail("麦克风权限未开启：系统设置 → 隐私与安全性 → 麦克风")
+            fail("Microphone permission is off: System Settings → Privacy & Security → Microphone")
         @unknown default:
-            fail("无法获取麦克风权限")
+            fail("Cannot obtain microphone permission")
         }
     }
 
@@ -185,7 +187,7 @@ final class OpiVoice {
                     self.state = .idle
                     self.progress = 1
                     self.refreshBar()
-                    OpiStatusBar.shared.showNotice("语音模型已就绪，点击麦克风开始")
+                    OpiStatusBar.shared.showNotice("Speech model ready; click the microphone to start")
                     self.load(engine: engine, root: root, quiet: true) { _ in }
                 }
             } catch OpiVoiceError.cancelled {
@@ -198,7 +200,7 @@ final class OpiVoice {
             } catch {
                 DispatchQueue.main.async {
                     guard self.isCurrentGeneration(generation) else { return }
-                    self.fail("语音模型下载失败：\(error.localizedDescription)")
+                    self.fail("Failed to download speech model: \(error.localizedDescription)")
                 }
             }
         }
@@ -209,7 +211,7 @@ final class OpiVoice {
         guard state == .idle else { completion(false); return }
         if handle != nil, loadedEngine == engine { completion(true); return } // 复用句柄，不等重载
         guard let config = Self.configJSON(engine: engine, root: root) else {
-            if quiet { lastError = "语音配置生成失败" } else { fail("语音配置生成失败") }
+            if quiet { lastError = "Failed to generate speech configuration" } else { fail("Failed to generate speech configuration") }
             completion(false)
             return
         }
@@ -224,7 +226,7 @@ final class OpiVoice {
                 let new = try OpiAsrHandle(configJSON: config)
                 let rc = new.loadModel()
                 guard rc == 0 else {
-                    throw OpiVoiceError.message("语音模型加载失败：\(new.lastError())")
+                    throw OpiVoiceError.message("Failed to load speech model: \(new.lastError())")
                 }
                 self.handle = new
                 self.loadedEngine = engine
@@ -259,14 +261,14 @@ final class OpiVoice {
     // ---------- 录音 ----------
 
     private func startRecording() {
-        guard let handle else { fail("语音引擎未就绪"); return }
+        guard let handle else { fail("Speech engine not ready"); return }
         let rc = handle.start()
-        guard rc == 0 else { fail("语音引擎启动失败（\(rc)）"); return }
+        guard rc == 0 else { fail("Failed to start speech engine (\(rc))"); return }
         do {
             try startAudio()
         } catch {
             _ = handle.cancel()
-            fail("麦克风启动失败：\(error.localizedDescription)")
+            fail("Failed to start microphone: \(error.localizedDescription)")
             return
         }
         segmentsCommitted = 0
@@ -280,13 +282,13 @@ final class OpiVoice {
         let input = audio.inputNode
         let inputFormat = input.outputFormat(forBus: 0)
         guard inputFormat.sampleRate > 0, inputFormat.channelCount > 0 else {
-            throw OpiVoiceError.message("没有可用的麦克风输入")
+            throw OpiVoiceError.message("No microphone input available")
         }
         guard let outputFormat = AVAudioFormat(commonFormat: .pcmFormatInt16,
                                                sampleRate: 16_000, channels: 1,
                                                interleaved: true),
               let conv = AVAudioConverter(from: inputFormat, to: outputFormat) else {
-            throw OpiVoiceError.message("无法把麦克风音频转换为 16 kHz 单声道")
+            throw OpiVoiceError.message("Cannot convert microphone audio to 16 kHz mono")
         }
         conv.primeMethod = .none
         converter = conv
@@ -339,7 +341,7 @@ final class OpiVoice {
         queue.async { _ = current?.finish() }
         timeoutTimer?.invalidate()
         timeoutTimer = Timer.scheduledTimer(withTimeInterval: 20, repeats: false) { [weak self] _ in
-            self?.fail("语音识别超时")
+            self?.fail("Speech recognition timed out")
         }
     }
 
@@ -391,14 +393,14 @@ final class OpiVoice {
                 refreshBar()
                 if text.isEmpty {
                     if segmentsCommitted == 0 {
-                        OpiStatusBar.shared.showNotice("没有识别到语音内容")
+                        OpiStatusBar.shared.showNotice("No speech content detected")
                     }
                 } else if segmentsCommitted == 0 {
                     OpiClientHub.shared.commit(text)
                 }
                 return
             case "error":
-                fail("语音识别失败：\(event["message"] as? String ?? "未知错误")")
+                fail("Speech recognition failed: \(event["message"] as? String ?? "Unknown error")")
                 return
             default:
                 break

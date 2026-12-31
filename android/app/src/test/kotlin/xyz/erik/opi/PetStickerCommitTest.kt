@@ -44,11 +44,11 @@ class PetStickerCommitTest {
         assertNull("图已插入时不需要提示", petStickerNotice(PetStickerOutcome.INSERTED))
 
         val copied = petStickerNotice(PetStickerOutcome.COPIED)!!
-        assertTrue("已复制提示应教用户粘贴：$copied", copied.contains("复制") && copied.contains("粘贴"))
-        assertTrue("应提示长按：$copied", copied.contains("长按"))
+        assertTrue("已复制提示应教用户粘贴：$copied", copied.contains("copied") && copied.contains("Paste"))
+        assertTrue("应提示长按：$copied", copied.contains("long-press"))
 
         val text = petStickerNotice(PetStickerOutcome.TEXT_FALLBACK)!!
-        assertTrue("文字回退应说明用了文字标签：$text", text.contains("文字标签"))
+        assertTrue("文字回退应说明用了文字标签：$text", text.contains("text label"))
         assertTrue("两种回退文案不得混用", copied != text)
     }
 }

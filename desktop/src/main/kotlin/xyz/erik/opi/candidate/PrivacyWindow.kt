@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 //! 应用内隐私政策（2026-11-04 用户要求：关于里的隐私政策不跳系统浏览器）。
-//! 用 JEditorPane 在模态对话框里加载站点政策页；页内链接继续在同一个面板里打开。
+//! 政策全文随包内置在资源 privacy-{zh,en}.html（与 site/privacy 同步生成）：
+//! 离线可读、不发网络请求；页内链接继续在同一个面板里打开。
 
 package xyz.erik.opi.candidate
 
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Text
 import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,11 +38,17 @@ import javax.swing.text.html.HTMLEditorKit
 
 internal const val PRIVACY_URL = "https://opi.erik.xyz/privacy/index.html"
 
+private object PrivacyAssets {
+    fun load(name: String): String? =
+        PrivacyAssets::class.java.getResourceAsStream("/$name")
+            ?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+}
+
 @Composable
 internal fun PrivacyWindow(onClose: () -> Unit) {
     DialogWindow(
         onCloseRequest = onClose,
-        title = "隐私政策",
+        title = UiLang.t("Privacy policy"),
         state = rememberDialogState(width = 760.dp, height = 600.dp),
         icon = OpiPetWindowIcon,
         resizable = true,
@@ -74,11 +80,13 @@ internal fun PrivacyWindow(onClose: () -> Unit) {
                 viewport.background = AwtColor.WHITE
             }
         }
-        LaunchedEffect(Unit) {
-            val html = withContext(Dispatchers.IO) { httpGet(PRIVACY_URL, 15_000) }
+        LaunchedEffect(UiLang.english) {
+            val asset = if (UiLang.english) "privacy-en.html" else "privacy-zh.html"
+            val html = withContext(Dispatchers.IO) { PrivacyAssets.load(asset) }
             SwingUtilities.invokeLater {
                 if (html == null) {
-                    pane.text = "无法加载隐私政策：$PRIVACY_URL"
+                    pane.text = UiLang.t("Cannot load privacy policy") +
+                        (if (UiLang.english) ": " else "：") + PRIVACY_URL
                     return@invokeLater
                 }
                 // 只取正文，避开站点导航/页脚；JEditorPane 不认现代 CSS，
@@ -110,7 +118,7 @@ internal fun PrivacyWindow(onClose: () -> Unit) {
                 Modifier.fillMaxWidth().padding(8.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(onClick = onClose) { Text("关闭") }
+                TextButton(onClick = onClose) { Text("Close") }
             }
         }
     }

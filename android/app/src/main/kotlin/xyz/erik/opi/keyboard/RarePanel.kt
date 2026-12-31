@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.keyboard
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -68,9 +69,12 @@ fun RarePanel(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val title = when {
-                radical == null -> "生僻字 · 选部首"
-                strokes == null -> "生僻字 · ${RareIndex.radicalGlyph(radical!!)}（部首 $radical）· 选笔画数"
-                else -> "生僻字 · 部首 $radical · $strokes 画"
+                radical == null -> UiLang.t("Rare characters · Choose radical")
+                strokes == null -> UiLang.t("Rare characters · ") +
+                    RareIndex.radicalGlyph(radical!!) + UiLang.t(" (radical ") + radical +
+                    UiLang.t(") · Choose stroke count")
+                else -> UiLang.t("Rare characters · Radical ") + radical + UiLang.t(" · ") +
+                    strokes + " " + UiLang.t("strokes")
             }
             Text(
                 title,
@@ -83,7 +87,7 @@ fun RarePanel(
             // 回退：笔画 → 部首；部首 → 关闭由 onClose 管
             if (radical != null) {
                 Text(
-                    "‹ 返回",
+                    UiLang.t("‹ Back"),
                     fontSize = 14.sp,
                     color = p.accent,
                     modifier = Modifier
@@ -95,7 +99,7 @@ fun RarePanel(
                 )
             }
             Text(
-                "收起",
+                UiLang.t("Hide"),
                 fontSize = 14.sp,
                 color = p.accent,
                 modifier = Modifier
@@ -114,7 +118,7 @@ fun RarePanel(
                 items((1..RareIndex.MAX_RADICAL).toList()) { r ->
                     CellText(
                         text = RareIndex.radicalGlyph(r),
-                        description = "部首 $r",
+                        description = "Radical $r",
                         onClick = { radical = r; strokes = null },
                     )
                 }
@@ -125,7 +129,7 @@ fun RarePanel(
                     // 该部首在索引里没有字（理论不可达 —— 索引由 kRSUnicode 生成；
                     // 资产被替换时可能遇到）→ 明说而不是空网格
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Text("该部首没有索引数据", color = p.barDimFg)
+                        Text(UiLang.t("No index data for this radical"), color = p.barDimFg)
                     }
                 } else {
                     LazyRow(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -138,7 +142,7 @@ fun RarePanel(
                                     .clickable { strokes = s }
                                     .padding(horizontal = 16.dp, vertical = 12.dp),
                             ) {
-                                Text("$s 画", fontSize = 16.sp, color = p.keyFg)
+                                Text("$s " + UiLang.t("strokes"), fontSize = 16.sp, color = p.keyFg)
                             }
                         }
                     }
@@ -154,7 +158,7 @@ fun RarePanel(
                     items(chars) { ch ->
                         CellText(
                             text = ch,
-                            description = "生僻字 $ch",
+                            description = "Rare character $ch",
                             onClick = { onCommit(ch) },
                         )
                     }
@@ -175,7 +179,7 @@ private fun CellText(text: String, description: String, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .semantics {
                 role = Role.Button
-                contentDescription = description
+                contentDescription = UiLang.t(description)
             }
             .height(44.dp),
         contentAlignment = Alignment.Center,

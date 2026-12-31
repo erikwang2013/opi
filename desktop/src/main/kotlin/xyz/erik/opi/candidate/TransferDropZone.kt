@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +61,7 @@ internal fun TransferDropZone(
     report: (String) -> Unit,
 ) {
     var active by remember { mutableStateOf(false) }
+    val titleText = UiLang.t(title)
     val latestDrop = rememberUpdatedState(onDrop)
     val latestReport = rememberUpdatedState(report)
     val target = remember {
@@ -88,7 +88,9 @@ internal fun TransferDropZone(
                 if (paths.isEmpty()) return false
                 val matching = paths.filter { dropMatches(mode, it) }
                 if (matching.isEmpty()) {
-                    latestReport.value("拖入内容不符合「$title」分类")
+                    latestReport.value(
+                        UiLang.t("Dropped content does not match the “") + titleText + UiLang.t("” category"),
+                    )
                 } else {
                     latestDrop.value(matching)
                 }
@@ -125,12 +127,12 @@ internal fun TransferDropZone(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+            Text(titleText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Ink)
             Spacer(Modifier.height(3.dp))
             Text(hint, fontSize = 11.sp, color = Muted)
             Spacer(Modifier.height(6.dp))
             Text(
-                if (active) "松开鼠标，发送这一分类" else "拖到这里，或点击选择",
+                if (active) "Release to send this category" else "Drop here or click to choose",
                 fontSize = 11.sp,
                 color = if (active) Teal else Muted,
                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
@@ -139,9 +141,9 @@ internal fun TransferDropZone(
         Spacer(Modifier.width(10.dp))
         Text(
             when (mode) {
-                TransferPickerMode.FILES -> "文件"
-                TransferPickerMode.FOLDER -> "文件夹"
-                TransferPickerMode.MEDIA -> "照片 / 视频"
+                TransferPickerMode.FILES -> "File"
+                TransferPickerMode.FOLDER -> "Folder"
+                TransferPickerMode.MEDIA -> "Photos / videos"
             },
             fontSize = 12.sp,
             color = Teal,

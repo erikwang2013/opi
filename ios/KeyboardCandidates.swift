@@ -23,7 +23,7 @@ extension KeyboardViewController {
     func refresh() {
         guard dictionaryLoaded else {
             layout.updateCandidates(
-                ["词库未装载"], readings: [], pinned: "", resetKey: engine.buffer()
+                [OpiText.t("Dictionary not loaded")], readings: [], pinned: "", resetKey: engine.buffer()
             )
             layout.setTopBar(candidatesVisible: true, english: false)
             // 未装载 = 没有组合串可显示（`display_buffer` 也随单例退化）。

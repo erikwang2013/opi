@@ -94,7 +94,7 @@ extension EmojiPanel {
         b.backgroundColor = selected ? .secondarySystemBackground : .clear
         b.layer.cornerRadius = 8
         let name = b.title(for: .normal) ?? ""
-        b.accessibilityLabel = "分类 \(name)" + (selected ? "，已选中" : "")
+        b.accessibilityLabel = OpiText.t("Category ") + name + (selected ? OpiText.t(", selected") : "")
         if selected {
             b.accessibilityTraits.insert(.selected)
         } else {

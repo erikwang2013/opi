@@ -166,7 +166,7 @@ object CustomPhraseCodec {
         val root = try {
             Json.parse(text)
         } catch (e: IllegalArgumentException) {
-            return CustomPhraseDecode.Invalid("JSON 格式错误：${e.message}")
+            return CustomPhraseDecode.Invalid("JSON format error: ${e.message}")
         }
         val entries: List<Any?>
         var enabled: Boolean? = null
@@ -174,7 +174,7 @@ object CustomPhraseCodec {
             is Map<*, *> -> {
                 val version = root["version"]
                 if (version != null && (version !is Number || version.toDouble() != VERSION.toDouble())) {
-                    return CustomPhraseDecode.Invalid("不支持的文件版本：$version")
+                    return CustomPhraseDecode.Invalid("Unsupported file version: $version")
                 }
                 val list = root["phrases"] ?: return CustomPhraseDecode.Invalid("Missing phrases field")
                 if (list !is List<*>) return CustomPhraseDecode.Invalid("phrases must be an array")
@@ -189,12 +189,12 @@ object CustomPhraseCodec {
             try {
                 out += jsonEntry(e, i)
             } catch (ex: IllegalArgumentException) {
-                return CustomPhraseDecode.Invalid(ex.message ?: "第 ${i + 1} 条格式不对")
+                return CustomPhraseDecode.Invalid(ex.message ?: "Entry ${i + 1}: format is invalid")
             }
         }
         val normalized = normalize(out)
         if (normalized.size > MAX_PHRASES) {
-            return CustomPhraseDecode.Invalid("短语达到上限（最多 $MAX_PHRASES 条）")
+            return CustomPhraseDecode.Invalid("Shortcuts limit reached (maximum $MAX_PHRASES)")
         }
         // 空数组是合法的：宿主文件在「关掉开关且删光短语」时就是 phrases:[] ——
         // 这里拒收会让那次保存的 enabled=false 在重启后悄悄变回 true。
@@ -202,17 +202,17 @@ object CustomPhraseCodec {
     }
 
     private fun jsonEntry(e: Any?, index: Int): CustomPhrase {
-        val label = "第 ${index + 1} 条："
+        val label = "Entry ${index + 1}: "
         val (trigger, text) = when (e) {
             is Map<*, *> -> e["trigger"] to e["text"]
             is List<*> -> {
-                if (e.size != 2) throw IllegalArgumentException("${label}应为 [字母, 短语]")
+                if (e.size != 2) throw IllegalArgumentException("${label}should be [shortcut, phrase]")
                 e[0] to e[1]
             }
-            else -> throw IllegalArgumentException("${label}格式不对")
+            else -> throw IllegalArgumentException("${label}format is invalid")
         }
         if (trigger !is String || text !is String) {
-            throw IllegalArgumentException("${label}字母和短语都必须是字符串")
+            throw IllegalArgumentException("${label}shortcut and phrase must both be strings")
         }
         return checked(label, trigger, text)
     }
@@ -228,13 +228,13 @@ object CustomPhraseCodec {
             try {
                 out += lineEntry(line)
             } catch (e: IllegalArgumentException) {
-                return CustomPhraseDecode.Invalid("第 ${i + 1} 行：${e.message}")
+                return CustomPhraseDecode.Invalid("Line ${i + 1}: ${e.message}")
             }
         }
         if (out.isEmpty()) return CustomPhraseDecode.Invalid("No phrases to import")
         val normalized = normalize(out)
         if (normalized.size > MAX_PHRASES) {
-            return CustomPhraseDecode.Invalid("短语达到上限（最多 $MAX_PHRASES 条）")
+            return CustomPhraseDecode.Invalid("Shortcuts limit reached (maximum $MAX_PHRASES)")
         }
         return CustomPhraseDecode.Ok(normalized, null)
     }
@@ -314,13 +314,13 @@ object CustomPhraseCodec {
 
     private fun checked(label: String, trigger: String, text: String): CustomPhrase {
         val t = trigger.trim()
-        if (t.isEmpty()) throw IllegalArgumentException("${label}字母不能为空")
-        if (!validTrigger(t)) throw IllegalArgumentException("${label}字母只能是英文字母")
+        if (t.isEmpty()) throw IllegalArgumentException("${label}shortcut cannot be empty")
+        if (!validTrigger(t)) throw IllegalArgumentException("${label}shortcut must contain English letters only")
         if (t.length > MAX_TRIGGER_LEN) {
-            throw IllegalArgumentException("${label}字母过长（上限 $MAX_TRIGGER_LEN 个）")
+            throw IllegalArgumentException("${label}shortcut is too long (maximum $MAX_TRIGGER_LEN)")
         }
         val x = text.trim()
-        if (x.isEmpty()) throw IllegalArgumentException("${label}短语不能为空")
+        if (x.isEmpty()) throw IllegalArgumentException("${label}phrase cannot be empty")
         return CustomPhrase(t.lowercase(), x)
     }
 
@@ -335,7 +335,7 @@ object CustomPhraseCodec {
             val p = Parser(text)
             val v = p.value()
             p.skipWs()
-            if (!p.atEnd()) throw IllegalArgumentException("多余内容（位置 ${p.pos}）")
+            if (!p.atEnd()) throw IllegalArgumentException("Unexpected trailing content (at ${p.pos})")
             return v
         }
 
@@ -353,7 +353,7 @@ object CustomPhraseCodec {
             }
 
             private fun peek(): Char {
-                if (atEnd()) throw IllegalArgumentException("意外的结尾")
+                if (atEnd()) throw IllegalArgumentException("Unexpected end")
                 return s[pos]
             }
 
@@ -377,7 +377,7 @@ object CustomPhraseCodec {
             }
 
             private fun nested(block: () -> Any?): Any? {
-                if (++depth > MAX_DEPTH) throw IllegalArgumentException("嵌套过深（上限 $MAX_DEPTH 层）")
+                if (++depth > MAX_DEPTH) throw IllegalArgumentException("Nesting too deep (maximum $MAX_DEPTH levels)")
                 try {
                     return block()
                 } finally {
@@ -395,10 +395,10 @@ object CustomPhraseCodec {
                 }
                 while (true) {
                     skipWs()
-                    if (peek() != '"') throw IllegalArgumentException("键必须是字符串（位置 $pos）")
+                    if (peek() != '"') throw IllegalArgumentException("Key must be a string (at $pos)")
                     val key = str()
                     skipWs()
-                    if (peek() != ':') throw IllegalArgumentException("缺少冒号（位置 $pos）")
+                    if (peek() != ':') throw IllegalArgumentException("Missing colon (at $pos)")
                     pos++
                     map[key] = value()
                     skipWs()
@@ -408,7 +408,7 @@ object CustomPhraseCodec {
                             pos++
                             return map
                         }
-                        else -> throw IllegalArgumentException("缺少逗号或 }（位置 $pos）")
+                        else -> throw IllegalArgumentException("Missing comma or } (at $pos)")
                     }
                 }
             }
@@ -430,7 +430,7 @@ object CustomPhraseCodec {
                             pos++
                             return list
                         }
-                        else -> throw IllegalArgumentException("缺少逗号或 ]（位置 $pos）")
+                        else -> throw IllegalArgumentException("Missing comma or ] (at $pos)")
                     }
                 }
             }
@@ -439,11 +439,11 @@ object CustomPhraseCodec {
                 pos++ // "
                 val sb = StringBuilder()
                 while (true) {
-                    if (atEnd()) throw IllegalArgumentException("字符串未闭合")
+                    if (atEnd()) throw IllegalArgumentException("Unclosed string")
                     when (val c = s[pos++]) {
                         '"' -> return sb.toString()
                         '\\' -> {
-                            if (atEnd()) throw IllegalArgumentException("转义不完整")
+                            if (atEnd()) throw IllegalArgumentException("Incomplete escape")
                             when (val e = s[pos++]) {
                                 '"' -> sb.append('"')
                                 '\\' -> sb.append('\\')
@@ -454,14 +454,14 @@ object CustomPhraseCodec {
                                 'r' -> sb.append('\r')
                                 't' -> sb.append('\t')
                                 'u' -> {
-                                    if (pos + 4 > s.length) throw IllegalArgumentException("\\u 转义不完整")
+                                    if (pos + 4 > s.length) throw IllegalArgumentException("Incomplete \\\\u escape")
                                     val hex = s.substring(pos, pos + 4)
                                     val code = hex.toIntOrNull(16)
-                                        ?: throw IllegalArgumentException("\\u 转义非法：$hex")
+                                        ?: throw IllegalArgumentException("Invalid \\u escape: $hex")
                                     sb.append(code.toChar())
                                     pos += 4
                                 }
-                                else -> throw IllegalArgumentException("未知转义 \\$e")
+                                else -> throw IllegalArgumentException("Unknown escape \\$e")
                             }
                         }
                         else -> sb.append(c)
@@ -474,11 +474,11 @@ object CustomPhraseCodec {
                 if (peek() == '-') pos++
                 while (!atEnd() && (s[pos].isDigit() || s[pos] in ".eE+-")) pos++
                 val raw = s.substring(start, pos)
-                return raw.toDoubleOrNull() ?: throw IllegalArgumentException("非法数字：$raw")
+                return raw.toDoubleOrNull() ?: throw IllegalArgumentException("Invalid number: $raw")
             }
 
             private fun expect(word: String) {
-                if (!s.startsWith(word, pos)) throw IllegalArgumentException("非法值（位置 $pos）")
+                if (!s.startsWith(word, pos)) throw IllegalArgumentException("Invalid value (at $pos)")
                 pos += word.length
             }
         }

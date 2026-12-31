@@ -73,7 +73,7 @@ class AboutSectionTest {
             assertTrue("面板必须复用设置侧常量 $c（文案单一来源）", panel.contains(c))
         }
         val toolbar = File("src/main/kotlin/xyz/erik/opi/ime/ImeToolbar.kt").readText()
-        assertTrue("工具条上要有「关于」入口", toolbar.contains("OpiIcons.Info, \"关于\""))
+        assertTrue("工具条上要有「关于」入口", toolbar.contains("OpiIcons.Info, \"About\""))
         val screen = File("src/main/kotlin/xyz/erik/opi/ime/ImeScreen.kt").readText()
         assertTrue("工具条回调要接到 state::openAbout", screen.contains("onOpenAbout = state::openAbout"))
         assertTrue("View.ABOUT 要分发到 AboutPanel", screen.contains("ImeState.View.ABOUT -> AboutPanel("))

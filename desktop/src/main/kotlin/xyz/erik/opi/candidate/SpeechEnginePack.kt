@@ -102,11 +102,14 @@ internal object SpeechEnginePack {
     private fun runDownload(key: String, name: String) {
         try {
             val text = httpGet(UPDATE_VERSION_URL)
-                ?: throw IOException("无法读取组件清单（网络不可用）")
+                ?: throw IOException("Failed to read component list (network unavailable)")
             val pkg = parseComponent(text, key)
-                ?: throw IOException("组件清单缺少 $key，请先更新站点清单")
-            val sha = pkg.sha256 ?: throw IOException("组件清单缺少 SHA-256")
-            val size = pkg.size ?: throw IOException("组件清单缺少文件大小")
+                ?: throw IOException(
+                    UiLang.t("Component list is missing ") + key +
+                        UiLang.t("; update the site manifest first"),
+                )
+            val sha = pkg.sha256 ?: throw IOException("Component list is missing SHA-256")
+            val size = pkg.size ?: throw IOException("Component list is missing file size")
             state = State.Running(0, size)
             val tmpZip = Files.createTempFile("opi-asr-engine-", ".zip")
             try {
@@ -152,14 +155,18 @@ internal object SpeechEnginePack {
                         digest.update(buf, 0, n)
                         output.write(buf, 0, n)
                         received += n
-                        if (received > expected) throw IOException("文件超长")
+                        if (received > expected) throw IOException("File is too large")
                         state = State.Running(received, expected)
                     }
                 }
             }
-            if (received != expected) throw IOException("文件大小不符：$received / $expected")
+            if (received != expected) {
+                throw IOException(UiLang.t("File size mismatch: ") + "$received / $expected")
+            }
             val got = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
-            if (!got.equals(sha, ignoreCase = true)) throw IOException("SHA-256 校验失败")
+            if (!got.equals(sha, ignoreCase = true)) {
+                throw IOException("SHA-256 verification failed")
+            }
         } finally {
             conn.disconnect()
         }
@@ -179,7 +186,9 @@ internal object SpeechEnginePack {
                 if (entry.isDirectory || name !in allowed || entry.name.contains("..")) continue
                 val out = tmp.resolve(name)
                 Files.newOutputStream(out).buffered().use { zin.copyTo(it) }
-                if (Files.size(out) <= 0L) throw IOException("语音引擎文件为空：$name")
+                if (Files.size(out) <= 0L) {
+                    throw IOException(UiLang.t("Speech engine file is empty: ") + name)
+                }
                 runCatching {
                     Files.setPosixFilePermissions(out, PosixFilePermissions.fromString("rwx------"))
                 }
@@ -188,7 +197,10 @@ internal object SpeechEnginePack {
         }
         if (found != allowed) {
             tmp.toFile().deleteRecursively()
-            throw IOException("语音引擎包不完整：缺 ${(allowed - found).joinToString()}")
+            throw IOException(
+                UiLang.t("Speech engine package is incomplete; missing ") +
+                    (allowed - found).joinToString(),
+            )
         }
         dest.toFile().deleteRecursively()
         Files.createDirectories(dest.parent)

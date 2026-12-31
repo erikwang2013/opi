@@ -69,9 +69,9 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
     val hostPath = if (english) englishCustomPhrasesPath() else customPhrasesPath()
     val title = if (english) "English custom phrases" else "Custom phrases"
     val hint = if (english) {
-        "打开后优先识别：英文键盘输入完整字母时，短语排在候选最前"
+        "When enabled, recognized first: typing the complete letter sequence on the English keyboard puts phrases at the top of candidates"
     } else {
-        "打开后优先识别：输入完整字母时，短语排在候选最前"
+        "When enabled, recognized first: typing the complete letter sequence on the Chinese keyboard puts phrases at the top of candidates"
     }
     // 写串行锁：两次快速保存（连点开关）落到同一文件时，后写不能插到前写中间；
     // 且变更在锁内基于**最新** state 计算，连点不会互相覆盖。
@@ -99,13 +99,13 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
                     }
                 }
                 if (error != null) {
-                    status("保存失败：$error")
+                    status(UiLang.t("Save failed: ") + UiLang.t(error))
                     return@withLock
                 }
                 state = next
                 page = CustomPhraseCodec.clampPage(page, next.phrases.size)
                 val live = withContext(Dispatchers.IO) { reloadImeSettings() }
-                status(listOfNotNull(done, saveStatusMessage(live)).joinToString("；"))
+                status(listOfNotNull(done, saveStatusMessage(live)).joinToString(UiLang.t("; ")))
             }
         }
     }
@@ -128,9 +128,9 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
             }
             status(
                 if (error == null) {
-                    "已导出：$target"
+                    UiLang.t("Exported: ") + target
                 } else {
-                    "导出失败：${error.message ?: error.javaClass.simpleName}"
+                    UiLang.t("Export failed: ") + "${error.message ?: error.javaClass.simpleName}"
                 },
             )
         }
@@ -142,18 +142,19 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
             val raw = try {
                 withContext(Dispatchers.IO) { readImportText(picked) }
             } catch (e: Exception) {
-                status("无法读取所选文件（${e.message ?: e.javaClass.simpleName}）")
+                status(UiLang.t("Could not read selected file (") + "${e.message ?: e.javaClass.simpleName}" + ")")
                 return@launch
             }
             when (val decoded = CustomPhraseCodec.decode(raw)) {
-                is CustomPhraseDecode.Invalid -> status("导入失败：${decoded.reason}")
+                is CustomPhraseDecode.Invalid -> status(UiLang.t("Import failed: ") + UiLang.t(decoded.reason))
                 is CustomPhraseDecode.Ok -> saveLock.withLock {
                     val cur = state ?: return@withLock
                     val merged = CustomPhraseCodec.merge(cur.phrases, decoded.phrases)
                     if (merged.phrases.size > CustomPhraseCodec.MAX_PHRASES) {
                         status(
-                            "导入失败：达到上限（最多 ${CustomPhraseCodec.MAX_PHRASES} 条）；" +
-                                "合并后 ${merged.phrases.size} 条，未导入",
+                            UiLang.t("Import failed: reached the limit (at most ") +
+                                "${CustomPhraseCodec.MAX_PHRASES}" + UiLang.t(" phrases); ") +
+                                "${merged.phrases.size}" + UiLang.t(" phrases after merge; not imported"),
                         )
                         return@withLock
                     }
@@ -167,15 +168,16 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
                     }
                     if (error != null) {
                         // 整份拒收（不是部分写入）：解析全成功，只是没落盘成功。
-                        status("导入失败，未保存：$error")
+                        status(UiLang.t("Import failed, not saved: ") + UiLang.t(error))
                         return@withLock
                     }
                     state = next
                     page = 0
                     val live = withContext(Dispatchers.IO) { reloadImeSettings() }
                     status(
-                        "导入完成：新增 ${merged.added} 条，更新 ${merged.updated} 条；" +
-                            saveStatusMessage(live),
+                        UiLang.t("Import complete: added ") + "${merged.added}" +
+                            UiLang.t(" phrases, updated ") + "${merged.updated}" +
+                            UiLang.t(" phrases; ") + saveStatusMessage(live),
                     )
                 }
             }
@@ -185,12 +187,12 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
     SectionTitle(title)
     val cur = state
     if (cur == null) {
-        Text("正在读取…", fontSize = 12.sp, color = Muted)
+        Text("Reading…", fontSize = 12.sp, color = Muted)
         return
     }
 
     SettingRow(
-        "启用$title",
+        UiLang.t("Enable ") + UiLang.t(title),
         hint,
         cur.enabled,
     ) { on -> mutate { it.copy(enabled = on) } }
@@ -234,8 +236,14 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("共 ${cur.phrases.size} 条", fontSize = 15.sp, color = Ink)
-            Text("每页 ${CustomPhraseCodec.PAGE_SIZE} 条", fontSize = 12.sp, color = Muted)
+            Text(
+                UiLang.t("Total ") + "${cur.phrases.size}" + UiLang.t(" entries"),
+                fontSize = 15.sp, color = Ink,
+            )
+            Text(
+                UiLang.t("Per page ") + "${CustomPhraseCodec.PAGE_SIZE}" + UiLang.t(" entries"),
+                fontSize = 12.sp, color = Muted,
+            )
         }
         SmallButton("Add") { dialog = PhraseDialog.Add }
     }
@@ -270,7 +278,7 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
                 modifier = Modifier.weight(1f),
             ) { Text("‹ Previous") }
             Text(
-                "第 ${pageIndex + 1} / $pageCount 页",
+                UiLang.t("Page number ") + "${pageIndex + 1} / $pageCount" + UiLang.t(" page"),
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center,
                 fontSize = 12.sp,
@@ -286,10 +294,9 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
 
     SectionTitle("Import / Export")
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        Text("短语文件", fontSize = 15.sp, color = Ink)
+        Text("Phrase file", fontSize = 15.sp, color = Ink)
         Text(
-            "导入支持 JSON / TSV / CSV / 字母=短语 / 字母 空格 短语；" +
-                "重复字母以新导入为准。JSON 导出可直接再导入。",
+            "Import support: JSON / TSV / CSV / letter=phrase / letter space phrase; duplicate letters are replaced by the newly imported ones. Exported JSON can be imported again.",
             fontSize = 12.sp,
             color = Muted,
         )
@@ -302,8 +309,9 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
         }
     }
     Text(
-        "The IME reloads immediately after saving (Windows = control-plane reload; Linux = addon reload);" +
-            "没在跑时下次启动/激活生效。文件：$hostPath",
+        UiLang.t("The IME reloads immediately after saving (Windows = control-plane reload; Linux = addon reload); ") +
+            UiLang.t("Takes effect on the next start/activation when the input method is not running. File: ") +
+            hostPath,
         fontSize = 12.sp,
         color = Muted,
     )
@@ -314,8 +322,8 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
         if (phrase != null) {
             AlertDialog(
                 onDismissRequest = { confirmDelete = null },
-                title = { Text("删除短语「${phrase.trigger}」") },
-                text = { Text("将删除这条短语（不可恢复），确定吗？") },
+                title = { Text(UiLang.t("Delete phrase: ") + phrase.trigger) },
+                text = { Text("Delete this phrase (cannot be undone)?") },
                 confirmButton = {
                     TextButton(onClick = {
                         confirmDelete = null
@@ -351,12 +359,12 @@ private fun PhraseEditPanel(
             t.isEmpty() -> "Shortcut cannot be empty"
             !CustomPhraseCodec.validTrigger(t) -> "Shortcut must contain English letters only (a–z)"
             t.length > CustomPhraseCodec.MAX_TRIGGER_LEN ->
-                "字母最多 ${CustomPhraseCodec.MAX_TRIGGER_LEN} 个"
+                UiLang.t("Shortcut max ") + "${CustomPhraseCodec.MAX_TRIGGER_LEN}" + UiLang.t(" characters")
             x.isEmpty() -> "Phrase cannot be empty"
             existing.any { it.trigger == t.lowercase() } ->
-                "字母「${t.lowercase()}」已被其它短语使用"
+                UiLang.t("The code \"") + t.lowercase() + UiLang.t("\" is already used by another phrase")
             initial == null && existing.size >= CustomPhraseCodec.MAX_PHRASES ->
-                "达到上限（最多 ${CustomPhraseCodec.MAX_PHRASES} 条）"
+                UiLang.t("Reached the limit (at most ") + "${CustomPhraseCodec.MAX_PHRASES}" + UiLang.t(" phrases)")
             else -> null
         }
         error = problem
@@ -371,13 +379,13 @@ private fun PhraseEditPanel(
         Spacer(Modifier.height(6.dp))
         PhraseField(
             label = "Trigger",
-            hint = "如 dz（大小写不敏感，最多 32 个）",
+            hint = "e.g. dz (case-insensitive, up to 32)",
             value = trigger,
             onValueChange = { trigger = it },
         )
         PhraseField(
             label = "Phrase",
-            hint = "输入字母后上屏的内容",
+            hint = "characters typed",
             value = text,
             onValueChange = { text = it },
         )

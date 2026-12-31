@@ -204,10 +204,10 @@ export function transferFilesJson(specs: TransferSpec[]): string {
 /** 超限原因；空串 = 可发送。判据与内核 validate_offer 同序（数量→路径→单文件→总量）。 */
 export function transferLimitError(entries: TransferEntry[]): string {
   if (entries.length === 0) {
-    return '没有可发送的文件';
+    return 'No files to send';
   }
   if (entries.length > MAX_TRANSFER_FILES) {
-    return `条目超过 ${MAX_TRANSFER_FILES} 个（当前 ${entries.length} 个），请减少文件`;
+    return `Too many entries (${MAX_TRANSFER_FILES}, currently ${entries.length}); remove some files`;
   }
   const encoder: util.TextEncoder = new util.TextEncoder();
   const seen: Set<string> = new Set<string>();
@@ -215,19 +215,19 @@ export function transferLimitError(entries: TransferEntry[]): string {
   for (let i = 0; i < entries.length; i++) {
     const entry: TransferEntry = entries[i];
     if (encoder.encodeInto(entry.relativePath).length > MAX_TRANSFER_PATH_BYTES) {
-      return `路径过长（超过 ${MAX_TRANSFER_PATH_BYTES} 字节）：${entry.relativePath.substring(0, 48)}…`;
+      return `Path too long (over ${MAX_TRANSFER_PATH_BYTES} bytes): ${entry.relativePath.substring(0, 48)}…`;
     }
     if (seen.has(entry.relativePath)) {
-      return `存在重名路径：${entry.relativePath}`;
+      return `Duplicate path: ${entry.relativePath}`;
     }
     seen.add(entry.relativePath);
     if (!entry.isDir) {
       if (entry.size > MAX_TRANSFER_FILE_BYTES) {
-        return `单个文件超过 2 GiB：${entry.relativePath}`;
+        return `Single file exceeds 2 GiB: ${entry.relativePath}`;
       }
       total += entry.size;
       if (total > MAX_TRANSFER_TOTAL_BYTES) {
-        return '总大小超过 8 GiB，请分批发送';
+        return 'Total size exceeds 8 GiB; send in batches';
       }
     }
   }
@@ -258,7 +258,7 @@ export function safeTransferName(raw: string): string {
   while (cleaned.endsWith('.')) {
     cleaned = cleaned.substring(0, cleaned.length - 1);
   }
-  return cleaned.length > 0 ? cleaned : '文件';
+  return cleaned.length > 0 ? cleaned : 'File';
 }
 
 /** 同一批选择里的重名：保留扩展名，在主干后加 ` (n)`。 */

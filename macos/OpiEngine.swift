@@ -143,7 +143,7 @@ struct OpiSymbolBlock: Decodable {
     /// 收窄到 C ABI 的 `int16_t`。收不下（id > 32767）→ nil。
     var abiId: Int16? {
         let narrowed = Int16(exactly: id)
-        if narrowed == nil { NSLog("opi: 符号块 id %d 超出 C ABI 的 int16_t，该块不可查询", id) }
+        if narrowed == nil { NSLog("opi: symbol block id %d exceeds C ABI int16_t; block cannot be queried", id) }
         return narrowed
     }
 }
@@ -244,7 +244,7 @@ final class OpiEngine {
             }
             try? "".write(to: marker, atomically: true, encoding: .utf8)
         } catch {
-            NSLog("opi: 种子词库 %@ 失败：%@", name, error.localizedDescription)
+            NSLog("opi: seed dictionary %@ failed: %@", name, error.localizedDescription)
         }
     }
 
@@ -259,11 +259,11 @@ final class OpiEngine {
             let name = url.deletingPathExtension().lastPathComponent
             let count = importDict(path: url.path)
             guard count >= 0 else {
-                NSLog("opi: 词库 %@ 导入失败（读不到/格式坏），跳过", url.path)
+                NSLog("opi: dictionary %@ import failed (unreadable/corrupt); skipped", url.path)
                 continue
             }
             if disabled.contains(name) { _ = setDictEnabled(name, false) }
-            NSLog("opi: 导入词库 %@（%d 条，%@）", name, count, disabled.contains(name) ? "停用" : "启用")
+            NSLog("opi: imported dictionary %@ (%d entries, %@)", name, count, disabled.contains(name) ? "disabled" : "Enable")
         }
     }
 
@@ -274,7 +274,7 @@ final class OpiEngine {
         let path = OpiEngine.resourceDictionaryPath("trad")
         guard FileManager.default.fileExists(atPath: path) else { return }
         if !withUTF16(path, { opi_load_trad($0, $1) }) {
-            NSLog("opi: 繁体词库 %@ 装载失败 —— 繁体模式回退简体库", path)
+            NSLog("opi: traditional dictionary %@ failed to load — Traditional mode falls back to Simplified", path)
         }
     }
 
@@ -284,12 +284,12 @@ final class OpiEngine {
     func loadOptionalStrokeDictionary() -> Bool {
         let path = OpiEngine.resourceDictionaryPath("stroke")
         guard FileManager.default.fileExists(atPath: path) else {
-            NSLog("opi: 未找到笔画词典 %@ —— 笔画方案无候选", path)
+            NSLog("opi: stroke dictionary %@ not found — stroke scheme has no candidates", path)
             strokeLoaded = false
             return false
         }
         strokeLoaded = withUTF16(path, { opi_load_stroke($0, $1) })
-        if !strokeLoaded { NSLog("opi: 笔画词典 %@ 装载失败", path) }
+        if !strokeLoaded { NSLog("opi: stroke dictionary %@ failed to load", path) }
         return strokeLoaded
     }
 
@@ -298,12 +298,12 @@ final class OpiEngine {
     func loadOptionalWubiDictionary() -> Bool {
         let path = OpiEngine.resourceDictionaryPath("wubi86")
         guard FileManager.default.fileExists(atPath: path) else {
-            NSLog("opi: 未找到五笔码表 %@ —— 五笔方案无候选", path)
+            NSLog("opi: Wubi table %@ not found — Wubi scheme has no candidates", path)
             wubiLoaded = false
             return false
         }
         wubiLoaded = withUTF16(path, { opi_load_wubi($0, $1) })
-        if !wubiLoaded { NSLog("opi: 五笔码表 %@ 装载失败", path) }
+        if !wubiLoaded { NSLog("opi: Wubi table %@ failed to load", path) }
         return wubiLoaded
     }
 
@@ -320,12 +320,12 @@ final class OpiEngine {
         // 能走到这里就是「装不上」。必须留日志：否则「词库损坏」与「本来就没装词库」
         // 在用户侧无法区分，只表现为候选质量骤降。
         if FileManager.default.fileExists(atPath: path) {
-            NSLog("opi: 词库 %@ 装载失败，回退内置词库", path)
+            NSLog("opi: dictionary %@ failed to load; falling back to built-in dictionary", path)
         } else {
-            NSLog("opi: 未找到词库 %@，使用内置回退词库（候选质量会明显下降）", path)
+            NSLog("opi: dictionary %@ not found; using built-in fallback (candidate quality will drop noticeably)", path)
         }
         let ok = withUTF16("", { opi_load($0, $1) }) // 空串 → 内置回退词库
-        if !ok { NSLog("opi: 内置回退词库也装载失败 —— 引擎不可用") }
+        if !ok { NSLog("opi: built-in fallback dictionary also failed to load — engine unavailable") }
         return ok
     }
 
@@ -412,7 +412,7 @@ final class OpiEngine {
               let list = try? JSONDecoder().decode([OpiSymbolBlock].self, from: data)
         else {
             // Rust 侧恒返回合法 JSON；走到这里说明两端契约漂了，别说成「没有符号」。
-            if !raw.isEmpty { NSLog("opi: symbol_blocks JSON 解码失败：%@", raw) }
+            if !raw.isEmpty { NSLog("opi: failed to decode symbol_blocks JSON: %@", raw) }
             return []
         }
         return list

@@ -119,7 +119,7 @@ enum OpiCustomPhraseCodec {
         guard let data = try? JSONSerialization.data(withJSONObject: root,
                                                      options: [.sortedKeys]),
               let text = String(data: data, encoding: .utf8) else {
-            NSLog("opi: 自定义短语 JSON 序列化失败（不应发生）")
+            NSLog("opi: custom phrase JSON serialization failed (should not happen)")
             return ""
         }
         return text
@@ -152,7 +152,7 @@ enum OpiCustomPhraseCodec {
         do {
             root = try JSONSerialization.jsonObject(with: data)
         } catch {
-            return .invalid("JSON 格式错误：\(error.localizedDescription)")
+            return .invalid(OpiText.t("JSON format error: ") + error.localizedDescription)
         }
         var enabled: Bool?
         let entries: [Any]
@@ -160,7 +160,7 @@ enum OpiCustomPhraseCodec {
         case let object as [String: Any]:
             if let v = object["version"],
                !((v as? NSNumber)?.doubleValue == Double(version)) {
-                return .invalid("不支持的文件版本：\(v)")
+                return .invalid(OpiText.t("Unsupported file version: ") + "\(v)")
             }
             guard let list = object["phrases"] else { return .invalid("Missing phrases field") }
             guard let array = list as? [Any] else { return .invalid("phrases must be an array") }
@@ -379,14 +379,14 @@ final class OpiCustomPhraseStore {
         let url = fileURL(kind)
         guard let data = try? Data(contentsOf: url) else { return OpiCustomPhraseState() }
         guard let text = String(data: data, encoding: .utf8) else {
-            NSLog("opi: 自定义短语文件不是 UTF-8：%@", url.path)
+            NSLog("opi: custom phrase file is not UTF-8: %@", url.path)
             return OpiCustomPhraseState()
         }
         switch OpiCustomPhraseCodec.decode(text) {
         case let .ok(phrases, enabled):
             return OpiCustomPhraseState(enabled: enabled ?? false, phrases: phrases)
         case let .invalid(reason):
-            NSLog("opi: 自定义短语文件无效（按空表处理）：%@ —— %@", url.path, reason)
+            NSLog("opi: custom phrase file invalid (treating as empty): %@ — %@", url.path, reason)
             return OpiCustomPhraseState()
         }
     }
@@ -432,7 +432,7 @@ final class OpiCustomPhraseStore {
     func loadAndPush(_ kind: OpiCustomPhraseKind) -> OpiCustomPhraseState {
         let state = load(kind)
         if let error = push(state, kind: kind) {
-            NSLog("opi: %@自定义短语推引擎失败：%@",
+            NSLog("opi: failed to push %@ custom phrases to engine: %@",
                   kind == .chinese ? "Chinese" : "English", error)
         }
         return state

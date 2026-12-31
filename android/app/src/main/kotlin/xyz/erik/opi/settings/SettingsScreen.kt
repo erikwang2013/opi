@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.settings
 
+import xyz.erik.opi.i18n.UiLang
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -132,7 +133,9 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
             exportJson = { OpiEngine.exportUserWords() },
             debouncer = HandlerDebouncer(),
             // 写盘跑在 io 线程：这里经 scope.launch 回到主线程再弹（Compose 状态只能在主线程改）
-            onWriteFailure = { toast("导入已生效，但保存失败（重启后会丢）：$it") },
+            onWriteFailure = {
+                toast(UiLang.t("Import applied, but saving failed (will be lost after restart): ") + it)
+            },
         )
     }
 
@@ -149,7 +152,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                     store.importFrom {
                         // 有界读：IO 线程读盘 + JNI 导入，避免大文件卡主线程（ANR）。
                         val stream = context.contentResolver.openInputStream(uri)
-                            ?: throw IOException("打不开所选文件")
+                            ?: throw IOException("Cannot open selected file")
                         stream.bufferedReader().use { r ->
                             UserWordStore.readImportText(r)
                                 ?: throw IOException("File is too large; import limit exceeded")
@@ -168,12 +171,12 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         scope.launch {
             val result = withContext(Dispatchers.IO) {
-                store.importFrom("剪贴板") {
+                store.importFrom("Clipboard") {
                     val text = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)
                         ?.coerceToText(context)?.toString()
-                        ?: throw IOException("剪贴板里没有文本")
+                        ?: throw IOException("No text in the clipboard")
                     // 与文件路径同一个上限（见 readImportText）。
-                    UserWordStore.readImportText(text) ?: throw IOException("剪贴板内容过大，超过导入上限")
+                    UserWordStore.readImportText(text) ?: throw IOException("Clipboard content is too large and exceeds the import limit")
                 }
             }
             reportImport(result)
@@ -186,7 +189,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 navigationIcon = {
                     // 从 IME 工具条进来时任务栈里没有上一页，返回箭头统一 finish（回桌面/输入处）
                     IconButton(onClick = { (context as? Activity)?.finish() }) {
-                        Icon(OpiIcons.ArrowBack, contentDescription = "Back")
+                        Icon(OpiIcons.ArrowBack, contentDescription = UiLang.t("Back"))
                     }
                 },
             )
@@ -265,7 +268,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 }
                 ListItem(
                     headlineContent = { Text("Fuzzy pairs") },
-                    supportingContent = { Text("总开关：开 = 全勾、关 = 全不勾；下面是逐组微调") },
+                    supportingContent = { Text("Master switch: on selects all, off clears all; fine-tune per pair below") },
                     trailingContent = {
                         Switch(
                             checked = pairSet.isNotEmpty(),
@@ -278,7 +281,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 for (name in FUZZY_PAIRS_ANDROID) {
                     val (a, b) = name.split('/')
                     ListItem(
-                        headlineContent = { Text("　$a ↔ $b") },
+                        headlineContent = { Text(" $a ↔ $b") },
                         trailingContent = {
                             Switch(
                                 checked = name in pairSet,
@@ -307,7 +310,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 HorizontalDivider()
                 ListItem(
                     headlineContent = { Text("Abbreviated pinyin") },
-                    supportingContent = { Text("声母缩写：nh → 你好、zg → 中国") },
+                    supportingContent = { Text("Initials: nh → hello, zg → China") },
                     trailingContent = {
                         Switch(
                             checked = jianpin,
@@ -323,7 +326,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 // 智能联想（2026-10-28 用户裁决「默认关闭」）：无引擎出口，宿主侧 gate。
                 ListItem(
                     headlineContent = { Text("Smart association") },
-                    supportingContent = { Text("提交词语后联想常用续接词句（默认关闭）") },
+                    supportingContent = { Text("Suggest common continuations after committing a word (off by default)") },
                     trailingContent = {
                         Switch(
                             checked = association,
@@ -338,7 +341,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 // 打开后表情页才出现「自有」分类；插入仍是 GIF/PNG → 文字标签。
                 ListItem(
                     headlineContent = { Text("Show own stickers in emoji") },
-                    supportingContent = { Text("在表情页显示小欧贴纸分类（默认隐藏）") },
+                    supportingContent = { Text("Show Opi sticker category on the emoji page (hidden by default)") },
                     trailingContent = {
                         Switch(
                             checked = showOwn,
@@ -355,7 +358,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 // SHUANGPIN_LAYOUTS_ANDROID（锁步门禁 ShuangpinLayoutsLockstepTest）。
                 ListItem(
                     headlineContent = { Text("Shuangpin layout") },
-                    supportingContent = { Text("拼音方式选「拼音双拼」时生效（主流同款六套）") },
+                    supportingContent = { Text("Applies when pinyin method is Pinyin Shuangpin (six mainstream layouts)") },
                     trailingContent = {
                         TextButton(onClick = { showLayoutDialog = true }) { Text(shuangpinLayout) }
                     },
@@ -365,18 +368,18 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 // 落盘 = filesDir/opi_custom_phrases.json（见 CustomPhraseStore）。
                 ListItem(
                     headlineContent = { Text("Custom phrases") },
-                    supportingContent = { Text("输入字母，快速上屏常用短语") },
+                    supportingContent = { Text("Type letters to quickly insert common phrases") },
                     trailingContent = {
-                        TextButton(onClick = { phrasePage = 1 }) { Text("管理") }
+                        TextButton(onClick = { phrasePage = 1 }) { Text("Manage") }
                     },
                 )
                 HorizontalDivider()
                 // 英文自定义短语（2026-10-24）：独立文件与独立开关，只在英文键盘匹配。
                 ListItem(
                     headlineContent = { Text("English custom phrases") },
-                    supportingContent = { Text("输入字母，在英文键盘上屏常用短语") },
+                    supportingContent = { Text("Type letters to insert common phrases on the English keyboard") },
                     trailingContent = {
-                        TextButton(onClick = { phrasePage = 2 }) { Text("管理") }
+                        TextButton(onClick = { phrasePage = 2 }) { Text("Manage") }
                     },
                 )
                 }
@@ -391,8 +394,8 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 )
                 HorizontalDivider()
                 ListItem(
-                    headlineContent = { Text("导出词库 JSON") },
-                    supportingContent = { Text("复制到剪贴板（为云同步预留格式）") },
+                    headlineContent = { Text("Export user words JSON") },
+                    supportingContent = { Text("Copy to clipboard (format reserved for cloud sync)") },
                     trailingContent = {
                         TextButton(onClick = {
                             val json = if (OpiEngine.nativeAvailable) runCatching { OpiEngine.exportUserWords() }.getOrNull() else null
@@ -406,15 +409,15 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 HorizontalDivider()
                 ListItem(
                     headlineContent = { Text("Import from clipboard") },
-                    supportingContent = { Text("粘贴导出的 JSON（与上面的复制闭环，不经文件）") },
+                    supportingContent = { Text("Paste exported JSON (round-trips with Copy above, no file needed)") },
                     trailingContent = {
                         TextButton(onClick = { importFromClipboard() }) { Text("Paste") }
                     },
                 )
                 HorizontalDivider()
                 ListItem(
-                    headlineContent = { Text("导入词库 JSON 文件") },
-                    supportingContent = { Text("选择设备上的用户词表文件") },
+                    headlineContent = { Text("Import user words JSON file") },
+                    supportingContent = { Text("Choose a user-word list file on the device") },
                     trailingContent = {
                         TextButton(onClick = {
                             // 多类型一起给：见 picker 里的 MIME 注释
@@ -439,7 +442,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                     AboutSection(::toast)
                     HorizontalDivider()
                     Text(
-                        text = "注：学习/词库作用于本应用内嵌引擎实例；设置页与输入法共享同一引擎（Rust 静态单例）。",
+                        text = "Note: learning/dictionaries apply to the in-app engine instance; the settings page shares the same engine as the IME (Rust singleton).",
                         fontSize = 12.sp,
                         modifier = Modifier.fillMaxWidth().padding(16.dp),
                         textAlign = TextAlign.Start,

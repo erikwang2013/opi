@@ -252,18 +252,18 @@ internal val STATUS_BAR_SCALE_CHOICES = listOf(75, 90, 100, 110, 125, 150)
  * （见本文件的 iconText 与 BarGlyphs.kt 的各面）。
  */
 enum class StatusBarButton(val label: String, val hint: String) {
-    LOGO("logo", "品牌标识兼拖动把手；单击换下一款皮肤"),
+    LOGO("logo", "Logo and drag handle; click to switch to the next skin"),
     // ⚠️ 通路是 opi-ctl lang，不是 fcitx5-remote -t（后者停用整个 fcitx5，
     // 2026-10-10 中午用户踩过；事故留痕见 Actions.kt 头部与 StatusBarTest 的映射钉）。
-    LANG("中英文切换", "与 Shift 轻按同一条通路（opi-ctl lang）"),
-    PUNCT("中英标点", "中英文标点切换（调 opi-ctl）"),
+    LANG("Chinese / English", "Same path as tapping Shift (opi-ctl lang)"),
+    PUNCT("Chinese/English punctuation", "Chinese/English punctuation toggle (calls opi-ctl)"),
     // 语音输入（2026-11-02 用户要求）：放在「简」键前；总开关默认开。
-    MIC("语音输入", "点击开始录音，再点停止；每 3 秒自动上屏一段，正文不记录"),
-    TRAD("简繁转换", "简 ⇄ 繁（调 opi-ctl）"),
+    MIC("Voice input", "Click to start recording, click again to stop; commits a segment every 3 seconds, content is not logged"),
+    TRAD("Simplified/Traditional toggle", "Simplified ⇄ Traditional (calls opi-ctl)"),
     // 英文普通/专业（2026-10-19）：白底圆角键帽里 en 居中、pro 在右下角；只有专业模式
     // 查词库。受 `StatusBarEnPro` 常驻开关控制（默认开、设置窗可隐藏）；点击只在英文
     // 输入法下生效。2026-10-19 用户裁决把它移到简繁之后（见枚举头）。
-    ENPRO("英文专业", "英文26键：普通只输出字母 ⇄ 专业查单词库（仅英文输入法；opi-ctl englishpro）"),
+    ENPRO("English Pro", "English 26-key: normal outputs letters only ⇄ Pro looks up the dictionary (English mode only; opi-ctl englishpro)"),
     // 模式（2026-10-14 用户裁决，原话：「状态栏在简繁按钮后增加模式切换按钮，默认拼音，
     // 可切换五笔、英文26键，按钮缩写：拼、五、en图标，其中en右下角加26」）——
     // **恒常驻**：它没有 `StatusBarMode=` 这个 ini 键（本批不动 Settings.kt 的读写表），
@@ -272,15 +272,16 @@ enum class StatusBarButton(val label: String, val hint: String) {
     // [modeFace]/[modeCorner]），摆法见 BarGlyphs.kt 的 modeSlots；token 取值域由
     // opi-ctl 侧钉死（pinyin/en26/wubi）。en26 面同样套白底键帽（BarGlyphs 的
     // StatusBarButtonFace），其余档位保持原样。
-    MODE("模式", "拼音 → 五笔 → 英文26键循环一次；失败保持原档并报一句"),
-    FULLWIDTH("全半角", "全角 ⇄ 半角（调 opi-ctl）"),
-    VK("软键盘", "虚拟键盘窗：按键注入系统（会照常流经输入法）"),
-    SYMBOLS("符号大全", "符号页入口"),
-    SETTINGS("设置", "打开本设置窗"),
+    MODE("Mode", "Pinyin → Wubi → English 26-key cycle; on failure keeps the current state and reports it"),
+    FULLWIDTH("Full/Half width", "Full-width ⇄ Half-width (calls opi-ctl)"),
+    VK("Virtual keyboard", "Virtual keyboard window: keys are injected into the system (pass through the input method as usual)"),
+    SYMBOLS("Symbols", "Symbols page entry"),
+    SETTINGS("Settings", "Open this settings window"),
 }
 
 /** 按钮的悬停提示 = `label：hint`（唯一源是枚举；非空且含 label 由 StatusBarTooltipTest 钉住）。 */
-internal fun tooltipText(b: StatusBarButton): String = "${b.label}：${b.hint}"
+internal fun tooltipText(b: StatusBarButton): String =
+    UiLang.t(b.label) + UiLang.t(": ") + UiLang.t(b.hint)
 
 /**
  * 该按钮是否被设为常驻（用户开关）。MODE **恒常驻** —— 它没有自己的 ini 键
@@ -380,8 +381,8 @@ internal const val MODE_DEFAULT = "pinyin"
  */
 internal fun modeFace(mode: String): String = when (mode) {
     "en26" -> "en"
-    "wubi" -> "五"
-    else -> "拼" // pinyin（默认档）+ 任何认不得的值
+    "wubi" -> "Wu"
+    else -> "Pin" // pinyin（默认档）+ 任何认不得的值
 }
 
 /**
@@ -436,10 +437,10 @@ internal fun iconText(b: StatusBarButton, st: ImeState): String = when (b) {
 }
 
 /** 简繁按钮面的字 = **当前输出**（转繁开着写「繁」）；用户裁决②：随真实状态翻转。 */
-internal fun tradIcon(st: ImeState): String = if (st.trad) "繁" else "简"
+internal fun tradIcon(st: ImeState): String = if (st.trad) "Trad" else "Simp"
 
 /** 中英按钮面的字 = 当前模式（zh/en）。 */
-internal fun langIcon(st: ImeState): String = if (st.zh) "中" else "英"
+internal fun langIcon(st: ImeState): String = if (st.zh) "CN" else "EN"
 
 /**
  * 标点按钮面的字 = **当前标点态**（2026-10-10 中午订正：双态）。

@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.keyboard
 
+import xyz.erik.opi.i18n.UiLang
 import xyz.erik.opi.pet.PetEmojiMap
 import xyz.erik.opi.pet.PetMood
 import xyz.erik.opi.pet.PetStickerAssets
@@ -25,7 +26,7 @@ object PetEmoji {
     val forms: List<PetEmojiMap.Form> get() = PetEmojiMap.forms
 
     /** 中文标签（图片插不进去时上屏 `[小欧·笑]` 用）。 */
-    fun label(mood: PetMood): String = forms.firstOrNull { it.mood == mood }?.label ?: "小欧·表情"
+    fun label(mood: PetMood): String = UiLang.t(forms.firstOrNull { it.mood == mood }?.label ?: "Opi sticker")
 
     /**
      * APK assets 内的路径。文件名契约只留一份：共享的 [PetStickerAssets.stickerFile]

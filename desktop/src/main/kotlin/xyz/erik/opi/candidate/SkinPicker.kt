@@ -142,7 +142,7 @@ private fun SkinCardFrame(
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.width(70.dp).clickable(onClick = onClick).padding(2.dp),
+        modifier = Modifier.width(84.dp).clickable(onClick = onClick).padding(2.dp),
     ) {
         preview()
         Spacer(Modifier.height(5.dp))
@@ -151,6 +151,7 @@ private fun SkinCardFrame(
             fontSize = 12.sp,
             color = if (selected) Teal else Ink,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            maxLines = 1,
         )
     }
 }

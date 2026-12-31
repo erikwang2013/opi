@@ -89,7 +89,7 @@ export function init(ctx: common.Context): void {
     const opt: preferences.Options = { name: FILE_NAME };
     store = preferences.getPreferencesSync(ctx, opt);
   } catch (e) {
-    console.error(`[opi] 打开偏好存储失败（本轮不落盘）：${e}`);
+    console.error(`[opi] failed to open preferences store (not persisted this round): ${e}`);
     store = null;
   }
 }
@@ -135,7 +135,7 @@ function flush(): void {
     return;
   }
   store.flush().catch((e: Error) => {
-    console.error(`[opi] 偏好落盘失败：${e.message}`);
+    console.error(`[opi] failed to persist preferences: ${e.message}`);
   });
 }
 
@@ -175,7 +175,7 @@ export function saveInputMode(index: number): void {
     store.putSync(KEY_INPUT_MODE, index);
     flush();
   } catch (e) {
-    console.error(`[opi] 保存输入模式失败：${e}`);
+    console.error(`[opi] failed to save input mode: ${e}`);
   }
 }
 
@@ -187,7 +187,7 @@ export function saveLastChinese(index: number): void {
     store.putSync(KEY_LAST_CHINESE, index);
     flush();
   } catch (e) {
-    console.error(`[opi] 保存中文键位失败：${e}`);
+    console.error(`[opi] failed to save Chinese key layout: ${e}`);
   }
 }
 
@@ -199,7 +199,7 @@ export function saveSkin(index: number): void {
     store.putSync(KEY_SKIN, index);
     flush();
   } catch (e) {
-    console.error(`[opi] 保存皮肤失败：${e}`);
+    console.error(`[opi] failed to save skin: ${e}`);
   }
 }
 
@@ -211,7 +211,7 @@ export function saveScene(id: string): void {
     store.putSync(KEY_SCENE, id);
     flush();
   } catch (e) {
-    console.error(`[opi] 保存动态皮肤失败：${e}`);
+    console.error(`[opi] failed to save dynamic skin: ${e}`);
   }
 }
 
@@ -228,7 +228,7 @@ export function saveCustomPunc(value: string): void {
     store.putSync(KEY_CUSTOM_PUNCT, value);
     flush();
   } catch (e) {
-    console.error(`[opi] 保存自定义标点失败：${e}`);
+    console.error(`[opi] failed to save custom punctuation: ${e}`);
   }
 }
 
@@ -240,7 +240,7 @@ export function saveClipDeviceName(value: string): void {
     store.putSync(KEY_CLIP_DEVICE_NAME, value);
     flush();
   } catch (e) {
-    console.error(`[opi] 保存设备名失败：${e}`);
+    console.error(`[opi] failed to save device name: ${e}`);
   }
 }
 
@@ -252,7 +252,7 @@ export function saveTransferSaveSubdir(value: string): void {
     store.putSync(KEY_TRANSFER_SAVE_SUBDIR, value);
     flush();
   } catch (e) {
-    console.error(`[opi] 保存接收目录失败：${e}`);
+    console.error(`[opi] failed to save receive folder: ${e}`);
   }
 }
 
@@ -264,7 +264,7 @@ export function saveTransferAutoAccept(value: boolean): void {
     store.putSync(KEY_TRANSFER_AUTO_ACCEPT, value);
     flush();
   } catch (e) {
-    console.error(`[opi] 保存默认接收开关失败：${e}`);
+    console.error(`[opi] failed to save default receive switch: ${e}`);
   }
 }
 
@@ -276,7 +276,7 @@ export function saveClipOnlySelected(value: boolean): void {
     store.putSync(KEY_CLIP_ONLY_SELECTED, value);
     flush();
   } catch (e) {
-    console.error(`[opi] 保存定向路由开关失败：${e}`);
+    console.error(`[opi] failed to save directed routing switch: ${e}`);
   }
 }
 
@@ -288,7 +288,7 @@ export function saveClipSelectedPeer(value: string): void {
     store.putSync(KEY_CLIP_SELECTED_PEER, value);
     flush();
   } catch (e) {
-    console.error(`[opi] 保存选中设备失败：${e}`);
+    console.error(`[opi] failed to save selected device: ${e}`);
   }
 }
 
@@ -300,7 +300,7 @@ export function saveBool(key: string, value: boolean): void {
     store.putSync(key, value);
     flush();
   } catch (e) {
-    console.error(`[opi] 保存开关失败（${key}）：${e}`);
+    console.error(`[opi] failed to save switch (${key}): ${e}`);
   }
 }
 
@@ -312,7 +312,7 @@ export function saveLanguage(value: number): void {
     store.putSync(KEY_UI_LANGUAGE, value === 1 ? 1 : 0);
     flush();
   } catch (e) {
-    console.error(`[opi] 保存界面语言失败：${e}`);
+    console.error(`[opi] failed to save interface language: ${e}`);
   }
 }
 
@@ -324,7 +324,7 @@ export function saveOneHand(value: number): void {
     store.putSync(KEY_ONE_HAND, value);
     flush();
   } catch (e) {
-    console.error(`[opi] 保存单手模式失败：${e}`);
+    console.error(`[opi] failed to save one-handed mode: ${e}`);
   }
 }
 

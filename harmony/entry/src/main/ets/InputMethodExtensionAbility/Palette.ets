@@ -50,7 +50,7 @@ export class Skin {
 }
 
 const LIGHT: Palette = new Palette(
-  '#E0E0E0', '#1F1F1F', '#546E7A', '#FFFFFF', '#EEEEEE', '#8A000000', '#757575',
+  '#E0E0E0', '#1F1F1F', '#546E7A', '#FFFFFF', '#EEEEEE', '#8A000000', '#666666',
   '#455A64', '#EEEEEE', '#1F1F1F', '#E0E0E0', '#455A64');
 const DARK: Palette = new Palette(
   '#2A2A2A', '#E6E6E6', '#4A6572', '#FFFFFF', '#1F1F1F', '#CCE6E6E6', '#9E9E9E',
@@ -59,23 +59,23 @@ const ELDER: Palette = new Palette(
   '#FAFAFA', '#000000', '#263238', '#FFFFFF', '#FFFFFF', '#FF000000', '#424242',
   '#263238', '#FFFFFF', '#000000', '#F5F5F5', '#263238');
 const PAPER: Palette = new Palette(
-  '#E7DFCC', '#3D3222', '#8A5A2B', '#FFFBF2', '#F5EFE1', '#CC3D3222', '#8A7A5B',
-  '#8A5A2B', '#F5EFE1', '#3D3222', '#E7DFCC', '#8A5A2B');
+  '#E7DFCC', '#3D3222', '#8A5A2B', '#FFFBF2', '#F5EFE1', '#CC3D3222', '#75664A',
+  '#8A5A2B', '#F5EFE1', '#3D3222', '#E7DFCC', '#7A4E22');
 const CINNABAR: Palette = new Palette(
   '#9E2228', '#FFF6EC', '#FFD9A0', '#5A1012', '#8A1C21', '#CCFFF6EC', '#E8BCB4',
   '#FFD9A0', '#9E2228', '#FFF6EC', '#8A1C21', '#FFD9A0');
 const FRESH: Palette = new Palette(
-  '#CFE9DF', '#16332B', '#2E7D6B', '#FFFFFF', '#E6F5EE', '#CC16332B', '#4F7A6C',
-  '#2E7D6B', '#E6F5EE', '#16332B', '#CFE9DF', '#2E7D6B');
+  '#CFE9DF', '#16332B', '#2E7D6B', '#FFFFFF', '#E6F5EE', '#CC16332B', '#3F695B',
+  '#2E7D6B', '#E6F5EE', '#16332B', '#CFE9DF', '#1F6353');
 const AZURE: Palette = new Palette(
-  '#3C6AA3', '#F4F8FD', '#CFE6FF', '#12395C', '#3A679E', '#F0F4F8FD', '#C9DCF2',
+  '#3C6AA3', '#F4F8FD', '#CFE6FF', '#12395C', '#3A679E', '#F0F4F8FD', '#D6E6F8',
   '#FFE3A8', '#3A679E', '#F4F8FD', '#33598A', '#FFE3A8');
 const LEMON: Palette = new Palette(
   '#F9EA6C', '#3A3000', '#7E6200', '#FFFDF0', '#FBEE7E', '#CC3A3000', '#6E5F1E',
   '#7E6200', '#FBEE7E', '#3A3000', '#F9EA6C', '#5A4A00');
 const SUNSET: Palette = new Palette(
-  '#F4BC8A', '#4A2317', '#A63412', '#FFF3E8', '#F7C79C', '#CC4A2317', '#8E5A40',
-  '#A63412', '#F7C79C', '#4A2317', '#F4BC8A', '#B4441F');
+  '#F4BC8A', '#4A2317', '#A63412', '#FFF3E8', '#F7C79C', '#CC4A2317', '#7A4A32',
+  '#A63412', '#F7C79C', '#4A2317', '#F4BC8A', '#8C3012');
 const STARLIGHT: Palette = new Palette(
   '#262E4A', '#E8EBF7', '#FFD966', '#23283F', '#161B2E', '#CCE8EBF7', '#9AA3C0',
   '#FFD966', '#1B2138', '#E8EBF7', '#262E4A', '#FFD966');
@@ -92,18 +92,18 @@ const PINE: Palette = new Palette(
  * ELDER 保持高对比。
  */
 export const SKINS: Skin[] = [
-  new Skin('不改动', LIGHT),
-  new Skin('浅色', LIGHT),
-  new Skin('深色', DARK),
-  new Skin('宣纸', PAPER),
-  new Skin('朱砂', CINNABAR),
-  new Skin('清爽', FRESH),
-  new Skin('湛蓝', AZURE),
-  new Skin('柠檬', LEMON),
-  new Skin('晚霞', SUNSET),
-  new Skin('星光', STARLIGHT),
-  new Skin('紫藤', WISTERIA),
-  new Skin('松林', PINE),
+  new Skin('Keep', LIGHT),
+  new Skin('Light', LIGHT),
+  new Skin('Dark', DARK),
+  new Skin('Rice paper', PAPER),
+  new Skin('Cinnabar', CINNABAR),
+  new Skin('Fresh', FRESH),
+  new Skin('Azure', AZURE),
+  new Skin('Lemon', LEMON),
+  new Skin('Sunset', SUNSET),
+  new Skin('Starlight', STARLIGHT),
+  new Skin('Wisteria', WISTERIA),
+  new Skin('Pine', PINE),
 ];
 
 /** 当前生效色板。长辈与暗光是「模式」；皮肤只是底（Android 同一条 when）。 */

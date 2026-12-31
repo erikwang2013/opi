@@ -39,9 +39,9 @@ function displayName(uri: string): string {
       return safeTransferName(name);
     }
   } catch (e) {
-    console.error('[opi] 读取选中文件名失败');
+    console.error('[opi] failed to read selected file name');
   }
-  return '文件';
+  return 'File';
 }
 
 async function pickUris(ctx: common.Context, kind: TransferKind): Promise<string[]> {
@@ -112,7 +112,7 @@ function scanDir(uri: string, prefix: string, entries: TransferEntry[]): void {
 export async function prepare(ctx: common.Context, kind: TransferKind): Promise<PreparedTransfer> {
   const uris: string[] = await pickUris(ctx, kind);
   if (uris.length === 0) {
-    throw new Error('没有选择任何项目');
+    throw new Error('No items selected');
   }
   const root: string = `${ctx.cacheDir}/transfer`;
   fileIo.mkdirSync(root, true);
@@ -169,7 +169,7 @@ export async function prepare(ctx: common.Context, kind: TransferKind): Promise<
     try {
       removeTree(stageDir);
     } catch (ignored) {
-      console.error('[opi] 清理传输缓存失败');
+      console.error('[opi] failed to clean transfer cache');
     }
     throw e as Error;
   }
@@ -202,7 +202,7 @@ export function cleanupStage(dir: string): void {
   try {
     removeTree(dir);
   } catch (e) {
-    console.error('[opi] 删除传输缓存失败');
+    console.error('[opi] failed to delete transfer cache');
   }
 }
 
@@ -223,7 +223,7 @@ export function pruneStaging(ctx: common.Context): void {
         removeTree(path);
       }
     } catch (e) {
-      console.error('[opi] 清理残留传输缓存失败');
+      console.error('[opi] failed to clean leftover transfer cache');
     }
   }
 }

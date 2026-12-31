@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.keyboard
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -54,8 +55,9 @@ internal fun CandidateReadingColumn(
         modifier = modifier.semantics {
             // 念前几条就够（全量可能几十条）；逐条与候选的对应靠候选
             // 自己的语义节点，这里只报「读数列有货」。
-            contentDescription = "候选拼音 " + readings.take(4).joinToString("、") +
-                if (readings.size > 4) "等" else ""
+            contentDescription = UiLang.t("Candidate readings ") +
+                readings.take(4).joinToString(UiLang.t(", ")) +
+                (if (readings.size > 4) UiLang.t(" etc.") else "")
         },
     ) {
         val cell = maxHeight / cells
@@ -79,8 +81,10 @@ internal fun CandidateReadingColumn(
                         .clickable { onPick(i) }
                         .semantics {
                             role = Role.Button
-                            contentDescription = "第 ${i + 1} 项拼音 $r" +
-                                if (pinned) "，已选中，点击取消" else "，点击只看这一读音"
+                            contentDescription = UiLang.t("Item ") + (i + 1) +
+                                UiLang.t(" reading ") + r +
+                                (if (pinned) UiLang.t(", selected, tap to cancel")
+                                else UiLang.t(", tap to show only this reading"))
                         },
                     contentAlignment = Alignment.Center,
                 ) {

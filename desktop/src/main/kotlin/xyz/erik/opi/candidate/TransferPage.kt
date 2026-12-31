@@ -86,11 +86,11 @@ internal fun TransferPage(
     fun sendPaths(peer: String, paths: List<Path>) {
         if (paths.isEmpty()) return
         if (peer.isEmpty()) {
-            report("请先选择一台已配对且在线的设备")
+            report("Select a paired online device first")
             return
         }
         if (targets.none { it.instanceId == peer }) {
-            report("选中的设备不在线，请重新选择设备")
+            report("The selected device is offline; choose another device")
             return
         }
         scope.launch {
@@ -103,9 +103,10 @@ internal fun TransferPage(
                     val ok = withContext(Dispatchers.IO) { ClipClient.sendFiles(peer, prep.json) }
                     report(
                         if (ok) {
-                            "已提交 ${prep.entries} 项 / ${formatTransferBytes(prep.bytes)}"
+                            UiLang.t("Submitted ") + prep.entries + UiLang.t(" items / ") +
+                                formatTransferBytes(prep.bytes)
                         } else {
-                            "发送失败：宿主未运行或设备未连接"
+                            "Send failed: host is not running or device disconnected"
                         },
                     )
                 }
@@ -115,7 +116,7 @@ internal fun TransferPage(
 
     fun choose(mode: TransferPickerMode) {
         if (targets.none { it.instanceId == target }) {
-            report("请先选择一台已配对且在线的设备")
+            report("Select a paired online device first")
             return
         }
         pickerPeer = target
@@ -131,7 +132,7 @@ internal fun TransferPage(
         scope.launch {
             val dir = effectiveTransferSaveDir(saveDir).toString()
             val ok = withContext(Dispatchers.IO) { ClipClient.respondTransfer(t.id, true, dir) }
-            report(if (ok) "已接受，保存到 $dir" else "接收命令未送达宿主")
+            report(if (ok) "Accepted, saved to $dir" else "Receive command was not delivered to the host")
         }
     }
 
@@ -145,14 +146,14 @@ internal fun TransferPage(
             val ok = withContext(Dispatchers.IO) {
                 ClipClient.respondTransfer(t.id, false, null)
             }
-            if (!ok) report("拒绝命令未送达宿主")
+            if (!ok) report("Reject command was not delivered to the host")
         }
     }
 
     fun cancel(t: TransferUi) {
         scope.launch {
             val ok = withContext(Dispatchers.IO) { ClipClient.cancelTransfer(t.id) }
-            if (!ok) report("取消命令未送达宿主")
+            if (!ok) report("Cancel command was not delivered to the host")
         }
     }
 
@@ -160,28 +161,26 @@ internal fun TransferPage(
         val dir = t.savedDir ?: return
         scope.launch {
             val ok = withContext(Dispatchers.IO) { openTransferFolder(dir) }
-            if (!ok) report("无法打开文件夹：$dir")
+            if (!ok) report("Cannot open folder: $dir")
         }
     }
 
-    SectionTitle("传输")
+    SectionTitle("Transfer")
     Text(
-        "文件/文件夹/媒体发给选中的已配对设备；文本与剪贴板默认发给所有已信任设备，" +
-            "打开“只和选中设备收发”后只与选中设备互通。" +
-            "单次最多 $TRANSFER_MAX_ENTRIES 项、单文件 2 GiB、总计 8 GiB。",
+        UiLang.t("Files/folders/media go to the selected paired device; text and clipboard go to all trusted devices by default; turn on “selected device only” to exchange only with the selected device. Up to ") +
+            "$TRANSFER_MAX_ENTRIES" + UiLang.t(" items, 2 GiB per file, 8 GiB total."),
         fontSize = 12.sp, color = Muted,
     )
-    SectionTitle("接收目录")
+    SectionTitle("Receive folder")
     Text(
-        "「接收（默认目录）」保存到这里；留空用 Downloads/opi。" +
-            "「选择目录接收」仍可只给这一次传输临时改落点。",
+        "“Receive (default folder)” saves here; leave empty for Downloads/opi. “Choose folder and receive” can still override the location for a single transfer.",
         fontSize = 12.sp, color = Muted,
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
         ImeTextField(
             value = saveDirDraft,
             onValueChange = { saveDirDraft = it },
-            label = "绝对路径，留空用 Downloads/opi",
+            label = "Absolute path; leave empty for Downloads/opi",
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(8.dp))
@@ -197,49 +196,49 @@ internal fun TransferPage(
             } else {
                 onSaveDir(saveDirDraft.trim())
                 report(
-                    if (saveDirDraft.isBlank()) "已恢复默认接收目录"
-                    else "接收目录已保存：${saveDirDraft.trim()}",
+                    if (saveDirDraft.isBlank()) "Restored default receive folder"
+                    else "Receive folder saved: ${saveDirDraft.trim()}",
                 )
             }
         }
     }
     if (saveDir.isNotEmpty()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            ClipButton("恢复默认目录", enabled = true) {
+            ClipButton("Restore default folder", enabled = true) {
                 saveDirDraft = ""
                 onSaveDir("")
-                report("已恢复默认接收目录")
+                report("Restored default receive folder")
             }
         }
     }
     Spacer(Modifier.height(6.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            "默认接收：已配对设备的传输直接保存到接收目录，不逐次确认",
+            "Receive by default: transfers from paired devices are saved to the receive folder without confirmation each time",
             fontSize = 12.sp,
             color = Muted,
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(8.dp))
-        ClipButton(if (autoAccept) "默认接收 ✓" else "默认接收", enabled = true) {
+        ClipButton(if (autoAccept) "Receive by default ✓" else "Receive by default", enabled = true) {
             onAutoAccept(!autoAccept)
-            report(if (!autoAccept) "已开启默认接收" else "已关闭默认接收")
+            report(if (!autoAccept) "Default receive is on" else "Default receive is off")
         }
     }
     Spacer(Modifier.height(10.dp))
 
-    SectionTitle("发送目标")
+    SectionTitle("Send target")
     val currentName = targets.firstOrNull { it.instanceId == target }?.name
-        ?.ifBlank { target.take(8) } ?: "未选择"
+        ?.ifBlank { target.take(8) } ?: "Not selected"
     Text(
-        "当前发送到：$currentName",
+        "Currently sending to: $currentName",
         fontSize = 12.sp,
         color = if (targets.isEmpty()) Muted else Teal,
         fontWeight = FontWeight.SemiBold,
     )
     if (targets.isEmpty()) {
         Spacer(Modifier.height(4.dp))
-        Text("没有已配对且在线的设备。请先在上方完成配对。", fontSize = 12.sp, color = Muted)
+        Text("No paired online devices. Complete pairing above first.", fontSize = 12.sp, color = Muted)
     } else {
         Spacer(Modifier.height(6.dp))
         for (p in targets) {
@@ -255,7 +254,7 @@ internal fun TransferPage(
     Spacer(Modifier.height(6.dp))
     Row(verticalAlignment = Alignment.CenterVertically) {
         ClipButton(
-            label = if (onlySelected) "只和选中设备收发文本/剪贴板 ✓" else "Send/receive text/clipboard with selected device only",
+            label = if (onlySelected) "Send/receive text/clipboard with selected device only ✓" else "Send/receive text/clipboard with selected device only",
             enabled = targets.isNotEmpty(),
         ) {
             onlySelected = !onlySelected
@@ -266,7 +265,7 @@ internal fun TransferPage(
     TransferDropZone(
         mode = TransferPickerMode.FILES,
         title = "File",
-        hint = "任意文件，可多选",
+        hint = "Any files, multiple selection",
         enabled = status.running && targets.isNotEmpty(),
         onPick = { choose(TransferPickerMode.FILES) },
         onDrop = { sendPaths(target, it) },
@@ -276,7 +275,7 @@ internal fun TransferPage(
     TransferDropZone(
         mode = TransferPickerMode.FOLDER,
         title = "Folder",
-        hint = "整棵目录树",
+        hint = "Whole directory tree",
         enabled = status.running && targets.isNotEmpty(),
         onPick = { choose(TransferPickerMode.FOLDER) },
         onDrop = { sendPaths(target, it) },
@@ -285,8 +284,8 @@ internal fun TransferPage(
     Spacer(Modifier.height(8.dp))
     TransferDropZone(
         mode = TransferPickerMode.MEDIA,
-        title = "照片 / 视频",
-        hint = "只接受图片和视频，可多选",
+        title = "Photos / videos",
+        hint = "Images and videos only, multiple selection",
         enabled = status.running && targets.isNotEmpty(),
         onPick = { choose(TransferPickerMode.MEDIA) },
         onDrop = { sendPaths(target, it) },
@@ -298,7 +297,7 @@ internal fun TransferPage(
         ImeTextField(
             value = text,
             onValueChange = { text = it },
-            label = "要发送的文本",
+            label = "Text to send",
             modifier = Modifier.weight(1f),
         )
         Spacer(Modifier.width(8.dp))
@@ -311,9 +310,9 @@ internal fun TransferPage(
                 val ok = withContext(Dispatchers.IO) { ClipClient.sendText(payload) }
                 if (ok) {
                     text = ""
-                    report("文本已发送给已信任设备（内容不显示、不记录）")
+                    report("Text sent to trusted devices (content not shown or logged)")
                 } else {
-                    report("发送失败：宿主未运行")
+                    report("Send failed: host is not running")
                 }
             }
         }
@@ -323,12 +322,12 @@ internal fun TransferPage(
             scope.launch {
                 val clip = withContext(Dispatchers.IO) { readLocalClipboardText() }
                 if (clip.isNullOrEmpty()) {
-                    report("本机剪贴板里没有文本")
+                    report("No text in the local clipboard")
                 } else if (clipTextTooLarge(clip)) {
                     report("Text exceeds the 256 KiB limit and was not sent")
                 } else {
                     val ok = withContext(Dispatchers.IO) { ClipClient.sendText(clip) }
-                    report(if (ok) "剪贴板文本已发送" else "发送失败：宿主未运行")
+                    report(if (ok) "Clipboard text sent" else "Send failed: host is not running")
                 }
             }
         }
@@ -354,7 +353,7 @@ internal fun TransferPage(
             ClipButton("Clear finished", enabled = status.running) {
                 scope.launch {
                     val ok = withContext(Dispatchers.IO) { ClipClient.clearFinishedTransfers() }
-                    if (!ok) report("清除命令未送达宿主")
+                    if (!ok) report("Clear command was not delivered to the host")
                 }
             }
         }
@@ -380,12 +379,12 @@ internal fun TransferPage(
                 if (dir != null) {
                     saveDirDraft = dir
                     onSaveDir(dir)
-                    report("接收目录已保存：$dir")
+                    report("Receive folder saved: $dir")
                 }
             } else if (id != null && dir != null) {
                 scope.launch {
                     val ok = withContext(Dispatchers.IO) { ClipClient.respondTransfer(id, true, dir) }
-                    report(if (ok) "已接受，保存到 $dir" else "接收命令未送达宿主")
+                    report(if (ok) "Accepted, saved to $dir" else "Receive command was not delivered to the host")
                 }
             } else {
                 sendPaths(peer, paths)
@@ -413,14 +412,16 @@ private fun TransferCard(
             .border(1.dp, Hairline).padding(14.dp),
     ) {
         Text(
-            (if (t.outgoing) "发送 · " else "接收 · ") + name,
+            UiLang.t(if (t.outgoing) "Send · " else "Receive · ") + name,
             fontSize = 14.sp, color = Ink, fontWeight = FontWeight.Bold,
         )
         Text(
             buildString {
-                append("${t.fileCount} 项 · ${formatTransferBytes(t.totalBytes)}")
+                append("${t.fileCount} ").append(UiLang.t("items")).append(" · ")
+                    .append(formatTransferBytes(t.totalBytes))
                 if (t.state == TransferState.ACTIVE || t.state == TransferState.DONE) {
-                    append(" · 已传 ${formatTransferBytes(t.transferredBytes)}")
+                    append(" · ").append(UiLang.t("transferred "))
+                        .append(formatTransferBytes(t.transferredBytes))
                 }
             },
             fontSize = 12.sp, color = Muted,
@@ -428,14 +429,14 @@ private fun TransferCard(
         when (t.state) {
             TransferState.WAITING -> {
                 Text(
-                    if (t.outgoing) "等待对方接收…" else "对方请求发送以上内容；请确认来源后接收。",
+                    if (t.outgoing) "Waiting for the other device to accept…" else "The other device is requesting to send the above; verify the source before receiving.",
                     fontSize = 12.sp, color = Ink,
                 )
                 Spacer(Modifier.height(8.dp))
                 if (!t.outgoing) {
-                    ClipButton("接收（默认目录）", enabled = running, onClick = onAccept)
+                    ClipButton("Receive (default folder)", enabled = running, onClick = onAccept)
                     Spacer(Modifier.width(8.dp))
-                    ClipButton("选择目录接收", enabled = running, onClick = onChooseDir)
+                    ClipButton("Choose folder and receive", enabled = running, onClick = onChooseDir)
                     Spacer(Modifier.width(8.dp))
                     ClipButton("Reject", enabled = running, onClick = onReject)
                 } else {
@@ -448,7 +449,10 @@ private fun TransferCard(
                 } else {
                     0f
                 }
-                Text("传输中 ${(fraction * 100).toInt()}%", fontSize = 12.sp, color = Teal)
+                Text(
+                    UiLang.t("Transferring ") + "${(fraction * 100).toInt()}%",
+                    fontSize = 12.sp, color = Teal,
+                )
                 Spacer(Modifier.height(4.dp))
                 // 发送/接收共用同一张卡：进度条不分方向，按传输字节走。
                 Box(Modifier.fillMaxWidth().height(6.dp).background(Hairline)) {
@@ -462,15 +466,18 @@ private fun TransferCard(
             }
             TransferState.DONE -> {
                 if (t.outgoing) {
-                    Text("已发送", fontSize = 12.sp, color = Teal)
+                    Text("Sent", fontSize = 12.sp, color = Teal)
                 } else {
-                    Text("已保存到 ${t.savedDir ?: "（未知目录）"}", fontSize = 12.sp, color = Teal)
+                    Text(
+                        UiLang.t("Saved to ") + (t.savedDir ?: UiLang.t("(unknown folder)")),
+                        fontSize = 12.sp, color = Teal,
+                    )
                     Spacer(Modifier.height(8.dp))
                     ClipButton("Open folder", enabled = t.savedDir != null, onClick = onOpen)
                 }
             }
             TransferState.FAILED -> Text(
-                "失败：${t.error ?: "未知原因"}",
+                UiLang.t("Failed: ") + (t.error ?: UiLang.t("Unknown reason")),
                 fontSize = 12.sp, color = TransferWarnRed,
             )
             TransferState.CANCELED -> Text("Canceled", fontSize = 12.sp, color = Muted)

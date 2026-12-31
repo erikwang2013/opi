@@ -86,11 +86,11 @@ class AsrWiringTest {
 
     @Test
     fun spaceLabelAndAccessibilityStayCorrect() {
-        assertTrue(qwertyBottomKeys(english = true).any { it.label == "空格" })
-        assertTrue(qwertyBottomKeys(english = false).any { it.label == "空格" })
-        assertEquals("空格", qwertySpaceLabel(wubi = false))
-        assertEquals("空格", spokenKeyName("空格"))
-        assertEquals("空格，长按语音输入", MIC_SPACE_DESCRIPTION)
+        assertTrue(qwertyBottomKeys(english = true).any { it.label == "Space" })
+        assertTrue(qwertyBottomKeys(english = false).any { it.label == "Space" })
+        assertEquals("Space", qwertySpaceLabel(wubi = false))
+        assertEquals("Space", spokenKeyName("Space"))
+        assertEquals("Space — hold to record voice input", MIC_SPACE_DESCRIPTION)
     }
 
     @Test

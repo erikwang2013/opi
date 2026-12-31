@@ -30,11 +30,11 @@ enum HostTransferState {
 
     var title: String {
         switch self {
-        case .waiting: return "等待中"
-        case .active: return "传输中"
-        case .done: return "已完成"
-        case .failed: return "失败"
-        case .canceled: return "已取消"
+        case .waiting: return "Waiting"
+        case .active: return "Transferring"
+        case .done: return "Done"
+        case .failed: return "Failed"
+        case .canceled: return "Canceled"
         }
     }
     var isFinished: Bool {
@@ -136,7 +136,7 @@ final class OpiTransferService {
         let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if let error = opiTransferDeviceNameError(name) { return error }
         let wasRunning = withLock { runningCache }
-        if wasRunning { abortActiveTransfers("设备名已更改，传输已重启"); runner.stop() }
+        if wasRunning { abortActiveTransfers("Device name changed; transfer restarted"); runner.stop() }
         UserDefaults.standard.set(name, forKey: "DeviceName")
         if wasRunning {
             runner.start(configJSON: Self.configJSON(deviceName: opiTransferLocalDeviceName()))
@@ -154,7 +154,7 @@ final class OpiTransferService {
     }
 
     func stop() {
-        abortActiveTransfers("传输服务已停止")
+        abortActiveTransfers("Transfer service stopped")
         runner.stop()
         withLock {
             peersCache = []
@@ -183,10 +183,10 @@ final class OpiTransferService {
     // MARK: - 发送
     /// nil = 已交给内核；否则是前置拒绝原因（未信任/离线/超限）。
     func sendFiles(_ urls: [URL], to peerId: String) -> String? {
-        guard let peer = peers.first(where: { $0.id == peerId }) else { return "目标设备不存在" }
-        guard peer.trusted else { return "只能发送给已配对/已信任设备" }
-        guard peer.connected else { return "目标设备不在线" }
-        guard isRunning else { return "传输服务未启动，请稍候重试" }
+        guard let peer = peers.first(where: { $0.id == peerId }) else { return "Target device does not exist" }
+        guard peer.trusted else { return "Can only send to paired/trusted devices" }
+        guard peer.connected else { return "Target device is offline" }
+        guard isRunning else { return "Transfer service is not running; try again shortly" }
         // 文件选择器给的是安全作用域 URL：先取得访问权，前置校验才读得到大小。
         let scoped = urls.filter { $0.startAccessingSecurityScopedResource() }
         if let violation = OpiTransferLimits.violation(urls) {
@@ -195,7 +195,7 @@ final class OpiTransferService {
         }
         guard let json = OpiTransferLimits.filesJSON(paths: urls.map { $0.path }) else {
             scoped.forEach { $0.stopAccessingSecurityScopedResource() }
-            return "无法生成文件清单"
+            return "Cannot build file list"
         }
         withLock { errorCache = "" }
         runner.sendFiles(peerId: peerId, filesJSON: json) { [weak self] id in
@@ -212,17 +212,17 @@ final class OpiTransferService {
 
     /// 文本走剪贴板通道：只发给已信任设备；定向由 `setTextRoutes` 决定。
     func sendText(_ text: String) -> String? {
-        guard !text.isEmpty else { return "文本为空" }
-        guard text.utf8.count <= 256 * 1024 else { return "文本超过 256 KiB 上限" }
-        guard isRunning else { return "传输服务未启动，请稍候重试" }
-        guard peers.contains(where: { $0.trusted }) else { return "没有已配对/已信任设备" }
+        guard !text.isEmpty else { return "Text is empty" }
+        guard text.utf8.count <= 256 * 1024 else { return "Text exceeds the 256 KiB limit" }
+        guard isRunning else { return "Transfer service is not running; try again shortly" }
+        guard peers.contains(where: { $0.trusted }) else { return "No paired/trusted devices" }
         withLock { errorCache = "" }
         runner.publish(text)
         return nil
     }
     func sendClipboard() -> String? {
         guard let text = UIPasteboard.general.string, !text.isEmpty else {
-            return "本机剪贴板没有纯文本"
+            return "No plain text in the local clipboard"
         }
         return sendText(text)
     }
@@ -238,7 +238,7 @@ final class OpiTransferService {
 
     /// 接受时保存到 `Documents/opi/<子目录>/<id 前 8 位>`；拒绝不需要目录。
     func respondTransfer(id: String, accept: Bool) {
-        guard isRunning else { withLock { errorCache = "传输服务未启动，请稍候重试" }; notifyMain(); return }
+        guard isRunning else { withLock { errorCache = "Transfer service is not running; try again shortly" }; notifyMain(); return }
         var dir = ""
         if accept {
             let url = Self.saveRoot.appendingPathComponent(
@@ -248,7 +248,7 @@ final class OpiTransferService {
                     at: url, withIntermediateDirectories: true)
                 dir = url.path
             } catch {
-                withLock { errorCache = "无法创建接收目录：\(error.localizedDescription)" }
+                withLock { errorCache = "Cannot create receive folder: \(error.localizedDescription)" }
                 notifyMain()
                 return
             }
@@ -257,7 +257,7 @@ final class OpiTransferService {
         runner.respondTransfer(id: id, accept: accept, saveDir: dir) { [weak self] ok in
             guard let self, !ok else { return }
             if accept { self.rollbackTransferAccept(id: id) }
-            self.withLock { self.errorCache = "传输应答失败（可能已超时）" }
+            self.withLock { self.errorCache = "Transfer response failed (may have timed out)" }
             self.notifyMain()
         }
     }
@@ -266,7 +266,7 @@ final class OpiTransferService {
         runner.cancelTransfer(id: id) { [weak self] ok in
             guard let self else { return }
             if !ok {
-                self.withLock { self.errorCache = "取消失败（可能已结束）" }
+                self.withLock { self.errorCache = "Cancel failed (may already be finished)" }
                 self.notifyMain()
             }
         }
@@ -304,17 +304,17 @@ final class OpiTransferService {
             notifyMain()
         case "pairing_finished":
             let trusted = event["trusted"] as? Bool ?? false
-            let reason = event["reason"] as? String ?? "对端拒绝或超时"
+            let reason = event["reason"] as? String ?? "Peer rejected or timed out"
             withLock {
                 pendingCache.removeAll { $0.id == peerId }
-                if !trusted { errorCache = "配对未完成：\(reason)" }
+                if !trusted { errorCache = "Pairing incomplete: \(reason)" }
             }
             notifyMain()
         case "transfer_offer", "transfer_progress", "transfer_completed",
              "transfer_failed", "transfer_canceled":
             handleTransferEvent(type: type, event: event)
         case "error":
-            withLock { errorCache = event["message"] as? String ?? "传输内核报错" }
+            withLock { errorCache = event["message"] as? String ?? "Transfer core error" }
             notifyMain()
         default:
             break
@@ -331,7 +331,7 @@ final class OpiTransferService {
         let fileIndex = Int(Self.u64(event["file_index"]))
         let fileCount = Int(Self.u64(event["file_count"]))
         let savedDir = event["saved_dir"] as? String
-        let reason = event["reason"] as? String ?? "传输失败"
+        let reason = event["reason"] as? String ?? "Transfer failed"
         var terminal = false
         var offer: HostTransfer?
 
@@ -348,7 +348,7 @@ final class OpiTransferService {
                 if total > 0 { item.totalBytes = total }
                 if item.fileCount == 0 { item.fileCount = item.files.count }
                 item.state = .waiting
-                item.message = outgoing ? "等待对方接收" : "待确认接收"
+                item.message = outgoing ? "Waiting for the other device to accept" : "Waiting for confirmation"
                 if !outgoing { offer = item }
             case "transfer_progress":
                 item.state = .active
@@ -362,7 +362,7 @@ final class OpiTransferService {
                 item.transferredBytes = total > 0 ? total : item.totalBytes
                 if let savedDir { item.savedDir = savedDir }
                 if !eventFiles.isEmpty { item.files = eventFiles }
-                item.message = outgoing ? "已发送" : "已接收"
+                item.message = outgoing ? "Sent" : "Received"
                 terminal = true
             case "transfer_failed":
                 item.state = .failed
@@ -370,7 +370,7 @@ final class OpiTransferService {
                 terminal = true
             case "transfer_canceled":
                 item.state = .canceled
-                item.message = "已取消"
+                item.message = "Canceled"
                 terminal = true
             default:
                 return

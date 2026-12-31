@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.settings
 
+import xyz.erik.opi.i18n.UiLang
 import android.content.Context
 import xyz.erik.opi.jni.OpiEngine
 import java.io.File
@@ -105,11 +106,11 @@ class CustomPhraseStore(
      * **面向用户**的原因。写失败时旧文件原样保留。
      */
     fun save(state: State): String? {
-        val dir = file.parentFile ?: return "没有可写的目录"
+        val dir = file.parentFile ?: return "No writable directory"
         val tmp = try {
             File.createTempFile(file.name + ".", ".tmp", dir)
         } catch (e: Throwable) {
-            return "建临时文件失败：${e.message}"
+            return UiLang.t("Cannot create temporary file: ") + "${e.message}"
         }
         return try {
             FileOutputStream(tmp).use { out ->
@@ -126,7 +127,7 @@ class CustomPhraseStore(
             }
         } catch (e: Throwable) {
             tmp.delete()
-            "写盘失败：${e.message}"
+            UiLang.t("Write failed: ") + "${e.message}"
         }
     }
 
@@ -142,14 +143,14 @@ class CustomPhraseStore(
             pushPhrases(json)
         } catch (e: Throwable) {
             // 死 .so 抛的是 Error 而非 Exception（见 UserWordStore.load 的同一条注释）
-            return "引擎不可用（${e::class.simpleName}）"
+            return UiLang.t("Engine unavailable (") + "${e::class.simpleName}" + ")"
         }
-        if (count < 0) return "引擎拒绝了短语表"
+        if (count < 0) return "Engine rejected the phrase list"
         return try {
             pushEnabled(state.enabled)
             if (readEnabled() != state.enabled) "Engine did not accept the enabled state" else null
         } catch (e: Throwable) {
-            "引擎不可用（${e::class.simpleName}）"
+            UiLang.t("Engine unavailable (") + "${e::class.simpleName}" + ")"
         }
     }
 

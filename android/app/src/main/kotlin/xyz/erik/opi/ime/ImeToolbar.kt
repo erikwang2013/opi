@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.ime
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import xyz.erik.opi.i18n.Text as I18nText
 import xyz.erik.opi.keyboard.LocalKeyboardPalette
 import xyz.erik.opi.keyboard.OpiIcons
 import xyz.erik.opi.pet.OpiPet
@@ -134,29 +136,29 @@ fun ImeToolbar(
             // 候选栏槽位的待命位 —— 移到本行后那个槽位空闲时就是空的（不多画东西）。
             OpiPet(mood = petMood, size = 28.dp, modifier = Modifier.padding(start = 6.dp))
             Spacer(Modifier.width(2.dp))
-            ToolbarIcon(OpiIcons.Emoji, "表情", iconSize) { onOpenEmoji() }
-            ToolbarIcon(OpiIcons.Palette, "皮肤", iconSize) { onOpenSkin() }
-            ToolbarIcon(OpiIcons.InputMode, "输入模式，当前 ${currentMode.label}", iconSize) {
+            ToolbarIcon(OpiIcons.Emoji, "Emoji", iconSize) { onOpenEmoji() }
+            ToolbarIcon(OpiIcons.Palette, "Skin", iconSize) { onOpenSkin() }
+            ToolbarIcon(OpiIcons.InputMode, UiLang.t("Input mode, current ") + UiLang.t(currentMode.label), iconSize) {
                 onOpenInputMode()
             }
             ToolbarIcon(
                 OpiIcons.KeyboardMode,
-                "键盘模式${if (keyboardModes.anyOn) "，有开启项" else ""}",
+                UiLang.t("Keyboard mode") + if (keyboardModes.anyOn) UiLang.t(", some enabled") else "",
                 iconSize,
             ) { onOpenKeyboardMode() }
             // 跨设备传输（2026-11-02 用户要求）：放在齿轮前，仅设置开关开启时出现。
             if (transferEnabled) {
-                ToolbarIcon(OpiIcons.Transfer, "跨设备传输", iconSize) { onOpenTransfer() }
+                ToolbarIcon(OpiIcons.Transfer, "Cross-device transfer", iconSize) { onOpenTransfer() }
             }
             // 设置（2026-10-22）：在「关于」之前；关于面板的原入口保留。
-            ToolbarIcon(OpiIcons.Gear, "设置", iconSize) { onOpenSettings() }
+            ToolbarIcon(OpiIcons.Gear, "Settings", iconSize) { onOpenSettings() }
             // 关于（2026-10-15 用户裁决「功能区的入口」）：压在功能组最右、收起键盘之前。
-            ToolbarIcon(OpiIcons.Info, "关于", iconSize) { onOpenAbout() }
+            ToolbarIcon(OpiIcons.Info, "About", iconSize) { onOpenAbout() }
             // 收起键盘压在**最右**（用户裁决「功能按钮区域最右侧」）：弹性空白把它推到头。
             // 图标 = 向下折角（2026-10-10 用户裁决「不要用 x」——✕ 是关闭语义）。
             Spacer(Modifier.weight(1f))
             if (inEnglish) ChineseHiddenButton(onSwitchToChinese)
-            ToolbarIcon(OpiIcons.KeyboardHide, "收起键盘", iconSize) { onCloseKeyboard() }
+            ToolbarIcon(OpiIcons.KeyboardHide, "Hide keyboard", iconSize) { onCloseKeyboard() }
         }
     }
 }
@@ -170,10 +172,10 @@ private fun ChineseHiddenButton(onClick: () -> Unit) {
             .clip(RoundedCornerShape(6.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 7.dp, vertical = 5.dp)
-            .semantics { contentDescription = "切换到中文" },
+            .semantics { contentDescription = UiLang.t("Switch to Chinese") },
         contentAlignment = Alignment.Center,
     ) {
-        Text("中", fontSize = 13.sp, color = p.toolbarFg.copy(alpha = 0.35f))
+        Text(UiLang.t("CN"), fontSize = 13.sp, color = p.toolbarFg.copy(alpha = 0.35f))
     }
 }
 
@@ -198,7 +200,7 @@ private fun ToolbarIcon(
     ) {
         Icon(
             icon,
-            contentDescription = description,
+            contentDescription = UiLang.t(description),
             tint = LocalKeyboardPalette.current.toolbarFg,
         )
     }
@@ -210,16 +212,16 @@ internal fun PanelHeader(title: String, hint: String, onBack: () -> Unit) {
     val p = LocalKeyboardPalette.current
     Column(modifier = Modifier.fillMaxWidth().padding(start = 2.dp, end = 10.dp, top = 2.dp)) {
         IconButton(onClick = onBack, modifier = Modifier.size(40.dp)) {
-            Icon(OpiIcons.ArrowBack, contentDescription = "返回", tint = p.toolbarFg)
+            Icon(OpiIcons.ArrowBack, contentDescription = UiLang.t("Back"), tint = p.toolbarFg)
         }
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 8.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = p.panelFg)
+            I18nText(title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = p.panelFg)
             if (hint.isNotEmpty()) {
                 Spacer(Modifier.width(10.dp))
-                Text(
+                I18nText(
                     hint, modifier = Modifier.weight(1f), fontSize = 11.sp, color = p.barDimFg,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
@@ -254,11 +256,11 @@ private fun PanelChip(
             .clickable(onClick = onClick)
             .semantics {
                 this.role = role
-                contentDescription = description
+                contentDescription = UiLang.t(description)
             }
             .padding(horizontal = 14.dp, vertical = 9.dp),
     ) {
-        Text(
+        I18nText(
             if (selected) "$label ✓" else label,
             fontSize = 13.sp,
             color = if (selected) p.accent else p.panelFg,
@@ -295,13 +297,13 @@ fun InputModePanel(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize().opiPanelBackground(LocalKeyboardPalette.current.panelBg)) {
-        PanelHeader("输入模式", "选中即换", onClose)
+        PanelHeader("Input mode", "Tap to switch", onClose)
         PanelChips {
             for (m in InputMode.entries) {
                 PanelChip(
                     label = m.label,
                     selected = m == current,
-                    description = "输入模式 ${m.label}${if (m == current) "，已选中" else ""}",
+                    description = UiLang.t("Input mode ") + UiLang.t(m.label) + if (m == current) UiLang.t(", selected") else "",
                     role = Role.RadioButton,
                 ) { onSelect(m) }
             }
@@ -325,52 +327,52 @@ fun KeyboardModePanel(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize().opiPanelBackground(LocalKeyboardPalette.current.panelBg)) {
-        PanelHeader("键盘模式", "可连开多个；再点一下关", onClose)
+        PanelHeader("Keyboard mode", "Multiple can be on; tap again to turn off", onClose)
         PanelChips {
             // —— 繁体：引擎模式开关（与「中/繁/英」键同一条路） ——
             PanelChip(
-                label = "繁体模式",
+                label = "Traditional mode",
                 selected = traditional,
-                description = "繁体模式${if (traditional) "，已开启" else ""}",
+                description = UiLang.t("Traditional mode") + if (traditional) UiLang.t(", on") else "",
                 role = Role.Checkbox,
                 onClick = onToggleTraditional,
             )
             // —— 单手：三选一（关 / 左手 / 右手） ——
             for (hand in KeyboardModes.OneHand.entries) {
                 val label = when (hand) {
-                    KeyboardModes.OneHand.OFF -> "单手模式：关"
-                    KeyboardModes.OneHand.LEFT -> "单手模式：左手"
-                    KeyboardModes.OneHand.RIGHT -> "单手模式：右手"
+                    KeyboardModes.OneHand.OFF -> "One-handed mode: off"
+                    KeyboardModes.OneHand.LEFT -> "One-handed mode: left"
+                    KeyboardModes.OneHand.RIGHT -> "One-handed mode: right"
                 }
                 PanelChip(
                     label = label,
                     selected = keyboardModes.oneHand == hand,
-                    description = "$label${if (keyboardModes.oneHand == hand) "，已选中" else ""}",
+                    description = UiLang.t(label) + if (keyboardModes.oneHand == hand) UiLang.t(", selected") else "",
                     role = Role.RadioButton,
                 ) { onUpdate(keyboardModes.copy(oneHand = hand)) }
             }
             PanelChip(
-                "悬浮模式",
+                "Floating mode",
                 keyboardModes.floating,
-                "悬浮模式${if (keyboardModes.floating) "，已开启" else ""}",
+                UiLang.t("Floating mode") + if (keyboardModes.floating) UiLang.t(", on") else "",
                 Role.Checkbox,
             ) { onUpdate(keyboardModes.copy(floating = !keyboardModes.floating)) }
             PanelChip(
-                "游戏模式",
+                "Gaming mode",
                 keyboardModes.game,
-                "游戏模式${if (keyboardModes.game) "，已开启" else ""}",
+                UiLang.t("Gaming mode") + if (keyboardModes.game) UiLang.t(", on") else "",
                 Role.Checkbox,
             ) { onUpdate(keyboardModes.copy(game = !keyboardModes.game)) }
             PanelChip(
-                "暗光模式",
+                "Dark mode",
                 keyboardModes.dark,
-                "暗光模式${if (keyboardModes.dark) "，已开启" else ""}",
+                UiLang.t("Dark mode") + if (keyboardModes.dark) UiLang.t(", on") else "",
                 Role.Checkbox,
             ) { onUpdate(keyboardModes.copy(dark = !keyboardModes.dark)) }
             PanelChip(
-                "长辈模式",
+                "Elder mode",
                 keyboardModes.elder,
-                "长辈模式${if (keyboardModes.elder) "，已开启" else ""}",
+                UiLang.t("Elder mode") + if (keyboardModes.elder) UiLang.t(", on") else "",
                 Role.Checkbox,
             ) { onUpdate(keyboardModes.copy(elder = !keyboardModes.elder)) }
         }

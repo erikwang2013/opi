@@ -78,27 +78,29 @@ internal fun parseTransferFiles(json: String): List<TransferPick>? {
 
 /** 预检：路径合法 + 递归扫描 + 上限判断，最后生成 FFI 要的清单 JSON。 */
 internal fun prepareTransferPaths(paths: List<String>): TransferPrep {
-    if (paths.isEmpty()) return TransferPrep.Rejected("未选择任何文件")
+    if (paths.isEmpty()) return TransferPrep.Rejected("No files selected")
     if (paths.size > TRANSFER_MAX_ENTRIES) {
-        return TransferPrep.Rejected("一次最多 ${TRANSFER_MAX_ENTRIES} 项，请减少选择")
+        return TransferPrep.Rejected(
+            UiLang.t("At most ") + TRANSFER_MAX_ENTRIES + UiLang.t(" items; choose fewer"),
+        )
     }
     val roots = ArrayList<Path>(paths.size)
     for (raw in paths) {
-        if (raw.isEmpty() || raw.contains('\u0000')) return TransferPrep.Rejected("路径不合法")
+        if (raw.isEmpty() || raw.contains('\u0000')) return TransferPrep.Rejected("Invalid path")
         val path = try {
             Paths.get(raw)
         } catch (_: Exception) {
-            return TransferPrep.Rejected("路径不合法：$raw")
+            return TransferPrep.Rejected("Invalid path: $raw")
         }
-        if (!path.isAbsolute) return TransferPrep.Rejected("只能发送绝对路径：$raw")
+        if (!path.isAbsolute) return TransferPrep.Rejected("Only absolute paths can be sent: $raw")
         roots.add(path.normalize())
     }
-    if (roots.distinct().size != roots.size) return TransferPrep.Rejected("选择了重复路径")
+    if (roots.distinct().size != roots.size) return TransferPrep.Rejected("Duplicate paths selected")
     val scan = scanTransfer(roots)
     scan.error?.let { return TransferPrep.Rejected(it) }
     val json = encodeTransferFiles(roots.map { TransferPick(it.toString()) })
     if (json.length > TRANSFER_CONTROL_MAX_CHARS) {
-        return TransferPrep.Rejected("路径清单过大，请减少选择")
+        return TransferPrep.Rejected("Path list is too large; choose fewer items")
     }
     return TransferPrep.Ready(json, scan.entries, scan.bytes)
 }
@@ -107,9 +109,11 @@ internal data class TransferScan(val entries: Int, val bytes: Long, val error: S
 
 /** 纯判定（单测用）：任一条超限即返回中文原因，否则 null。 */
 internal fun transferLimitError(entries: Int, totalBytes: Long, largestFile: Long): String? = when {
-    entries > TRANSFER_MAX_ENTRIES -> "超过 $TRANSFER_MAX_ENTRIES 项上限（文件夹会递归计数），未发送"
-    largestFile > TRANSFER_MAX_FILE_BYTES -> "单个文件超过 2 GiB 上限，未发送"
-    totalBytes > TRANSFER_MAX_TOTAL_BYTES -> "总大小超过 8 GiB 上限，未发送"
+    entries > TRANSFER_MAX_ENTRIES ->
+        UiLang.t("Exceeds the ") + TRANSFER_MAX_ENTRIES +
+            UiLang.t(" item limit (folders are counted recursively); not sent")
+    largestFile > TRANSFER_MAX_FILE_BYTES -> "A single file exceeds the 2 GiB limit; not sent"
+    totalBytes > TRANSFER_MAX_TOTAL_BYTES -> "Total size exceeds the 8 GiB limit; not sent"
     else -> null
 }
 
@@ -136,11 +140,12 @@ internal fun scanTransfer(roots: List<Path>): TransferScan {
         val attrs = try {
             Files.readAttributes(root, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
         } catch (t: Throwable) {
-            error = "无法读取：${root.fileName ?: root}（${t.javaClass.simpleName}）"
+            error = UiLang.t("Cannot read: ") + "${root.fileName ?: root}" +
+                " (${t.javaClass.simpleName})"
             break
         }
         if (attrs.isSymbolicLink) {
-            error = "不支持符号链接：${root.fileName ?: root}"
+            error = UiLang.t("Symbolic links are not supported: ") + "${root.fileName ?: root}"
             break
         }
         if (!attrs.isDirectory) {
@@ -171,7 +176,8 @@ internal fun scanTransfer(roots: List<Path>): TransferScan {
 
                     override fun visitFileFailed(file: Path, exc: java.io.IOException): FileVisitResult {
                         if (error == null) {
-                            error = "无法读取：${file.fileName ?: file}（${exc.javaClass.simpleName}）"
+                            error = UiLang.t("Cannot read: ") + "${file.fileName ?: file}" +
+                " (${exc.javaClass.simpleName})"
                         }
                         return FileVisitResult.TERMINATE
                     }
@@ -179,7 +185,8 @@ internal fun scanTransfer(roots: List<Path>): TransferScan {
             )
         } catch (t: Throwable) {
             if (error == null) {
-                error = "无法读取文件夹：${root.fileName ?: root}（${t.javaClass.simpleName}）"
+                error = UiLang.t("Cannot read folder: ") + "${root.fileName ?: root}" +
+                    " (${t.javaClass.simpleName})"
             }
         }
     }
@@ -204,9 +211,9 @@ internal fun defaultTransferSaveDir(
 internal fun transferSaveDirError(text: String): String? {
     val t = text.trim()
     if (t.isEmpty()) return null
-    val p = runCatching { Paths.get(t) }.getOrNull() ?: return "目录路径格式不正确"
-    if (!p.isAbsolute) return "请填绝对路径，例如 D:\\接收 或 /home/me/接收"
-    if (Files.exists(p) && !Files.isDirectory(p)) return "该路径不是文件夹"
+    val p = runCatching { Paths.get(t) }.getOrNull() ?: return "Invalid folder path format"
+    if (!p.isAbsolute) return "Enter an absolute path, e.g. D:\\Receive or /home/me/Receive"
+    if (Files.exists(p) && !Files.isDirectory(p)) return "This path is not a folder"
     return null
 }
 

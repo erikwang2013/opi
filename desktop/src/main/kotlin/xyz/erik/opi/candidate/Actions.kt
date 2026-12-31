@@ -124,9 +124,9 @@ fun runExternal(cmd: List<String>, timeoutMs: Long = 3000): String? {
     return when (val r = runCapture(cmd, timeoutMs)) {
         is RunResult.Exit ->
             if (r.code == 0) null
-            else "「$name」退出码 ${r.code}${if (r.firstLine.isNullOrEmpty()) "" else "：${r.firstLine}"}"
-        RunResult.Timeout -> "「$name」超时（无响应 ${timeoutMs / 1000}s）"
-        is RunResult.Failed -> "跑不了「${cmd.first()}」：${r.why}"
+            else "$name exited with code ${r.code}${if (r.firstLine.isNullOrEmpty()) "" else ": ${r.firstLine}"}"
+        RunResult.Timeout -> "$name timed out (no response for ${timeoutMs / 1000}s)"
+        is RunResult.Failed -> "Cannot run ${cmd.first()}: ${r.why}"
     }
 }
 
@@ -168,7 +168,7 @@ fun desktopSpeechCommit(text: String): String? =
             tsf
         } else {
             val injected = injectUnicodeText(text)
-            if (injected == null) null else "$tsf；直注也失败：$injected"
+            if (injected == null) null else "$tsf; direct injection also failed: $injected"
         }
     } else {
         runExternal(listOf(opiCtlBinary(), "insert", text))
@@ -204,12 +204,12 @@ sealed interface SymbolSearch {
 internal fun searchResult(code: Int, firstLine: String?): SymbolSearch {
     if (code != 0) {
         return SymbolSearch.Failed(
-            "「opi-ctl search」退出码 $code${if (firstLine.isNullOrEmpty()) "" else "：$firstLine"}",
+            "opi-ctl search exited with code $code${if (firstLine.isNullOrEmpty()) "" else ": $firstLine"}",
         )
     }
     val texts = parseJsonStringArray(firstLine.orEmpty())
         ?: return SymbolSearch.Failed(
-            "「opi-ctl search」应答看不懂（不是 JSON 文本数组）：${firstLine.orEmpty().take(120)}",
+            "opi-ctl search reply not understood (not a JSON string array): ${firstLine.orEmpty().take(120)}",
         )
     return SymbolSearch.Hits(texts)
 }
@@ -229,8 +229,8 @@ fun desktopSymbolSearch(query: String, timeoutMs: Long = 3000): SymbolSearch {
     if (isWindows()) return controlSearch(query)
     return when (val r = runCapture(listOf("opi-ctl", "search", query), timeoutMs)) {
         is RunResult.Exit -> searchResult(r.code, r.firstLine)
-        RunResult.Timeout -> SymbolSearch.Failed("「opi-ctl search」超时（无响应 ${timeoutMs / 1000}s）")
-        is RunResult.Failed -> SymbolSearch.Failed("跑不了「opi-ctl」：${r.why}")
+        RunResult.Timeout -> SymbolSearch.Failed("opi-ctl search timed out (no response for ${timeoutMs / 1000}s)")
+        is RunResult.Failed -> SymbolSearch.Failed("Cannot run opi-ctl: ${r.why}")
     }
 }
 
@@ -411,8 +411,8 @@ internal fun readImeStateOrNull(timeoutMs: Long = 1500): ImeState? {
  * 与其把裸错误弹给用户，不如直接告诉他重启输入法加载新插件。
  */
 internal fun enproBlockReason(st: ImeState): String? = when {
-    !st.englishProKnown -> "英文专业键暂不可用：请重启输入法后重试"
-    st.zh -> "英文专业键只在英文输入法下有效"
+    !st.englishProKnown -> "English Pro key is unavailable; restart the input method and retry"
+    st.zh -> "English Pro key works only in English mode"
     else -> null
 }
 

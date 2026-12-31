@@ -83,7 +83,7 @@ final class OpiSymbolPanel: NSObject, NSTextFieldDelegate, NSSearchFieldDelegate
         let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: Self.panelW, height: Self.panelH),
                         styleMask: [.titled, .closable, .nonactivatingPanel],
                         backing: .buffered, defer: false)
-        p.title = "Symbols & emoji"
+        p.title = OpiText.t("Symbols & emoji")
         p.isFloatingPanel = true
         p.level = .floating
         p.hidesOnDeactivate = false
@@ -97,18 +97,18 @@ final class OpiSymbolPanel: NSObject, NSTextFieldDelegate, NSSearchFieldDelegate
         root.autoresizingMask = [.width, .height]
         p.contentView = root
 
-        let title = NSTextField(labelWithString: "Symbols & emoji")
+        let title = NSTextField(labelWithString: OpiText.t("Symbols & emoji"))
         title.frame = NSRect(x: 14, y: 10, width: 180, height: 22)
         title.font = .boldSystemFont(ofSize: 16)
         root.addSubview(title)
 
-        let emoji = NSButton(title: "表情与贴纸…", target: self, action: #selector(openEmoji))
+        let emoji = NSButton(title: OpiText.t("Emoji & stickers…"), target: self, action: #selector(openEmoji))
         emoji.frame = NSRect(x: 200, y: 8, width: 120, height: 26)
         emoji.bezelStyle = .rounded
         root.addSubview(emoji)
 
         let search = NSSearchField(frame: NSRect(x: Self.panelW - 234, y: 8, width: 220, height: 26))
-        search.placeholderString = "搜索符号"
+        search.placeholderString = OpiText.t("Search symbols")
         search.delegate = self
         search.autoresizingMask = [.minXMargin]
         root.addSubview(search)
@@ -135,7 +135,7 @@ final class OpiSymbolPanel: NSObject, NSTextFieldDelegate, NSSearchFieldDelegate
         root.addSubview(grid)
         gridHost = grid
 
-        let prev = NSButton(title: "‹ Previous", target: self, action: #selector(prevPage))
+        let prev = NSButton(title: "‹ " + OpiText.t("Previous"), target: self, action: #selector(prevPage))
         prev.frame = NSRect(x: gridX, y: Self.panelH - 38, width: 90, height: 26)
         prev.bezelStyle = .rounded
         prev.autoresizingMask = [.minYMargin]
@@ -150,14 +150,14 @@ final class OpiSymbolPanel: NSObject, NSTextFieldDelegate, NSSearchFieldDelegate
         root.addSubview(label)
         pageLabel = label
 
-        let next = NSButton(title: "Next ›", target: self, action: #selector(nextPage))
+        let next = NSButton(title: OpiText.t("Next") + " ›", target: self, action: #selector(nextPage))
         next.frame = NSRect(x: gridX + 348, y: Self.panelH - 38, width: 90, height: 26)
         next.bezelStyle = .rounded
         next.autoresizingMask = [.minYMargin]
         root.addSubview(next)
         nextButton = next
 
-        let hint = NSTextField(labelWithString: "点符号上屏 · 面板保持打开")
+        let hint = NSTextField(labelWithString: OpiText.t("Tap a symbol to insert · panel stays open"))
         hint.frame = NSRect(x: gridX + 452, y: Self.panelH - 34, width: 200, height: 20)
         hint.font = .systemFont(ofSize: 11)
         hint.textColor = .tertiaryLabelColor
@@ -186,7 +186,7 @@ final class OpiSymbolPanel: NSObject, NSTextFieldDelegate, NSSearchFieldDelegate
 
         gridHost?.subviews.forEach { $0.removeFromSuperview() }
         if slice.isEmpty {
-            let empty = NSTextField(labelWithString: query.isEmpty ? "（这一类没有可显示的符号）" : "（没有匹配的符号）")
+            let empty = NSTextField(labelWithString: OpiText.t(query.isEmpty ? "(No symbols in this category)" : "(No matching symbols)"))
             empty.frame = NSRect(x: 0, y: 0, width: 400, height: 24)
             empty.textColor = .secondaryLabelColor
             gridHost?.addSubview(empty)
@@ -203,7 +203,7 @@ final class OpiSymbolPanel: NSObject, NSTextFieldDelegate, NSSearchFieldDelegate
             }
         }
 
-        pageLabel?.stringValue = "\(page + 1) / \(pages) · \(symbols.count) 个"
+        pageLabel?.stringValue = OpiText.t("Page ") + "\(page + 1)" + " / \(pages) · \(symbols.count) " + OpiText.t("items")
         prevButton?.isEnabled = page > 0
         nextButton?.isEnabled = page + 1 < pages
         rebuildSidebar()
@@ -218,7 +218,7 @@ final class OpiSymbolPanel: NSObject, NSTextFieldDelegate, NSSearchFieldDelegate
         column.frame = NSRect(x: 0, y: 0, width: width, height: height)
 
         for (i, cat) in categories.enumerated() {
-            let b = NSButton(title: "\(cat.index). \(cat.label)",
+            let b = NSButton(title: "\(cat.index). " + OpiText.t(cat.label),
                              target: self, action: #selector(selectCategory(_:)))
             b.frame = NSRect(x: 0, y: CGFloat(i) * 30, width: width, height: 26)
             b.bezelStyle = .rounded
@@ -298,16 +298,16 @@ final class OpiSymbolPanel: NSObject, NSTextFieldDelegate, NSSearchFieldDelegate
         let parsed = Self.bundledCategories()
         if !parsed.isEmpty { return parsed }
         if Bundle.main.url(forResource: "symbol_categories", withExtension: "tsv") != nil {
-            NSLog("opi: symbol_categories.tsv 解析出 0 类 —— 回退引擎常用符号块")
+            NSLog("opi: symbol_categories.tsv parsed to 0 categories — falling back to engine common symbol blocks")
         } else {
-            NSLog("opi: 包里没有 symbol_categories.tsv —— 回退引擎常用符号块（类目少于桌面 22）")
+            NSLog("opi: no symbol_categories.tsv in bundle — falling back to engine common symbol blocks (fewer than desktop 22 categories)")
         }
         // 回退：引擎的 common 符号块（只有 6 块，标签/顺序都不等于 TSV，别混为一谈）。
         return OpiEngine.shared.symbolBlocks().enumerated().compactMap { i, block in
             guard let id = block.abiId else { return nil }
             let symbols = OpiEngine.shared.symbolsInBlock(id: id).filter(Self.canRender)
             return OpiSymbolCategory(index: i + 1,
-                                     label: block.name.isEmpty ? "符号块 \(id)" : block.name,
+                                     label: block.name.isEmpty ? OpiText.t("Symbol block ") + "\(id)" : OpiText.t(block.name),
                                      symbols: symbols)
         }
     }

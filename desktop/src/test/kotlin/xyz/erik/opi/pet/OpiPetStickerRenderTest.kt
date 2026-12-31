@@ -9,7 +9,7 @@
 //!
 //! 断言（贴纸特有的三条，像素级）：
 //! 1. 四角 **alpha = 0** —— 白底漏进来会在这里红（透明底是本轮硬要求）；
-//! 2. 中心 alpha = 255、全图不透明像素 > 3000 —— 脸真画出来了，不是一张全透明空表；
+//! 2. 中心 alpha = 255、全图不透明像素 > 12000 —— 脸真画出来了，不是一张全透明空表；
 //! 3. 十二个形态各写出一张，文件名走 [PetStickerAssets.stickerFile] 契约。
 //!
 //! PNG 落在 `/tmp/opi-render-probe/sticker-<file>`；`scripts/gen_pet_stickers.py`
@@ -38,11 +38,11 @@ class OpiPetStickerRenderTest {
     private val outDir = File("/tmp/opi-render-probe")
 
     private fun render(mood: PetMood): BufferedImage {
-        val scene = ImageComposeScene(width = 280, height = 280, density = Density(1f)) {
+        val scene = ImageComposeScene(width = 560, height = 560, density = Density(1f)) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                // 与白色探针同几何：280 画布、键帽宽 240dp（高 250dp），四周各留 15px。
+                // 与白色探针同几何：560 画布、键帽宽 480dp（高 500dp），四周各留 30px。
                 // 不挂 background —— 未绘制处保持透明。
-                OpiPet(mood = mood, size = 240.dp)
+                OpiPet(mood = mood, size = 480.dp)
             }
         }
         val bytes = try {
@@ -75,17 +75,17 @@ class OpiPetStickerRenderTest {
         for (mood in moods) {
             val img = render(mood)
             val name = PetStickerAssets.stickerFile(mood)
-            assertEquals("$name 尺寸", 280, img.width)
-            assertEquals("$name 尺寸", 280, img.height)
+            assertEquals("$name 尺寸", 560, img.width)
+            assertEquals("$name 尺寸", 560, img.height)
             // 透明底：四角必须 alpha=0（白底/漏铺底会在这里红）。
-            for ((x, y) in listOf(0 to 0, 279 to 0, 0 to 279, 279 to 279)) {
+            for ((x, y) in listOf(0 to 0, 559 to 0, 0 to 559, 559 to 559)) {
                 assertEquals("$name 的角 ($x,$y) 该透明", 0, alpha(img.getRGB(x, y)))
             }
             // 正控：中心是键帽正面，必须不透明；整张小欧也要占足像素。
-            assertEquals("$name 中心该不透明", 255, alpha(img.getRGB(140, 140)))
+            assertEquals("$name 中心该不透明", 255, alpha(img.getRGB(280, 280)))
             val opaque = opaqueCount(img)
-            println("贴纸 $name：不透明像素 $opaque / 78400")
-            assertTrue("$name 该画出小欧（不透明像素 $opaque）", opaque > 3000)
+            println("贴纸 $name：不透明像素 $opaque / 313600")
+            assertTrue("$name 该画出小欧（不透明像素 $opaque）", opaque > 12000)
         }
     }
 }

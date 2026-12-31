@@ -26,7 +26,7 @@ phrase-pinyin-data（汉典抓取 + CEDICT）。
 ## 关键设计（改之前先读）
 
 - **层序 = 优先级**：品牌 → 新词 → base → ext → essay → 成语 → 术语 → 歇后语 →
-  姓氏 → 流行语；整段
+  姓氏 → 流行语 → 地名/机构；整段
   由 gen_luna_dict 追加在**既有单字层与既有 simp 词组之后** ⇒ 既有排序门禁（13 个
   首位钉 / ranking_quality 三档 / m2 硬位置）零位移。
 - **层内排序**（只影响同拼音键内先后）：base = 权重>1 先、再 -权重,len,word（权重=1
@@ -69,6 +69,7 @@ from gen_trad_dict import write_atomic
 from hanzi_freq import (gb2312_levels, is_cjk, load_khanyupinlu, load_kmandarin,
                         load_variants, normalize, trad_only, unihan_member)
 from manual_tables import parse_slang, parse_surnames, prep_curated
+from place_sources import load_terms as load_place_terms
 
 ROOT = Path(__file__).resolve().parent.parent
 EXTRA_TSV = ROOT / "data" / "raw" / "extra_phrases.tsv"
@@ -422,6 +423,10 @@ def main() -> None:
     cnt["流行语"] = Counter()
     lanes.append(("流行语", "curated", prep_curated(
         parse_slang(), MANUAL_MAX_LEN, syls, is_trad, True, key_ok, cnt["流行语"])))
+    cnt["地名"] = Counter()
+    lanes.append(("地名", "curated", prep_curated(
+        load_place_terms(syls, is_trad, key_ok, cnt["地名"]), 24, syls, is_trad, False,
+        key_ok, cnt["地名"])))
 
     # 有拼音层（manual/ice）：其 word 集合 → 抑制被注音层（annot/thu）的同词条目
     primary = set()

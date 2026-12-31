@@ -37,6 +37,7 @@ android {
     sourceSets.getByName("main").kotlin.srcDir("../../shared/scene")
     // 设置/关于页中英对照表（2026-11-02）：与桌面端共用同一份 TSV。
     sourceSets.getByName("main").assets.srcDir("../../shared/i18n")
+    sourceSets.getByName("main").assets.srcDir("../../shared/privacy")
 
     // .opid 词库不压缩存储。压缩后 Assets.openFd() 会抛 IOException，
     // EngineLoader.assetLength() 只能返回 null → needsCopy 恒为 true，
@@ -59,8 +60,8 @@ android {
         targetSdk = 34
         // 与发布 tag 对齐（此前 9 个 tag 期间 versionCode 一直是 1、versionName 一直是
         // "1.0.0"：APK 既无法被识别，也无法覆盖安装升级）。
-        versionCode = 132
-        versionName = "1.31.21"
+        versionCode = 133
+        versionName = "1.31.22"
         buildConfigField("String", "PACKAGE_TIER", "\"$packageTier\"")
         buildConfigField("boolean", "ASR_MODELS_BUNDLED", "${packageTier == "full"}")
         buildConfigField("boolean", "ASR_ENGINE_BUNDLED", "true")

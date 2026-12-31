@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.asr
 
+import xyz.erik.opi.i18n.UiLang
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -19,6 +20,7 @@ import android.widget.Toast
 class AsrPermissionActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        UiLang.ensure(this)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M ||
             checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
@@ -43,7 +45,7 @@ class AsrPermissionActivity : Activity() {
         AsrRuntime.onPermissionResult(granted)
         Toast.makeText(
             this,
-            if (granted) "麦克风权限已授予，请再次长按空格" else "未授予麦克风权限，无法语音输入",
+            UiLang.t(if (granted) "Microphone permission granted; long-press Space again" else "Microphone permission not granted; voice input unavailable"),
             Toast.LENGTH_SHORT,
         ).show()
         finish()

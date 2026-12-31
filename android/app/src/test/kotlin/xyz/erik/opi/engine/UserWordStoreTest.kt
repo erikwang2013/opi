@@ -133,17 +133,17 @@ class UserWordStoreTest : UserWordStoreTestBase() {
 
         val reason = (r as UserWordStore.ImportResult.Rejected).reason
         assertTrue(reason, reason.contains("Permission denied")) // 读失败的原因要带到用户面前
-        assertTrue(reason, reason.startsWith("无法读取所选文件")) // 默认来源：文件选择器
+        assertTrue(reason, reason.startsWith("Cannot read Selected file")) // 默认来源：文件选择器
         assertTrue("读不出来就不该去碰引擎", engine.imported.isEmpty())
     }
 
     @Test
     fun readFailureNamesTheActualSource() {
         // 设置页有两条导入路径（文件 / 剪贴板）：剪贴板读不出来时说「无法读取所选文件」是骗人的
-        val r = store(target(), FakeEngine()).importFrom("剪贴板") { throw IOException("没有文本") }
+        val r = store(target(), FakeEngine()).importFrom("Clipboard") { throw IOException("No text") }
 
         val reason = (r as UserWordStore.ImportResult.Rejected).reason
-        assertTrue(reason, reason.contains("剪贴板"))
+        assertTrue(reason, reason.contains("Clipboard"))
     }
 
     @Test

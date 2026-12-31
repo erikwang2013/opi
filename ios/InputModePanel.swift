@@ -47,7 +47,7 @@ final class InputModePanel: UIView {
     private static let chipHeight: CGFloat = 40
     private static let margin: CGFloat = 8
 
-    private let header = KeyboardPanelHeader(title: "输入模式", hint: "选中即换")
+    private let header = KeyboardPanelHeader(title: OpiText.t("Input mode"), hint: OpiText.t("Tap to switch immediately"))
     private let scroll = UIScrollView()
     private let rows = UIStackView()
     /// 九颗 chip（建一次；`show(current:)` 只改选中样式 —— 9 个静态项不值得重建）。
@@ -105,7 +105,7 @@ final class InputModePanel: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     /// 九项按**声明次序**（= Android `InputMode.entries` 的次序）铺 3×N 格。
     private func buildChips() {
@@ -154,7 +154,7 @@ final class InputModePanel: UIView {
                 ? palette.accent
                 : palette.barDimFg.withAlphaComponent(0.35)).cgColor
             chip.accessibilityTraits = selected ? [.button, .selected] : .button
-            chip.accessibilityLabel = "输入模式 \(mode.label)" + (selected ? "，已选中" : "")
+            chip.accessibilityLabel = OpiText.t("Input mode ") + mode.label + (selected ? OpiText.t(", selected") : "")
         }
     }
 

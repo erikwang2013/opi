@@ -71,7 +71,7 @@ internal fun deleteUserWordsCache(path: Path): String? = try {
     Files.deleteIfExists(path)
     null
 } catch (e: Exception) {
-    "用户词缓存删不掉（${e.javaClass.simpleName}）：$path"
+    "User-word cache deletion failed (${e.javaClass.simpleName}): $path"
 }
 
 /** Windows 的「清词世代」文件：与 Rust `clear_generation.rs` 同名同目录，必须一致。 */
@@ -91,7 +91,7 @@ internal fun writeClearGeneration(path: Path): String? = try {
     Files.writeString(path, UUID.randomUUID().toString())
     null
 } catch (e: Exception) {
-    "清除标记写不进（${e.javaClass.simpleName}）：$path"
+    "Failed to write clear marker (${e.javaClass.simpleName}): $path"
 }
 
 /**
@@ -108,41 +108,49 @@ internal fun writeClearGeneration(path: Path): String? = try {
  */
 fun clearUserWords(timeoutMs: Long = 3000): String {
     // 缓存先删：它是本进程能独立完成的那一半，不能因控制通道失败而留下。
-    val cacheWhy = deleteUserWordsCache(userWordsPath())
+    val cacheWhyRaw = deleteUserWordsCache(userWordsPath())
+    val cacheWhy = cacheWhyRaw?.let { UiLang.t(it) }
     val windows = isWindows()
-    val genWhy = if (windows) {
+    val genWhyRaw = if (windows) {
         writeClearGeneration(clearGenerationFile(System.getenv("LOCALAPPDATA")))
     } else {
         null
     }
+    val genWhy = genWhyRaw?.let { UiLang.t(it) }
     val engine = if (windows) {
         controlClearUserWords(timeoutMs)
     } else {
         val why = runExternal(listOf("opi-ctl", "clearuserwords"), timeoutMs)
         ClearEngineResult(ok = why == null, queued = false, why = why)
     }
+    val why = engine.why?.let { UiLang.t(it) } ?: UiLang.t("Reason unknown")
+    fun tpl(key: String, vararg args: String): String {
+        var out = UiLang.t(key)
+        for (a in args) out = out.replaceFirst("%s", a)
+        return out
+    }
     if (!windows) {
         return when {
-            engine.ok && cacheWhy == null -> "已清空用户词：本地缓存与学习记忆"
-            engine.ok -> "已清空学习记忆；$cacheWhy"
-            cacheWhy == null -> "已清本地缓存；学习记忆未清除（${engine.why ?: "原因未知"}）"
-            else -> "用户词未清除：$cacheWhy；${engine.why ?: "原因未知"}"
+            engine.ok && cacheWhy == null -> UiLang.t("Cleared all user words: local cache and learning memory")
+            engine.ok -> tpl("Cleared learning memory; %s", cacheWhy ?: "")
+            cacheWhy == null -> tpl("Cleared local cache; learning memory not cleared (%s)", why)
+            else -> tpl("User words not cleared: %s; %s", cacheWhy, why)
         }
     }
     if (genWhy == null) {
         // 各宿主下次激活/聚焦时自清，不依赖控制面这一格成没成。
-        val cache = cacheWhy ?: "已清本地缓存"
-        return "$cache；已打开的应用下次切回时清除内存（更新前已打开的应用需重开）"
+        val cache = cacheWhy ?: UiLang.t("Local cache cleared")
+        return tpl("%s; open apps clear memory the next time they regain focus (apps opened before the update must be reopened)", cache)
     }
     // 标记写不进去：退回旧边界 —— 控制面只能清当前连上的宿主，其余需关闭重开。
-    val fallback = "已打开的应用需关闭重开（清除标记写入失败：$genWhy）"
+    val fallback = tpl("Open apps must be closed and reopened (failed to write clear marker: %s)", genWhy)
     return when {
-        engine.ok && cacheWhy == null -> "已清空用户词：本地缓存与当前应用的学习记忆；$fallback"
-        engine.ok -> "已清空当前应用的学习记忆；$cacheWhy；$fallback"
-        engine.queued && cacheWhy == null -> "已清本地缓存；当前应用下次连接时清除；$fallback"
-        engine.queued -> "已记录清除请求；$cacheWhy；$fallback"
-        cacheWhy == null -> "已清本地缓存；学习记忆未清除（${engine.why ?: "原因未知"}）；$fallback"
-        else -> "用户词未清除：$cacheWhy；${engine.why ?: "原因未知"}；$fallback"
+        engine.ok && cacheWhy == null -> tpl("Cleared all user words: local cache and current app's learning memory; %s", fallback)
+        engine.ok -> tpl("Cleared current app's learning memory; %s; %s", cacheWhy ?: "", fallback)
+        engine.queued && cacheWhy == null -> tpl("Cleared local cache; current app clears on next connection; %s", fallback)
+        engine.queued -> tpl("Clear request recorded; %s; %s", cacheWhy ?: "", fallback)
+        cacheWhy == null -> tpl("Cleared local cache; learning memory not cleared (%s); %s", why, fallback)
+        else -> tpl("User words not cleared: %s; %s; %s", cacheWhy, why, fallback)
     }
 }
 
@@ -153,8 +161,8 @@ internal fun ClearUserWordsRow(status: (String) -> Unit) {
     val scope = rememberCoroutineScope()
     ActionRow(
         "Clear user words",
-        "Deletes learned user words and the local cache (irreversible); imported dictionaries are not affected." +
-            "Windows 上已打开的应用会在下次切回时清除内存；更新前已打开的应用需重开",
+        UiLang.t("Deletes learned user words and the local cache (irreversible); imported dictionaries are not affected.") +
+            UiLang.t("On Windows, open apps clear memory the next time they regain focus; apps opened before the update must be reopened."),
         onClick = { confirm = true },
     )
     if (confirm) {
@@ -163,9 +171,9 @@ internal fun ClearUserWordsRow(status: (String) -> Unit) {
             title = { Text("Clear user words") },
             text = {
                 Text(
-                    "将清空输入法学习到的用户词和本地缓存，且不可恢复。" +
-                        "Windows 上已打开的应用会在下次切回时清除内存中的学习记录；" +
-                        "更新前已打开的应用需重开后才会清除。确定吗？",
+                    UiLang.t("All learned user words and the local cache will be cleared. This cannot be undone.") +
+                        UiLang.t("On Windows, open apps clear learned memory the next time they regain focus;") +
+                        UiLang.t("apps opened before the update must be reopened to clear it. Continue?"),
                 )
             },
             buttons = {

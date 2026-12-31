@@ -171,8 +171,11 @@ fun SettingsWindow() {
     UiLang.init(s.uiLanguage)
     var status by remember {
         mutableStateOf(
-            if (settingsPath() == desktopSettingsPath()) "配置文件：${settingsPath()}"
-            else "配置文件：${desktopSettingsPath()}；fcitx5：${settingsPath()}",
+            if (settingsPath() == desktopSettingsPath()) {
+                UiLang.t("Config file: ") + settingsPath()
+            } else {
+                UiLang.t("Config file: ") + desktopSettingsPath() + UiLang.t("; fcitx5: ") + settingsPath()
+            },
         )
     }
     var tab by remember { mutableStateOf(SettingsTab.COMMON) }
@@ -194,7 +197,7 @@ fun SettingsWindow() {
     LaunchedEffect(Unit) {
         // 拉条进程 = fork/exec（还带一次锁文件探测）：挪到 IO，规矩与状态栏那边一致
         // —— 别在组合线程上碰进程与文件（2026-10-13 EDT 取证轮）。
-        statusBarGuard("设置窗拉起状态栏") {
+        statusBarGuard("settings window start status bar") {
             withContext(Dispatchers.IO) { ensureStatusBarRunning(s.statusbar) }?.let { status = it }
         }
         // 内置词库首启种子已挪到 `main()`（2026-11-08）：候选窗/状态栏进程不打开
@@ -219,7 +222,7 @@ fun SettingsWindow() {
                 throw e
             } catch (t: Throwable) {
                 logStatusBarCrash("Update check", t)
-                if (manual) update = UpdateCheck.Failed("内部错误：${t.javaClass.simpleName}")
+                if (manual) update = UpdateCheck.Failed("Internal error: ${t.javaClass.simpleName}")
             } finally {
                 updateChecking = false
             }
@@ -243,22 +246,22 @@ fun SettingsWindow() {
             saveLock.withLock {
                 try {
                     val live = withContext(Dispatchers.IO) { saveSettingsDelta(old, next) }
-                    var msg = saveStatusMessage(live)
+                    var msg = UiLang.t(saveStatusMessage(live))
                     if (fontChanged && !isWindows()) {
                         // classicui 那条 = 文件写 + ReloadAddonConfig 子进程，同样挪到 IO
                         // （与状态栏那边的纪律一致；失败的措辞与 saveStatusMessage 同调）。
                         val uiOk = withContext(Dispatchers.IO) { applyClassicUiFont(next.candidateFont) }
                         msg += if (uiOk) {
-                            "；候选字号已写入 classicui.conf 并重载"
+                            UiLang.t("; candidate font size written to classicui.conf and reloaded")
                         } else {
-                            "；候选字号已写入 classicui.conf，但没能通知 fcitx5 重载（它没在跑？重启输入法后生效）"
+                            UiLang.t("; candidate font size written to classicui.conf, but fcitx5 reload could not be notified (not running? restart the input method to apply)")
                         }
                     } else if (fontChanged) {
                         // Windows：候选窗与状态栏都 1s 轮询 settings.ini（同一套同步机制）。
-                        msg += "；候选字号已保存，候选窗将在 1 秒内跟随"
+                        msg += UiLang.t("; candidate font size saved; the candidate window will follow within 1 second")
                     }
                     if (skinChanged && isWindows()) {
-                        msg += "；候选窗与状态栏将在 1 秒内跟随新皮肤"
+                        msg += UiLang.t("; candidate window and status bar will follow the new skin within 1 second")
                     }
                     status = msg
                 } catch (e: CancellationException) {
@@ -266,11 +269,12 @@ fun SettingsWindow() {
                 } catch (t: Throwable) {
                     // 磁盘满/权限/子进程异常：设置窗继续活着，状态行说人话，栈进崩溃日志。
                     // 未落盘的乐观值必须回滚 —— 状态栏只读 settings.ini，留着 UI 会与真实行为分叉。
-                    logStatusBarCrash("设置保存", t)
+                    logStatusBarCrash("settings save", t)
                     s = withContext(Dispatchers.IO) {
                         runCatching { loadSettings() }.getOrDefault(s)
                     }
-                    status = "保存失败：${t.javaClass.simpleName}（详见状态栏崩溃日志）"
+                    status = UiLang.t("Save failed: ") + t.javaClass.simpleName +
+                        UiLang.t(" (see status-bar crash log for details)")
                 }
             }
         }
@@ -300,7 +304,7 @@ fun SettingsWindow() {
                         val next = s.copy(uiLanguage = lang)
                         UiLang.init(lang)
                         apply(next)
-                        status = if (lang == "en") "Interface language: English" else "界面语言：中文"
+                        status = if (lang == "en") "Interface language: English" else "Interface language: Chinese"
                     }
                 }
                 when (tab) {
@@ -365,7 +369,10 @@ private fun UpdateBanner(latest: String, onOpenAbout: () -> Unit, onDismiss: () 
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("发现新版本 v$latest（当前 v$OPI_VERSION）", fontSize = 12.sp, color = Ink)
+        Text(
+            UiLang.t("New version available v") + latest + UiLang.t(" (current v") + OPI_VERSION + ")",
+            fontSize = 12.sp, color = Ink,
+        )
         Spacer(Modifier.weight(1f))
         Text(
             "View update",
@@ -395,8 +402,8 @@ private fun NavColumn(selected: SettingsTab, onSelect: (SettingsTab) -> Unit) {
             OpiPet(mood = PetMood.IDLE, size = 44.dp, animate = true) // 起侧壁刻 OPI；设置页常驻动效
             Spacer(Modifier.width(8.dp))
             Column {
-                Text("小欧", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Text("属性设置", fontSize = 11.sp, color = Muted)
+                Text("Opi", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text("Settings", fontSize = 11.sp, color = Muted)
             }
         }
         for (t in settingsTabs(isWindows())) {
@@ -426,7 +433,7 @@ private fun NavColumn(selected: SettingsTab, onSelect: (SettingsTab) -> Unit) {
         Column(Modifier.fillMaxWidth().padding(start = 17.dp, bottom = 12.dp)) {
             // OPI_VERSION 是构建时生成的（build.gradle.kts 的 opiAppVersion）——
             // 此前这里写死过 "1.4.0"，到 1.6.0 就成了假话，单一来源才不会再漂。
-            Text("回归本质、人人可用的多端输入法", fontSize = 10.sp, color = Muted)
+            Text("Back to basics: a multi-platform input method for everyone", fontSize = 10.sp, color = Muted)
             Text("v$OPI_VERSION · © 2026 erik.xyz", fontSize = 10.sp, color = Muted)
         }
     }

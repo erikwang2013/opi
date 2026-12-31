@@ -41,23 +41,23 @@ enum UserWordsStore {
         do {
             let data = try Data(contentsOf: url)
             guard !data.isEmpty else {
-                NSLog("[OPI] 用户词文件是 0 字节（掉电残留？），保留原文件：%@", url.path)
+                NSLog("[OPI] user-word file is 0 bytes (power-loss residue?); keeping original file: %@", url.path)
                 return
             }
             guard let json = String(data: data, encoding: .utf8) else {
-                NSLog("[OPI] 用户词文件不是 UTF-8，保留原文件：%@", url.path)
+                NSLog("[OPI] user-word file is not UTF-8; keeping original file: %@", url.path)
                 return
             }
             let count = engine.importUserWords(json: json)
             guard count >= 0 else {
                 // -1 也包含「词库没装上、引擎单例为空」—— 文件保留，下次启动再试。
-                NSLog("[OPI] 用户词导入失败（引擎未就绪或文件损坏/版本不符），保留原文件：%@",
+                NSLog("[OPI] user-word import failed (engine not ready, file corrupt, or version mismatch); keeping original file: %@",
                       url.path)
                 return
             }
-            NSLog("[OPI] 已载入 %d 条用户词：%@", count, url.path)
+            NSLog("[OPI] loaded %d user words: %@", count, url.path)
         } catch {
-            NSLog("[OPI] 用户词文件读不出（%@），保留原文件", error.localizedDescription)
+            NSLog("[OPI] cannot read user-word file (%@); keeping original file", error.localizedDescription)
         }
     }
 
@@ -98,7 +98,7 @@ enum UserWordsStore {
             do {
                 try FileManager.default.removeItem(at: url)
             } catch {
-                NSLog("[OPI] 用户词文件删除失败（%@）：%@", url.path, error.localizedDescription)
+                NSLog("[OPI] failed to delete user-word file (%@): %@", url.path, error.localizedDescription)
             }
         }
     }
@@ -112,7 +112,7 @@ enum UserWordsStore {
                 at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Data(json.utf8).write(to: url, options: .atomic)
         } catch {
-            NSLog("[OPI] 用户词写入失败（%@）：%@", url.path, error.localizedDescription)
+            NSLog("[OPI] failed to write user words (%@): %@", url.path, error.localizedDescription)
         }
     }
 }

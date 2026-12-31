@@ -14,13 +14,13 @@ import com.sun.jna.Pointer
 /** 内核 last_error；空串时给一条通用原因。 */
 internal fun readLastError(f: OpiClipFfi): String {
     val message = runCatching { f.opi_clip_last_error().takeText(f) }.getOrNull().orEmpty()
-    return message.takeIf { it.isNotBlank() } ?: "剪贴板内核调用失败"
+    return message.takeIf { it.isNotBlank() } ?: "Clipboard core call failed"
 }
 
 /** 异常文本可能带路径/端口，但不会带剪贴板内容；只留类型 + 短消息。 */
 internal fun transportError(t: Throwable): String =
-    "剪贴板内核异常：${t.javaClass.simpleName}" +
-        (t.message?.take(120)?.let { "：$it" } ?: "")
+    "Clipboard core exception: ${t.javaClass.simpleName}" +
+        (t.message?.take(120)?.let { ": $it" } ?: "")
 
 internal class TransferService(
     private val ffi: () -> OpiClipFfi?,
@@ -61,7 +61,7 @@ internal class TransferService(
         val f = ffi()
         val h = handle()
         if (!enabled() || f == null || h == null) {
-            reportError("传输内核未启动，未发送")
+            reportError("Transfer core is not running; not sent")
             return
         }
         val peerArg = Utf16Arg(peer)
@@ -82,11 +82,11 @@ internal class TransferService(
         val f = ffi()
         val h = handle()
         if (!enabled() || f == null || h == null) {
-            fail(id, "传输内核未启动")
+            fail(id, "Transfer engine is not running")
             return
         }
         if (accept && saveDir.isNullOrEmpty()) {
-            fail(id, "接受传输需要保存目录")
+            fail(id, "Accepting a transfer requires a save folder")
             return
         }
         val idArg = Utf16Arg(id)
@@ -112,7 +112,7 @@ internal class TransferService(
         val f = ffi()
         val h = handle()
         if (!enabled() || f == null || h == null) {
-            reportError("传输内核未启动")
+            reportError("Transfer engine is not running")
             return
         }
         val idArg = Utf16Arg(id)

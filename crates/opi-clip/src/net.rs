@@ -94,7 +94,7 @@ impl Write for TimedStream {
     }
 }
 
-/// 当前 beacon 的能力位：配置打开自动连接时额外通告 CAP_AUTO_PAIR。
+/// 当前 beacon 的能力位：配置打开自动连接时额外通告 CAP_AUTO_PAIR（仅用于已信任设备重配）。
 fn make_beacon(inner: &NodeInner, tcp_port: u16) -> Beacon {
     let core = inner.lock();
     let mut capabilities = core.capabilities();
@@ -160,7 +160,7 @@ pub(crate) fn discovery_loop(inner: Arc<NodeInner>, socket: UdpSocket, tcp_port:
                 && let Ok(probe_socket) = socket.try_clone()
             {
                 // /24 探测在 ARP 未解析的网段上可能阻塞数秒：放到独立线程发，
-                // 发现线程继续收包，新设备上线时的 beacon 不会被探测卡住（一对多自动配对更稳）。
+                // 发现线程继续收包，新设备上线时的 beacon 不会被探测卡住（一对多发现更稳）。
                 let probe_inner = inner.clone();
                 let _ = spawn_named("opi-clip-probe", move || {
                     let _ = discovery::send_probes(
@@ -332,20 +332,7 @@ pub(crate) fn supervisor_loop(inner: Arc<NodeInner>) {
                     if *peer <= own {
                         continue;
                     }
-                    // 双方都开启自动连接才 TOFU；老客户端没有 CAP_AUTO_PAIR，保持手动 SAS。
-                    if inner.config.auto_connect
-                        && core.pairing_enabled
-                        && !core.trust.is_revoked(*peer)
-                        && discovered.capabilities & CAP_AUTO_PAIR != 0
-                        && !core.pairing_attempts.contains(peer)
-                        && !core.pairing.contains_key(peer)
-                        && core
-                            .backoff
-                            .get(peer)
-                            .is_none_or(|backoff| now >= backoff.next)
-                    {
-                        pair_actions.push((*peer, discovered.addr));
-                    }
+                    // 未知设备不自动配对：必须由用户核对 6 位 SAS 后才写入信任表。
                     continue;
                 }
                 // 已信任设备允许双向发起：对端可能处于后台/省电而不主动连，
@@ -395,7 +382,7 @@ pub(crate) fn supervisor_loop(inner: Arc<NodeInner>) {
     }
 }
 
-/// 自动配对线程。`pairing_attempts` 已由 supervisor 预占，失败时释放并退避。
+/// 自动重配线程（仅已信任设备）。`pairing_attempts` 已由 supervisor 预占，失败时释放并退避。
 fn spawn_auto_pair(inner: Arc<NodeInner>, peer: InstanceId, addr: SocketAddr) {
     let Some(guard) = ActiveGuard::enter(&inner, Some(addr.ip())) else {
         inner.lock().pairing_attempts.remove(&peer);

@@ -20,7 +20,7 @@ extension TransferViewController {
 
     func showPicker(_ kind: PickerKind) {
         guard selectedPeerId != nil else {
-            alert("请先选择一台已配对且在线的设备")
+            alert("Select a paired online device first")
             return
         }
         let types: [UTType]

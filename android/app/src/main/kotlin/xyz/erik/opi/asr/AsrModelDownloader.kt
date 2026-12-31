@@ -128,7 +128,7 @@ internal object AsrModelDownloader {
                 last = t
             }
         }
-        throw IOException("下载失败（已尝试 ${urls.size} 个源）：${last?.message ?: "未知错误"}")
+        throw IOException("Download failed (tried ${urls.size} mirrors): ${last?.message ?: "Unknown error"}")
     }
 
     private fun downloadFile(
@@ -153,7 +153,7 @@ internal object AsrModelDownloader {
             if (code !in 200..299) throw IOException("HTTP $code")
             val declared = conn.contentLength
             if (declared > 0 && declared.toLong() != expectedBytes) {
-                throw IOException("文件大小不符：服务器 $declared，应 $expectedBytes")
+                throw IOException("File size mismatch: server $declared, expected $expectedBytes")
             }
             val digest = MessageDigest.getInstance("SHA-256")
             var received = 0L
@@ -166,17 +166,17 @@ internal object AsrModelDownloader {
                         digest.update(buf, 0, n)
                         output.write(buf, 0, n)
                         received += n
-                        if (received > expectedBytes) throw IOException("文件超长")
+                        if (received > expectedBytes) throw IOException("File too large")
                         onProgress(received)
                     }
                 }
             }
             if (received != expectedBytes) {
-                throw IOException("文件大小不符：下载 $received，应 $expectedBytes")
+                throw IOException("File size mismatch: downloaded $received, expected $expectedBytes")
             }
             val got = hex(digest.digest())
             if (!got.equals(expectedSha256, ignoreCase = true)) {
-                throw IOException("SHA-256 校验失败")
+                throw IOException("SHA-256 verification failed")
             }
             if (!part.renameTo(dest)) {
                 dest.delete()

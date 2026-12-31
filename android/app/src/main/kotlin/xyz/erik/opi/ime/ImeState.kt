@@ -354,7 +354,7 @@ class ImeState(
         commitPendingBuffer()
         resetSearch()
         // 2026-10-23 用户裁决：英文键盘的 `!?#` 直达「英文」类目，不要落在默认的「常用」。
-        symbolPageInitialCategory = if (controller.mode == EngineMode.ENGLISH) "英文" else ""
+        symbolPageInitialCategory = if (controller.mode == EngineMode.ENGLISH) "English" else ""
         view = View.SYMBOL_PAGE
     }
 

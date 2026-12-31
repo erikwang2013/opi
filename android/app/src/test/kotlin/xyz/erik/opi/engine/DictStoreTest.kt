@@ -404,7 +404,7 @@ class DictStoreTest {
         val api = FakeDictApi()
         val big = ByteArray((DictStore.MAX_BYTES + 1).toInt())
         val r = store(api).importTsv("big.tsv") { ByteArrayInputStream(big) }
-        assertTrue("$r", r is DictStore.ImportResult.Rejected && r.reason.contains("达到上限"))
+        assertTrue("$r", r is DictStore.ImportResult.Rejected && r.reason.contains("Dictionary file exceeds limit"))
         assertTrue("没有落进词库目录", residue().isEmpty())
         assertTrue("没有调引擎", api.imported.isEmpty())
     }
@@ -416,7 +416,7 @@ class DictStoreTest {
         val r = store(api).importTsv("many.tsv") {
             ByteArrayInputStream(lines.toByteArray())
         }
-        assertTrue("$r", r is DictStore.ImportResult.Rejected && r.reason.contains("条目达到上限"))
+        assertTrue("$r", r is DictStore.ImportResult.Rejected && r.reason.contains("entries exceed limit"))
         assertTrue(api.imported.isEmpty())
     }
 
@@ -428,7 +428,7 @@ class DictStoreTest {
             }
         }
         val r = store(api).importTsv("new.tsv") { ByteArrayInputStream("a\tb".toByteArray()) }
-        assertTrue("$r", r is DictStore.ImportResult.Rejected && r.reason.contains("达到上限"))
+        assertTrue("$r", r is DictStore.ImportResult.Rejected && r.reason.contains("Too many imported dictionaries"))
         assertTrue(api.imported.isEmpty())
     }
 
@@ -440,7 +440,7 @@ class DictStoreTest {
         val r = store(api).importTsv("new.tsv") {
             ByteArrayInputStream("a\tb\nc\td".toByteArray())
         }
-        assertTrue("$r", r is DictStore.ImportResult.Rejected && r.reason.contains("总条目达到上限"))
+        assertTrue("$r", r is DictStore.ImportResult.Rejected && r.reason.contains("Imported dictionary entries exceed limit"))
         assertTrue(api.imported.isEmpty())
     }
 }

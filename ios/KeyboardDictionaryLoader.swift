@@ -41,7 +41,7 @@ extension KeyboardViewController {
         if engine.mode() == .traditional { ensureTradDictionaryLoaded() }
         if !dictionaryLoaded {
             // 不静默。候选栏里会显示「词库未装载」。
-            NSLog("[OPI] 词库装载失败 —— 引擎将退化为空操作")
+            NSLog("[OPI] dictionary load failed — engine will degrade to no-op")
         } else {
             processDictionaryLoaded = true
         }
@@ -84,10 +84,10 @@ extension KeyboardViewController {
         strokeDictionaryTried = true
         if let p = Bundle.main.path(forResource: "stroke", ofType: "opid") {
             if !engine.loadStroke(path: p) {
-                NSLog("[OPI] stroke.opid 装载失败 —— 笔画键盘回退普通路径（无候选）")
+                NSLog("[OPI] failed to load stroke.opid — stroke keyboard falls back to plain path (no candidates)")
             }
         } else {
-            NSLog("[OPI] bundle 里没有 stroke.opid —— 笔画键盘无候选（见 ios/README.md）")
+            NSLog("[OPI] stroke.opid missing from bundle — stroke keyboard has no candidates (see ios/README.md)")
         }
     }
 
@@ -100,10 +100,10 @@ extension KeyboardViewController {
         // 因为 98 的码表没进 bundle）⇒ 恒装 86（Android 缺省也是 86）。
         if let p = Bundle.main.path(forResource: "wubi86", ofType: "opid") {
             if !engine.loadWubi(path: p) {
-                NSLog("[OPI] wubi86.opid 装载失败 —— 五笔回退普通路径（无候选）")
+                NSLog("[OPI] failed to load wubi86.opid — Wubi falls back to plain path (no candidates)")
             }
         } else {
-            NSLog("[OPI] bundle 里没有 wubi86.opid —— 五笔无候选（见 ios/README.md）")
+            NSLog("[OPI] wubi86.opid missing from bundle — Wubi has no candidates (see ios/README.md)")
         }
         // ⚠️ 装完**不换方案**（`opi_load_wubi` / `opi_load_stroke` 的契约：装载只管码表）：
         // 要用它们得用户从输入模式菜单选「五笔」/「笔画键盘」——那时 `applyInputMode`

@@ -112,7 +112,7 @@ class OpiImeService : InputMethodService() {
             }
             reader.use { RareIndex.parse(it.readText()) }
         } catch (e: Exception) {
-            Log.w(TAG, "rare_index.tsv 读取失败，生僻字面板将为空: $e")
+            Log.w(TAG, "rare_index.tsv read failed; rare character panel will be empty: $e")
             emptyMap()
         }
     }
@@ -197,6 +197,7 @@ class OpiImeService : InputMethodService() {
 
     override fun onCreate() {
         super.onCreate()
+        xyz.erik.opi.i18n.UiLang.ensure(this)
         // 智能联想开关在 App 设置页也能改（同进程、不同控制器）：gate 一变就让本服务
         // 的控制器立即重算候选，否则旧联想候选会留到热重启（2026-10-30 用户报障）。
         AssociationGate.onChange = { engineController.refresh() }

@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.settings
 
+import xyz.erik.opi.i18n.UiLang
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -77,23 +78,38 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
 
     ListItem(
         headlineContent = { Text("Dictionaries") },
-        supportingContent = { Text("tsv 词库文件；系统库只读，导入的可开关、可删除") },
+        supportingContent = { Text("TSV dictionary files; system dictionaries are read-only, imported ones can be toggled and deleted") },
     )
     if (report.failed.isNotEmpty()) {
         ListItem(
-            headlineContent = { Text("${report.failed.size} 个词库文件装载失败") },
+            headlineContent = {
+                Text("${report.failed.size}" + UiLang.t(" dictionary files failed to load"))
+            },
             supportingContent = {
-                Text("可能不是有效的 tsv：${report.failed.joinToString("、")}（重新导入同名文件可覆盖）")
+                Text(
+                    UiLang.t("Maybe not valid TSV: ") + report.failed.joinToString(", ") +
+                        "For re-importing the same name file, it can overwrite",
+                )
             },
         )
     }
     for (e in entries) {
         HorizontalDivider()
         ListItem(
-            headlineContent = { Text(if (e.system) "${e.name}（系统）" else e.name) },
+            headlineContent = {
+                Text(if (e.system) e.name + UiLang.t(" (system)") else e.name)
+            },
             // 系统库里 trad/stroke 的 enabled = 「这次装载装上了没」；没装上显示 0 条
             // 是谎报（引擎的注释：不是「读不出来」，是真的没这层）
-            supportingContent = { Text(if (e.system && !e.enabled) "Not loaded" else "${e.count} 条") },
+            supportingContent = {
+                Text(
+                    if (e.system && !e.enabled) {
+                        UiLang.t("Not loaded")
+                    } else {
+                        "${e.count}" + UiLang.t(" entries")
+                    },
+                )
+            },
             trailingContent = {
                 Row {
                     // 基础包删掉/未随包的扩展词库：列表里直接给下载入口（与上方组件节同一个下载器）。
@@ -111,7 +127,10 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
                                             DictStore.withDisabled(prefs.disabledDicts, e.name, v)
                                         refresh()
                                     } else {
-                                        toast("改不了「${e.name}」：引擎拒绝")
+                                        toast(
+                                            UiLang.t("Cannot change \"") + e.name +
+                                                UiLang.t("\": engine rejected it"),
+                                        )
                                     }
                                 }
                             },
@@ -134,7 +153,7 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
                     runCatching {
                         store.importTsv(displayNameOf(context, uri)) {
                             context.contentResolver.openInputStream(uri)
-                                ?: throw IOException("打不开所选文件")
+                                ?: throw IOException("Cannot open selected file")
                         }
                     }
                 }
@@ -146,22 +165,26 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
                                 // 否则下次启动装载重放名单时，刚导入的词库又被停用
                                 prefs.disabledDicts =
                                     DictStore.withDisabled(prefs.disabledDicts, r.name, enabled = true)
-                                toast("已导入「${r.name}」${r.count} 条")
+                                toast(
+                                    UiLang.t("Imported dictionary: ") + r.name +
+                                        " (" + "${r.count}" + UiLang.t(" entries)"),
+                                )
                             }
 
-                            is DictStore.ImportResult.Rejected -> toast("导入失败：${r.reason}")
+                            is DictStore.ImportResult.Rejected ->
+                                toast(UiLang.t("Import failed: ") + UiLang.t(r.reason))
                         }
                         refresh()
                     },
                     // 死 .so（Error）也走这里：导入失败不该把设置页带走
-                    onFailure = { toast("导入失败：${it.message ?: it}") },
+                    onFailure = { toast(UiLang.t("Import failed: ") + "${it.message ?: it}") },
                 )
             }
         }
     }
     ListItem(
-        headlineContent = { Text("导入词库文件") },
-        supportingContent = { Text("选一个 tsv 拷进词库目录再装载（同名会覆盖）") },
+        headlineContent = { Text("Import dictionary file") },
+        supportingContent = { Text("Choose a TSV to copy into the dictionary folder and load (same name overwrites)") },
         trailingContent = {
             TextButton(onClick = {
                 picker.launch(arrayOf("text/plain", "application/octet-stream"))
@@ -172,8 +195,8 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
     confirmDelete?.let { name ->
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
-            title = { Text("删除词库「$name」") },
-            text = { Text("会从引擎和词库目录同时删除（不可恢复），确定吗？") },
+            title = { Text(UiLang.t("Delete dictionary: ") + name) },
+            text = { Text("Removed from both the engine and dictionary folder (cannot be undone). Continue?") },
             confirmButton = {
                 TextButton(onClick = {
                     confirmDelete = null
@@ -183,7 +206,7 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
                         prefs.disabledDicts =
                             DictStore.withDisabled(prefs.disabledDicts, name, enabled = true)
                         refresh()
-                        toast("已删除「$name」")
+                        toast(UiLang.t("Deleted: ") + name)
                     }
                 }) { Text("Delete") }
             },

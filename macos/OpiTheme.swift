@@ -50,7 +50,22 @@ enum OpiSkin: String, CaseIterable {
     case wisteria = "紫藤"
     case pine = "松林"
 
-    var title: String { rawValue }
+    var title: String {
+        switch self {
+        case .keep: return "Keep"
+        case .light: return "Light"
+        case .dark: return "Dark"
+        case .paper: return "Rice paper"
+        case .cinnabar: return "Cinnabar"
+        case .fresh: return "Fresh"
+        case .azure: return "Azure"
+        case .lemon: return "Lemon"
+        case .sunset: return "Sunset"
+        case .starlight: return "Starlight"
+        case .wisteria: return "Wisteria"
+        case .pine: return "Pine"
+        }
+    }
 
     static func from(_ raw: String?) -> OpiSkin {
         guard let raw else { return .fresh }

@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.keyboard
 
+import xyz.erik.opi.i18n.UiLang
 import android.content.res.AssetManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -53,8 +54,8 @@ import xyz.erik.opi.pet.petMotion
 import xyz.erik.opi.pet.rememberPetMotionPhase
 import java.io.IOException
 
-/** 解码目标边长（px）：格子画 40dp，density 2.75 下约 110px，128 足够且省 12 张图的内存。 */
-private const val PET_STICKER_MAX_PX = 128
+/** 解码目标边长（px）：格子画 40dp，高密度屏约 120–160px，160 足够清晰。 */
+private const val PET_STICKER_MAX_PX = 160
 
 /**
  * 「自有」子页：12 个小欧形态（GIF/PNG 表情图，asset 路径见 [PetEmoji.assetPath]）。
@@ -94,7 +95,7 @@ internal fun PetStickerPanel(onPick: (PetMood) -> Unit) {
     }
     if (forms.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("没有小欧表情数据", fontSize = 14.sp, color = LocalKeyboardPalette.current.barDimFg)
+            Text(UiLang.t("No Opi sticker data"), fontSize = 14.sp, color = LocalKeyboardPalette.current.barDimFg)
         }
         return
     }
@@ -112,7 +113,7 @@ internal fun PetStickerPanel(onPick: (PetMood) -> Unit) {
                     .semantics {
                         // 标签本身已带「小欧·」前缀（map.tsv / PetEmojiMap），别再加一次。
                         val label = labels[form.mood.name] ?: form.label
-                        contentDescription = "$label，插入图片表情"
+                        contentDescription = UiLang.t(label) + UiLang.t(", insert image sticker")
                     },
                 contentAlignment = Alignment.Center,
             ) {
@@ -153,7 +154,7 @@ internal fun PetStickerPanel(onPick: (PetMood) -> Unit) {
  */
 private fun decodeGif(assets: AssetManager, path: String): Drawable? = try {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        // 12 个 GIF 按原生 200×200 × ~10 帧解约 19MB；与 PNG 同一 128px 上限（资产均为方图）。
+        // 12 个 GIF 按 400×400 × ~10 帧降到 160px，内存占用可控（资产均为方图）。
         ImageDecoder.decodeDrawable(ImageDecoder.createSource(assets, path)) { decoder, _, _ ->
             decoder.setTargetSize(PET_STICKER_MAX_PX, PET_STICKER_MAX_PX)
         }

@@ -83,7 +83,7 @@ class AsrFfiTest {
         )
         assertTrue("缺库该折成 Unavailable，不能把异常抛给 UI", load is AsrLoad.Unavailable)
         val reason = (load as AsrLoad.Unavailable).reason
-        assertTrue(reason, reason.contains("文件不存在"))
+        assertTrue(reason, reason.contains("file does not exist"))
         assertTrue(reason, reason.contains(missing))
         assertTrue(reason, reason.contains("OPI_ASR_LIB"))
     }

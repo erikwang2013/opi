@@ -11,7 +11,7 @@ final class OpiAsrHandle {
     init(configJSON: String) throws {
         raw = configJSON.withCString { opi_asr_create($0) }
         guard raw != nil else {
-            throw OpiVoiceError.message("语音引擎创建失败：\(OpiAsrHandle.errorText(nil))")
+            throw OpiVoiceError.message("Speech engine creation failed: \(OpiAsrHandle.errorText(nil))")
         }
     }
 
@@ -53,7 +53,7 @@ final class OpiAsrHandle {
         let length = buffer.withUnsafeMutableBufferPointer {
             opi_asr_last_error(handle, $0.baseAddress, Int32(cap))
         }
-        guard length > 0 else { return "未知错误" }
+        guard length > 0 else { return "Unknown error" }
         return buffer.withUnsafeBufferPointer { String(cString: $0.baseAddress!) }
     }
 }

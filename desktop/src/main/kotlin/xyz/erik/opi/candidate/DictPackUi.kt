@@ -27,30 +27,35 @@ internal fun DictPackSection() {
     val dictFailed = dictState as? DictPack.State.Failed
 
     Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-        SectionTitle("基础包词库包")
+        SectionTitle("Basic package dictionaries")
         Text(
             when {
-                dictInstalled -> "已下载：拼音主词库 / 繁体 / 笔画 / 五笔 / 生僻字索引（重开输入法生效）。"
-                dictPackaged -> "当前安装包已带全部词库，无需下载。"
-                else -> "基础包只有 app 代码，不随包任何词库。下载约 ${DictPack.mb(DictPack.BYTES)} MB，" +
-                    "解压到 ${DictPack.installRoot()}，重开输入法生效。"
+                dictInstalled -> "Downloaded: pinyin main dictionary / Traditional / stroke / Wubi / rare-character index (restart input method to apply)."
+                dictPackaged -> "This package already includes all dictionaries; no download needed."
+                else -> UiLang.t("The Basic package contains only app code without dictionaries. Download is about ") +
+                    "${DictPack.mb(DictPack.BYTES)}" + UiLang.t(" MB, extracted to ") +
+                    "${DictPack.installRoot()}" + UiLang.t("; restart the input method to apply.")
             },
             fontSize = 12.sp, color = Muted,
         )
         if (dictRunning != null) {
             Text(
-                "下载中 ${dictRunning.received * 100 / dictRunning.total.coerceAtLeast(1)}%" +
-                    "（${dictRunning.received / 1_048_576} / ${dictRunning.total / 1_048_576} MB）",
+                UiLang.t("Downloading ") +
+                    "${dictRunning.received * 100 / dictRunning.total.coerceAtLeast(1)}%" +
+                    " (${dictRunning.received / 1_048_576} / ${dictRunning.total / 1_048_576} MB)",
                 fontSize = 12.sp, color = Ink,
             )
         }
         if (dictFailed != null) {
-            Text("下载失败：${dictFailed.message}", fontSize = 12.sp, color = Color(0xFFB3261E))
+            Text(
+                UiLang.t("Download failed: ") + UiLang.t(dictFailed.message),
+                fontSize = 12.sp, color = Color(0xFFB3261E),
+            )
         }
         if (!dictInstalled && !dictPackaged) {
             TextButton(enabled = dictRunning == null, onClick = { DictPack.download() }) {
                 Text(
-                    if (dictRunning != null) "Downloading" else "下载词库包（含拼音主词库）",
+                    if (dictRunning != null) "Downloading" else "Download dictionary package (includes pinyin main dictionary)",
                     color = Teal, fontWeight = FontWeight.SemiBold,
                 )
             }

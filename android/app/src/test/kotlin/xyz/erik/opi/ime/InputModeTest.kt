@@ -37,8 +37,8 @@ class InputModeTest {
         assertEquals(9, InputMode.entries.size)
         assertEquals(
             listOf(
-                "拼音26键", "英文26键", "拼音9键", "拼音14键",
-                "拼音大9键", "笔画键盘", "生僻字键盘", "拼音双拼", "五笔",
+                "Pinyin 26-key", "English 26-key", "Pinyin 9-key", "Pinyin 14-key",
+                "Big 9-key", "Stroke keyboard", "Rare-character keyboard", "Pinyin Shuangpin", "Wubi",
             ),
             InputMode.entries.map { it.label },
         )

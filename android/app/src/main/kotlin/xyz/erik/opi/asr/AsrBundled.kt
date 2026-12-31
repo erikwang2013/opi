@@ -79,7 +79,7 @@ internal object AsrBundled {
         }
         if (copied != expected) {
             part.delete()
-            throw IOException("内置模型 $asset 大小不符：$copied，应 $expected")
+            throw IOException("Bundled model $asset size mismatch: got $copied, expected $expected")
         }
         if (!part.renameTo(dest)) {
             part.copyTo(dest, overwrite = true)

@@ -130,7 +130,7 @@ fun CandidateTiledView(
             }
             // 右列：返回 + 与键盘右列同三键（⌫ / 重输 / 空格）。
             Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                KeyButton("返回", modifier = Modifier.weight(1f).fillMaxWidth(), onTap = {
+                KeyButton("Back", modifier = Modifier.weight(1f).fillMaxWidth(), onTap = {
                     state.collapseCandidates()
                 })
                 KeyButton(
@@ -144,12 +144,12 @@ fun CandidateTiledView(
                     // 键随之卸载、重复手势自然停止。
                     repeatOnLongPress = true,
                 )
-                KeyButton("重输", modifier = Modifier.weight(1f).fillMaxWidth(), onTap = {
+                KeyButton("Reset", modifier = Modifier.weight(1f).fillMaxWidth(), onTap = {
                     controller.clear()
                     state.collapseIfNoCandidates()
                 })
                 KeyButton(
-                    "空格",
+                    "Space",
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     onTap = {
                         router.handleSpace()

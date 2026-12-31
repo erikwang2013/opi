@@ -26,7 +26,7 @@ extension OpiSettingsWindow {
 
         checkbox("Learning (remember selected words)", y: 82, on: engine.learnerEnabled(),
                  action: #selector(learnChanged(_:)))
-        let punctBox = checkbox("Chinese punctuation (。，；：“”……)", y: 108,
+        let punctBox = checkbox("Chinese punctuation (full-width marks)", y: 108,
                                 on: engine.chinesePunctEnabled(),
                                 action: #selector(punctChanged(_:)))
         punctBox.frame.size.width = 240

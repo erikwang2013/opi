@@ -218,7 +218,7 @@ export struct TopBar {
         .layoutWeight(1)
       }
       if (this.learner === 0) {
-        Text('不记词').fontSize(12).fontColor(this.pal().accent).margin({ right: 12 })
+        Text(t('No matching word model')).fontSize(12).fontColor(this.pal().accent).margin({ right: 12 })
           .onClick(() => {
             this.ctrl.toggleLearner();
           })
@@ -232,9 +232,9 @@ export struct TopBar {
     Row() {
       // 英文无候选 = 模式条（Android CandidateBar 的同一分支）。
       if (this.mode === (OpiMode.English as number) && this.candidates.length === 0) {
-        Text('EN').fontSize(16).fontWeight(FontWeight.Bold).fontColor(this.pal().accent)
+        Text(t('EN')).fontSize(16).fontWeight(FontWeight.Bold).fontColor(this.pal().accent)
           .padding({ left: 12, right: 8 })
-        Text('字母直接上屏').fontSize(13).fontColor(this.pal().dimFg).layoutWeight(1)
+        Text(t('Letters commit directly')).fontSize(13).fontColor(this.pal().dimFg).layoutWeight(1)
       } else {
         Scroll(this.candidatesScroller) {
           Row() {
@@ -255,7 +255,7 @@ export struct TopBar {
                   mood: this.mood(), petSize: PET_SIZE_IN_BAR,
                   dark: this.dark === 1, forceLegend: false
                 })
-                Text('无匹配').fontSize(13).fontColor(this.pal().dimFg).margin({ left: 8 })
+                Text(t('No match')).fontSize(13).fontColor(this.pal().dimFg).margin({ left: 8 })
               }.padding({ left: 8 })
             }
           }
@@ -266,7 +266,7 @@ export struct TopBar {
 
       // ⌄ 展开平铺候选（Android CandidateBar：只在有候选时出现）。
       if (this.candidates.length > 0) {
-        this.IconButton($r('sys.symbol.chevron_down'), '展开候选', () => {
+        this.IconButton($r('sys.symbol.chevron_down'), 'Expand candidates', () => {
           this.ctrl.expandTiled();
         })
       }
@@ -290,16 +290,16 @@ export struct TopBar {
       }).margin({ left: 6, right: 2 }).onClick(() => {
         this.ctrl.toggleLearner();
       })
-      this.IconButton($r('sys.symbol.face_smiling'), '表情', () => {
+      this.IconButton($r('sys.symbol.face_smiling'), 'Emoji', () => {
         this.ctrl.openEmoji();
       })
-      this.IconButton($r('sys.symbol.paintpalette'), '皮肤', () => {
+      this.IconButton($r('sys.symbol.paintpalette'), 'Skin', () => {
         this.ctrl.togglePanel(PanelView.Skin);
       })
       this.IconButton($r('sys.symbol.character_square'), 'Input mode', () => {
         this.ctrl.togglePanel(PanelView.InputMode);
       })
-      this.IconButton($r('sys.symbol.keyboard'), '键盘模式', () => {
+      this.IconButton($r('sys.symbol.keyboard'), 'Keyboard mode', () => {
         this.ctrl.togglePanel(PanelView.KeyboardMode);
       })
       if (this.voice !== 0) {
@@ -315,10 +315,10 @@ export struct TopBar {
       if (this.transfer === 1) {
         this.TransferButton()
       }
-      this.IconButton($r('sys.symbol.gearshape'), '设置', () => {
+      this.IconButton($r('sys.symbol.gearshape'), 'Settings', () => {
         this.ctrl.togglePanel(PanelView.Settings);
       })
-      this.IconButton($r('sys.symbol.info_circle'), '关于', () => {
+      this.IconButton($r('sys.symbol.info_circle'), 'About', () => {
         this.ctrl.togglePanel(PanelView.About);
       })
       Text('').layoutWeight(1)
@@ -326,7 +326,7 @@ export struct TopBar {
         this.HiddenChinese()
       }
       // 收起键盘压最右（Android 2026-10-10 裁决）；图标 = 向下折角，不是 ✕。
-      this.IconButton($r('sys.symbol.line_below_chevron_down'), '收起键盘', () => {
+      this.IconButton($r('sys.symbol.line_below_chevron_down'), 'Hide keyboard', () => {
         this.ctrl.hideKeyboard();
       })
     }
@@ -389,7 +389,7 @@ export struct TopBar {
     .width(this.iconSize()).height(this.iconSize())
     .justifyContent(FlexAlign.Center)
     .borderRadius(6)
-    .accessibilityText('跨设备传输')
+    .accessibilityText(t('Cross-device transfer'))
     .onClick(() => {
       this.ctrl.togglePanel(PanelView.Transfer);
     })
@@ -401,7 +401,7 @@ export struct TopBar {
       SymbolGlyph(icon)
         .fontSize(this.iconGlyph())
         .fontColor([this.pal().toolbarFg])
-        .accessibilityText(label)
+        .accessibilityText(t(label))
     }
     .width(this.iconSize()).height(this.iconSize())
     .justifyContent(FlexAlign.Center)
@@ -411,7 +411,7 @@ export struct TopBar {
 
   @Builder
   HiddenChinese() {
-    Text('中')
+    Text(t('CN'))
       .fontSize(13).fontColor(this.pal().dimFg).padding({ left: 7, right: 7 })
       .onClick(() => {
         this.ctrl.selectInputMode(lastChineseModeIndex());

@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.ime
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,6 +21,6 @@ import xyz.erik.opi.keyboard.LocalKeyboardPalette
 fun EngineLoadingView() {
     val palette = LocalKeyboardPalette.current
     Box(Modifier.fillMaxSize().background(palette.barBg), contentAlignment = Alignment.Center) {
-        Text("正在加载词库…", color = palette.barDimFg)
+        Text(UiLang.t("Loading dictionaries…"), color = palette.barDimFg)
     }
 }

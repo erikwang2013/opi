@@ -120,7 +120,7 @@ internal object AsrRuntime {
         val gen = generation.begin()
         segmentsSeen = 0
         request = Request.RUN
-        uiState = AsrUiState(AsrPhase.PREPARING, "正在准备本地语音模型…")
+        uiState = AsrUiState(AsrPhase.PREPARING, "Preparing on-device speech model…")
         // 引擎落盘 + dlopen + 模型门都挪到 worker：首次点话筒时主线程不再卡住（可 ANR）。
         worker.execute { prepareSession(context, gen, whisper) }
     }
@@ -134,9 +134,9 @@ internal object AsrRuntime {
             val modelsReady = AsrModels.packReady(context, pack) || AsrBundled.ready(context, pack)
             val loadError = AsrNative.lastLoadError
             val message = when {
-                loadError != null -> "语音引擎已下载但加载失败：$loadError"
-                modelsReady -> "语音引擎未下载（语音模型已就绪）。打开「设置 → 语音」下载语音引擎后重试。"
-                else -> "语音引擎尚未下载。打开「设置 → 语音」下载语音引擎与模型后重试。"
+                loadError != null -> "Speech engine downloaded but failed to load: $loadError"
+                modelsReady -> "Speech engine not downloaded (model is ready). Open Settings → Speech to download the engine, then retry."
+                else -> "Speech engine not downloaded yet. Open Settings → Speech to download the engine and model, then retry."
             }
             main.post { if (generation.isCurrent(gen)) uiState = AsrUiState(AsrPhase.MODEL_MISSING, message) }
             return
@@ -150,7 +150,7 @@ internal object AsrRuntime {
             AsrGate.UNSUPPORTED -> return
             AsrGate.NEED_PERMISSION -> main.post {
                 if (!generation.isCurrent(gen)) return@post
-                uiState = AsrUiState(AsrPhase.PERMISSION_DENIED, "需要麦克风权限才能语音输入")
+                uiState = AsrUiState(AsrPhase.PERMISSION_DENIED, "Microphone permission is required for voice input")
                 AsrPermissionActivity.start(context)
             }
             AsrGate.MODEL_MISSING -> main.post {
@@ -230,7 +230,7 @@ internal object AsrRuntime {
             if (t is SecurityException) {
                 post(gen, AsrEvent.Denied)
             } else {
-                post(gen, AsrEvent.Fail(t.message ?: "语音识别失败"))
+                post(gen, AsrEvent.Fail(t.message ?: "Speech recognition failed"))
             }
         } finally {
             // 每个会话结束都回到 native 空闲态；final 已取出，清事件无副作用。
@@ -311,7 +311,7 @@ internal object AsrRuntime {
         val created = AsrNative.create(config)
         if (created == 0L) {
             val why = lastError(0L)
-            gen?.let { post(it, AsrEvent.Fail(why.ifEmpty { "语音模型初始化失败" })) }
+            gen?.let { post(it, AsrEvent.Fail(why.ifEmpty { "Failed to initialize speech model" })) }
             return false
         }
         val rc = AsrNative.loadModel(created)
@@ -321,7 +321,7 @@ internal object AsrRuntime {
             if (rc == AsrNative.ERR_MODEL) {
                 gen?.let { post(it, AsrEvent.Missing(whisper)) }
             } else {
-                gen?.let { post(it, AsrEvent.Fail(why.ifEmpty { "模型加载失败（$rc）" })) }
+                gen?.let { post(it, AsrEvent.Fail(why.ifEmpty { "Model failed to load ($rc)" })) }
             }
             return false
         }
@@ -343,7 +343,7 @@ internal object AsrRuntime {
             val pcm = ByteArray(CHUNK_BYTES)
             while (request == Request.RUN && generation.isCurrent(gen)) {
                 val n = record.read(pcm, 0, pcm.size)
-                if (n < 0) throw AsrFailure("麦克风读取失败（$n）")
+                if (n < 0) throw AsrFailure("Microphone read failed ($n)")
                 if (n > 0) feed(pcm, n, gen)
                 when (val e = drain(gen)) {
                     is Polled.Error -> throw AsrFailure(e.message)
@@ -368,7 +368,7 @@ internal object AsrRuntime {
             if (rc != AsrNative.ERR_BUSY) throw AsrFailure(nativeMessage(rc))
             if (request != Request.RUN || !generation.isCurrent(gen)) return
             if (SystemClock.elapsedRealtime() > deadline) {
-                throw AsrFailure("音频处理跟不上，请缩短录音")
+                throw AsrFailure("Audio processing cannot keep up; shorten the recording")
             }
             Thread.sleep(20)
         }
@@ -388,7 +388,7 @@ internal object AsrRuntime {
                 Polled.None -> Unit
             }
             if (SystemClock.elapsedRealtime() > deadline) {
-                throw AsrFailure("识别超时，请重试")
+                throw AsrFailure("Recognition timed out; please retry")
             }
             Thread.sleep(POLL_MS)
         }
@@ -404,7 +404,7 @@ internal object AsrRuntime {
         }
         val text = asrCommitText(raw)
         if (text == null) {
-            post(gen, AsrEvent.Fail("没有识别到语音，请重试"))
+            post(gen, AsrEvent.Fail("No speech detected; please retry"))
             return
         }
         main.post {
@@ -422,11 +422,11 @@ internal object AsrRuntime {
         while (true) {
             val n = AsrNative.pollEvent(handle, buf)
             if (n == 0) return Polled.None
-            if (n < 0) return Polled.Error("事件读取失败（$n）")
+            if (n < 0) return Polled.Error("Event read failed ($n)")
             val event = try {
                 JSONObject(String(buf, 0, n, Charsets.UTF_8))
             } catch (e: Exception) {
-                return Polled.Error("事件解析失败")
+                return Polled.Error("Failed to parse event")
             }
             when (event.optString("type")) {
                 "level" -> post(gen, AsrEvent.Level(event.optDouble("rms_db", -60.0).toFloat()))
@@ -458,7 +458,7 @@ internal object AsrRuntime {
             AudioFormat.CHANNEL_IN_MONO,
             AudioFormat.ENCODING_PCM_16BIT,
         )
-        if (min <= 0) throw AsrFailure("麦克风不可用")
+        if (min <= 0) throw AsrFailure("Microphone unavailable")
         val record = AudioRecord(
             MediaRecorder.AudioSource.VOICE_RECOGNITION,
             SAMPLE_RATE,
@@ -468,7 +468,7 @@ internal object AsrRuntime {
         )
         if (record.state != AudioRecord.STATE_INITIALIZED) {
             record.release()
-            throw AsrFailure("麦克风初始化失败")
+            throw AsrFailure("Failed to initialize microphone")
         }
         return record
     }
@@ -481,7 +481,7 @@ internal object AsrRuntime {
     }
 
     private fun nativeMessage(rc: Int): String =
-        lastError(handle).ifEmpty { "语音识别失败（$rc）" }
+        lastError(handle).ifEmpty { "Speech recognition failed ($rc)" }
 
     private fun lastError(handle: Long): String {
         val buf = eventBuf ?: ByteArray(FALLBACK_EVENT_BYTES).also { eventBuf = it }

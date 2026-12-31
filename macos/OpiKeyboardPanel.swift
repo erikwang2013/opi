@@ -33,7 +33,7 @@ enum OpiKeyboardLayout: Int, CaseIterable {
         case .qwerty: return "26"
         case .nine: return "9"
         case .fourteen: return "14"
-        case .stroke: return "笔画"
+        case .stroke: return "Stroke"
         case .numbers: return "123"
         }
     }
@@ -79,7 +79,7 @@ private struct OpiKeySpec {
     }
 
     /// NSButton 单行标题；9 键数字键写成「2 abc」，不赌多行 attributedTitle 的排版。
-    var title: String { detail.map { "\(label) \($0)" } ?? label }
+    var title: String { detail.map { OpiText.t(label) + " " + OpiText.t($0) } ?? OpiText.t(label) }
 }
 
 /// 同 OpiStatusBar：selector 观察/动作要求 NSObject。
@@ -148,7 +148,7 @@ final class OpiKeyboardPanel: NSObject {
         let p = NSPanel(contentRect: NSRect(x: 0, y: 0, width: width, height: 200),
                         styleMask: [.borderless, .nonactivatingPanel],
                         backing: .buffered, defer: false)
-        p.title = "小欧输入法 虚拟键盘"
+        p.title = OpiText.t("opi Virtual Keyboard")
         p.isOpaque = false
         p.backgroundColor = .clear
         p.hasShadow = true
@@ -195,7 +195,7 @@ final class OpiKeyboardPanel: NSObject {
         OpiTheme.style(content: root, palette: palette, scrimAlpha: 0.30)
 
         // 头部：标题 + 四档键面 + 关闭。
-        let title = NSTextField(labelWithString: "小欧虚拟键盘")
+        let title = NSTextField(labelWithString: OpiText.t("Opi virtual keyboard"))
         title.font = .systemFont(ofSize: 11)
         title.textColor = palette.dim
         title.frame = NSRect(x: margin, y: margin, width: 100, height: headerHeight)
@@ -203,7 +203,7 @@ final class OpiKeyboardPanel: NSObject {
 
         var x = margin + 108
         for (index, layout) in OpiKeyboardLayout.picker.enumerated() {
-            let b = headerButton(layout.title, palette: palette)
+            let b = headerButton(OpiText.t(layout.title), palette: palette)
             b.tag = index
             b.action = #selector(layoutClicked(_:))
             b.state = layout == current ? .on : .off
@@ -213,7 +213,7 @@ final class OpiKeyboardPanel: NSObject {
         }
         let close = headerButton("×", palette: palette)
         close.action = #selector(closeClicked)
-        close.toolTip = "关闭虚拟键盘"
+        close.toolTip = OpiText.t("Close virtual keyboard")
         close.frame = NSRect(x: width - margin - 30, y: margin, width: 30, height: headerHeight)
         root.addSubview(close)
 
@@ -236,7 +236,7 @@ final class OpiKeyboardPanel: NSObject {
                 b.tag = specs.count
                 b.target = self
                 b.action = #selector(keyClicked(_:))
-                b.toolTip = toolTip(spec)
+                b.toolTip = toolTip(spec).map { OpiText.t($0) }
                 root.addSubview(b)
                 keys.append(b)
                 specs.append(spec)
@@ -269,16 +269,16 @@ final class OpiKeyboardPanel: NSObject {
 
     private func toolTip(_ spec: OpiKeySpec) -> String? {
         switch spec.action {
-        case .char(let s): return "输入 \(s)"
-        case .backspace: return "退格（空缓冲时只能删输入缓冲，不能删宿主文本）"
-        case .space: return "空格"
-        case .enter: return "回车"
-        case .segment: return "分词：插入音节边界 '（需先有拼音）"
-        case .retype: return "重输：清空当前组合"
-        case .symbols: return "符号与表情"
-        case .mode: return "简繁切换"
-        case .english: return "英文 26 键"
-        case .numbers: return "数字键盘"
+        case .char(let s): return "Input \(s)"
+        case .backspace: return "Backspace (with an empty buffer, only deletes the input buffer, never host text)"
+        case .space: return "Space"
+        case .enter: return "Return"
+        case .segment: return "Segment: insert syllable boundary ' (requires pinyin first)"
+        case .retype: return "Reset: clear the current composition"
+        case .symbols: return "Symbols & emoji"
+        case .mode: return "Switch Simplified/Traditional"
+        case .english: return "English 26-key layout"
+        case .numbers: return "Number pad"
         }
     }
 
@@ -286,7 +286,7 @@ final class OpiKeyboardPanel: NSObject {
 
     private static func rows(for layout: OpiKeyboardLayout,
                              traditional: Bool) -> [[OpiKeySpec]] {
-        let mode = traditional ? "简" : "繁"
+        let mode = traditional ? "Simp" : "Trad"
         switch layout {
         case .qwerty:
             let digits = "1234567890".map { OpiKeySpec(String($0), .char(String($0))) }
@@ -294,14 +294,14 @@ final class OpiKeyboardPanel: NSObject {
             let r2 = "asdfghjkl".map { OpiKeySpec(String($0), .char(String($0))) }
             let r3 = "zxcvbnm".map { OpiKeySpec(String($0), .char(String($0))) }
             return [digits, r1, r2, r3, [
-                OpiKeySpec("符", .symbols),
-                OpiKeySpec("空格", .space, weight: 5),
-                OpiKeySpec("回车", .enter, weight: 2),
+                OpiKeySpec("Sym", .symbols),
+                OpiKeySpec("Space", .space, weight: 5),
+                OpiKeySpec("Return", .enter, weight: 2),
                 OpiKeySpec("⌫", .backspace, weight: 2),
             ]]
         case .nine:
             return [
-                [OpiKeySpec("，", .char(",")), OpiKeySpec("分词", .segment),
+                [OpiKeySpec("，", .char(",")), OpiKeySpec("Split", .segment),
                  OpiKeySpec("2", .char("2"), detail: "abc"),
                  OpiKeySpec("3", .char("3"), detail: "def"),
                  OpiKeySpec("⌫", .backspace)],
@@ -309,15 +309,15 @@ final class OpiKeyboardPanel: NSObject {
                  OpiKeySpec("4", .char("4"), detail: "ghi"),
                  OpiKeySpec("5", .char("5"), detail: "jkl"),
                  OpiKeySpec("6", .char("6"), detail: "mno"),
-                 OpiKeySpec("重输", .retype)],
+                 OpiKeySpec("Reset", .retype)],
                 [OpiKeySpec("、", .char("\\")),
                  OpiKeySpec("7", .char("7"), detail: "pqrs"),
                  OpiKeySpec("8", .char("8"), detail: "tuv"),
                  OpiKeySpec("9", .char("9"), detail: "wxyz"),
-                 OpiKeySpec("空格", .space)],
+                 OpiKeySpec("Space", .space)],
                 [OpiKeySpec("？", .char("?")), OpiKeySpec("！", .char("!")),
-                 OpiKeySpec("符", .symbols), OpiKeySpec(mode, .mode),
-                 OpiKeySpec("123", .numbers), OpiKeySpec("英文", .english),
+                 OpiKeySpec("Sym", .symbols), OpiKeySpec(mode, .mode),
+                 OpiKeySpec("123", .numbers), OpiKeySpec("English", .english),
                  OpiKeySpec("↵", .enter)],
             ]
         case .fourteen:
@@ -331,28 +331,28 @@ final class OpiKeyboardPanel: NSObject {
                 OpiKeySpec($0, .char(String($0.prefix(1))))
             }
             return [r1, r2, r3, [
-                OpiKeySpec("符", .symbols), OpiKeySpec(mode, .mode),
-                OpiKeySpec("英文", .english),
-                OpiKeySpec("空格", .space, weight: 2),
+                OpiKeySpec("Sym", .symbols), OpiKeySpec(mode, .mode),
+                OpiKeySpec("English", .english),
+                OpiKeySpec("Space", .space, weight: 2),
                 OpiKeySpec("⌫", .backspace), OpiKeySpec("↵", .enter),
             ]]
         case .stroke:
             let strokes: [(String, String, String)] = [
-                ("一", "h", "横"), ("丨", "s", "竖"), ("丿", "p", "撇"),
-                ("丶", "n", "捺"), ("乙", "z", "折"),
+                ("一", "h", "Heng"), ("丨", "s", "Shu"), ("丿", "p", "Pie"),
+                ("丶", "n", "Na"), ("乙", "z", "Zhe"),
             ]
             return [strokes.map { OpiKeySpec($0.0, .char($0.1), detail: $0.2) }, [
-                OpiKeySpec("符", .symbols), OpiKeySpec(mode, .mode),
-                OpiKeySpec("英文", .english),
-                OpiKeySpec("空格", .space, weight: 2),
+                OpiKeySpec("Sym", .symbols), OpiKeySpec(mode, .mode),
+                OpiKeySpec("English", .english),
+                OpiKeySpec("Space", .space, weight: 2),
                 OpiKeySpec("⌫", .backspace), OpiKeySpec("↵", .enter),
             ]]
         case .numbers:
             let digits = "1234567890".map { OpiKeySpec(String($0), .char(String($0))) }
             return [digits, [
-                OpiKeySpec("符", .symbols), OpiKeySpec(mode, .mode),
-                OpiKeySpec("英文", .english),
-                OpiKeySpec("空格", .space, weight: 5),
+                OpiKeySpec("Sym", .symbols), OpiKeySpec(mode, .mode),
+                OpiKeySpec("English", .english),
+                OpiKeySpec("Space", .space, weight: 5),
                 OpiKeySpec("⌫", .backspace), OpiKeySpec("↵", .enter),
             ]]
         }
@@ -379,17 +379,17 @@ final class OpiKeyboardPanel: NSObject {
             type(s)
         case .backspace:
             if !OpiClientHub.shared.virtualKey(keyval: OpiKeySpace.backspace, states: 0) {
-                showNotice("输入缓冲已空 —— macOS/IMK 不能删除宿主文档里的字符")
+                showNotice("Input buffer is empty — macOS/IMK cannot delete characters in the host document")
             }
         case .space:
             type(" ")
         case .enter:
             if !OpiClientHub.shared.virtualKey(keyval: OpiKeySpace.ret, states: 0) {
-                showNotice("回车未被引擎处理")
+                showNotice("Enter was not handled by the engine")
             }
         case .segment:
             if engine.buffer().isEmpty {
-                showNotice("缓冲为空：分词键要先有拼音")
+                showNotice("Buffer is empty: the segment key needs pinyin first")
             } else {
                 type("'")
             }
@@ -425,7 +425,7 @@ final class OpiKeyboardPanel: NSObject {
     private func type(_ s: String) {
         guard let scalar = s.unicodeScalars.first else { return }
         if !OpiClientHub.shared.virtualKey(keyval: scalar.value, states: 0) {
-            showNotice("引擎未处理该键")
+            showNotice("Engine did not handle this key")
         }
     }
 
@@ -445,7 +445,7 @@ final class OpiKeyboardPanel: NSObject {
         case .stroke:
             OpiSettingsStore.applyScheme(.stroke)
             if !engine.isSchemeAvailable(.stroke) {
-                showNotice("笔画词典未装载 —— 按键会进缓冲，但没有候选")
+                showNotice("Stroke dictionary not loaded — keys enter the buffer but produce no candidates")
             }
         case .qwerty:
             if [.nine, .fourteen, .stroke].contains(engine.currentScheme()) {
@@ -465,7 +465,7 @@ final class OpiKeyboardPanel: NSObject {
     // ---------- 提示 ----------
 
     private func showNotice(_ text: String) {
-        noticeText = text
+        noticeText = OpiText.t(text)
         noticeTimer?.invalidate()
         noticeTimer = Timer.scheduledTimer(withTimeInterval: 4, repeats: false) { [weak self] _ in
             self?.noticeText = nil

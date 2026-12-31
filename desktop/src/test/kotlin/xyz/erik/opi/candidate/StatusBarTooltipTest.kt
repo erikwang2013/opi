@@ -11,8 +11,11 @@ import org.junit.Test
 
 class StatusBarTooltipTest {
 
+    private fun setupEnglish() { UiLang.init("en") }
+
     @Test
     fun `every button has a non-empty hover tooltip containing its label`() {
+        setupEnglish()
         // 新增按钮漏写 hint 时，这条会在它身上红。
         for (b in StatusBarButton.entries) {
             val t = tooltipText(b)
@@ -22,7 +25,7 @@ class StatusBarTooltipTest {
         }
         // LOGO 的提示要说明它兼顾品牌、拖动与换肤（用户可见的功能说明）。
         val logo = tooltipText(StatusBarButton.LOGO)
-        assertTrue("LOGO 提示该说明拖动", logo.contains("拖动"))
-        assertTrue("LOGO 提示该说明换肤", logo.contains("皮肤"))
+        assertTrue("LOGO 提示该说明拖动", logo.contains("drag"))
+        assertTrue("LOGO 提示该说明换肤", logo.contains("skin"))
     }
 }

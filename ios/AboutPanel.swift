@@ -77,7 +77,7 @@ final class AboutPanel: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     func applyTheme(_ p: KeyboardPalette) {
         backgroundColor = p.panelBg
@@ -93,9 +93,7 @@ final class AboutPanel: UIView {
         addParagraph(Self.intro)
         addHeading("Voice input")
         addParagraph(
-            "点键盘工具条的麦克风按钮会打开小欧 App 语音页；"
-                + "识别使用 iOS 系统本地能力，音频只在内存中处理，不落盘、不上传。"
-                + "结果回到键盘时自动插入；剪贴板回填需「允许完全访问」（App Group 构建除外）。"
+            "Tap the microphone button in the keyboard toolbar to open the Opi app voice page; recognition uses iOS on-device capabilities and audio is processed in memory only, never written to disk or uploaded. Results are inserted automatically when returning to the keyboard; clipboard fallback requires Full Access (except App Group builds)."
         )
         addHeading("Version")
         // 2026-10-28 起有引擎版本出口（`opi_engine_version`）。两者本应相等
@@ -114,8 +112,7 @@ final class AboutPanel: UIView {
         addParagraph("© 2026 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code")
         addHeading("Emoji data")
         addParagraph(
-            "Emoji 取自 OpenMoji（CC BY-SA 4.0）；颜文字取自 rime_kaomoji_dict（MIT）；"
-                + "小欧贴纸/图标为项目专有资产，商业使用需授权"
+            "Emoji from OpenMoji (CC BY-SA 4.0); kaomoji from rime_kaomoji_dict (MIT); opi stickers/icons are proprietary project assets and require a license for commercial use"
         )
         // 开源致谢（2026-11-02，2026-11-03 折叠）：条目在 Credits.swift，面板本身可滚动。
         addHeading("Links")
@@ -125,8 +122,7 @@ final class AboutPanel: UIView {
         addLink("Privacy policy", Self.privacyURL)
         let note = UILabel()
         note.text = OpiText.t(
-            "Tapping a link copies the address to the clipboard first, then tries to open the browser;"
-                + "键盘扩展不一定会被允许打开链接，复制后可粘贴到浏览器。"
+            "Tapping a link copies the address to the clipboard first, then tries to open the browser; the keyboard extension may not be allowed to open links, so you can paste into a browser."
         )
         note.font = .systemFont(ofSize: 11)
         note.numberOfLines = 0
@@ -149,7 +145,7 @@ final class AboutPanel: UIView {
             creditsStack.addArrangedSubview(head)
             for item in section.items {
                 let label = UILabel()
-                label.text = OpiText.t("· " + item)
+                label.text = "· " + OpiText.t(item)
                 label.font = .systemFont(ofSize: 12)
                 label.numberOfLines = 0
                 paragraphLabels.append(label)

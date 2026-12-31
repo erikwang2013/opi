@@ -38,7 +38,7 @@ enum OpiPinyinMethod: Int, CaseIterable {
     case full = 0
     case shuangpin = 1
 
-    var title: String { self == .full ? "全拼" : "双拼" }
+    var title: String { self == .full ? "Full Pinyin" : "Double Pinyin" }
     var schemeCode: Int32 { self == .full ? 0 : 4 }
 
     static func from(scheme: Int32) -> OpiPinyinMethod {
@@ -58,12 +58,12 @@ enum OpiScheme: Int32, CaseIterable {
 
     var title: String {
         switch self {
-        case .full: return "全拼"
-        case .nine: return "拼音9键"
-        case .fourteen: return "拼音14键"
-        case .stroke: return "笔画"
-        case .shuangpin: return "双拼"
-        case .wubi: return "五笔"
+        case .full: return "Full Pinyin"
+        case .nine: return "Pinyin 9-key"
+        case .fourteen: return "Pinyin 14-key"
+        case .stroke: return "Stroke"
+        case .shuangpin: return "Double Pinyin"
+        case .wubi: return "Wubi"
         }
     }
 
@@ -187,21 +187,21 @@ extension OpiEngine {
         do {
             let data = try Data(contentsOf: url)
             guard !data.isEmpty else {
-                NSLog("opi: 用户词文件是 0 字节（可能是掉电残留），保留原文件：%@", url.path)
+                NSLog("opi: user-word file is 0 bytes (possible power-loss residue); keeping original file: %@", url.path)
                 return
             }
             guard let json = String(data: data, encoding: .utf8) else {
-                NSLog("opi: 用户词文件不是 UTF-8，保留原文件：%@", url.path)
+                NSLog("opi: user-word file is not UTF-8; keeping original file: %@", url.path)
                 return
             }
             let count = importUserWords(json: json)
             guard count >= 0 else {
-                NSLog("opi: 用户词文件内容损坏或版本不符，保留原文件：%@", url.path)
+                NSLog("opi: user-word file is corrupt or version mismatch; keeping original file: %@", url.path)
                 return
             }
-            NSLog("opi: 已载入 %d 条用户词：%@", count, url.path)
+            NSLog("opi: loaded %d user words: %@", count, url.path)
         } catch {
-            NSLog("opi: 用户词文件读不出（%@），保留原文件", error.localizedDescription)
+            NSLog("opi: cannot read user-word file (%@); keeping original file", error.localizedDescription)
         }
     }
 
@@ -221,7 +221,7 @@ extension OpiEngine {
         let json = exportUserWords()
         // 引擎未装载时导出是空串；写成 0 字节文件会被下次启动判成损坏。
         guard !json.isEmpty else {
-            NSLog("opi: 用户词导出为空（引擎未装载？），本次不写文件")
+            NSLog("opi: user-word export is empty (engine not loaded?); not writing this time")
             return
         }
         let url = OpiEngine.userWordsFileURL
@@ -230,7 +230,7 @@ extension OpiEngine {
                 at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Data(json.utf8).write(to: url, options: .atomic)
         } catch {
-            NSLog("opi: 用户词写入失败（%@）：%@", url.path, error.localizedDescription)
+            NSLog("opi: failed to write user words (%@): %@", url.path, error.localizedDescription)
         }
     }
 
@@ -248,7 +248,7 @@ extension OpiEngine {
                 try FileManager.default.removeItem(at: url)
                 return true
             } catch {
-                NSLog("opi: 用户词文件删除失败（%@）：%@", url.path, error.localizedDescription)
+                NSLog("opi: failed to delete user-word file (%@): %@", url.path, error.localizedDescription)
                 return false
             }
         }
@@ -283,7 +283,7 @@ extension OpiEngine {
             return try JSONDecoder().decode([OpiDictEntry].self, from: data)
         } catch {
             // Rust 侧恒返回合法 JSON：走到这里说明两端契约漂了，别说成「没有词库」。
-            NSLog("opi: dict_list JSON 解码失败：%@", raw)
+            NSLog("opi: failed to decode dict_list JSON: %@", raw)
             return []
         }
     }

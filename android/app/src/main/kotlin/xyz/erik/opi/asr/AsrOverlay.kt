@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.asr
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -84,6 +85,7 @@ internal fun AsrOverlay(
 ) {
     if (state.phase == AsrPhase.IDLE) return
     val context = LocalContext.current
+    UiLang.ensure(context)
     val pack = AsrModels.selected(context, state.whisper)
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         // 不吃掉手势的话，点浮层空隙会点到下面的键。
@@ -140,19 +142,19 @@ internal fun AsrOverlay(
                 ) {
                     when (state.phase) {
                         AsrPhase.LISTENING -> {
-                            DarkTextButton("取消", onCancel)
-                            DarkTextButton("停止", onStop)
+                            DarkTextButton("Cancel", onCancel)
+                            DarkTextButton("Stop", onStop)
                         }
-                        AsrPhase.PREPARING, AsrPhase.TRANSCRIBING -> DarkTextButton("取消", onCancel)
+                        AsrPhase.PREPARING, AsrPhase.TRANSCRIBING -> DarkTextButton("Cancel", onCancel)
                         AsrPhase.MODEL_MISSING -> {
-                            DarkTextButton("关闭", onCancel)
-                            PrimaryButton("去下载", onOpenSettings)
+                            DarkTextButton("Close", onCancel)
+                            PrimaryButton("Download now", onOpenSettings)
                         }
                         AsrPhase.PERMISSION_DENIED -> {
-                            DarkTextButton("关闭", onCancel)
-                            PrimaryButton("去授权", onRequestPermission)
+                            DarkTextButton("Close", onCancel)
+                            PrimaryButton("Grant permission", onRequestPermission)
                         }
-                        AsrPhase.ERROR -> PrimaryButton("知道了", onCancel)
+                        AsrPhase.ERROR -> PrimaryButton("Got it", onCancel)
                         AsrPhase.IDLE -> Unit
                     }
                 }
@@ -161,35 +163,35 @@ internal fun AsrOverlay(
     }
 }
 
-private fun titleOf(state: AsrUiState): String = when (state.phase) {
-    AsrPhase.PREPARING -> "正在准备本地模型…"
-    AsrPhase.LISTENING -> "正在聆听"
-    AsrPhase.TRANSCRIBING -> "正在识别…"
+private fun titleOf(state: AsrUiState): String = UiLang.t(when (state.phase) {
+    AsrPhase.PREPARING -> "Preparing on-device model…"
+    AsrPhase.LISTENING -> "Listening"
+    AsrPhase.TRANSCRIBING -> "Transcribing…"
     // message 非空 = 引擎缺失（模型本身可能已就绪）：别再写死「模型未下载」误导用户。
-    AsrPhase.MODEL_MISSING -> if (state.message == null) "语音模型未下载" else "语音输入未就绪"
-    AsrPhase.PERMISSION_DENIED -> "需要麦克风权限"
-    AsrPhase.ERROR -> "语音输入失败"
+    AsrPhase.MODEL_MISSING -> if (state.message == null) "Speech model not downloaded" else "Voice input not ready"
+    AsrPhase.PERMISSION_DENIED -> "Microphone permission needed"
+    AsrPhase.ERROR -> "Voice input failed"
     AsrPhase.IDLE -> ""
-}
+})
 
-private fun subtitleOf(state: AsrUiState, pack: AsrModelPack): String = when (state.phase) {
-    AsrPhase.PREPARING -> state.message ?: "首次使用需加载约 228 MB 本地模型"
-    AsrPhase.LISTENING -> "每 3 秒自动上屏一段；点“停止”结束，取消不会上屏"
-    AsrPhase.TRANSCRIBING -> "本地离线识别，请稍候"
+private fun subtitleOf(state: AsrUiState, pack: AsrModelPack): String = UiLang.t(when (state.phase) {
+    AsrPhase.PREPARING -> state.message ?: "First use loads about 228 MB of on-device model"
+    AsrPhase.LISTENING -> "Commits a segment every 3 seconds; tap “Stop” to finish, Cancel discards"
+    AsrPhase.TRANSCRIBING -> "On-device offline recognition, please wait"
     AsrPhase.MODEL_MISSING ->
-        state.message ?: ("${pack.title} ${AsrModels.mb(pack.bytes + AsrModels.VAD_BYTES)}，" +
-            "前往设置下载（建议 Wi-Fi，私有目录，校验 SHA-256）")
-    AsrPhase.PERMISSION_DENIED -> state.message ?: "需要麦克风权限才能语音输入"
-    AsrPhase.ERROR -> state.message ?: "请重试"
+        state.message ?: (UiLang.t(pack.title) + " " + AsrModels.mb(pack.bytes + AsrModels.VAD_BYTES) + UiLang.t(", ") +
+            UiLang.t("Download in Settings (recommended on Wi-Fi, private folder, SHA-256 verified)"))
+    AsrPhase.PERMISSION_DENIED -> state.message ?: "Microphone permission is required for voice input"
+    AsrPhase.ERROR -> state.message ?: "Please retry"
     AsrPhase.IDLE -> ""
-}
+})
 
 @Composable
 private fun DarkTextButton(text: String, onClick: () -> Unit) {
     TextButton(
         onClick = onClick,
         colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
-    ) { Text(text) }
+    ) { Text(UiLang.t(text)) }
 }
 
 @Composable
@@ -200,7 +202,7 @@ private fun PrimaryButton(text: String, onClick: () -> Unit) {
             containerColor = ActionColor,
             contentColor = ActionContent,
         ),
-    ) { Text(text) }
+    ) { Text(UiLang.t(text)) }
 }
 
 private fun Modifier.consumeAllGestures(): Modifier = pointerInput(Unit) {

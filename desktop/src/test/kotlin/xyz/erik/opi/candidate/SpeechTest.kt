@@ -26,8 +26,8 @@ class SpeechTest {
         assertEquals("auto", SpeechLanguage.fromValue("fr").value)
         assertEquals("en", SpeechLanguage.fromValue("en").value)
         // Whisper 的短句限制必须出现在 UI 文案里（15 秒），不能只靠文档。
-        assertTrue(SpeechLanguage.EN.label, SpeechLanguage.EN.label.contains("高精度"))
-        assertTrue(SpeechEngine.WHISPER.detail, SpeechEngine.WHISPER.detail.contains("15 秒"))
+        assertTrue(SpeechLanguage.EN.label, SpeechLanguage.EN.label.contains("high accuracy"))
+        assertTrue(SpeechEngine.WHISPER.detail, SpeechEngine.WHISPER.detail.contains("15 seconds"))
     }
 
     @Test

@@ -390,7 +390,7 @@ class SettingsTest {
         // Windows 只列 TSF 真有的键：Shift 轻按 / Ctrl+' / Ctrl+\ / Shift+Space。
         val win = fixedHotkeys(windows = true)
         assertEquals(
-            listOf("Shift 轻按", "Ctrl+'", "Ctrl+\\", "Shift+Space"),
+            listOf("Shift tap", "Ctrl+'", "Ctrl+\\", "Shift+Space"),
             win.map { it.first },
         )
         // Linux 多出简繁与符号大全两条（fcitx5 插件里的热键）。

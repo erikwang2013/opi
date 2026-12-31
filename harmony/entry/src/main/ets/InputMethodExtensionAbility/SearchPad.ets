@@ -5,6 +5,7 @@
 // 鸿蒙 IME 面板里的 TextInput 唤不起第二个输入法，搜索文本改由本盘直接编辑；
 // 键位只留搜索用得到的语义：字母 / 空格 / ⌫ / ↵（收起叠盘，查询与结果保留）。
 
+import { t } from './I18n';
 import { Palette, paletteFor, scenePanelBg, sceneKeyBg } from './Palette';
 
 const ROWS: string[][] = [
@@ -48,7 +49,7 @@ export struct SearchPad {
         }.width('100%').layoutWeight(1)
       }, (row: string[], rowIndex: number) => `s-row-${rowIndex}`)
       Row() {
-        this.Key('空格', this.onSpace, 4)
+        this.Key(t('Space'), this.onSpace, 4)
         this.Key('↵', this.onEnter, 1)
       }.width('100%').layoutWeight(1)
     }
@@ -58,7 +59,7 @@ export struct SearchPad {
 
   @Builder
   Key(label: string, action: () => void, weight: number) {
-    Button(label)
+    Button(t(label))
       .fontSize(14).fontColor(this.pal().keyFg)
       .backgroundColor(sceneKeyBg(this.pal().keyBg)).borderRadius(5)
       .layoutWeight(weight).height('100%')

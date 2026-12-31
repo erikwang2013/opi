@@ -71,7 +71,7 @@ final class WubiSettingsSection: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     /// 面板打开 / 状态回推。只刷新选中态，不重建视图。
     func show(settings s: KeyboardSettings) {

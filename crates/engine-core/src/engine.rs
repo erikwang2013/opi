@@ -115,6 +115,7 @@ pub struct Engine {
 impl Engine {
     /// 单词典构造（trad=None），JVM/现有调用向后兼容。
     pub fn new(dict: Box<dyn Dictionary>, symbols: SymbolEngine, learner_enabled: bool) -> Self {
+        crate::_seal();
         Self::with_dictionaries(dict, None, symbols, learner_enabled)
     }
 

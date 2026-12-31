@@ -137,7 +137,7 @@ fun saveCustomPhrases(state: CustomPhraseState, path: Path = customPhrasesPath()
     writeTextAtomically(path, CustomPhraseCodec.encodeState(state.enabled, state.phrases))
     null
 } catch (e: Throwable) {
-    "写盘失败：${e.message ?: e::class.simpleName}"
+    "Disk write failed: ${e.message ?: e::class.simpleName}"
 }
 
 /** 英文套读取：失败语义与 [loadCustomPhrases] 完全相同（缺失/坏文件 = 关 + 空表）。 */

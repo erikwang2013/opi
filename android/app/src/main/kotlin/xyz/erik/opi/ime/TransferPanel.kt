@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.ime
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,7 +69,7 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
     fun pick(mode: String) {
         val peer = target
         if (peer == null) {
-            ClipRuntime.transferMessage = "请先选择一台已配对且已连接的设备"
+            ClipRuntime.transferMessage = "Select a paired connected device first"
             return
         }
         TransferActivity.start(context, mode, peer.instanceId)
@@ -76,7 +77,7 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
 
     fun requirePairing(): Boolean {
         if (hasTrustedTarget(ClipRuntime.peers)) return true
-        ClipRuntime.transferMessage = "没有已配对设备；请先在应用设置里核对数字配对"
+        ClipRuntime.transferMessage = "No paired devices; confirm the 6-digit pairing code in app settings first"
         return false
     }
 
@@ -85,7 +86,7 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
     }
 
     Column(modifier = modifier.fillMaxSize().opiPanelBackground(p.panelBg)) {
-        PanelHeader("Cross-device transfer", "仅局域网 · 已配对设备", onClose)
+        PanelHeader("Cross-device transfer", "LAN only · paired devices", onClose)
         Column(
             modifier = Modifier.fillMaxWidth().weight(1f)
                 .verticalScroll(rememberScrollState())
@@ -93,14 +94,14 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
         ) {
             SectionTitle("Nearby devices")
             if (ClipRuntime.peers.isEmpty()) {
-                Hint("正在发现局域网设备…两边都打开传输，或用应用设置页的手动 IP 探测。")
+                Hint("Discovering LAN devices… enable transfer on both devices, or use manual IP probe in app settings.")
             } else {
                 for (peer in ClipRuntime.peers) {
                     val name = peer.name.ifEmpty { peer.instanceId.take(8) }
                     val state = when {
                         !peer.trusted -> "Not paired"
                         peer.connected -> "Connected"
-                        else -> "连接中…"
+                        else -> "Connecting…"
                     }
                     Row(
                         modifier = Modifier.fillMaxWidth()
@@ -118,7 +119,7 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                                 buildString {
                                     append(state)
                                     if (peer.address.isNotEmpty()) append(" · ").append(peer.address)
-                                    if (!peer.trusted) append(" · 请到应用设置页配对")
+                                    if (!peer.trusted) append(" · Pair in app settings")
                                 },
                                 fontSize = 11.sp,
                                 color = p.barDimFg,
@@ -126,7 +127,7 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                         }
                         if (peer.trusted && peer.connected) {
                             Text(
-                                if (peer == target) "已选 ✓" else "Select",
+                                if (peer == target) "Selected ✓" else "Select",
                                 fontSize = 12.sp,
                                 color = if (peer == target) p.accent else p.barDimFg,
                             )
@@ -143,7 +144,7 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
                     Column(Modifier.weight(1f)) {
                         Text("Send/receive text/clipboard with selected device only", fontSize = 12.sp, color = p.panelFg)
                         Text(
-                            "关闭时发给所有已配对设备，也接收所有设备",
+                            "When off, send to and receive from all paired devices",
                             fontSize = 10.sp,
                             color = p.barDimFg,
                         )
@@ -157,17 +158,17 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
 
             HorizontalDivider(Modifier.padding(vertical = 6.dp))
             SectionTitle("Send")
-            ActionRow("照片 / 视频", "系统选择器，可多选") { pick(TransferActivity.MODE_MEDIA) }
-            ActionRow("File", "任意文件，可多选") { pick(TransferActivity.MODE_FILES) }
-            ActionRow("Folder", "选择整棵目录树") { pick(TransferActivity.MODE_FOLDER) }
-            ActionRow("Text", "输入一段文字发送") {
+            ActionRow("Photos / videos", "System picker, multiple selection") { pick(TransferActivity.MODE_MEDIA) }
+            ActionRow("File", "Any files, multiple selection") { pick(TransferActivity.MODE_FILES) }
+            ActionRow("Folder", "Choose a whole folder tree") { pick(TransferActivity.MODE_FOLDER) }
+            ActionRow("Text", "Enter text to send") {
                 if (requirePairing()) TransferActivity.start(context, TransferActivity.MODE_TEXT)
             }
-            ActionRow("Clipboard", "发送当前系统剪贴板的纯文本") {
+            ActionRow("Clipboard", "Send plain text from the current system clipboard") {
                 publish { ClipRuntime.publishCurrentClipboard(context) }
             }
             if (target == null && connected.isEmpty() && ClipRuntime.peers.isNotEmpty()) {
-                Hint("文件/文件夹/媒体需要一台已配对且已连接的设备。")
+                Hint("Files/folders/media require a paired connected device.")
             }
             if (ClipRuntime.transferMessage.isNotEmpty()) {
                 Hint(ClipRuntime.transferMessage, accent = true)
@@ -186,7 +187,7 @@ fun TransferPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
             if (folderNote.isNotEmpty()) Hint(folderNote, accent = true)
 
             HorizontalDivider(Modifier.padding(vertical = 6.dp))
-            Hint("接收文件保存到系统公共 Download/opi；导入完成前暂存在应用目录。")
+            Hint("Received files are saved to public Download/opi; staged in app storage until import completes.")
         }
     }
 }
@@ -201,19 +202,20 @@ private fun TransferCard(transfer: ClipTransfer, note: (String) -> Unit) {
             .padding(10.dp),
     ) {
         Text(
-            (if (transfer.outgoing) "发送给 " else "来自 ") + transfer.peerName,
+            (if (transfer.outgoing) "Sent to " else "From ") + transfer.peerName,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
             color = p.panelFg,
         )
         Text(
-            "${transfer.files.size} 项 · ${formatTransferBytes(transfer.totalBytes)}",
+            "${transfer.files.size} " + UiLang.t("items") + " · " +
+                formatTransferBytes(transfer.totalBytes),
             fontSize = 11.sp,
             color = p.barDimFg,
         )
         when (transfer.phase) {
             TransferPhase.OFFERED -> {
-                Text("对方正在等待你接收", fontSize = 11.sp, color = p.accent)
+                Text("The other device is waiting for you to accept", fontSize = 11.sp, color = p.accent)
                 Row {
                     TextButton(onClick = {
                         ClipRuntime.respondTransfer(context, transfer.id, accept = true)
@@ -230,7 +232,8 @@ private fun TransferCard(transfer: ClipTransfer, note: (String) -> Unit) {
                     0
                 }
                 val filePart = if (transfer.fileCount > 0) {
-                    " · 文件 ${transfer.fileIndex.coerceAtLeast(0) + 1}/${transfer.fileCount}"
+                    UiLang.t(" · File ") +
+                        "${transfer.fileIndex.coerceAtLeast(0) + 1}/${transfer.fileCount}"
                 } else {
                     ""
                 }
@@ -244,7 +247,7 @@ private fun TransferCard(transfer: ClipTransfer, note: (String) -> Unit) {
             }
             TransferPhase.COMPLETED -> {
                 Text(
-                    if (transfer.outgoing) "已发送" else "已接收",
+                    if (transfer.outgoing) "Sent" else "Received",
                     fontSize = 11.sp,
                     color = p.accent,
                 )
@@ -256,7 +259,7 @@ private fun TransferCard(transfer: ClipTransfer, note: (String) -> Unit) {
                 }
             }
             TransferPhase.FAILED -> Text(
-                "失败：${transfer.reason.ifEmpty { "未知原因" }}",
+                UiLang.t("Failed: ") + UiLang.t(transfer.reason.ifEmpty { "Unknown reason" }),
                 fontSize = 11.sp,
                 color = p.accent,
             )

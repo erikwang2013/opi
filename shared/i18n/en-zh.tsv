@@ -485,8 +485,7 @@ Pond	池塘
 Autumn	秋色
 Snow	冬雪
 Mist	迷雾
-Vegetable patch	菜地
-Sunset	落日
+Vegetable	菜地
 Study	书房
 Kitchen	灶台
 Countryside	乡村
@@ -733,7 +732,7 @@ Clipboard engine is not ready; try again shortly	剪贴板内核未就绪，请�
 Cross-device clipboard is off; not sent	跨设备剪贴板未开启，未发送
 User words are stored in this app's container; import/export is not supported.	用户词保存在本机应用容器内；不支持导入/导出。
 Transfer	传输
-中文	中文
+Chinese	中文
 Failed to prepare the built-in voice model; retry or reinstall the full package	内置语音模型准备失败，请重试或重新安装完整包
 Voice engine initialisation failed	语音引擎初始化失败
 Voice engine initialisation failed: 	语音引擎初始化失败：
@@ -774,7 +773,7 @@ The system restricts background clipboard reads: tap Paste to sync once manually
 Devices	设备
 Link copied	链接已复制
 The HarmonyOS IME extension cannot open a browser directly; tap the link to copy the address and open it in a browser.	鸿蒙输入法扩展不能直接拉起浏览器；点链接复制地址后到浏览器打开。
-11 solid colours + 19 dynamic themes; applies on selection	11 款纯色 + 19 套动态；选中即换
+11 solid + 19 dynamic; tap to apply	11 款纯色 + 19 套动态；点按即换
 Use Traditional Chinese dictionary for Chinese input	中文输入使用繁体词库
 About and links	关于与链接
 Delete learned word frequencies; built-in dictionaries are unaffected	删除学习积累的词频；内置词库不受影响
@@ -839,3 +838,1567 @@ Automatically accept transfers from paired devices and save to the receive folde
 Export failed; clipboard unchanged	导出失败，未修改剪贴板
 Loading…	正在加载…
 Loading phrases, please wait	正在加载短语，请稍候
+Local device name	本机设备名称
+Nearby devices see this name: 	附近设备看到的名字：
+ (Chinese, English letters, digits, - － _ ＿)	（中文、英文字母、数字、- － _ ＿）
+Restored system default device name	已恢复系统默认设备名
+Device name saved: 	设备名已保存：
+Turning off cross-device transfer…	正在关闭跨设备传输…
+Cross-device transfer disabled	已关闭跨设备传输
+Starting cross-device transfer…	正在启动跨设备传输…
+Switch saved; host is not running. Tap “Start host” to retry	开关已保存；宿主未运行，点「启动宿主」重试
+Enabled: can send files/text; clipboard text syncs automatically only with trusted devices	已开启：可发送文件/文本；剪贴板文本仅在有已信任设备时自动同步
+Host did not accept the enable command	宿主未接受开启命令
+Starting host…	正在启动宿主…
+Host start timed out; check that the app can be launched from the command line	宿主启动超时；请确认应用能从命令行启动
+Host is running and following the switch	宿主已运行，正在跟随开关
+Pairing started; verify the 6-digit code on both devices	已发起配对；请核对两台设备上的 6 位数字
+Pairing command was not delivered to the host	配对命令未送达宿主
+Pairing confirmation was not delivered to the host	配对确认未送达宿主
+Trust revoked for this device	已撤销该设备的信任
+Revoke command was not delivered to the host	撤销命令未送达宿主
+No text in the local clipboard	本机剪贴板里没有文本
+Sent 	已发送 
+ characters (content not shown or logged)	 字（内容不显示、不记录）
+Send failed: host is not running	发送失败：宿主未运行
+Enable cross-device transfer	开启跨设备传输
+Off by default. When enabled, files/folders/media/text can be sent to paired devices; text copied on this device syncs automatically only with trusted devices. Remote content is written only to the local clipboard and is never pasted automatically. Config key ClipEnabled	默认关闭。开启后可向已配对设备发送文件/文件夹/媒体/文本；本机复制的文本只在有已信任设备时自动同步。远端内容只写入本机剪贴板，不会自动粘贴。配置键名 ClipEnabled
+Host is not running. The clipboard core lives in the status-bar daemon (`--statusbar`); this settings window does not start the core itself.	宿主未运行。剪贴板内核挂在状态栏常驻进程里（`--statusbar`），设置窗自己不开内核。
+Start host	启动宿主
+Not found	未找到
+ · LAN address: 	 · 局域网地址：
+ · discovery packets: 	 · 发现报文 
+ sent / 	 发 / 
+ received	 收
+ · listen mode: 	 · 监听方式：
+manual (Wayland)	手动（Wayland）
+polling	轮询
+Switch saved; the host will follow within 1 second.	开关已保存，宿主将在 1 秒内跟随。
+Manual send (Wayland)	Wayland 手动发送
+GNOME/Wayland does not allow background processes to monitor the clipboard globally, so there is no automatic send here. Copy text and press the button below; whether remote content can be written to the local clipboard depends on desktop permission.	GNOME/Wayland 不允许后台进程全局监听剪贴板，所以这里没有自动发送。复制文本后点下面的按钮；远端内容能否写入本机剪贴板取决于桌面授权。
+Once the host is running, devices found on the same LAN will be listed here.	宿主运行后，这里会列出同一局域网内发现的小欧设备。
+Probe sent; an online peer will appear under Nearby devices	已发送探测；对方在线会出现在「已发现设备」
+Probe command was not delivered to the host	探测命令未送达宿主
+Turn the switch off and release the listener. Paired devices keep their trust and work again when you turn it back on.	关闭开关并释放监听。已配对设备仍保留信任，重新开启后可直接使用。
+· Off by default; when enabled it communicates only on the LAN (LAN discovery + encrypted sessions).	· 默认关闭；开启后只在局域网内通信（局域网发现 + 加密会话）。
+· Paired devices reconnect automatically; new devices require both sides to confirm the same 6-digit code. Auto-trusting unknown LAN devices is disabled. Files are sent only to paired devices; remote content is written only to the clipboard and never pasted automatically.	· 已配对设备自动重连；新设备需两端核对同一组 6 位确认码。不会自动信任未知的局域网设备。文件只发给已配对设备，远端内容只写剪贴板，不自动粘贴。
+· Received files are saved to Downloads/opi by default; choose a folder or enter an absolute path under “Receive folder”; clipboard content is never recorded and the state file stores only devices and switches.	· 接收文件默认保存到 Downloads/opi，可在「接收目录」里选目录或手填绝对路径；不记录剪贴板内容，状态文件只存设备与开关。
+· The Windows installer adds a program-scoped inbound firewall rule for opi.exe covering all network types (LAN discovery and encrypted sessions).	· Windows 安装器会为 opi.exe 添加覆盖全部网络类型的程序入站规则（局域网发现与加密会话）。
+With 	与 
+ pairing	 配对
+ · online	 · 在线
+ · offline	 · 离线
+ · trusted	 · 已信任
+ · unpaired	 · 未配对
+Select a paired online device first	请先选择一台已配对且在线的设备
+The selected device is offline; choose another device	选中的设备不在线，请重新选择设备
+Submitted 	已提交 
+ items / 	 项 / 
+Accepted, saved to 	已接受，保存到 
+Receive command was not delivered to the host	接收命令未送达宿主
+Reject command was not delivered to the host	拒绝命令未送达宿主
+Cancel command was not delivered to the host	取消命令未送达宿主
+Cannot open folder: 	无法打开文件夹：
+Files/folders/media go to the selected paired device; text and clipboard go to all trusted devices by default; turn on “selected device only” to exchange only with the selected device. Up to 	文件/文件夹/媒体发给选中的已配对设备；文本与剪贴板默认发给所有已信任设备，打开“只和选中设备收发”后只与选中设备互通。单次最多 
+ items, 2 GiB per file, 8 GiB total.	 项、单文件 2 GiB、总计 8 GiB。
+Receive folder	接收目录
+“Receive (default folder)” saves here; leave empty for Downloads/opi. “Choose folder and receive” can still override the location for a single transfer.	「接收（默认目录）」保存到这里；留空用 Downloads/opi。「选择目录接收」仍可只给这一次传输临时改落点。
+Absolute path; leave empty for Downloads/opi	绝对路径，留空用 Downloads/opi
+Restored default receive folder	已恢复默认接收目录
+Restore default folder	恢复默认目录
+Receive folder saved: 	接收目录已保存：
+Default receive is on	已开启默认接收
+Default receive is off	已关闭默认接收
+Receive by default: transfers from paired devices are saved to the receive folder without confirmation each time	默认接收：已配对设备的传输直接保存到接收目录，不逐次确认
+Receive by default ✓	默认接收 ✓
+Send target	发送目标
+Not selected	未选择
+Currently sending to: 	当前发送到：
+No paired online devices. Complete pairing above first.	没有已配对且在线的设备。请先在上方完成配对。
+Send/receive text/clipboard with selected device only ✓	只和选中设备收发文本/剪贴板 ✓
+Any files, multiple selection	任意文件，可多选
+Whole directory tree	整棵目录树
+Photos / videos	照片 / 视频
+Images and videos only, multiple selection	只接受图片和视频，可多选
+Text to send	要发送的文本
+Text sent to trusted devices (content not shown or logged)	文本已发送给已信任设备（内容不显示、不记录）
+Send failed: host is not running or device disconnected	发送失败：宿主未运行或设备未连接
+Clipboard text sent	剪贴板文本已发送
+Clear command was not delivered to the host	清除命令未送达宿主
+Waiting for the other device to accept…	等待对方接收…
+The other device is requesting to send the above; verify the source before receiving.	对方请求发送以上内容；请确认来源后接收。
+Receive (default folder)	接收（默认目录）
+Choose folder and receive	选择目录接收
+Send · 	发送 · 
+Receive · 	接收 · 
+transferred 	已传 
+Transferring 	传输中 
+Saved to 	已保存到 
+(unknown folder)	（未知目录）
+Failed: 	失败：
+Unknown reason	未知原因
+Sent	已发送
+Received	已接收
+The other device is waiting for you to accept	对方正在等待你接收
+No transfer history yet	暂无传输记录
+Release to send this category	松开鼠标，发送这一分类
+Drop here or click to choose	拖到这里，或点击选择
+Dropped content does not match the “	拖入内容不符合「
+” category	」分类
+Home	主页
+Desktop	桌面
+Documents	文档
+Pictures	图片
+Videos	视频
+Music	音乐
+Disk 	磁盘 
+Path	路径
+Go	前往
+Invalid path	路径无效
+Folder does not exist: 	目录不存在：
+Read failed: 	读取失败：
+Reading folder…	正在读取目录…
+This folder is empty	这个文件夹是空的
+↑ Up	↑ 上一级
+Multiple selection; click a folder to open	可多选；单击文件夹进入
+Shows images/videos only; multiple selection	只显示图片/视频；可多选
+Open the target folder, then choose at bottom right	进入目标文件夹后点右下角选择
+Choose this folder	选择此文件夹
+Choose photos / videos	选择照片 / 视频
+Choose folder	选择文件夹
+Selected 	已选 
+Send selected 	发送所选 
+Current send target	当前发送目标
+Selected ✓	已选 ✓
+No files selected	未选择任何文件
+Invalid path	路径不合法
+Invalid path: 	路径不合法：
+Only absolute paths can be sent: 	只能发送绝对路径：
+Duplicate paths selected	选择了重复路径
+Path list is too large; choose fewer items	路径清单过大，请减少选择
+At most 	一次最多 
+ items; choose fewer	 项，请减少选择
+Exceeds the 	超过 
+ item limit (folders are counted recursively); not sent	 项上限（文件夹会递归计数），未发送
+A single file exceeds the 2 GiB limit; not sent	单个文件超过 2 GiB 上限，未发送
+Total size exceeds the 8 GiB limit; not sent	总大小超过 8 GiB 上限，未发送
+Invalid folder path format	目录路径格式不正确
+Enter an absolute path, e.g. D:\Receive or /home/me/Receive	请填绝对路径，例如 D:\接收 或 /home/me/接收
+This path is not a folder	该路径不是文件夹
+Cannot read: 	无法读取：
+Cannot read folder: 	无法读取文件夹：
+Symbolic links are not supported: 	不支持符号链接：
+Receive by default	默认接收
+ items	 项
+General	常规
+Off: stop counting word frequency; learned words remain (use Clear user words below to delete them)	关掉后不再累计词频；已学的词仍在（用下面「清空用户词」删除）
+Auto-convert ，。、 and paired quotes (independent of the full-width switch)	，。、 与成对引号的自动转换（与全角开关相互独立）
+Initials: nh → 你好, zg → 中国	声母缩写：nh → 你好、zg → 中国
+Show Opi stickers category on the emoji page (hidden by default); tapping still copies the GIF/PNG image	在表情页显示小欧贴纸分类（默认隐藏）；点选仍复制 GIF/PNG 图片
+Adjacent-key typos, extra or missing letters still produce candidates (e.g. nihap → nihao); config key Correction	相邻键错按 / 多打 / 少打一个字母也能出候选（如 nihap → nihao）；配置键名 Correction
+Full pinyin (type the full syllable sequence) or Shuangpin (one key per final; see the table); config key PinyinMethod	全拼（打完整拼音）或双拼（一键一韵母，键位见表）；配置键名 PinyinMethod
+Shuangpin layout (applies when Pinyin method is Shuangpin); config key ShuangpinLayout	双拼布局（拼音方式选「双拼」时生效）；配置键名 ShuangpinLayout
+Modifier combos (Shift+letter) and long-press do not trigger; config key ShiftToggle	组合键（Shift+字母）与长按不触发；配置键名 ShiftToggle
+Fixed hotkeys (not editable yet)	固定热键（暂不可改）
+Hotkeys are handled in the input-method plugin; this window only displays them. Changing them currently requires code changes and recompiling the plugin.	热键判在输入法插件里，本窗只展示。要改键位目前得改代码（改完重新编译插件）。
+Shift tap	Shift 轻按
+Symbols panel (conflicts with editor Redo; known issue)	符号大全（与编辑器「重做」冲突是已知项）
+11 solid colours + 19 dynamic skins: solid skins change colours only; dynamic skins change illustration and colours together; the candidate window and status bar follow within 1 second, and clicking the status-bar logo cycles them in order.	11 款纯色 + 19 套动态皮肤：纯色只换配色，动态插画与配色一起换；候选窗 / 状态栏 1 秒内跟随，状态栏 logo 单击也会按顺序循环。
+11 solid colours + 19 dynamic skins: solid skins change colours only; dynamic skins change illustration and colours together; also written to the global fcitx5 theme, and clicking the status-bar logo cycles them in order.	11 款纯色 + 19 套动态皮肤：纯色只换配色，动态插画与配色一起换；同时写入 fcitx5 的全局主题，状态栏 logo 单击也会按顺序循环。
+Applies to the Opi candidate window (pinyin / candidates / numbers / paging): small = base ×0.83, medium = base, large = base ×1.17; follows within 1 second after saving (status-bar font size unchanged).	作用于小欧候选窗（拼音 / 候选 / 序号 / 页码）：小 = 基准 ×0.83、中 = 基准、大 = 基准 ×1.17；保存后 1 秒内跟随（不改变状态栏字号）。
+Changes the fcitx5 candidate panel (classicui) font, affecting all input methods: small = Sans 10 (fcitx5 default), medium = Sans 12, large = Sans 14. The choice is written to the Font= line in fcitx5's classicui.conf (default path ~/.config/fcitx5/conf/classicui.conf; written only when this setting changes, overwriting any manual edit).	改的是 fcitx5 候选面板（classicui）的字体，对所有输入法生效：小 = Sans 10（fcitx5 默认）、中 = Sans 12、大 = Sans 14。选择写进 fcitx5 的 classicui.conf 的 Font= 行（缺省路径 ~/.config/fcitx5/conf/classicui.conf；只在改这一档时写，那时会把手改的那行盖回）。
+Turning it off hides the whole bar (the process keeps running; turn it back on to show it); once hidden you cannot reach settings from the bar — use “Opi Input Method” in the app menu to return here	关掉整条隐藏（进程还在跑，拨回来就出现）；隐藏后就点不到条上的设置了，要回来用应用菜单里的「小欧输入法」再进本页
+Current 	当前 
+。Uniformly scales all buttons on the bar (including en/pro, en26 keycaps) and their spacing; base 30dp (Windows multiplies by 	。统一调整条上所有按钮（含 en/pro、en26 键帽）及其间距，基准 30dp（Windows 另乘 
+ compact factor); config key StatusBarScale.	 的紧凑系数）；配置键名 StatusBarScale。
+The status bar is a separate process that polls every second; changes usually apply in 1–2 seconds without restarting.	The status bar is a separate process that polls every second; changes usually apply in 1–2 seconds without restarting.
+These switches are stored in the config file (Linux = fcitx5 addon config, Windows = settings.ini). ⚠️ Whether fcitx5's own config tool clears these keys when saving other options is unverified.	这些开关存在配置文件里（Linux = fcitx5 addon 配置，Windows = settings.ini）。⚠️ 用 fcitx5 自带配置工具改别的选项并保存时，这些键会不会被它清掉未经验证。
+22 categories, 12×6 per page, swipe left/right to page; tapping inserts the symbol into the focused field	22 类目、12×6 一页、左右滑动翻页；点一下就把符号插进当前输入框
+Common OpenMoji groups (smileys/people/animals/plants/…/symbols); tap the category bar to jump, tap an emoji to insert	OpenMoji 常用分组（笑脸/人物/动物/植物/…/符号）；点分类条跳组，点表情上屏
+Inserting requires a focused input field in the current app (Linux via fcitx5, Windows via TSF); when nothing is focused, the page shows the failure reason.	上屏要求当前应用里有焦点输入框（Linux 经 fcitx5，Windows 经 TSF）；When nothing is focused, the page shows the failure reason.
+The emoji table is shared with the engine (data/raw/emoji.tsv, copied at build time); symbol tables are in /usr/share/opi/.	表情表与引擎同一份（data/raw/emoji.tsv，构建期拷进程序）；符号表见 /usr/share/opi/。
+This window lists only switches the engine actually supports (Common / Keys / Appearance / Status bar / Symbols & emoji / Dictionaries). Search, cloud dictionaries, and key customization will be added once the engine supports them.	本窗只列引擎真的支持的开关（常用 / 按键 / 外观 / 状态栏 / 符号与表情 / 词库）。搜索、云词库、按键自定义那些页要等引擎支持了再加。
+Emoji data OpenMoji (CC BY-SA 4.0) · Kaomoji rime_kaomoji_dict (MIT) · Opi stickers/icons are proprietary project assets; commercial use requires a license	表情数据 OpenMoji（CC BY-SA 4.0）· 颜文字 rime_kaomoji_dict（MIT）· 小欧贴纸/图标为项目专有资产，商业使用需授权
+Current version: v	当前版本：v
+Opi	小欧
+Settings	属性设置
+Back to basics: a multi-platform input method for everyone	回归本质、人人可用的多端输入法
+New version available v	发现新版本 v
+Config file: 	配置文件：
+; fcitx5: 	；fcitx5：
+; candidate font size written to classicui.conf and reloaded	；候选字号已写入 classicui.conf 并重载
+; candidate font size written to classicui.conf, but fcitx5 reload could not be notified (not running? restart the input method to apply)	；候选字号已写入 classicui.conf，但没能通知 fcitx5 重载（它没在跑？重启输入法后生效）
+; candidate font size saved; the candidate window will follow within 1 second	；候选字号已保存，候选窗将在 1 秒内跟随
+; candidate window and status bar will follow the new skin within 1 second	；候选窗与状态栏将在 1 秒内跟随新皮肤
+Save failed: 	保存失败：
+ (see status-bar crash log for details)	（详见状态栏崩溃日志）
+Saved; input method notified to reload (in effect immediately)	已保存；已通知输入法重载（立即生效）
+Saved and fcitx5 notified to reload (in effect immediately)	已保存并通知 fcitx5 重载（立即生效）
+Saved; takes effect on Windows on the next input-method activation	已保存；Windows 侧在输入法下一次激活时生效
+Saved to file, but fcitx5 reload could not be notified (not running? restart the input method to apply)	已保存到文件；但没能通知 fcitx5 重载（它没在跑？重启输入法后生效）
+The Wubi tables ship with the installer; both 86 (older) and 98 (newer) are included. The same key sequence maps to different characters, so use whichever plan you prefer. Config key WubiPlan	五笔码表随安装包分发，两套并存：86（老版本）与 98（新版本）。同一串键在两边对应的字不同，选哪套用哪套。配置键名 WubiPlan
+Pure Wubi: candidates come only from the Wubi table. Wubi+Pinyin (mixed): table and pinyin candidates share one list; key strings that match both are ranked by the same score. Config key WubiStyle	纯五笔：候选只来自五笔码表。五笔拼音（混输）：码表候选与拼音候选并在一栏，两边都像的键串按同一套分数排。配置键名 WubiStyle
+Mixed input entry	混输进入方式
+Only applies when input style is Wubi+Pinyin: Direct letters = the letter string is queried on both sides; Z key = a z-prefixed segment is parsed as pinyin (trade-off: in mixed mode with Z key, z-code words cannot be typed). Config key WubiMixedEntry	只在输入风格 =「五笔拼音」时管用：直接字母 = 字母串两边都查；z 键 = z 开头那段按拼音解（代价：混输 + z 键档下 z 码打不出来）。配置键名 WubiMixedEntry
+Special habits	特殊习惯
+Auto-commit when four codes are complete and there is only one candidate (multiple words with the same code are not auto-committed, leaving the choice to you); config key WubiAutoCommit	打满四码且候选只有一个时自动上屏（同码多词不自动，留给你选）；配置键名 WubiAutoCommit
+Enter key (when the buffer is not empty); config key WubiReturn	回车键（缓冲非空时）；配置键名 WubiReturn
+This version only stores this setting: Enter behavior takes effect once each client routes it (before that, Enter keeps each client's existing behavior).	本版只存这个设置：回车行为要等各端路由接上它才生效（接线前回车仍是各端既有行为）。
+Candidate count (maximum candidates shown in the Wubi list); config key WubiCandidateLimit	候选个数（五笔候选一栏最多显示几个）；配置键名 WubiCandidateLimit
+Settings take effect immediately after saving (Windows = control-plane reload; Linux = reload addon); if the input method is not running, they apply on next start. Tables ship with the installer (two files in data/generated/).	设置保存后输入法立即重读（Windows = 控制面 reload；Linux = 重载 addon）；输入法没在跑时下次启动生效。码表随安装包分发（data/generated/ 的两张）。
+On-device offline recognition; audio is processed in memory only, never written to disk or recorded. On by default (config key SpeechEnabled).	本地离线识别；音频只在内存中处理，不落盘、不记录正文。默认开启（配置键 SpeechEnabled）
+Bundled; no download needed.	已随包提供，无需下载。
+Voice input enabled: use the status-bar microphone to start/stop.	语音输入已开启：用状态栏话筒开始/停止。
+The engine follows the input mode: Chinese/Traditional uses SenseVoice; English Pro uses Whisper, other English uses SenseVoice. Switching mode switches the engine; Chinese is the default.	引擎跟随输入模式：中文/繁体用 SenseVoice；英文专业用 Whisper，其它英文用 SenseVoice。切换模式即切换引擎；默认中文。
+Downloaded and ready to use.	已下载，可直接使用。
+Included in the installer	安装包已内置
+Download failed: 	下载失败：
+Download speech engine (about 	下载语音引擎（约 
+ MB)	 MB）
+Model folder: 	模型目录：
+License: 	许可：
+About 	约 
+Bundled; no download needed	已随包提供，无需下载
+Verify / redownload	校验 / 重新下载
+Downloading 	下载中 
+Preparing download…	准备下载…
+Download cancelled	已取消下载
+Checking 	检查 
+Downloading 	下载 
+Download complete, SHA-256 verified	下载完成，SHA-256 校验通过
+HTTPS is required: 	只允许 HTTPS：
+Size mismatch: expected 	大小不符：期望 
+, received 	，收到 
+SHA-256 mismatch	SHA-256 不符
+Auto	自动
+English (high accuracy)	English（高精度）
+Chinese / mixed Chinese-English short phrases, fast on-device	中文 / 中英混合短句，本地快速
+English high accuracy; good for longer sentences. For short phrases under 15 seconds, Auto is recommended	英文高精度；适合长句，15 秒内短句建议用自动
+FunASR Model Open Source License v1.1 (attribution required for redistribution)	FunASR Model Open Source License v1.1（分发需保留署名）
+MIT (OpenAI Whisper weights)	MIT（OpenAI Whisper 权重）
+The three packages all include the speech engine; the Full package also bundles two models (extracted on first use), while Normal/Basic packages download models here with per-file SHA-256 verification. SenseVoice is about 	三档都内置语音引擎；完整包还内置两套模型（首次使用解压），普通/基础包在设置里下载模型，逐文件校验 SHA-256。SenseVoice 约 
+ MB, Whisper is about 	 MB，Whisper 约 
+ MB (both include VAD).	 MB（均含 VAD）。
+VAD: Silero (MIT). Whisper weights: MIT (OpenAI). sherpa-onnx runtime: Apache-2.0.	VAD：Silero（MIT）。Whisper 权重：MIT（OpenAI）。sherpa-onnx 运行时：Apache-2.0。
+Starting download 	开始下载 
+ (about 	（约 
+Failed to read component list (network unavailable)	无法读取组件清单（网络不可用）
+Component list is missing 	组件清单缺少 
+; update the site manifest first	，请先更新站点清单
+Component list is missing SHA-256	组件清单缺少 SHA-256
+Component list is missing file size	组件清单缺少文件大小
+File is too large	文件超长
+File size mismatch: 	文件大小不符：
+SHA-256 verification failed	SHA-256 校验失败
+Speech engine file is empty: 	语音引擎文件为空：
+Speech engine package is incomplete; missing 	语音引擎包不完整：缺 
+Built-in model is incomplete: reinstall the Full package, or download models under Settings → Speech	内置模型不完整：请重新安装完整包，或在设置 → 语音下载模型
+Failed to prepare built-in model: 	准备内置模型失败：
+Settings → Speech	设置 → 语音
+When enabled, recognized first: typing the complete letter sequence on the Chinese keyboard puts phrases at the top of candidates	打开后优先识别：输入完整字母时，短语排在候选最前
+When enabled, recognized first: typing the complete letter sequence on the English keyboard puts phrases at the top of candidates	打开后优先识别：英文键盘输入完整字母时，短语排在候选最前
+Exported: 	已导出：
+Export failed: 	导出失败：
+Reading…	正在读取…
+Import failed: 	导入失败：
+Import failed, not saved: 	导入失败，未保存：
+Total 	共 
+, 	，
+Per page 	每页 
+Page number 	第 
+ / 	 / 
+Takes effect on the next start/activation when the input method is not running. File: 	没在跑时下次启动/激活生效。文件：
+Duplicate letters are replaced by the newly imported ones. Exported JSON can be imported again.	重复字母以新导入为准。JSON 导出可直接再导入。
+Delete this phrase (cannot be undone)?	将删除这条短语（不可恢复），确定吗？
+e.g. dz (case-insensitive, up to 32)	如 dz（大小写不敏感，最多 32 个）
+Shortcut max 	字母最多 
+ characters	 个
+The code "	字母「
+" is already used by another phrase	」已被其它短语使用
+Reached the limit (at most 	达到上限（最多 
+Unreadable	读不了
+Opi dictionaries (*.tsv)	小欧词库 (*.tsv)
+Distributed with the installer and read-only; entry count is managed by the input-method engine and hidden here when unreadable.	随安装包分发，不可改；条数由输入法引擎管，本窗读不到就不显示。
+(active)	（已生效）
+(input method not running; applies on next start)	（输入法未运行，下次启动生效）
+No writable directory	没有可写的目录
+The file is already in the dictionary folder: 	该文件已在词库目录里：
+Dictionary imported: 	已导入词库：
+Delete dictionary "	删除词库「
+"?	」
+ will be deleted from the dictionary folder (cannot be undone). Continue?	将从词库目录删除 $name.tsv（不可恢复），确定吗？
+Dictionary deleted: 	已删除词库「
+Dictionary is no longer in the folder: 	词库目录里已经没有「
+Source file does not exist or is not a regular file: 	源文件不存在或不是普通文件：
+Only .tsv dictionary files are supported: 	只支持 .tsv 词库文件：
+Basic package dictionaries	基础包词库包
+Downloaded: pinyin main dictionary / Traditional / stroke / Wubi / rare-character index (restart input method to apply).	已下载：拼音主词库 / 繁体 / 笔画 / 五笔 / 生僻字索引（重开输入法生效）。
+This package already includes all dictionaries; no download needed.	当前安装包已带全部词库，无需下载。
+The Basic package contains only app code without dictionaries. Download is about 	基础包只有 app 代码，不随包任何词库。下载约 
+ MB, extracted to 	 MB，解压到 
+; restart the input method to apply.	，重开输入法生效。
+Download dictionary package (includes pinyin main dictionary)	下载词库包（含拼音主词库）
+Tap a symbol to insert; swipe left/right to page	点符号上屏；左右滑动翻页
+No matching symbols	没有匹配的符号
+No matching emoji	没有匹配的表情
+No category data	没有类目数据
+Checking glyph coverage…	正在检查字形…
+No displayable glyphs for this category on this device	这一类在本机没有可显示的字形
+Hot update package: close Opi and extract over the app folder in the install directory (needs sudo on Linux); download only, no automatic replacement.	热更新包：关闭小欧后解压覆盖安装目录的 app 文件夹（Linux 需 sudo）；只下载，不自动替换。
+Go to downloads: 	前往下载页：
+Downloading 	正在下载
+, 	：
+Verifying 	正在校验 
+ SHA-256…	 的 SHA-256…
+SHA-256 verified	SHA-256 校验通过
+Manifest has no SHA-256 (not verified; opening blocked; wait for the manifest checksum and download again)	清单未提供 SHA-256（未校验，已阻止打开；请等清单补全校验值后重下）
+SHA-256 verification failed (file will not be kept)	SHA-256 校验失败（文件不会保留）
+Show in folder	在文件夹中显示
+Download failed (	下载失败（
+): 	）：
+Downloading…	下载中…
+Missing a valid SHA-256; download refused	缺少有效 SHA-256，已拒绝下载
+Missing a valid SHA-256; downloaded file deleted	缺少有效 SHA-256，已删除下载文件
+SHA-256 verification failed; downloaded file deleted	SHA-256 校验失败，已删除下载文件
+Cannot reach the update server (network unavailable?)	连不上更新服务器（网络不可用？）
+No recognizable version information on the site	站点上没有可识别的版本信息
+Internal error: 	内部错误：
+Invalid server response	服务器响应无效
+Update check timed out	检查更新超时
+Logo and drag handle; click to switch to the next skin	品牌标识兼拖动把手；单击换下一款皮肤
+Same path as tapping Shift (opi-ctl lang)	与 Shift 轻按同一条通路（opi-ctl lang）
+Chinese/English punctuation toggle (calls opi-ctl)	中英文标点切换（调 opi-ctl）
+Click to start recording, click again to stop; commits a segment every 3 seconds, content is not logged	点击开始录音，再点停止；每 3 秒自动上屏一段，正文不记录
+Simplified ⇄ Traditional (calls opi-ctl)	简 ⇄ 繁（调 opi-ctl）
+English 26-key: normal outputs letters only ⇄ Pro looks up the dictionary (English mode only; opi-ctl englishpro)	英文26键：普通只输出字母 ⇄ 专业查单词库（仅英文输入法；opi-ctl englishpro）
+Pinyin → Wubi → English 26-key cycle; on failure keeps the current state and reports it	拼音 → 五笔 → 英文26键循环一次；失败保持原档并报一句
+Full-width ⇄ Half-width (calls opi-ctl)	全角 ⇄ 半角（调 opi-ctl）
+Virtual keyboard window: keys are injected into the system (pass through the input method as usual)	虚拟键盘窗：按键注入系统（会照常流经输入法）
+Symbols page entry	符号页入口
+Open this settings window	打开本设置窗
+Project	项目
+Opi (Open People Input) source code is open-sourced under the MIT license; dictionary data and visual assets are distributed under their respective licenses.	小欧输入法（opi）源代码以 MIT 许可开源；词库数据与视觉资产按各自许可分发。
+Rust and open-source crates	Rust 与开源 crate
+Rust language, standard library, and Cargo toolchain (The Rust Project and contributors)	Rust 语言、标准库与 Cargo 工具链（Rust 项目及其贡献者）
+serde / serde_json (data serialization)	serde / serde_json（数据序列化）
+memmap2 (memory-mapped dictionaries)	memmap2（内存映射词库）
+jni (Android JNI bindings)	jni（Android JNI 绑定）
+snow / x25519-dalek (Noise protocol and key exchange)	snow / x25519-dalek（Noise 协议与密钥交换）
+postcard / sha2 / hex / getrandom / socket2 (cross-device clipboard)	postcard / sha2 / hex / getrandom / socket2（跨设备剪贴板）
+thiserror (error handling)	thiserror（错误处理）
+windows-rs (Windows TSF / IMM32 bindings)	windows-rs（Windows TSF / IMM32 绑定）
+sherpa-rs (Rust bindings for sherpa-onnx)	sherpa-rs（sherpa-onnx 的 Rust 绑定）
+proptest / hound (testing and audio reading, dev only)	proptest / hound（测试与音频读取，开发期）
+and all transitive dependencies and contributors in Cargo.lock	以及 Cargo.lock 中的全部传递依赖及其贡献者
+Dictionaries and data sources	词库与数据来源
+rime-ice (Ice Pinyin), rime-essay, rime-luna-pinyin, rime-pinyin-simp, rime-terra-pinyin, rime-stroke, rime-wubi, rime-cangjie	rime-ice（雾凇拼音）、rime-essay、rime-luna-pinyin、rime-pinyin-simp、rime-terra-pinyin、rime-stroke、rime-wubi、rime-cangjie
+chinese-xinhua (idioms and xiehouyu)	chinese-xinhua（成语与歇后语）
+THUOCL (Tsinghua Open Chinese Lexicon)	THUOCL（清华大学开放中文词库）
+Kangxi dictionary data (shunshi-kangxi-core, Shunshi.AI)	康熙字典数据（shunshi-kangxi-core，Shunshi.AI）
+OpenCC (Simplified/Traditional conversion), Unicode Unihan and the Unicode Character Database	OpenCC（简繁转换）、Unicode Unihan 与 Unicode 字符数据库
+Google Books Ngram Frequency (English association source)	Google Books Ngram Frequency（英文联想词源）
+Hundred Family Surnames (public domain) and project-curated tables	百家姓（公有领域）与项目人工整理表
+and contributors; see data/raw/LICENSES.md for sources and licenses	及相关贡献者；逐条来源与许可见 data/raw/LICENSES.md
+Platforms and frameworks	平台与框架
+Android: Kotlin, Jetpack Compose, AndroidX	Android：Kotlin、Jetpack Compose、AndroidX
+HarmonyOS: ArkTS, ArkUI, HarmonyOS SDK	HarmonyOS：ArkTS、ArkUI、HarmonyOS SDK
+Windows: Text Services Framework (TSF), IMM32, Win32	Windows：Text Services Framework（TSF）、IMM32、Win32
+Desktop: Compose for Desktop, Skiko, JNA	桌面：Compose for Desktop、Skiko、JNA
+Emoji and kaomoji	表情与颜文字
+OpenMoji (CC BY-SA 4.0, OpenMoji Project and contributors)	OpenMoji（CC BY-SA 4.0，OpenMoji 项目及贡献者）
+Unicode emoji data (Unicode Consortium)	Unicode emoji 数据（Unicode 联盟）
+Speech recognition	语音识别
+sherpa-onnx (k2-fsa project and contributors)	sherpa-onnx（k2-fsa 项目及贡献者）
+SenseVoice (FunAudioLLM / Alibaba Tongyi Lab and contributors)	SenseVoice（FunAudioLLM / 阿里通义实验室及贡献者）
+Whisper (OpenAI and contributors)	Whisper（OpenAI 及贡献者）
+Silero VAD (Silero team and contributors)	Silero VAD（Silero 团队及贡献者）
+ONNX Runtime (Microsoft and contributors)	ONNX Runtime（Microsoft 及贡献者）
+LocalSend (interaction and protocol inspiration for cross-device transfer; LocalSend project and contributors)	LocalSend（跨设备传输的交互与协议思路参考；LocalSend 项目及贡献者）
+Other	其他
+Thanks to all contributors who submit code, data, and issue reports on GitHub, crates.io, Maven Central, and other communities.	感谢所有在 GitHub、crates.io、Maven Central 等社区提交代码、数据与问题报告的贡献者。
+Cannot load privacy policy: 	无法加载隐私政策：
+Apple: Swift, UIKit, InputMethodKit, AppKit	Apple：Swift、UIKit、InputMethodKit、AppKit
+Linux: fcitx5	Linux：fcitx5
+rime_kaomoji_dict (MIT, Copyright (c) 2023 aoguai)	rime_kaomoji_dict（MIT，Copyright (c) 2023 aoguai）
+Control request too large	控制请求过大
+Control request is not valid JSON	控制请求不是合法 JSON
+Invalid token	token 无效
+enable is missing on	enable 缺少 on
+Invalid IP address	ip 不合法
+peer must be 32 hex characters	peer 必须是 32 位十六进制
+confirm is missing accept	confirm 缺少 accept
+send is missing text	send 缺少 text
+send_files is missing files	send_files 缺少 files
+files list is invalid or exceeds the limit	files 清单不合法或超过上限
+transfer id must be 32 hex characters	transfer id 必须是 32 位十六进制
+respond_transfer is missing accept	respond_transfer 缺少 accept
+Accepting a transfer requires an absolute save_dir	接受传输需要绝对 save_dir
+transfer_policy is missing auto_accept	transfer_policy 缺少 auto_accept
+save_dir is too long	save_dir 过长
+send must be empty or 32 hex characters	send 必须为空或 32 位十六进制
+receive must be empty or 32 hex characters	receive 必须为空或 32 位十六进制
+Previous	上一页
+Next	下一页
+Shortcut must contain English letters only (a–z)	字母只能包含英文字母（a–z）
+Phrase file	短语文件
+No phrases yet. Tap Add or import from a file.	还没有短语。点右上角「添加」，或从文件导入。
+Reading word list…	正在读取词表…
+No dictionaries imported yet.	还没有导入词库。
+Delete phrase "	删除短语「
+ phrases)	 条）
+Added 	新增 
+Updated 	更新 
+Import support: JSON / TSV / CSV / letter=phrase / letter space phrase; duplicate letters are replaced by the newly imported ones. Exported JSON can be imported again.	导入支持 JSON / TSV / CSV / 字母=短语 / 字母 空格 短语；重复字母以新导入为准。JSON 导出可直接再导入。
+The IME reloads immediately after saving (Windows = control-plane reload; Linux = addon reload); 	保存/导入后输入法立即重读（Windows = 控制面 reload；Linux = 重载 addon）；
+Import failed: reached the limit (at most 	导入失败：达到上限（最多 
+ phrases); 	 条）；合并后 
+ phrases after merge; not imported	 条，未导入
+Import complete: added 	导入完成：新增 
+ phrases, updated 	 条，更新 
+ phrases; 	 条；
+characters typed	输入字母后上屏的内容
+Count: 	条数：
+Too large (over 	太大（超过 
+ MB, not counted)	 MB，未数）
+Downloading dictionary package	正在下载词库包
+The name "	「
+" cannot be represented in the disabled list (contains a comma or leading/trailing whitespace); rename the file first	」这个名字在停用名单里表达不了（含逗号或首尾空白）；请先重命名文件
+Save/import triggers an immediate reload (Windows = control-plane reload; Linux = addon reload); if not running, takes effect on next start. Config key DisabledDicts.	保存/导入后输入法立即重读（Windows = 控制面 reload；Linux = 重载 addon）；没在跑时下次启动生效。配置键名 DisabledDicts。
+No match	无匹配
+Open symbols	打开符号
+Open emoji	打开表情
+Quick places	常用位置
+Interface language: Chinese	界面语言：中文
+Interface language: English	界面语言：英文
+Stopped sharing (paired devices kept)	已停止共享（已配对设备保留）
+Symbols window still holds keyboard focus	符号窗口仍持有键盘焦点
+Symbols page SkipTaskbar	符号页 SkipTaskbar
+Symbols page commit	符号页上屏
+Symbols page search	符号页搜索
+Symbols page focus	符号页焦点
+Learning (remember chosen words)	学习（记住选过的词）
+Copy text and press the button below; whether remote content can be written to the local clipboard depends on desktop permission.	复制文本后点下面的按钮；远端内容能否写入本机剪贴板取决于桌面授权。
+Files are sent only to paired devices; remote content is written only to the clipboard and never pasted automatically.	文件只发给已配对设备，远端内容只写剪贴板，不自动粘贴。
+Discovering LAN devices… enable this feature on both devices to discover and connect automatically (multiple devices can be online at once); 	正在发现局域网设备…两边都开启本功能即可自动发现并连接（多台可同时在线）；
+Pairing with 	与 
+Normal/Basic packages need the speech engine first (about 	普通包/基础包需先下载语音引擎（约 
+ MB), then the models.	 MB），再下载模型。
+Could not read selected file (	无法读取所选文件（
+Enable 	启用 
+ entries	 条
+ page	 页
+Delete phrase: 	删除短语：
+Choose a .tsv to copy into the dictionary folder (	选一个 .tsv 复制进词库目录（
+); duplicates are renamed automatically (foo-2.tsv), never overwritten	）；重名自动改名（foo-2.tsv），不会覆盖
+Delete dictionary: 	删除词库：
+Delete 	将从词库目录删除 
+.tsv from the dictionary folder (cannot be undone). Continue?	.tsv（不可恢复），确定吗？
+Deleted dictionary: 	已删除词库：
+Dictionary no longer exists: 	词库目录里已经没有：
+Downloaded (	已下载（
+Downloading (	下载中（
+Basic package 	基础包 
+Emoji 	表情 
+Symbol 	符号 
+Pairing with device 	与设备 
+ did not complete	 的配对未完成
+Sending to 	发送到 
+ failed	 失败
+Downloaded: 	已下载：
+Unknown command	未知命令
+Text exceeds the 256 KiB limit	文本超过 256 KiB 上限
+Downloading: 	正在下载：
+Small	小
+Medium	中
+Large	大
+Raw text	原文
+ — only the app version above.	 —— 只有上面的 App 版本。
+Open-source credits	开源致谢
+Tap to expand: Rust/crates, dictionary data, platforms, emoji, speech, and LocalSend credits	点击展开：Rust/crate、词库数据、平台框架、表情、语音与 LocalSend 致谢
+Expand	展开
+Tap to open	点按打开
+Long-press Space to record; recognition runs entirely on-device. All three packages include the engine; the Full package bundles models, while Normal/Basic packages download models below.	长按空格键录音，识别全部在本机完成。三档都内置引擎；完整包内置模型，普通/基础包在下方下载模型。
+The first download includes about 0.6 MB VAD model	首次下载附带约 0.6 MB 静音检测模型
+Notification permission not granted: sharing still runs, but notifications are hidden	未授予通知权限：共享仍会运行，但通知不可见
+Share plain text between paired devices on the same LAN; off by default	同一局域网内已配对设备之间共享纯文本；默认关闭
+Transfer entry shown before the toolbar gear · files/folders/media/text/clipboard	工具条齿轮前已显示传输入口 · 文件/文件夹/媒体/文本/剪贴板
+Off by default; when enabled a transfer entry appears in the keyboard toolbar, sharing paired devices with the clipboard	默认关闭；开启后键盘工具条出现传输入口，与剪贴板共用已配对设备
+Restore default	恢复默认
+Auto-connect paired devices: paired devices reconnect automatically; new devices require a 6-digit code confirmation	已配对设备自动连接：已配对设备会自动重连；新设备仍需核对 6 位确认码
+Pair manually	手动配对
+· Off by default; when enabled it syncs plain text and files only within the same LAN.	· 默认关闭；开启后只在同一局域网同步纯文本/文件。
+· Paired devices reconnect automatically; new devices require both sides to confirm the same 6-digit code. Auto-trusting unknown LAN devices is disabled.	· 已配对设备自动重连；新设备需两端核对同一组 6 位确认码。不会自动信任未知的局域网设备。
+· Remote content is written only to the local clipboard and never pasted automatically; clipboard content is not logged, and the state file stores only devices and switches.	· 远端内容只写入本机剪贴板，不自动粘贴；不记录剪贴板内容，状态文件只存设备与开关。
+Different numbers may indicate a man-in-the-middle attack; be sure to reject.	数字不一致说明可能存在中间人，务必拒绝。
+Cannot open target file	打不开目标文件
+Cannot open selected file	打不开所选文件
+Matches only on the English keyboard: phrases appear after typing the full letters	只在英文键盘匹配：输入完整字母后出现短语
+Supports JSON / TSV / CSV / letter=phrase / letter space phrase; duplicate letters use the newly imported value	支持 JSON / TSV / CSV / 字母=短语 / 字母 空格 短语；重复字母以新导入为准
+JSON includes a version and can be imported back as-is; TSV has one "letter⇥phrase" per line, suitable for spreadsheets.	JSON 带版本号，可原样再导入；TSV 每行「字母⇥短语」，适合表格软件。
+Unexpected end	意外的结尾
+Incomplete escape	转义不完整
+Incomplete \\u escape	\\u 转义不完整
+Installed · pinyin main dictionary / Traditional / stroke / Wubi / rare-character index	已安装 · 拼音主词库 / 繁体 / 笔画 / 五笔 / 生僻字索引
+Includes Traditional, stroke, Wubi and rare-character index (pinyin main dictionary is bundled)	含繁体、笔画、五笔与生僻字索引（拼音主词库已随包提供）
+Installed	已安装
+TSV dictionary files; system dictionaries are read-only, imported ones can be toggled and deleted	tsv 词库文件；系统库只读，导入的可开关、可删除
+Choose a TSV to copy into the dictionary folder and load (same name overwrites)	选一个 tsv 拷进词库目录再装载（同名会覆盖）
+Removed from both the engine and dictionary folder (cannot be undone). Continue?	会从引擎和词库目录同时删除（不可恢复），确定吗？
+‹  Privacy policy	‹  隐私政策
+No entries in the word list	词表里没有词条
+Master switch: on selects all, off clears all; fine-tune per pair below	总开关：开 = 全勾、关 = 全不勾；下面是逐组微调
+Suggest common continuations after committing a word (off by default)	提交词语后联想常用续接词句（默认关闭）
+Manage	管理
+Note: learning/dictionaries apply to the in-app engine instance; the settings page shares the same engine as the IME (Rust singleton).	注：学习/词库作用于本应用内嵌引擎实例；设置页与输入法共享同一引擎（Rust 静态单例）。
+No connected devices	没有已连接的设备
+Complete pairing above first; the other device must also enable transfer	先在上方完成配对；对方也要打开传输功能
+Selected	已选
+System picker, multiple selection	系统选择器，可多选
+Custom subfolder under public Download; empty = Download/opi	公共 Download 下的自定义子目录；留空 = Download/opi
+Subfolder, e.g. MyTransfer	子目录，例如 我的传输
+When enabled, transfers from paired devices are saved directly to the receive folder without confirmation each time	开启后收到已配对设备的传输会直接保存到接收目录，不再逐次确认
+Recent sends and receives; received files are saved under public Download/opi	最近的发送与接收；接收文件保存到系统公共 Download/opi
+Manifest has no SHA-256 (not verified; installation blocked)	清单未提供 SHA-256（未校验，已阻止安装）
+Install	安装
+　Input style	　输入风格
+　Mixed input entry	　混输进入方式
+Only applies to Wubi+Pinyin: with Z key entry, z-code words cannot be typed (as-is)	只在「五笔拼音」时管用：z 键档下 z 码打不出来（如实）
+　Candidate count	　候选个数
+　Enter key (when buffer is not empty)	　回车键（缓冲非空时）
+This version only stores the setting: desktop (fcitx5 / Windows) already follows it; Android Enter handling awaits wiring (until then Enter keeps existing behavior: select first candidate)	本版只存设置：桌面端（fcitx5 / Windows）已按它走；Android 的回车要等接线（在此之前回车仍是既有行为：选首候选）
+　Auto-commit unique 4-code	　四码唯一自动上屏
+Auto-commit when four codes are complete and there is only one candidate (multiple words with the same code are not auto-committed)	打满四码且候选只有一个时自动上屏（同码多词不自动）
+　Wubi dictionaries	　五笔词库
+(imported layers also participate in Wubi candidates)	（导入层在五笔下同样参与候选）
+Switch to Chinese	切换到中文
+Tap to switch	选中即换
+Multiple can be on; tap again to turn off	可连开多个；再点一下关
+Input mode 	输入模式 
+，on	，已开启
+Show own stickers in emoji	表情页显示自有
+Pinyin 26-key	拼音26键
+English 26-key	英文26键
+Big 9-key	拼音大9键
+Stroke keyboard	笔画键盘
+Rare-character keyboard	生僻字键盘
+Pinyin Shuangpin	拼音双拼
+Off by default; when enabled a transfer entry appears before the toolbar gear	默认关闭；开启后工具条齿轮前出现传输入口
+Transfer icon shown in the toolbar · pair/remove in app settings	工具条已显示传输图标 · 配对/移除请到应用设置
+Select a paired connected device first	请先选择一台已配对且已连接的设备
+No paired devices; confirm the 6-digit pairing code in app settings first	没有已配对设备；请先在应用设置里核对数字配对
+LAN only · paired devices	仅局域网 · 已配对设备
+Connecting…	连接中…
+ · Pair in app settings	 · 请到应用设置页配对
+System clipboard unavailable	系统剪贴板不可用
+Cannot create transfer staging directory	无法创建传输缓存目录
+Cannot create receive folder	无法创建接收目录
+Failed to respond to transfer	答复传输失败
+LAN clipboard sharing running	局域网剪贴板共享运行中
+Plain-text clipboard sharing between paired devices on the LAN	局域网内已配对设备之间的纯文本剪贴板共享
+No paired connected devices	没有已配对且已连接的设备
+Sending folder…	正在发送文件夹…
+Cannot read folder	无法读取文件夹
+A single file exceeds 2 GiB	单个文件超过 2 GiB
+Total size exceeds 8 GiB; send in batches	总大小超过 8 GiB，请分批发送
+No paired devices	没有已配对设备
+No files to send	没有可发送的文件
+Subfolder must be at most 80 characters	子目录最多 80 个字符
+Subfolder cannot contain . or ..	子目录不能包含 . 或 ..
+Download/opi/<subfolder>	Download/opi/<子目录>
+JSON object missing , or }	JSON 对象缺 , 或 }
+JSON array missing , or ]	JSON 数组缺 , 或 ]
+Incomplete JSON escape	JSON 转义未完成
+Incomplete JSON \\u escape	JSON \\u 不完整
+Unterminated JSON string	JSON 字符串未闭合
+Invalid JSON literal	JSON 非法字面量
+Dictionary package	词库包
+Bundled · pinyin main dictionary / Traditional / stroke / Wubi / rare-character index	随安装包提供 · 拼音主词库 / 繁体 / 笔画 / 五笔 / 生僻字索引
+Phrases appear in the candidate bar after typing the complete letters	输入完整字母后，候选栏出现对应短语
+Phrases appear after typing these letters (case-insensitive)	输入这些字母后出现短语（大小写不敏感）
+Cross-device clipboard stopped	已停止跨设备剪贴板
+Clipboard switched off (file transfer keeps running)	已关闭剪贴板开关（文件传输仍保持运行）
+Cross-device transfer stopped	已停止跨设备传输
+Transfer entry disabled; clipboard sharing keeps running	已关闭传输入口；剪贴板共享仍在运行
+Device name	设备名称
+Cross-device clipboard error	跨设备剪贴板错误
+Cross-device clipboard and transfer stopped	已停止跨设备剪贴板与传输
+Remove paired device	移除配对设备
+Engine rejected the phrase list	引擎拒绝了短语表
+Update check timed out	检测超时
+Version endpoint has no usable version	版本端点没有可用版本号
+Redirect to non-HTTPS refused	重定向到非 HTTPS，已拒绝
+Unterminated string	字符串未闭合
+Input scheme / style / special habits; applies when pinyin method is Wubi	输入方案 / 风格 / 特殊习惯；拼音方式选「五笔」时生效
+Pure Wubi only returns table candidates; Wubi+Pinyin puts table and pinyin candidates in one list	纯五笔只出码表候选；五笔拼音把码表与拼音候选并在一栏
+Maximum candidates shown in the Wubi list	五笔候选一栏最多显示几个
+Unique 4-code auto-commit: on	四码唯一自动上屏：开
+Unique 4-code auto-commit: off	四码唯一自动上屏：关
+Wubi · select	五笔 · 选择
+The Wubi tables (86/98) ship with the installer as system dictionaries; import custom dictionaries via the Dictionaries section above	五笔码表（86/98）随安装包分发，属系统库；导入自定义词库用上面的「词库」一节
+The Wubi keycap shows the roots for each key; the top preview shows the main-root combination while typing (e.g. wq → 人 金).	五笔键面显示每键字根；键入时顶部预览按主字根组合显示（如 wq → 人 金）。
+Scheme 	方案 
+Scheme set to 	方案切到 
+: the table loads on next input-method start	：码表在输入法下次启动时装载
+Opi's dictionary is not installed — it only knows a few dozen common words now	小欧的词典没装上 —— 现在只认得几十个常用词
+Opi is awake — it remembers every word you choose	小欧醒着 —— 你选的词它都记着
+Opi is asleep — it does not learn words and does not go online	小欧睡着了 —— 不记词，也不联网
+Dictionary package verification failed (SHA-256 mismatch)	词库包校验失败（SHA-256 不符）
+Dictionary package download failed	词库包下载失败
+Bundled	随包提供
+Bundled · prepared automatically on first long-press of Space	随安装包提供 · 首次长按空格自动准备
+Send & receive	发送与接收
+Files/folders/media/text/clipboard go only to paired connected devices	文件/文件夹/媒体/文本/剪贴板只发给已配对且已连接的设备
+Choose a whole folder tree	选择整棵目录树
+Enter text to send	输入一段文字发送
+Send plain text from the current system clipboard	发送当前系统剪贴板的纯文本
+Sent to 	发送给 
+From 	来自 
+Download URL is not HTTPS; refused	下载地址不是 HTTPS，已拒绝
+Download task lost	下载任务丢失
+Download finished but file cannot be read	下载完成但无法读取文件
+No text in the clipboard	剪贴板里没有文本
+Clipboard content is too large and exceeds the import limit	剪贴板内容过大，超过导入上限
+Show Opi sticker category on the emoji page (hidden by default)	在表情页显示小欧贴纸分类（默认隐藏）
+Applies when pinyin method is Pinyin Shuangpin (six mainstream layouts)	拼音方式选「拼音双拼」时生效（主流同款六套）
+Type letters to quickly insert common phrases	输入字母，快速上屏常用短语
+Type letters to insert common phrases on the English keyboard	输入字母，在英文键盘上屏常用短语
+Export user words JSON	导出词库 JSON
+Copy to clipboard (format reserved for cloud sync)	复制到剪贴板（为云同步预留格式）
+Paste exported JSON (round-trips with Copy above, no file needed)	粘贴导出的 JSON（与上面的复制闭环，不经文件）
+Import user words JSON file	导入词库 JSON 文件
+Choose a user-word list file on the device	选择设备上的用户词表文件
+Import dictionary file	导入词库文件
+Failed to start	启动失败
+Clipboard switch is off; transfer mode still syncs plain text	剪贴板开关关闭；传输模式仍会同步纯文本
+Discovering LAN devices… enable transfer on both devices, or use manual IP probe in app settings.	正在发现局域网设备…两边都打开传输，或用应用设置页的手动 IP 探测。
+Files/folders/media require a paired connected device.	文件/文件夹/媒体需要一台已配对且已连接的设备。
+Received files are saved to public Download/opi; staged in app storage until import completes.	接收文件保存到系统公共 Download/opi；导入完成前暂存在应用目录。
+Hide keyboard	收起键盘
+Keyboard mode	键盘模式
+Engine unavailable (native library not loaded)	引擎不可用（原生库未加载）
+Clipboard engine is not running	剪贴板内核未启动
+Text is empty	文本为空
+Transfer engine is not running	传输内核未启动
+Send to all paired online devices	发送给所有已配对且在线的设备
+Trailing content after JSON	JSON 末尾有多余内容
+Unexpected end of JSON	JSON 意外结束
+For re-importing the same name file, it can overwrite	（重新导入同名文件可覆盖）
+Running · 	运行中 · 
+No LAN IPv4	无局域网 IPv4
+Device: 	与「
+ — verify this code on both devices; pair only if identical.	」核对下面这组数字。两台设备显示完全相同才允许配对。
+ — it will disconnect immediately; verify the numbers again to sync later.	」将立即断开，之后需要重新核对数字才能再同步。
+Removed device: 	已移除：
+ · File 	 · 文件 
+Paired with 	已与 
+File 	文件 
+ successfully	 配对
+Remove "	「
+Cannot open system picker: 	无法打开系统选择器：
+Cannot send: 	无法发送：
+Unknown error	未知错误
+Sending 	正在发送 
+ items…	 项…
+Cannot create folder: 	无法创建目录：
+Already up to date (v	已是最新版本 v
+Saved, but the engine rejected it: 	已保存，但引擎未接受：
+File exceeds 	文件超过 
+Import failed: merged result exceeds the limit (at most 	导入失败：合并后达到上限（最多 
+ phrases, currently 	 条，当前 
+Imported, but the engine rejected it: 	已导入，但引擎未接受：
+Downloaded · about 	已下载 · 约 
+Not downloaded · about 	未下载 · 约 
+ · Wi-Fi recommended	 · 建议 Wi-Fi
+Ready · 	已就绪 · 
+Entries exceed 	条目超过 
+ (currently 	 个（当前 
+), choose fewer files	 个），请减少文件
+Path is too long (over 	路径过长（超过 
+ bytes): 	 字节）：
+Duplicate path: 	存在重名路径：
+A single file exceeds 2 GiB: 	单个文件超过 2 GiB：
+JSON invalid character: 	JSON 非法字符 '
+JSON invalid escape: 	JSON 非法转义 \
+JSON expected: 	JSON 期望 '
+ has an invalid format	 条格式不对
+Phrase limit reached (at most 	短语达到上限（最多 
+Entry 	第 
+Response exceeds 	响应超过 
+ KiB limit	 KiB 上限
+Checking for updates…	正在检查更新…
+Cannot create temporary file: 	建临时文件失败：
+Write failed: 	写盘失败：
+Engine unavailable (	引擎不可用（
+ letter is too long (max 	字母过长（上限 
+Trailing content (at position 	多余内容（位置 
+Nesting too deep (max 	嵌套过深（上限 
+ levels)	 层）
+Missing colon (at position 	缺少冒号（位置 
+Missing comma or } (at position 	缺少逗号或 }（位置 
+Missing comma or ] (at position 	缺少逗号或 ]（位置 
+Invalid \\u escape: 	\\u 转义非法：
+Unknown escape: 	未知转义 
+Invalid number: 	非法数字：
+Invalid value (at position 	非法值（位置 
+)	）
+Imported 	已导入 
+No app can open the link: 	没有能打开链接的应用：
+Cannot open privacy policy: 	无法打开隐私政策：
+Failed to start: 	启动失败：
+ devices discovered · pair/remove in app settings	 台设备 · 配对/移除请到应用设置
+Input mode, current 	输入模式，当前 
+, some enabled	，有开启项
+Skin 	皮肤 
+JSON invalid escape: 	JSON 非法转义 
+ row: 	 行：
+Cannot start download: 	无法开始下载：
+No app can open file: 	没有能打开该文件的应用：
+System download failed: 	系统下载失败：
+Failed to read downloaded file: 	读取下载文件失败：
+Size check failed: expected 	大小校验失败：期望 
+, actual 	，实际 
+Cannot get downloaded file (task 	无法获取下载文件（任务 
+Dictionary package size mismatch: 	词库包大小不符：
+, expected 	，应 
+Dictionary package is missing files: 	词库包缺文件：
+ dictionary files failed to load	 个词库文件装载失败
+Maybe not valid TSV: 	可能不是有效的 tsv：
+ (system)	（系统）
+Cannot change "	改不了「
+": engine rejected it	」：引擎拒绝
+Imported "	已导入「
+Deleted: 	删除：
+Import applied, but saving failed (will be lost after restart): 	导入已生效，但保存失败（重启后会丢）：
+JSON invalid escape: \\	JSON 非法转义 \\
+, on	，已开启
+Line 	第 
+Imported dictionary: 	已导入词库：
+JSON invalid character: '	JSON 非法字符 '
+JSON expected: '	JSON 期望 '
+JSON invalid escape: \	JSON 非法转义 \
+should be [letter, phrase]	应为 [字母, 短语]
+has an invalid format	格式不对
+letter and phrase must both be strings	字母和短语都必须是字符串
+letter cannot be empty	字母不能为空
+letter must contain English letters only	字母只能是英文字母
+letter is too long (max 	字母过长（上限 
+phrase cannot be empty	短语不能为空
+Invalid unicode escape: 	\u 转义非法：
+Discovered 	已发现 
+Extra dictionaries not installed · about 	扩展词库未安装 · 约 
+Includes pinyin main dictionary, Traditional, stroke, Wubi and rare-character index	含拼音主词库、繁体、笔画、五笔与生僻字索引
+Not loaded	未加载
+ entries)	 条）
+Key must be a string (at position 	键必须是字符串（位置 
+Not installed · about 	未安装 · 约 
+Transferred 	已传 
+Downloading · 	下载中 · 
+Installing…	正在安装…
+Sync plain-text clipboard over the same LAN: LAN discovery + encrypted sessions. Off by default; 	同一局域网内同步纯文本剪贴板：局域网发现 + 加密会话。默认关闭；
+both ends must show the same 6-digit confirmation code when pairing. Remote content is written only to the clipboard and never pasted automatically.	配对时两端必须显示同一个 6 位确认码。远端内容只写入剪贴板，不自动粘贴。
+No devices found yet. Make sure both devices are on the same LAN and have this switch on; 	还没有发现设备。确认两台设备在同一局域网、都已开启本开关；
+macOS 15+ requests Local Network permission on first listen.	macOS 15+ 首次监听时会请求本地网络权限。
+Send and receive files, folders, media, text, and plain-text clipboard over the same LAN.	同一局域网内收发文件、文件夹、媒体、文本和纯文本剪贴板。
+Sent only to paired/trusted online devices; pairing codes must match on both ends. Off by default.	只发给已配对/已信任且在线设备；配对码要两端一致。默认关闭。
+Choose folder…	选择目录…
+Received files are saved here (each transfer gets a subfolder named after the first 8 chars of its ID); empty = ~/Downloads/opi.	接收的文件先落到这里（每次传输再套一层 ID 前 8 位）；留空 = ~/Downloads/opi。
+“Choose folder…” is equivalent to entering an absolute path.	「选择目录…」与手填绝对路径等价。
+Receive by default (transfers from paired devices are saved directly to the receive folder)	默认接收（已配对设备发来的传输直接保存到接收目录）
+Enable cross-device transfer (off by default)	启用跨设备传输（默认关）
+No devices found yet. Make sure both devices are on the same LAN and have transfer enabled; 	还没有发现设备。确认两台设备在同一局域网、都已开启传输开关；
+Choose files…	选择文件…
+Choose folder…	选择文件夹…
+Choose media…	选择媒体…
+Send text…	发送文本…
+Send clipboard	发送剪贴板
+Text and clipboard go to all trusted devices by default; check “selected device only” to exchange only with the selected device.	文本与剪贴板默认发给所有已信任设备；勾选「只和选中设备收发」后只与选中设备互通。
+Files/folders use the transfer channel and go only to the device selected above.	文件/文件夹使用传输通道，只发给上面选中的设备。
+Active and recent transfers	进行中与最近传输
+No transfers yet. Incoming requests appear here first and are saved only after confirmation.	还没有传输。入站请求会先显示在这里，确认后才落盘。
+Notes	说明
+· Communicate only with paired/trusted devices; the trust table lives in the core and is shared with the clipboard page.	· 只与已配对/已信任设备通信；信任表在内核里，与剪贴板页共用。
+· At most 128 entries per transfer (including folders), 2 GiB per file, 8 GiB total; validated up front after selection.	· 单次最多 128 个条目（含文件夹）、单文件 2 GiB、总计 8 GiB；选完即前置校验。
+· Received transfers are saved under “Receive folder”/<first 8 chars of transfer ID> (default ~/Downloads/opi); click “Open” when done.	· 接收的传输保存到「接收目录」/<传输 ID 前 8 位>（默认 ~/Downloads/opi），完成后可点「打开」。
+· Keep the settings process running during transfers; cancel also notifies the peer.	· 传输中请保持设置窗所在进程运行；取消会同时通知对端。
+Device name changed; transfer restarted	设备名已更改，传输已重启
+Transfer service stopped	传输服务已停止
+Waiting	等待中
+Transferring	传输中
+Enter an absolute path, e.g. ~/Downloads/Receive	请填绝对路径，例如 ~/Downloads/接收
+Target device does not exist	目标设备不存在
+Can only send to paired/trusted devices	只能发送给已配对/已信任设备
+Target device is offline	目标设备不在线
+Transfer service is not running; turn on transfer first	传输服务未启动，请先打开传输开关
+Cannot build file list	无法生成文件清单
+No paired/trusted devices	没有已配对/已信任设备
+No plain text in the local clipboard	本机剪贴板没有纯文本
+Waiting for confirmation	待确认接收
+Cannot create receive folder: 	无法创建接收目录：
+Transfer response failed (may have timed out)	传输应答失败（可能已超时）
+Cancel failed (may already be finished)	取消失败（可能已结束）
+Transfer failed	传输失败
+Waiting for the other device to accept	等待对方接收
+opi: the engine did not remove dictionary %@ (file deleted; it will not load after restart)	opi: 引擎里没删掉词库 %@（文件已删，重启后不再装载）
+Restart the app to apply	重启 App 后生效
+Restart the app to apply / Restart the app to apply	重启 App 后生效 / Restart the app to apply
+Sync plain-text clipboard over the same LAN: LAN discovery + encrypted sessions. Off by default; both ends must show the same 6-digit confirmation code when pairing. Remote content is written only to the clipboard and never pasted automatically.	同一局域网内同步纯文本剪贴板：局域网发现 + 加密会话。默认关闭；配对时两端必须显示同一个 6 位确认码。远端内容只写入剪贴板，不自动粘贴。
+Send and receive files, folders, media, text, and plain-text clipboard over the same LAN. Sent only to paired/trusted online devices; pairing codes must match on both ends. Off by default.	同一局域网内收发文件、文件夹、媒体、文本和纯文本剪贴板。只发给已配对/已信任且在线设备；配对码要两端一致。默认关闭。
+Received files are saved here (each transfer gets a subfolder named after the first 8 chars of its ID); empty = ~/Downloads/opi. “Choose folder…” is equivalent to entering an absolute path.	接收的文件先落到这里（每次传输再套一层 ID 前 8 位）；留空 = ~/Downloads/opi。「选择目录…」与手填绝对路径等价。
+No devices found yet. Make sure both devices are on the same LAN and have transfer enabled; macOS 15+ requests Local Network permission on first listen.	还没有发现设备。确认两台设备在同一局域网、都已开启传输开关；macOS 15+ 首次监听时会请求本地网络权限。
+Text and clipboard go to all trusted devices by default; check “selected device only” to exchange only with the selected device. Files/folders use the transfer channel and go only to the device selected above.	文本与剪贴板默认发给所有已信任设备；勾选「只和选中设备收发」后只与选中设备互通。文件/文件夹使用传输通道，只发给上面选中的设备。
+Opi Input Method	小欧输入法
+System Settings	系统设置
+Tap Open Voice Input and speak; the result is inserted back into the keyboard.	点「打开语音输入」说话，识别结果会回填到键盘。
+Uses iOS on-device speech recognition with no model download; audio is processed in memory only.	使用 iOS 系统本地语音识别，无需下载模型；音频只在内存中处理。
+Open Voice Input	打开语音输入
+Discover paired devices on the same LAN and send files, folders, media, text, and plain-text clipboard.	在同一局域网发现已配对设备，收发文件、文件夹、媒体、文本与纯文本剪贴板。
+Transfers stay entirely on the LAN and go only to paired/trusted devices.	传输完全在局域网内进行；只发给已配对/已信任设备。
+Keyboard extensions cannot transfer in the background: enable the transfer entry in keyboard settings first, then tap the toolbar icon to come here.	键盘扩展不能后台传输：先在键盘设置里打开传输入口开关，点工具条图标会跳到这里。
+Open Cross-device Transfer	打开跨设备传输
+Enable the keyboard (3 steps)	启用键盘（三步）
+1. Open Settings → General → Keyboard → Keyboards → Add New Keyboard and choose “Opi Input Method”.	1. 打开「设置 → 通用 → 键盘 → 键盘 → 添加新键盘」，选择「小欧输入法」。
+2. Long-press the globe key in any text field and switch to “Opi Input Method”.	2. 在任意输入框里长按地球键，切换到「小欧输入法」。
+3. On first use, allow the keyboard when the system prompts you.	3. 第一次使用时，如系统提示，请在键盘上允许本键盘。
+Open System Settings	打开系统设置
+iOS does not let apps jump directly to the Keyboard settings page: the button opens the Settings home, then follow step 1 manually.	iOS 不让 App 直接跳到「键盘」设置页：按钮只到系统设置首页，再按第 1 步手动进入。
+Where are the settings	设置在哪里
+Open the Opi keyboard and tap the gear on the top toolbar (⚙, left of the hide key).	调出小欧键盘，点顶部工具条上的齿轮（⚙，在收起键左边）。
+Common: learning, fuzzy pinyin (per pair), typo correction, abbreviated pinyin.	常用：学习、模糊音（逐组）、拼音纠错、简拼。
+Keys: Chinese punctuation, Shuangpin layout, keyboard modes (one-handed / dark / elder).	按键：中文标点、双拼布局、键盘模式（单手 / 暗光 / 长辈）。
+Appearance: 12 skins. Symbols & emoji: the “Own” sticker switch on the emoji page.	外观：12 款皮肤。符号与表情：表情页「自有」贴纸开关。
+Cross-device: the “show transfer entry in toolbar” switch in the clipboard section (off by default); tapping the icon opens this app.	跨设备：剪贴板节里的「工具条显示传输入口」开关（默认关），点图标跳到本 App。
+About: version, homepage, project, blog, and privacy policy links.	关于：版本、主页、项目、博客与隐私政策地址。
+The host app and keyboard extension do not share a container by default; settings do not sync between them. The settings that actually apply live only in the keyboard, so no fake switches are shown here.	宿主 App 与键盘扩展默认没有共享容器，两边设置不会互相同步。真正生效的设置只在键盘内，所以这里不摆会撒谎的开关。
+Data & privacy	数据与隐私
+Typing, candidates, and word learning all stay on-device.	输入、候选与用户词学习全部在本机完成。
+Speech recognition uses iOS on-device capabilities; audio is handed to the system in memory only, never written to disk, uploaded, or used to download any speech model.	语音识别使用 iOS 系统本地能力；音频只在内存中交给系统识别，不落盘、不上传，也不下载任何语音模型。
+Learned words live only in the keyboard extension's own container and are deleted with the app; no server is involved.	学到的词只存在键盘扩展自己的容器里；删除 App 即一并删除，不经过任何服务器。
+Voice results return through a tagged clipboard by default; the keyboard needs Full Access to read it unless a signed build enables App Group.	语音结果默认经带标记的剪贴板回填；键盘需「允许完全访问」才能读取，签名构建若启用 App Group 则不需要。
+The keyboard does not need Full Access to type; password fields are forced by the system to use the built-in keyboard.	键盘不需要「允许完全访问」即可打字；密码输入框由系统强制使用内置键盘。
+Opi Input Method (opi) v	小欧输入法（opi）v
+ · Back to basics, a multi-platform input method for everyone.	 · 回归本质、人人可用的多端输入法。
+Code is MIT licensed; dictionary data is licensed separately from the code. © 2026 erik.xyz	代码按 MIT 许可；词库数据与代码分开授权。© 2026 erik.xyz
+Open People Input · open, pure, cross-platform	Open People Input · 开放、纯粹、跨端
+Back to basics: an offline input method for everyone	回归本质、人人可用的离线输入法
+Stopped	未启动
+This device: 	本机：
+Enable cross-device transfer	启用跨设备传输
+Turning it off stops discovery and transfer; when the app goes to the background the system suspends it and transfers may be interrupted.	关闭后停止发现与传输；App 退到后台会被系统挂起，传输可能中断。
+Nearby devices see this name; Chinese, English letters, digits, - － _ ＿; renaming restarts transfer automatically.	附近设备会看到这个名字；中文、英文字母、数字、- － _ ＿，改名后自动重启传输。
+No devices found yet. Make sure both devices are on the same LAN, are paired, and Local Network access is allowed.	还没有发现设备。确认两台设备在同一局域网、都已配对，并允许本地网络访问。
+Send to: 	发送给：
+Choose device	选择设备
+Files…	文件…
+Folder…	文件夹…
+Media…	媒体…
+Check that both devices show the same 6-digit code before trusting.	核对两台设备显示相同的 6 位数字，再决定是否信任。
+No transfers yet. Incoming requests are shown here first and saved only after confirmation.	还没有传输。对方发来请求时会先弹窗，确认后才落盘。
+Communicate only with paired/trusted devices; without an App Group this page and the keyboard extension have separate trust tables.	只与已配对/已信任设备通信；未配置 App Group 时，本页与键盘扩展的信任表各自独立。
+At most 128 entries per transfer (including folders), 2 GiB per file, 8 GiB total; validated up front after selection.	单次最多 128 个条目（含文件夹）、单文件 2 GiB、总计 8 GiB；选完即前置校验。
+Text and clipboard go to all trusted devices by default; turning on “selected device only” exchanges only with the selected device and never pastes automatically.	文本与剪贴板默认发给所有已信任设备；开启「只和选中设备收发」后只与选中设备互通，不会自动粘贴。
+Received files are saved to the app's Documents/opi/<first 8 chars of transfer ID>; view them in Files → On My iPhone → Opi Input Method, then share to open when done.	接收保存到 App 的 Documents/opi/<传输 ID 前 8 位>；可在「文件」App 的「我的 iPhone/小欧输入法」查看，完成后用系统分享打开。
+iOS suspends the app when it goes to the background: keep this page in the foreground or transfers may be interrupted.	iOS 会在 App 退到后台后挂起：请保持本页在前台，否则传输可能中断。
+Sends through trusted devices' clipboard channel (up to 256 KiB); never pastes automatically. For long text, copy first and send the clipboard instead.	经已信任设备的剪贴板通道发送（最多 256 KiB），不会自动粘贴。长文本请先复制再发送剪贴板。
+Enter text	输入文本
+ items · 	 个条目 · 
+Saved to the app's Documents/opi after accepting.	接收后保存到 App 的 Documents/opi。
+Incoming transfer request	收到传输请求
+Transfer service is not running; try again shortly	传输服务未启动，请稍候重试
+Transfer core error	传输内核报错
+Transfers cannot run in the background in a keyboard extension: turning on the switch above only adds a toolbar entry; tapping it opens the host app's transfer page, where discovery and transfer run.	传输不能在键盘扩展里后台运行：打开上面的开关只会让工具条多一个入口，点它跳到宿主 App 的传输页，发现/收发都在宿主 App 完成。
+Tap the microphone button in the keyboard toolbar to open the Opi app voice page; recognition uses iOS on-device capabilities and audio is processed in memory only, never written to disk or uploaded. Results are inserted automatically when returning to the keyboard; clipboard fallback requires Full Access (except App Group builds).	点键盘工具条的麦克风按钮会打开小欧 App 语音页；识别使用 iOS 系统本地能力，音频只在内存中处理，不落盘、不上传。结果回到键盘时自动插入；剪贴板回填需「允许完全访问」（App Group 构建除外）。
+The keyboard extension may not be allowed to open links; copy and paste into a browser instead.	键盘扩展不一定会被允许打开链接，复制后可粘贴到浏览器。
+The host app and keyboard extension do not share a container by default; settings do not sync between them. The actual settings that apply live only in the keyboard, so no fake switches are shown here.	宿主 App 与键盘扩展默认没有共享容器，两边设置不会互相同步。真正生效的设置只在键盘内，所以这里不摆会撒谎的开关。
+Tapping a link copies the address to the clipboard first, then tries to open the browser; the keyboard extension may not be allowed to open links, so you can paste into a browser.	Tapping a link copies the address to the clipboard first, then tries to open the browser;键盘扩展不一定会被允许打开链接，复制后可粘贴到浏览器。
+Built-in fallback dictionary (full dictionary not installed)	内置回退词库（完整词库未装上）
+Full dictionary	完整词库
+Pairing requested	对方请求配对
+Confirm pairing	确认配对
+Selecting the target folder failed	选择或复制文件失败
+Input method not ready; reopen the keyboard	输入法尚未就绪，请重新打开键盘
+Device connection lost; select a device to send again	设备连接已断开，请重新选择发送
+No paired devices; complete numeric pairing in Settings first	没有已配对设备；请先在设置里完成数字配对
+Text send failed	文本发送失败
+Same content as last send; suppressed by loop prevention	与上次发送内容相同，已由防回环规则抑制
+Input method not ready	输入法尚未就绪
+Cancel transfer failed	取消传输失败
+Failed to open receive folder	打开接收目录调用失败
+Keyboard session ended	键盘会话已结束
+Connection closed	连接已断开
+Cross-device clipboard is not running	跨设备剪贴板未运行
+Clipboard read permission not granted	系统未授予剪贴板读取权限
+No plain text in the system clipboard	系统剪贴板里没有纯文本
+Clipboard content exceeds 256 KiB; not synced	剪贴板内容超过 256 KiB，未同步
+Clipboard text sent (paired devices only)	已发送剪贴板文本（仅已配对设备）
+Clipboard read permission not granted	未获得剪贴板读取授权
+Failed to write to the system clipboard	写入系统剪贴板失败
+Failed to send to a paired device	发送到一台已配对设备失败
+Clipboard engine error	跨设备剪贴板调用失败
+Clipboard core error	剪贴板内核错误
+Incomplete manifest write	清单写入不完整
+Failed to read built-in model	读取内置模型失败
+Failed to write built-in model	写入内置模型失败
+Built-in model size mismatch	内置模型大小不符
+Failed to write model (storage full?)	模型写入失败（存储空间不足？）
+No matching word model	不记词
+Letters commit directly	字母直接上屏
+Expand candidates	展开候选
+No items selected	没有选择任何项目
+Setting sun	落日
+Space	空格
+Enter	换行
+Return	回车
+Sym	符
+CN	中
+EN	英
+Trad	繁
+Simp	简
+Pin	拼
+Reset	重输
+Rare	生僻字
+Split	分词
+Custom	自定义
+Lang	中英
+Numbers	数字
+Letters	字母
+Pinyin	拼音
+Switch to Traditional Chinese	切到繁体
+Switch to English	切到英文
+Toggle Chinese/English	中英切换
+Numbers & symbols	数字与符号
+Backspace	退格
+Shift	大写
+Switch to pinyin keyboard	切换到拼音键盘
+Next letter uppercase	仅下一个字母大写
+Caps lock	大写锁定
+Switch Simplified/Traditional	简繁切换
+Space — hold to record voice input	空格，长按语音输入
+Rare character keyboard	生僻字键盘
+Comma	逗号
+Period	句号
+Enumeration comma	顿号
+Question mark	问号
+Exclamation mark	感叹号
+Colon	冒号
+Semicolon	分号
+Left parenthesis	左括号
+Right parenthesis	右括号
+Left square bracket	左方括号
+Right square bracket	右方括号
+Left book-title mark	左书名号
+Right book-title mark	右书名号
+Double quote	双引号
+Single quote	单引号
+Tilde	波浪号
+Letters 	字母 
+Number 	数字 
+, letters 	，字母 
+Number 0	数字 0
+, roots 	，字根 
+Custom symbol, tap to choose	自定义符号，点按选择
+Custom symbol 	自定义符号 
+, tap to insert, long press to change	，点按输入，长按更换
+Horizontal	横
+Vertical	竖
+Left-falling	撇
+Right-falling	捺
+Turning	折
+ (	（
+ key)	 键）
+Remove user word	删除自造词
+No candidates	无候选
+candidates	个候选
+Roots	字根
+Code	编码
+Search (pinyin/English)	搜索（拼音/英文）
+Search	搜索
+Back to emoji	返回表情
+Close emoji panel	关闭表情页
+No emoji available in this category	该分类暂无可用表情
+No kaomoji data	没有颜文字数据
+No kaomoji in this category	该分类暂无颜文字
+Category 	分类 
+Own	自有
+Happy	开心
+Sad	难过
+Angry	生气
+Surprised	惊讶
+Shy	害羞
+Smileys	笑脸
+People	人物
+Animals	动物
+Plants	植物
+Food	食物
+Travel	旅行
+Activities	活动
+Objects	物品
+Tap a symbol to insert; swipe left or right to flip pages	点符号上屏；左右滑动翻页
+Close symbols page	关闭符号页
+Symbol category 	符号类目 
+Internet	网络
+Marks	角标
+Numbering	序号
+Phonetic	音标
+Hiragana	平假
+Katakana	片假
+Arrows	箭头
+Special	特殊
+Bopomofo	注音
+Vertical forms	竖标
+Radicals	部首
+Cyrillic	俄文
+Greek	希文
+Latin	拉丁
+Box drawing	制表
+Taiwanese phonetic	土音
+Tibetan	藏文
+No Opi sticker data	没有小欧表情数据
+, insert image sticker	，插入图片表情
+Choose custom symbol	选择自定义符号
+No symbols available	暂无可用符号
+Rare characters · Choose radical	生僻字 · 选部首
+Rare characters · 	生僻字 · 
+ (radical 	（部首 
+) · Choose stroke count	）· 选笔画数
+Rare characters · Radical 	生僻字 · 部首 
+ · 	 · 
+strokes	画
+‹ Back	‹ 返回
+Hide	收起
+No index data for this radical	该部首没有索引数据
+Rare character %s	生僻字 %s
+Radical %s	部首 %s
+All	全部
+Pure Wubi	纯五笔
+Clear input	清空
+Commit original text	上屏原文
+Ziranma	自然码
+Zhineng ABC	智能ABC
+Pinyin Jiajia	拼音加加
+Microphone permission is required for voice input	需要麦克风权限才能语音输入
+The speech engine is not supported on this device ABI	当前设备 ABI 不支持语音引擎
+Preparing on-device speech model…	正在准备本地语音模型…
+Speech engine downloaded but failed to load: %s	语音引擎已下载但加载失败：%s
+Speech engine not downloaded (model is ready). Open Settings → Speech to download the engine, then retry.	语音引擎未下载（语音模型已就绪）。打开「设置 → 语音」下载语音引擎后重试。
+Speech engine not downloaded yet. Open Settings → Speech to download the engine and model, then retry.	语音引擎尚未下载。打开「设置 → 语音」下载语音引擎与模型后重试。
+Failed to initialize speech model	语音模型初始化失败
+Model failed to load (%s)	模型加载失败（%s）
+Microphone read failed (%s)	麦克风读取失败（%s）
+Audio processing cannot keep up; shorten the recording	音频处理跟不上，请缩短录音
+Recognition timed out; please retry	识别超时，请重试
+No speech detected; please retry	没有识别到语音，请重试
+Event read failed (%s)	事件读取失败（%s）
+Failed to parse event	事件解析失败
+Microphone unavailable	麦克风不可用
+Failed to initialize microphone	麦克风初始化失败
+Speech recognition failed (%s)	语音识别失败（%s）
+Component list is missing %s	组件清单缺少 %s
+Cannot get speech engine manifest: %s	无法获取语音引擎清单：%s
+File size mismatch: server %s, expected %s	文件大小不符：服务器 %s，应 %s
+File too large	文件超长
+File size mismatch: downloaded %s, expected %s	文件大小不符：下载 %s，应 %s
+Speech engine file is empty: %s	语音引擎文件为空：%s
+Speech engine package is incomplete; missing %s	语音引擎包不完整：缺 %s
+Download failed (tried %s mirrors): %s	下载失败（已尝试 %s 个源）：%s
+SenseVoice (Chinese/English, recommended)	SenseVoice（中英文，推荐）
+Whisper small.en (high-accuracy English)	Whisper small.en（英文高精度）
+Preparing on-device model…	正在准备本地模型…
+Listening	正在聆听
+Transcribing…	正在识别…
+Speech model not downloaded	语音模型未下载
+Voice input not ready	语音输入未就绪
+Microphone permission needed	需要麦克风权限
+Voice input failed	语音输入失败
+First use loads about 228 MB of on-device model	首次使用需加载约 228 MB 本地模型
+Commits a segment every 3 seconds; tap “Stop” to finish, Cancel discards	每 3 秒自动上屏一段；点“停止”结束，取消不会上屏
+On-device offline recognition, please wait	本地离线识别，请稍候
+Download in Settings (recommended on Wi-Fi, private folder, SHA-256 verified)	前往设置下载（建议 Wi-Fi，私有目录，校验 SHA-256）
+Please retry	请重试
+Microphone permission granted; long-press Space again	麦克风权限已授予，请再次长按空格
+Microphone permission not granted; voice input unavailable	未授予麦克风权限，无法语音输入
+Grant permission	去授权
+Got it	知道了
+Download now	去下载
+Invalid file name (%s)	文件名不能用（%s）
+Cannot create dictionary folder	建不了词库目录
+Cannot move old dictionary file (%s)	旧词库文件挪不动（%s）
+Dictionary file exceeds limit (%s MiB)	词库文件达到上限（%s MiB）
+Cannot read selected file (%s)	无法读取所选文件（%s）
+Cannot read copied dictionary (%s)	无法读取已拷贝的词库（%s）
+Dictionary entries exceed limit (%s)	词库条目达到上限（%s 条）
+Too many imported dictionaries enabled (%s)	同时启用的导入词库达到上限（%s 个）
+Imported dictionary entries exceed limit (%s)	导入词库总条目达到上限（%s 条）
+Engine unavailable (%s)	引擎不可用（%s）
+Not a valid dictionary TSV (rejected by engine; limit may be reached)	不是有效的词库 tsv（引擎拒收；也可能达到上限）
+Selected file	所选文件
+Cannot read %s (%s)	无法读取%s（%s）
+Not a valid user-word JSON	不是有效的用户词表 JSON
+Reason unknown	原因未知
+Clipboard core call failed	剪贴板内核调用失败
+Saved to: %s	已保存到：%s
+Folder does not exist (it may have been cleaned up): %s	目录不存在（可能已被系统清理）：%s
+Opi sticker unavailable	小欧表情暂不可用
+Current app does not support images; text label inserted	当前应用不支持插入图片，已用文字标签
+Sticker image copied; long-press the text field and choose Paste	表情图片已复制，请在输入框长按选择「粘贴」
+opi · Emoji	小欧·表情
+Failed to read symbol_categories.tsv; symbols page will be empty: %s	symbol_categories.tsv 读取失败，符号页将为空: %s
+Failed to read kaomoji.tsv; kaomoji page will be empty: %s	kaomoji.tsv 读取失败，颜文字页将为空: %s
+Action	动作
+Wu	五
+: 	：
+Virtual keyboard 	虚拟键盘 
+opi Status Bar	小欧输入法 状态栏
+opi Virtual Keyboard	小欧输入法 虚拟键盘
+opi Voice Input	小欧输入法 语音输入
+No speech engine component available on this platform	当前平台没有可用的语音引擎组件
+Loading model…	正在加载模型…
+Failed to create recognizer: %s	创建识别器失败：%s
+Old/unknown	旧版/未知
+The IME component in the target app is v%s; speech requires v%s. Sign out or restart Windows, or fully exit and reopen the app you are typing in, then retry.	目标程序里的输入法组件是 v%s，语音需要 v%s。请注销或重启 Windows，或把正在输入的程序完全退出再打开后重试。
+Opening microphone…	正在打开麦克风…
+Failed to finish recording: %s	结束录音失败：%s
+Recognition timed out (60 s): shorten the recording or check the model	识别超时（60 秒）：请缩短录音或检查模型
+Event buffer too small (%s B): recognizer and desktop binding versions do not match	事件缓冲不足（%s B）：识别器与桌面绑定版本不一致
+Failed to read recognition event (%s): %s	读取识别事件失败（%s）：%s
+Commit channel error: %s	上屏通道异常：%s
+Commit failed: %s	上屏失败：%s
+Recognizer internal error	识别器内部错误
+(no speech detected)	（未识别到语音）
+Commit failed: %s (will retry once when the overlay closes)	上屏失败：%s（关闭浮层时会再试一次）
+Failed to write audio (%s): %s	音频写入失败（%s）：%s
+Model failed to load: %s	模型加载失败：%s
+Speech input is off: open Settings → Speech to enable it	语音输入已关闭：打开 设置 → 语音 打开总开关
+Failed to start recognition: %s	启动识别失败：%s
+Speech engine not downloaded (about %s MB): open Settings → Speech to download the engine first, then the model	语音引擎未下载（约 %s MB）：打开 设置 → 语音 先下载语音引擎，再下载模型
+Model %s not downloaded (about %s MB): open Settings → Speech to download	未下载 %s 模型（约 %s MB）：打开 设置 → 语音 下载
+Preparing bundled model… %s%	正在准备内置模型… %s%
+Internal speech error: %s	语音内部错误：%s
+Whisper high-accuracy English	Whisper 英文高精度
+SenseVoice on-device recognition	SenseVoice 本地识别
+Loading model… first load may take tens of seconds (reused afterwards)	正在加载模型…首次加载可能需要几十秒（之后复用）
+(elapsed %s s)	（已 %s 秒）
+Recording… %s segments committed; auto-commits every 3 s, tap “Stop” to finish	正在录音…已上屏 %s 段；每 3 秒自动上屏一段，点「停止」结束
+Inserted at cursor; you can close	已输出到光标，可关闭
+Recognition finished	识别结束
+Open settings	打开设置
+Microphone unavailable: no input device can record (16/44.1/48 kHz, 16-bit required)	麦克风不可用：系统没有可录音的输入设备（需要 16/44.1/48 kHz、16 bit）
+Microphone unavailable (possibly in use by another app): %s	麦克风不可用（可能被其他程序占用）：%s
+Failed to read recording: %s	录音读取失败：%s
+Cannot create data folder: %s	无法创建数据目录：%s
+Remote content received, but writing to the local clipboard failed	收到远端内容，但写入本机剪贴板失败
+Clipboard adapter unavailable (not supported by this desktop environment)	剪贴板适配器不可用（当前桌面环境不支持）
+Control request is not a JSON object	请求不是 JSON 对象
+Missing action	缺 action
+Unknown action: %s	未知动作：%s
+Missing query	缺 query
+Search query is empty or too long	搜索词为空或过长
+Missing text	缺 text
+Text is empty or too long	文本为空或过长
+Unknown control operation: %s	未知控制操作：%s
+Cannot reach the input method (candidate window not running, or TSF not connected)	连不上输入法（候选窗进程未运行，或 TSF 未连接）
+Cannot reach the input method (candidate window not running)	连不上输入法（候选窗进程未运行）
+The input method rejected the action	输入法拒绝了该动作
+The input method rejected the request	输入法拒绝了该请求
+The input method rejected the search request	输入法拒绝了搜索请求
+Search response is missing texts	搜索应答缺 texts
+Input method not connected or reply timed out	输入法未连接或应答超时
+Unauthorized control request	未授权控制请求
+Clear request recorded: open apps clear memory the next time they regain focus (apps opened before the update must be reopened)	已记录清除请求：已打开的应用重新聚焦后清除内存（更新前已打开的应用需重开）
+%s should be [shortcut, phrase]	%s应为 [字母, 短语]
+%s format is invalid	%s格式不对
+%s shortcut and phrase must both be strings	%s字母和短语都必须是字符串
+%s shortcut cannot be empty	%s字母不能为空
+%s shortcut must contain English letters only	%s字母只能是英文字母
+%s shortcut is too long (maximum %s)	%s字母过长（上限 %s 个）
+%s phrase cannot be empty	%s短语不能为空
+Shortcuts limit reached (maximum %s)	短语达到上限（最多 %s 条）
+Entry %s: %s	第 %s 条：%s
+Line %s: %s	第 %s 行：%s
+Unexpected trailing content (at %s)	多余内容（位置 %s）
+Nesting too deep (maximum %s levels)	嵌套过深（上限 %s 层）
+Key must be a string (at %s)	键必须是字符串（位置 %s）
+Missing colon (at %s)	缺少冒号（位置 %s）
+Missing comma or } (at %s)	缺少逗号或 }（位置 %s）
+Missing comma or ] (at %s)	缺少逗号或 ]（位置 %s）
+Unclosed string	字符串未闭合
+Incomplete \u escape	\u 转义不完整
+Invalid \u escape: %s	\u 转义非法：%s
+Unknown escape \%s	未知转义 \%s
+Invalid number: %s	非法数字：%s
+Invalid value (at %s)	非法值（位置 %s）
+%s exited with code %s%s	「%s」退出码 %s%s
+「%s」timed out (no response for %ss)	「%s」超时（无响应 %ss）
+Cannot run %s: %s	跑不了「%s」：%s
+opi-ctl search exited with code %s%s	「opi-ctl search」退出码 %s%s
+opi-ctl search reply not understood (not a JSON string array): %s	「opi-ctl search」应答看不懂（不是 JSON 文本数组）：%s
+opi-ctl search timed out (no response for %ss)	「opi-ctl search」超时（无响应 %ss）
+Cannot run 「opi-ctl」: %s	跑不了「opi-ctl」：%s
+%s; direct injection also failed: %s	%s；直注也失败：%s
+Key injection may not reach the target window in a Wayland session	Wayland 会话下按键注入可能到不了目标窗口
+Cannot connect to X display: native Wayland injection is not supported in this build (use X11/XWayland)	连不上 X 显示：本版不支持 Wayland 原生注入（X11/XWayland 下可用）
+X11 injection library missing: %s	系统缺 X11 注入库：%s
+Current keyboard layout has no such key (%s)	当前键盘布局没有这个键（%s）
+System rejected key injection (SendInput returned %s)	系统拒绝了按键注入（SendInput 返回 %s）
+Text injection is supported on Windows only	仅 Windows 支持文字注入
+System rejected text injection (SendInput returned %s/%s)	系统拒绝了文字注入（SendInput 返回 %s/%s）
+System does not support opening files automatically	系统不支持自动打开文件
+Cannot open file: %s	打不开文件：%s
+System does not support opening folders automatically	系统不支持自动打开文件夹
+Cannot open folder: %s	打不开文件夹：%s
+Missing a valid SHA-256	缺少有效 SHA-256
+cargo build --release -p opi-asr, or point OPI_ASR_LIB at the artifact.	cargo build --release -p opi-asr，或用 OPI_ASR_LIB 指给产物。
+%s: file does not exist	%s: 文件不存在
+%s depends on %s	%s 依赖 %s
+cargo build --release -p opi_ffi, or point OPI_FFI_LIB at the artifact.	cargo build --release -p opi_ffi，或用 OPI_FFI_LIB 指给产物。
+Cannot find own executable; cannot start the status bar	找不到自身可执行文件，拉不起状态栏
+Failed to start status bar: %s	拉起状态栏失败：%s
+Media key injection rejected (%s/2)	媒体键注入被拒绝（%s/2）
+Media key injection failed: %s	媒体键注入失败：%s
+Accepting a transfer requires a save folder	接受传输需要保存目录
+GIF has no usable frames	GIF 没有可用的帧
+Frame and delay counts do not match	帧与 delay 数量不一致
+No emoji data	没有表情数据
+No kaomoji available in this category	该分类暂无可用颜文字
+← Back	← 返回
+No matching kaomoji	没有匹配的颜文字
+Reading sticker image %s	读取表情图片 %s
+Reading sticker GIF %s	读取表情 GIF %s
+Sticker image missing (/pet/%s)	小欧表情图片缺失（/pet/%s）
+Copy failed: system clipboard unavailable	复制失败：系统剪贴板不可用
+Sticker pasted	小欧表情已粘贴
+Sticker copied; press Ctrl+V to paste manually: %s	小欧表情已复制，请手动 Ctrl+V 粘贴：%s
+Copy failed: %s (see status-bar crash log)	复制失败：%s（详见状态栏崩溃日志）
+Search symbols/emoji (pinyin or English)	搜索符号/表情（拼音或英文）
+Search symbols or emoji	搜索符号或表情
+Searching…	搜索中…
+Emoji page%s	表情页%s
+Back to symbols page	返回符号页
+Symbol category %s.%s%s	符号类目 %s.%s%s
+Category %s (%s items)%s	分类 %s（%s 个）%s
+The Wubi tables ship with the installer in two versions: 86 (old) and 98 (new).	五笔码表随安装包分发，两套并存：86（老版本）与 98（新版本）。
+The same key sequence maps to different characters in each version; pick the one you use. Config key WubiPlan	同一串键在两边对应的字不同，选哪套用哪套。配置键名 WubiPlan
+Pure Wubi: candidates come only from the Wubi table. Wubi + Pinyin (mixed): Wubi and Pinyin candidates share one row, and ambiguous key sequences are scored together. Config key WubiStyle	纯五笔：候选只来自五笔码表。五笔拼音（混输）：码表候选与拼音候选并在一栏，两边都像的键串按同一套分数排。配置键名 WubiStyle
+Applies only when style = “Wubi + Pinyin”: Direct letters = query both sides for the letter sequence; z key = treat the part starting with z as Pinyin (trade-off: with mixed + z-key, z codes cannot be typed). Config key WubiMixedEntry	只在输入风格 =「五笔拼音」时管用：直接字母 = 字母串两边都查；z 键 = z 开头那段按拼音解（代价：混输 + z 键档下 z 码打不出来）。配置键名 WubiMixedEntry
+Auto-commit when four codes are unique	四码唯一自动上屏
+When four codes are entered and only one candidate exists, commit it automatically (duplicate codes stay for you to choose); config key WubiAutoCommit	打满四码且候选只有一个时自动上屏（同码多词不自动，留给你选）；配置键名 WubiAutoCommit
+Return key (when buffer is not empty); config key WubiReturn	回车键（缓冲非空时）；配置键名 WubiReturn
+This version only stores the setting: return behavior takes effect once each client wires it up (until then Enter keeps existing behavior).	本版只存这个设置：回车行为要等各端路由接上它才生效（接线前回车仍是各端既有行为）。
+Number of candidates (max Wubi candidates shown in the row); config key WubiCandidateLimit	候选个数（五笔候选一栏最多显示几个）；配置键名 WubiCandidateLimit
+The input method reloads immediately after saving (Windows = control-plane reload; Linux = addon reload); if it is not running, changes apply on next start. Tables ship with the installer (the two files in data/generated/).	设置保存后输入法立即重读（Windows = 控制面 reload；Linux = 重载 addon）；输入法没在跑时下次启动生效。码表随安装包分发（data/generated/ 的两张）。
+On Windows, open apps clear memory the next time they regain focus; apps opened before the update must be reopened.	Windows 上已打开的应用会在下次切回时清除内存；更新前已打开的应用需重开
+All learned user words and the local cache will be cleared. This cannot be undone.	将清空输入法学习到的用户词和本地缓存，且不可恢复。
+On Windows, open apps clear learned memory the next time they regain focus;	Windows 上已打开的应用会在下次切回时清除内存中的学习记录；
+apps opened before the update must be reopened to clear it. Continue?	更新前已打开的应用需重开后才会清除。确定吗？
+User-word cache deletion failed (%s): %s	用户词缓存删不掉（%s）：%s
+Failed to write clear marker (%s): %s	清除标记写不进（%s）：%s
+Cleared all user words: local cache and learning memory	已清空用户词：本地缓存与学习记忆
+Cleared learning memory; %s	已清空学习记忆；%s
+Cleared local cache; learning memory not cleared (%s)	已清本地缓存；学习记忆未清除（%s）
+User words not cleared: %s; %s	用户词未清除：%s；%s
+Local cache cleared	已清本地缓存
+%s; open apps clear memory the next time they regain focus (apps opened before the update must be reopened)	%s；已打开的应用下次切回时清除内存（更新前已打开的应用需重开）
+Open apps must be closed and reopened (failed to write clear marker: %s)	已打开的应用需关闭重开（清除标记写入失败：%s）
+Cleared all user words: local cache and current app's learning memory; %s	已清空用户词：本地缓存与当前应用的学习记忆；%s
+Cleared current app's learning memory; %s; %s	已清空当前应用的学习记忆；%s；%s
+Cleared local cache; current app clears on next connection; %s	已清本地缓存；当前应用下次连接时清除；%s
+Clear request recorded; %s; %s	已记录清除请求；%s；%s
+Cleared local cache; learning memory not cleared (%s); %s	已清本地缓存；学习记忆未清除（%s）；%s
+User words not cleared: %s; %s; %s	用户词未清除：%s；%s；%s
+Cannot load opi_asr dynamic library (speech recognition unavailable). Tried:	加载 opi_asr 动态库失败（语音识别不可用）。已尝试：
+Fix: the installer should place libraries in the app directory; for development run 	修复：安装包应把库放在应用目录；开发时先 
+Cannot load opi_ffi dynamic library (clipboard core unavailable). Tried:	加载 opi_ffi 动态库失败（剪贴板内核不可用）。已尝试：
+%s/%s (%s)	%s/%s（%s）
+; 	；
+MB)	MB）
+%s (%s)	%s（%s）
+Clipboard core exception: %s: %s	剪贴板内核异常：%s：%s
+Clipboard core exception: %s	剪贴板内核异常：%s
+Failed to open file: %s	打不开文件：%s
+Failed to open folder: %s	打不开文件夹：%s
+Long-press for continuous delete	长按连续删除
+Long-press to lock Shift	长按锁定大写
+Long-press to switch system keyboard	长按切换系统输入法
+Switch input mode	切换输入模式
+Switch system keyboard	切换系统输入法
+Keyboard modes	键盘模式
+Rare characters	生僻字
+Toggle Simplified/Traditional	切换简繁
+Common symbols	常用符号
+Reading	读音
+Shift to 	切换到 
+Pinyin big 9-key	拼音大9键
+Heng	横
+Shu	竖
+Pie	撇
+Na	捺
+Zhe	折
+Tap a symbol to set the custom key at the end of the left column	点一个符号，设到左列末尾的自定义键
+Multiple modes can be on; tap again to turn off	可连开多个；再点一下关
+Floating mode (unavailable)	悬浮模式（不可用）
+Game mode (unavailable)	游戏模式（不可用）
+iOS keyboard extensions cannot control the keyboard window; floating and game modes are unavailable.	iOS 键盘扩展不能控制键盘窗口，悬浮/游戏不可用。
+One-handed: off	单手：关
+One-handed: left	单手：左
+One-handed: right	单手：右
+Back to keyboard	回键盘
+No characters with this stroke count	该笔画数下没有字
+(Rare-character index not bundled · see ios/README.md)	（生僻字索引未打包 · 见 ios/README.md）
+Tap a symbol to insert	点符号上屏
+(Symbol library not ready)	（符号库未就绪）
+Tap to switch immediately	选中即换
+(Emoji library not ready)	（表情库未就绪）
+Sticker missing: 	贴纸缺失：
+Copied; paste it now	已复制，去粘贴
+(Stickers not bundled)	（贴纸未内嵌）
+, copy image to clipboard	，复制图片到剪贴板
+Text exceeds the 256 KiB limit; not sent	文本超过 256 KiB 上限，未发送
+Pairing incomplete (rejected or timed out)	配对未完成（对端拒绝或超时）
+Pairing incomplete	配对未完成
+📋 Clipboard received · Insert	📋 收到剪贴板 · 插入
+Insert received clipboard text	插入收到的剪贴板内容
+Dismiss this clipboard content	忽略这条剪贴板内容
+Pairing requested by %s	%s 请求配对
+Pair with %s	与 %s 配对
+Pairing code: 	确认码：
+Confirm that the other device shows the same 6-digit code, then decide whether to trust it.	请确认另一台设备显示相同的 6 位数字，再决定是否信任。
+Copied %s sticker; paste it now	已复制%s贴纸，去粘贴
+Open the Opi app to use cross-device transfer	请打开小欧 App 使用跨设备传输
+Open the Opi app to use voice input	请打开小欧 App 使用语音
+Voice result inserted	已插入语音识别结果
+No voice result found; retry or copy the text in the Opi app	未找到语音结果；请在小欧 App 中重试或复制文本
+Voice results need Full Access to insert; copy the text in the Opi app	语音结果需完全访问才能回填；请在小欧 App 中复制
+System on-device speech recognition	系统本地语音识别
+Recognition runs on-device; audio is processed in memory only, never written to disk or uploaded.	识别在本机完成；音频只在内存中处理，不落盘、不上传。
+Recording canceled	录音已取消
+Requesting speech recognition permission…	正在请求语音识别权限…
+First use requests speech recognition and microphone permissions.	首次使用会请求语音识别与麦克风权限。
+No speech recognition permission: allow Speech Recognition for Opi Input Method in Settings.	没有语音识别权限：请在系统设置 → 小欧输入法 中允许「语音识别」。
+Speech recognition is restricted by Screen Time or a device policy.	系统限制了语音识别（家长控制或设备策略）。
+Speech recognition permission was not granted; please retry.	语音识别权限未授予，请重试。
+Speech recognition permission status is unknown.	语音识别权限状态未知。
+No microphone permission: allow Microphone for Opi Input Method in Settings.	没有麦克风权限：请在系统设置 → 小欧输入法 中允许麦克风。
+Starting…	正在开始…
+Please wait.	请稍候。
+Stop & Recognize	停止并识别
+Listening…	正在聆听…
+Tap “Stop & Recognize” when finished.	说完点「停止并识别」。
+Recognition timed out; please retry.	识别超时，请重试。
+Speech recognition unavailable	语音识别不可用
+Retry recording	重试录音
+Record again	重新录音
+No speech detected	没有识别到语音
+Move closer to the microphone and speak more slowly, then retry.	请靠近麦克风、放慢语速后重试。
+Inserted into the keyboard	已回填到键盘
+Return to the input screen; the keyboard inserts it automatically when shown.	回到输入界面，键盘出现时会自动插入。
+If it was not inserted, long-press here to copy.	若没有插入，可在这里长按复制。
+Tap “Record again” when needed.	需要时再点一次「重新录音」。
+Language switched; the next recording uses the selected language.	语言已切换；下一次录音会按所选语言识别。
+Speak in the Opi app; recognition results are filled back into the keyboard.	在小欧 App 里说话，识别结果回填到键盘。
+Recognition language	识别语言
+Start recording	开始录音
+Recognition result	识别结果
+Recognition runs entirely on-device; audio is never written to disk or uploaded.	识别完全在本机完成，录音不落盘、不上传。
+Return to the input screen and the keyboard inserts it when shown; if not, long-press here to copy.	回到输入界面后，键盘出现时会自动插入；若没有插入，可在这里长按复制。
+Recognizing, please wait	正在识别，请稍候
+No speech recognition permission	没有语音识别权限
+Speech recognition is not supported for the selected language	系统不支持所选语言的语音识别
+On-device speech recognition is not supported on this device or language; download dictation languages in Settings and retry.	此设备或语言暂不支持本地语音识别；请在系统设置中下载听写语言后重试。
+Cannot enable microphone: %s	无法启用麦克风：%s
+Cannot open microphone: %s	无法打开麦克风：%s
+Subfolder under Documents/opi; leave empty for the default	Documents/opi 下的子目录，留空用默认
+Received files go to Documents/opi/<subfolder>/<first 8 chars of transfer ID>; leave empty for Documents/opi.	接收文件落在 Documents/opi/<子目录>/<传输 ID 前 8 位>；留空用 Documents/opi。
+The iOS sandbox does not allow arbitrary absolute paths.	iOS 沙盒不允许任意绝对路径。
+Default receive	默认接收
+When on, transfers from paired devices are accepted and saved to the receive folder above without asking.	开启后已配对设备发来的传输会直接接收并保存到上面的接收目录，不再弹窗确认。
+Pairing succeeded	配对成功
+The Opi input method (opi) source code is open source under the MIT license; dictionary data and visual assets are licensed separately.	小欧输入法（opi）源代码以 MIT 许可开源；词库数据与视觉资产按各自许可分发。
+The Rust language, standard library and Cargo toolchain (The Rust Project and contributors)	Rust 语言、标准库与 Cargo 工具链（Rust 项目及其贡献者）
+proptest / hound (testing and audio reading; development only)	proptest / hound（测试与音频读取，开发期）
+rime-ice (Wusong Pinyin), rime-essay, rime-luna-pinyin, rime-pinyin-simp, rime-terra-pinyin, rime-stroke, rime-wubi, rime-cangjie	rime-ice（雾凇拼音）、rime-essay、rime-luna-pinyin、rime-pinyin-simp、rime-terra-pinyin、rime-stroke、rime-wubi、rime-cangjie
+Google Books Ngram Frequency (English association word source)	Google Books Ngram Frequency（英文联想词源）
+Hundred Family Surnames (public domain) and manually curated project tables	百家姓（公有领域）与项目人工整理表
+and contributors; see data/raw/LICENSES.md for per-source details and licenses	及相关贡献者；逐条来源与许可见 data/raw/LICENSES.md
+Chinese/English switch	中英文切换
+Logo and skin switch; click to cycle to the next skin	品牌标识兼皮肤切换；单击换下一款皮肤
+Show/hide the custom virtual keyboard	显示/隐藏自绘虚拟键盘
+Click to start/stop recording; Option-click to cancel. First use downloads the model (on-device recognition)	单击开始/停止录音；Option 单击取消。首次使用会下载模型（本地识别）
+Open the cross-device transfer page (send/receive files and text)	打开跨设备传输页（收发文件/文本）
+English Pro (englishpro) has no control surface on macOS — this button is disabled	英文专业（englishpro）在 macOS 没有控制面 —— 本键已禁用
+Wubi table not loaded — mode stays on Pinyin; put wubi86.opid in the dictionary folder	五笔码表未装载 —— 模式停在拼音；请把 wubi86.opid 放进词库目录
+O	欧
+⇄	传
+Opi: click to switch to the next skin	小欧：单击换下一款皮肤
+English mode	英文模式
+Full Pinyin	全拼
+Double Pinyin	双拼
+ dictionary not loaded	词典未装载
+Enable (off by default)	启用（默认关）
+: pairing code 	：确认码 
+Clipboard settings…	剪贴板设置…
+Symbols panel…  ⌃⇧Z	符号面板…  ⌃⇧Z
+Emoji & stickers…	表情与贴纸…
+Status bar settings…	状态栏设置…
+Emoji & stickers	表情与贴纸
+Search emoji / kaomoji / stickers	搜索表情 / 颜文字 / 贴纸
+(Nothing in this category)	（这一类没有内容）
+(No matches)	（没有匹配项）
+Sticker asset missing; copy failed	贴纸资源缺失，复制失败
+Sticker	贴纸
+Tap a symbol to insert · panel stays open	点符号上屏 · 面板保持打开
+(No symbols in this category)	（这一类没有可显示的符号）
+(No matching symbols)	（没有匹配的符号）
+Search symbols	搜索符号
+Page 	第 
+Symbol block %s	符号块 %s
+Stickers	贴纸
+Voice input unavailable: 	语音输入不可用：
+; click to retry	；单击重试
+Voice input: click to download the model and enable (about 	语音输入：单击下载模型并启用（约 
+ MB, on-device)	 MB，本地识别）
+Voice input: click to start recording	语音输入：单击开始录音
+Downloading speech model 	正在下载语音模型 
+: click to cancel	：单击取消
+%：单击取消	%：单击取消
+Loading speech model, please wait	正在加载语音模型，请稍候
+Recording: click to stop, Option-click to cancel	正在录音：单击停止，Option 单击取消
+Transcribing: click to cancel	正在识别：单击取消
+Voice input error: 	语音输入出错：
+Speech model loading, please wait	语音模型加载中，请稍候
+Speech model ready; click the microphone to start	语音模型已就绪，点击麦克风开始
+Failed to download speech model: %s	语音模型下载失败：%s
+Failed to generate speech configuration	语音配置生成失败
+Failed to load speech model: %s	语音模型加载失败：%s
+Speech engine not ready	语音引擎未就绪
+Failed to start speech engine (%s)	语音引擎启动失败（%s）
+Failed to start microphone: %s	麦克风启动失败：%s
+No microphone input available	没有可用的麦克风输入
+Cannot convert microphone audio to 16 kHz mono	无法把麦克风音频转换为 16 kHz 单声道
+Speech recognition timed out	语音识别超时
+Speech recognition failed: %s	语音识别失败：%s
+Microphone permission denied: System Settings → Privacy & Security → Microphone	麦克风权限被拒绝：系统设置 → 隐私与安全性 → 麦克风
+Microphone permission is off: System Settings → Privacy & Security → Microphone	麦克风权限未开启：系统设置 → 隐私与安全性 → 麦克风
+Cannot obtain microphone permission	无法获取麦克风权限
+Opi virtual keyboard	小欧虚拟键盘
+Close virtual keyboard	关闭虚拟键盘
+Input %s	输入 %s
+Backspace (with an empty buffer, only deletes the input buffer, never host text)	退格（空缓冲时只能删输入缓冲，不能删宿主文本）
+Segment: insert syllable boundary ' (requires pinyin first)	分词：插入音节边界 '（需先有拼音）
+Reset: clear the current composition	重输：清空当前组合
+English 26-key layout	英文 26 键
+Number pad	数字键盘
+Input buffer is empty — macOS/IMK cannot delete characters in the host document	输入缓冲已空 —— macOS/IMK 不能删除宿主文档里的字符
+Enter was not handled by the engine	回车未被引擎处理
+Buffer is empty: the segment key needs pinyin first	缓冲为空：分词键要先有拼音
+Engine did not handle this key	引擎未处理该键
+Stroke dictionary not loaded — keys enter the buffer but produce no candidates	笔画词典未装载 —— 按键会进缓冲，但没有候选
+[	【
+]	】
+No speech content detected	没有识别到语音内容
+Emoji library not ready	表情库未就绪
+No category data (symbol_categories.tsv not bundled)	没有类目数据（symbol_categories.tsv 未随包）
+Rare-character index not bundled (rare_index.tsv) — nothing to select	生僻字索引未随包（rare_index.tsv）⇒ 暂无可选内容
+Copied 	已复制
+ sticker; paste it now	贴纸，去粘贴
+Copy failed: clipboard unavailable	复制失败：剪贴板不可用
+Sticker data corrupted	贴纸数据损坏
+ items to 	 项到 
+ characters (paired devices only; content not shown or logged)	 字（仅已配对设备，内容不显示、不记录）
+Saved to: 	已保存到：
+Transfer request from %s	收到 %s 的传输请求
+Incomplete write: %s/%s	写入不完整：%s/%s
+；fcitx5：	; fcitx5: 
+Candidate readings 	候选拼音 
+ etc.	等
+Item 	第 
+ reading 	 项拼音 
+, selected, tap to cancel	，已选中，点击取消
+, tap to show only this reading	，点击只看这一读音
+Switch to 	切换到 
+Symbol block 	符号块 
+Copied “	已复制「
+” (PNG + GIF) — press ⌘V to paste	」（PNG + GIF）—— 按 ⌘V 粘贴
+logo	LOGO
+%d items	%d 项
+Cannot load privacy policy	无法加载隐私政策
+Traditional Chinese	繁体
+Simplified Chinese	简体
+Category %s (%s items), current	分类 %s（%s 个），当前
+Symbol category %s.%s, selected	符号类目 %s.%s，已选中
+Emoji page, selected	表情页，已选中
+Emoji page	表情页
+Opi sticker	小欧表情
+Symbol %s	符号 %s
+%s key	%s 键
+Bundled model %s size mismatch: got %s, expected %s	内置模型 %s 大小不符：%s，应 %s
+Initials: nh → hello, zg → China	声母缩写：nh → 你好、zg → 中国
+The Wubi keycap shows the roots for each key; the top preview shows the main-root combination while typing (e.g. wq → Ren Jin).	五笔键面显示每键字根；键入时顶部预览按主字根组合显示（如 wq → 人 金）。
+Auto-commit a unique four-code candidate	四码唯一自动上屏
+Entry %s: format is invalid	第 %s 条：格式不对
+Entry %s: should be [shortcut, phrase]	第 %s 条：应为 [字母, 短语]
+Entry %s: shortcut and phrase must both be strings	第 %s 条：字母和短语都必须是字符串
+Entry %s: shortcut cannot be empty	第 %s 条：字母不能为空
+Entry %s: shortcut must contain English letters only	第 %s 条：字母只能是英文字母
+Entry %s: shortcut is too long (maximum %s)	第 %s 条：字母过长（上限 %s 个）
+Entry %s: phrase cannot be empty	第 %s 条：短语不能为空
+shortcut cannot be empty	字母不能为空
+shortcut must contain English letters only	字母只能是英文字母
+shortcut is too long (maximum %s)	字母过长（上限 %s 个）
+ (Chinese, English letters, digits, - _)	（中文、英文字母、数字、- _）
+Use only Chinese characters, ASCII letters, digits, hyphens (-) and underscores (_); spaces and other symbols are not allowed	只能使用中文、英文字母、数字、短横线（-）和下划线（_），不能有空格或其他符号
+Mode switch failed: the input method did not respond or returned an unknown reply	模式切换失败：输入法无应答或应答不认得
+The input method did not respond; please retry later	输入法无应答，请稍后重试
+English Pro key is unavailable; restart the input method and retry	英文专业键暂不可用：请重启输入法后重试
+English Pro key works only in English mode	英文专业键只在英文输入法下有效
+JSON format error: %s	JSON 格式错误：%s
+Unsupported file version: %s	不支持的文件版本：%s
+Disk write failed: %s	写盘失败：%s
+Auto-convert Chinese punctuation and paired quotes (independent of the full-width switch)	中文标点与成对引号的自动转换（与全角开关相互独立）
+. Uniformly scales all buttons on the bar (including en/pro, en26 keycaps) and their spacing; base 30dp (Windows multiplies by 	. 统一调整条上所有按钮（含 en/pro、en26 键帽）及其间距，基准 30dp（Windows 另乘 
+Choose phrase file	选择短语文件
+Phrase file (*.json, *.tsv, *.csv, *.txt)	短语文件 (*.json, *.tsv, *.csv, *.txt)
+Phrase file (*.%s)	短语文件 (*.%s)
+File exceeds %s KB	文件超过 %s KB
+opi Candidate Window	小欧输入法 候选窗
+opi Tooltip	小欧输入法 提示
+Speech engine creation failed: %s	语音引擎创建失败：%s
+Enter pinyin	输入拼音
+Dictionary not loaded	词库未装载
+Nearby devices see this name; Chinese, English letters, digits, - _; renaming restarts transfer automatically.	附近设备看到的名字：中文、英文字母、数字、- _；改名后自动重启传输。
+Chinese punctuation (full-width marks)	中文标点（。，；：“”……）
+Chinese punctuation ⇄ ASCII punctuation	中文标点（。，）⇄ 英文标点（.,）
+Chinese characters, ASCII letters, digits, - - _ _; renaming restarts transfer automatically	中文、英文字母、数字、- - _ _；改名后自动重启传输
+Size mismatch (expected %s bytes)	大小不符（应为 %s 字节）
+Download %s failed: %s	下载 %s 失败：%s
+Paired with %s	已与 %s 配对
+Pairing with %s incomplete%s	与 %s 的配对未完成%s
+Too many entries (%s, currently %s); remove some files	条目超过 %s 个（当前 %s 个），请减少文件
+Path too long (over %s bytes): %s…	路径过长（超过 %s 字节）：%s…
+Duplicate path: %s	存在重名路径：%s
+Single file exceeds 2 GiB: %s	单个文件超过 2 GiB：%s
+(	（
+ (elapsed 	（已 
+ s)	 秒）
+ KB	 KB
+Size check failed: expected %s, got %s	大小校验失败：期望 %s，实际 %s
+Server returned HTTP %s	服务器返回 HTTP %s
+Download redirected to non-HTTPS, refused	下载被重定向到非 HTTPS，已拒绝
+Package exceeds 2 GiB	安装包超过 2 GiB
+Full package is missing a bundled model resource: %s	完整包缺内置模型资源：%s
+Bundled model size mismatch: %s	内置模型大小不符：%s
+Dictionary package size mismatch: %s, expected %s	词库包大小不符：%s，应 %s
+Dictionary package is missing files: %s	词库包缺文件：%s
+Failed to prepare bundled model: %s	准备内置模型失败：%s
+Clipboard core is not running; not sent	剪贴板内核未启动，未发送
+Transfer core is not running; not sent	传输内核未启动，未发送
+Opi · Smile	小欧·笑
+Opi · Joy	小欧·欢乐
+Opi · Sad	小欧·沮丧
+Opi · Cry	小欧·哭
+Opi · Scream	小欧·惊恐
+Opi · Angry	小欧·愤怒
+Opi · Plead	小欧·撒娇
+Opi · Wink	小欧·卖萌
+Opi · Pray	小欧·讨好
+Opi · Hammer	小欧·敲打
+Opi · Facepalm	小欧·捂脸
+Opi · Tongue out	小欧·吐舌头

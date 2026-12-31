@@ -14,6 +14,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import java.nio.file.Files
 
 class ControlPlaneTest {
 
@@ -212,10 +213,10 @@ class ControlPlaneTest {
     @Test
     fun `unknown or malformed actions are rejected at the broker`() {
         // 白名单在服务端：本机任意进程都能连这条管道（信任边界见 ControlPlane.kt 头）。
-        rejected("""{"action":"symbols","op":"action"}""", "未知动作")
-        rejected("""{"action":"insert","op":"action"}""", "未知动作")
-        rejected("""{"op":"action"}""", "缺 action")
-        rejected("""{"action":1,"op":"action"}""", "缺 action")
+        rejected("""{"action":"symbols","op":"action"}""", "Unknown action")
+        rejected("""{"action":"insert","op":"action"}""", "Unknown action")
+        rejected("""{"op":"action"}""", "Missing action")
+        rejected("""{"action":1,"op":"action"}""", "Missing action")
     }
 
     @Test
@@ -232,10 +233,10 @@ class ControlPlaneTest {
         // 上限按**字节**不是字符（TSF 侧 ctl.rs 的 MAX_QUERY 就是字节）：85 个汉字
         // = 255 字节放行；86 个 = 258 字节必须在这里拒绝，而不是让 TSF 静默丢弃。
         forward("""{"op":"search","query":"${"你".repeat(85)}"}""")
-        rejected("""{"op":"search","query":""}""", "搜索词")
-        rejected("""{"op":"search","query":"${"a".repeat(257)}"}""", "搜索词")
-        rejected("""{"op":"search","query":"${"你".repeat(86)}"}""", "搜索词")
-        rejected("""{"op":"search"}""", "缺 query")
+        rejected("""{"op":"search","query":""}""", "Search query")
+        rejected("""{"op":"search","query":"${"a".repeat(257)}"}""", "Search query")
+        rejected("""{"op":"search","query":"${"你".repeat(86)}"}""", "Search query")
+        rejected("""{"op":"search"}""", "Missing query")
     }
 
     @Test
@@ -249,17 +250,17 @@ class ControlPlaneTest {
             "\"op\":\"commit\",\"text\":\"${"a".repeat(1024)}\"",
             forward("""{"op":"commit","text":"${"a".repeat(1024)}"}""").opFields,
         )
-        rejected("""{"op":"commit","text":""}""", "文本")
-        rejected("""{"op":"commit","text":"${"a".repeat(1025)}"}""", "文本")
-        rejected("""{"op":"commit"}""", "缺 text")
+        rejected("""{"op":"commit","text":""}""", "Text is empty")
+        rejected("""{"op":"commit","text":"${"a".repeat(1025)}"}""", "Text is empty")
+        rejected("""{"op":"commit"}""", "Missing text")
     }
 
     @Test
     fun `non control payloads are rejected`() {
-        rejected("""{"op":"klass"}""", "未知控制操作")
-        rejected("""{"op":1}""", "未知控制操作")
-        rejected("[]", "不是 JSON 对象")
-        rejected("not json", "不是 JSON 对象")
+        rejected("""{"op":"klass"}""", "Unknown control operation")
+        rejected("""{"op":1}""", "Unknown control operation")
+        rejected("[]", "not a JSON object")
+        rejected("not json", "not a JSON object")
     }
 
     // ---------- 按钮 → 动作名 ----------
@@ -277,6 +278,27 @@ class ControlPlaneTest {
             StatusBarButton.LOGO, StatusBarButton.SETTINGS,
         )) {
             assertNull("$b 不该走「动作名」这条路", statusActionOp(b))
+        }
+    }
+
+    @Test
+    fun `control token is shared and required for requests`() {
+        val dir = Files.createTempDirectory("opi-control-token")
+        val path = dir.resolve("control.token")
+        try {
+            assertNull("没有令牌文件时不得放行请求", readControlToken(path))
+            val token = ensureControlToken(path)
+            assertEquals(64, token.length)
+            assertTrue(token.all { it in '0'..'9' || it in 'a'..'f' })
+            assertEquals(token, ensureControlToken(path))
+            assertEquals(token, readControlToken(path))
+            val signed = withControlToken(controlStateRequest(), token)
+            assertTrue(controlTokenMatches(signed, token))
+            assertFalse(controlTokenMatches(signed, "0".repeat(64)))
+            assertFalse(controlTokenMatches(controlStateRequest(), token))
+            assertTrue(controlDispatch(signed) is ControlDispatch.Forward)
+        } finally {
+            dir.toFile().deleteRecursively()
         }
     }
 }

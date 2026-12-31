@@ -9,11 +9,12 @@
 // 搜索态贴底叠 96vp 字母盘（SearchPad）—— IME 面板里的 TextInput 唤不起第二个输入法。
 // shortcut: 网格未虚拟化（数据量小，暂不虚拟化）。
 
+import { t } from './I18n';
 import { KeyboardController } from './KeyboardController';
 import { EmojiGroup } from './OpiEngine';
 import { OpiPet, PetMood } from './OpiPet';
 import { emojiGroups, emojiSymbols, searchEmoji } from './EmojiData';
-import { Palette, paletteFor, scenePanelBg, sceneKeyBg } from './Palette';
+import { Palette, paletteFor, scenePanelBg, sceneKeyBg, sceneBarBg } from './Palette';
 import { KAOMOJI_CATEGORIES } from './KaomojiData';
 import { SearchPad } from './SearchPad';
 import { StickerGrid } from './StickerGrid';
@@ -143,13 +144,13 @@ export struct EmojiPad {
   @Builder
   TopBar() {
     Row() {
-      Text('‹ 返回')
+      Text(t('‹ Back'))
         .fontSize(15).fontColor(this.pal().toolbarFg).padding({ left: 12, right: 10 })
         .onClick(() => { this.back(); })
 
       if (this.searching) {
         // 点一下 = 展开/收起下方搜索叠盘（本端没有第二个输入法可唤起）。
-        Text(this.emojiQuery.length === 0 ? '搜索（拼音/英文）' : this.emojiQuery)
+        Text(this.emojiQuery.length === 0 ? t('Search (pinyin/English)') : this.emojiQuery)
           .layoutWeight(1).height(34).fontSize(14)
           .fontColor(this.emojiQuery.length === 0 ? this.pal().dimFg : this.pal().panelFg)
           .backgroundColor(sceneKeyBg(this.pal().keyBg)).borderRadius(6)
@@ -161,10 +162,10 @@ export struct EmojiPad {
         // 子页切换：选中态同时用底色 + 字色表达（同旧版分组条）。
         Row() {
           if (this.showOwn === 1) {
-            this.Tab('自有', 0)
+            this.Tab('Own', 0)
           }
           this.Tab('Emoji', 1)
-          this.Tab('颜文字', 2)
+          this.Tab('Kaomoji', 2)
         }
         .layoutWeight(1).justifyContent(FlexAlign.Center)
 
@@ -179,15 +180,15 @@ export struct EmojiPad {
         }
       }
     }
-    .width('100%').height(44).backgroundColor(this.pal().panelBg)
+    .width('100%').height(44).backgroundColor('#00000000')
   }
 
   @Builder
   Tab(label: string, i: number) {
-    Text(label)
+    Text(t(label))
       .fontSize(15)
       .fontColor(this.subTab === i ? this.pal().highlightFg : this.pal().dimFg)
-      .backgroundColor(this.subTab === i ? this.pal().highlightBg : this.pal().panelBg)
+      .backgroundColor(this.subTab === i ? this.pal().highlightBg : '#00000000')
       .borderRadius(6).padding({ left: 14, right: 14, top: 5, bottom: 5 })
       .margin({ left: 3, right: 3 })
       .onClick(() => { this.selectSub(i); })
@@ -202,7 +203,7 @@ export struct EmojiPad {
       Column() {
         if (emojiSymbols().length === 0) {
           // 表情表**不经引擎单例**，正常冷启动第一帧就有；走到这里是模块/数据真没起来。
-          Text('表情库未就绪').fontSize(14).fontColor(this.pal().dimFg).margin({ top: 12 })
+          Text(t('Emoji library not ready')).fontSize(14).fontColor(this.pal().dimFg).margin({ top: 12 })
         } else {
           this.EmojiRows()
         }
@@ -216,7 +217,7 @@ export struct EmojiPad {
   @Builder
   KaomojiBrowse() {
     if (KAOMOJI_CATEGORIES.length === 0) {
-      Text('没有颜文字数据').fontSize(14).fontColor(this.pal().dimFg).margin({ top: 12 })
+      Text(t('No kaomoji data')).fontSize(14).fontColor(this.pal().dimFg).margin({ top: 12 })
     } else {
       Scroll() {
         Column() {
@@ -234,7 +235,7 @@ export struct EmojiPad {
     if (this.searchRows.length === 0) {
       Row() {
         OpiPet({ mood: PetMood.Puzzled, petSize: 30, dark: false, forceLegend: false })
-        Text('无匹配').fontSize(14).fontColor(this.pal().dimFg).margin({ left: 8 })
+        Text(t('No match')).fontSize(14).fontColor(this.pal().dimFg).margin({ left: 8 })
       }
       .width('100%').layoutWeight(1).justifyContent(FlexAlign.Center)
     } else {
@@ -320,10 +321,10 @@ export struct EmojiPad {
     Scroll() {
       Row() {
         ForEach(this.categoryNames(), (name: string, i: number) => {
-          Text(name)
+          Text(t(name))
             .fontSize(14)
             .fontColor(i === this.selectedCategory() ? this.pal().highlightFg : this.pal().panelFg)
-            .backgroundColor(i === this.selectedCategory() ? this.pal().highlightBg : this.pal().barBg)
+            .backgroundColor(i === this.selectedCategory() ? this.pal().highlightBg : '#00000000')
             .borderRadius(8).padding({ left: 12, right: 12, top: 13, bottom: 13 })
             .margin({ left: 3, right: 3 })
             .onClick(() => { this.selectCategory(i); })
@@ -331,7 +332,7 @@ export struct EmojiPad {
       }
     }
     .scrollable(ScrollDirection.Horizontal)
-    .width('100%').height(52).backgroundColor(this.pal().barBg)
+    .width('100%').height(52).backgroundColor(sceneBarBg(this.pal().barBg))
   }
 
   // ------------------------------------------------------------ 状态与数据

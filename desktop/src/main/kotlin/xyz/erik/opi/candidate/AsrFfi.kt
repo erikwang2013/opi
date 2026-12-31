@@ -145,20 +145,20 @@ internal fun loadAsrFfi(
         val isPath = candidate.contains('/') || candidate.contains('\\') || candidate.endsWith(".so") ||
             candidate.endsWith(".dll")
         if (isPath && !File(candidate).isFile) {
-            errors += "$candidate: 文件不存在"
+            errors += "$candidate: file does not exist"
             continue
         }
         try {
-            preloadAsrDeps(candidate, windows).forEach { errors += "$candidate 依赖 $it" }
+            preloadAsrDeps(candidate, windows).forEach { errors += "$candidate depends on $it" }
             return AsrLoad.Loaded(Native.load(candidate, OpiAsrFfi::class.java))
         } catch (t: Throwable) {
             errors += "$candidate: ${t.javaClass.simpleName}: ${t.message}"
         }
     }
     return AsrLoad.Unavailable(
-        "加载 opi_asr 动态库失败（语音识别不可用）。已尝试：\n" +
-            errors.joinToString("\n") +
-            "\n修复：安装包应把库放在应用目录；开发时先 " +
-            "cargo build --release -p opi-asr，或用 OPI_ASR_LIB 指给产物。",
+        UiLang.t("Cannot load opi_asr dynamic library (speech recognition unavailable). Tried:") +
+            "\n" + errors.joinToString("\n") + "\n" +
+            UiLang.t("Fix: the installer should place libraries in the app directory; for development run ") +
+            UiLang.t("cargo build --release -p opi-asr, or point OPI_ASR_LIB at the artifact."),
     )
 }

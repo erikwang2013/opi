@@ -11,6 +11,7 @@
 
 package xyz.erik.opi.keyboard
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,7 +33,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
+import xyz.erik.opi.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -65,12 +66,12 @@ fun SkinPanel(
 ) {
     val p = LocalKeyboardPalette.current
     Column(modifier = modifier.fillMaxSize().opiPanelBackground(p.panelBg)) {
-        PanelHeader("皮肤", "11 款纯色 + 19 套动态；默认清爽，选中即换", onClose)
+        PanelHeader("Skin", "11 solid + 19 dynamic; tap to apply", onClose)
         Column(
             modifier = Modifier.fillMaxWidth().weight(1f)
                 .verticalScroll(rememberScrollState()).padding(horizontal = 12.dp),
         ) {
-            SectionLabel("纯色")
+            SectionLabel("Solid colour")
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -81,7 +82,7 @@ fun SkinPanel(
                     }
                 }
             }
-            SectionLabel("动态")
+            SectionLabel("Dynamic")
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -101,7 +102,7 @@ private fun SectionLabel(text: String) {
         modifier = Modifier.padding(top = 10.dp, bottom = 2.dp),
         fontSize = 12.sp,
         fontWeight = FontWeight.Bold,
-        color = LocalKeyboardPalette.current.barDimFg,
+        color = LocalKeyboardPalette.current.panelFg,
     )
 }
 
@@ -178,7 +179,8 @@ private fun SkinCardFrame(
             .clickable(onClick = onClick)
             .semantics {
                 role = Role.RadioButton
-                contentDescription = "皮肤 $label${if (selected) "，已选中" else ""}"
+                contentDescription = UiLang.t("Skin ") + UiLang.t(label) +
+                    if (selected) UiLang.t(", selected") else ""
             }
             .padding(4.dp),
     ) {

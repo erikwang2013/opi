@@ -77,7 +77,7 @@ class CustomPhraseCodecTest {
 
     @Test
     fun jsonVersionMismatchRejected() {
-        assertTrue(invalid("""{"version":2,"phrases":[]}""").contains("版本"))
+        assertTrue(invalid("""{"version":2,"phrases":[]}""").contains("version"))
     }
 
     @Test
@@ -90,7 +90,7 @@ class CustomPhraseCodecTest {
     fun deeplyNestedJsonRejectedWithoutStackOverflow() {
         // 递归下降必须自己封顶：否则恶意/损坏文件是 Error（栈溢出），catch 不住
         val raw = "[".repeat(1000) + "]".repeat(1000)
-        assertTrue(invalid(raw).contains("嵌套"))
+        assertTrue(invalid(raw).contains("Nesting too deep"))
     }
 
     @Test
@@ -100,13 +100,13 @@ class CustomPhraseCodecTest {
 
     @Test
     fun nonLetterOrEmptyTriggerRejected() {
-        assertTrue(invalid("""{"phrases":[{"trigger":"d1","text":"x"}]}""").contains("英文字母"))
-        assertTrue(invalid("""{"phrases":[{"trigger":"","text":"x"}]}""").contains("不能为空"))
+        assertTrue(invalid("""{"phrases":[{"trigger":"d1","text":"x"}]}""").contains("English letters"))
+        assertTrue(invalid("""{"phrases":[{"trigger":"","text":"x"}]}""").contains("cannot be empty"))
     }
 
     @Test
     fun emptyTextRejected() {
-        assertTrue(invalid("""{"phrases":[{"trigger":"dz","text":"  "}]}""").contains("短语不能为空"))
+        assertTrue(invalid("""{"phrases":[{"trigger":"dz","text":"  "}]}""").contains("cannot be empty"))
     }
 
     @Test
@@ -114,7 +114,7 @@ class CustomPhraseCodecTest {
         val max = "a".repeat(CustomPhraseCodec.MAX_TRIGGER_LEN)
         assertEquals(1, ok("""[{"trigger":"$max","text":"x"}]""").phrases.size)
         val over = "a".repeat(CustomPhraseCodec.MAX_TRIGGER_LEN + 1)
-        assertTrue(invalid("""[{"trigger":"$over","text":"x"}]""").contains("过长"))
+        assertTrue(invalid("""[{"trigger":"$over","text":"x"}]""").contains("too long"))
     }
 
     @Test
@@ -124,7 +124,7 @@ class CustomPhraseCodecTest {
             "${('a' + i / 676)}${('a' + (i / 26) % 26)}${('a' + i % 26)}\tv"
         }
         // 断言只钉「越限被拒」，不钉面向用户的措辞（提示文案会被产品润色）
-        assertTrue(invalid(lines).contains("上限"))
+        assertTrue(invalid(lines).contains("limit"))
     }
 
     @Test
@@ -132,7 +132,7 @@ class CustomPhraseCodecTest {
         // 第一条合法、第二条非法 ⇒ 整份拒收（不许部分导入）
         assertTrue(
             invalid("""[{"trigger":"dz","text":"地址"},{"trigger":"d1","text":"x"}]""")
-                .contains("第 2 条"),
+                .contains("Entry 2"),
         )
     }
 

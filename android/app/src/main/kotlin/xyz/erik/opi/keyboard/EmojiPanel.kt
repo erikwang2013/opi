@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.keyboard
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -53,6 +54,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import xyz.erik.opi.ime.sceneSurface
 import kotlinx.coroutines.launch
 import xyz.erik.opi.pet.PetMood
 import xyz.erik.opi.settings.ImePreferences
@@ -219,7 +221,7 @@ private fun EmojiTopBar(
         IconButton(onClick = onBack) {
             Icon(
                 OpiIcons.ArrowBack,
-                contentDescription = if (searching) "返回表情" else "关闭表情页",
+                contentDescription = UiLang.t(if (searching) "Back to emoji" else "Close emoji panel"),
                 tint = p.toolbarFg,
             )
         }
@@ -234,11 +236,11 @@ private fun EmojiTopBar(
                     singleLine = true,
                     textStyle = TextStyle(fontSize = 14.sp),
                     placeholder = {
-                        Text("搜索（拼音/英文）", fontSize = 14.sp, color = p.barDimFg)
+                        Text(UiLang.t("Search (pinyin/English)"), fontSize = 14.sp, color = p.barDimFg)
                     },
                     colors = TextFieldDefaults.colors(
-                        focusedContainerColor = p.panelBg,
-                        unfocusedContainerColor = p.panelBg,
+                        focusedContainerColor = sceneSurface(p.panelBg),
+                        unfocusedContainerColor = sceneSurface(p.panelBg),
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent,
                     ),
@@ -265,7 +267,7 @@ private fun EmojiTopBar(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = t.label,
+                            text = UiLang.t(t.label),
                             fontSize = 15.sp,
                             fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
                             color = if (on) p.accent else p.barDimFg,
@@ -276,7 +278,7 @@ private fun EmojiTopBar(
             // 自有只有图片，没有可搜索的文本 —— 给了 🔍 也只会落到「无匹配」。
             if (sub != EmojiSubTab.Pet) {
                 IconButton(onClick = onStartSearch) {
-                    Icon(OpiIcons.Search, contentDescription = "搜索", tint = p.toolbarFg)
+                    Icon(OpiIcons.Search, contentDescription = UiLang.t("Search"), tint = p.toolbarFg)
                 }
             }
         }
@@ -301,7 +303,7 @@ private fun EmojiBrowse(
                 // 整表非空、选中组被字形过滤摘空（如整组都是本机字体画不出的新表情）：
                 // 画一个空网格像坏了，给出原因。（整表为空 = 数据未就绪，保持原样不提示。）
                 Text(
-                    "该分类暂无可用表情",
+                    UiLang.t("No emoji available in this category"),
                     modifier = Modifier.align(Alignment.Center),
                     fontSize = 14.sp,
                     color = LocalKeyboardPalette.current.barDimFg,
@@ -337,7 +339,7 @@ private fun KaomojiBrowse(
     if (shown.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(
-                if (all.isEmpty()) "没有颜文字数据" else "该分类暂无颜文字",
+                UiLang.t(if (all.isEmpty()) "No kaomoji data" else "No kaomoji in this category"),
                 fontSize = 14.sp,
                 color = LocalKeyboardPalette.current.barDimFg,
             )
@@ -366,7 +368,7 @@ private fun CategoryBar(
 ) {
     val p = LocalKeyboardPalette.current
     LazyRow(
-        modifier = Modifier.fillMaxWidth().height(52.dp).background(p.barBg),
+        modifier = Modifier.fillMaxWidth().height(52.dp).background(sceneSurface(p.barBg)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         itemsIndexed(groups) { i, g ->
@@ -376,17 +378,18 @@ private fun CategoryBar(
                     .padding(horizontal = 3.dp)
                     .height(44.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(if (on) p.keyBg else Color.Transparent)
+                    .background(if (on) sceneSurface(p.keyBg) else Color.Transparent)
                     .clickable { onSelect(i) }
                     .padding(horizontal = 12.dp)
                     .semantics {
                         role = Role.RadioButton
-                        contentDescription = "分类 ${g.name}${if (on) "，已选中" else ""}"
+                        contentDescription = UiLang.t("Category ") + UiLang.t(g.name) +
+                            (if (on) UiLang.t(", selected") else "")
                     },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = g.name,
+                    text = UiLang.t(g.name),
                     fontSize = 14.sp,
                     fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,
                     color = if (on) p.accent else p.panelFg,

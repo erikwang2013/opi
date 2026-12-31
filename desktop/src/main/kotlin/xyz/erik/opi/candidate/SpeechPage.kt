@@ -49,7 +49,7 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
     SectionTitle("Voice input")
     SettingRow(
         "Enable voice input",
-        "本地离线识别；音频只在内存中处理，不落盘、不记录正文。默认开启（配置键 SpeechEnabled）",
+        "On-device offline recognition; audio is processed in memory only, never written to disk or recorded. On by default (config key SpeechEnabled).",
         s.speechEnabled,
     ) {
         apply(s.copy(speechEnabled = it))
@@ -68,17 +68,18 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
     val engineFailed = engineState as? SpeechEnginePack.State.Failed
     Text(
         when {
-            SpeechEnginePack.bundled() -> "已随包提供，无需下载。"
-            engineReady -> "已下载，可直接使用。"
+            SpeechEnginePack.bundled() -> "Bundled; no download needed."
+            engineReady -> "Downloaded and ready to use."
             !SpeechEnginePack.supported() -> "No speech-engine component is available for this platform."
-            else -> "普通包/基础包需先下载语音引擎（约 ${SpeechEnginePack.approxMb()} MB），再下载模型。"
+            else -> UiLang.t("Normal/Basic packages need the speech engine first (about ") +
+                "${SpeechEnginePack.approxMb()}" + UiLang.t(" MB), then the models.")
         },
         fontSize = 12.sp, color = Muted,
     )
     if (engineRunning != null) {
         Text(
-            "下载中 ${engineRunning.received * 100 / engineRunning.total.coerceAtLeast(1)}%" +
-                "（${engineRunning.received / 1_048_576} / ${engineRunning.total / 1_048_576} MB）",
+            UiLang.t("Downloading ") + "${engineRunning.received * 100 / engineRunning.total.coerceAtLeast(1)}%" +
+                " " + UiLang.t("(") + "${engineRunning.received / 1_048_576} / ${engineRunning.total / 1_048_576} MB" + UiLang.t(")"),
             fontSize = 12.sp, color = Ink,
         )
         Box(Modifier.fillMaxWidth().height(6.dp).background(Hairline)) {
@@ -91,28 +92,34 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
         }
     }
     if (engineFailed != null) {
-        Text("下载失败：${engineFailed.message}", fontSize = 12.sp, color = ErrorRed)
+        Text(
+            UiLang.t("Download failed: ") + UiLang.t(engineFailed.message),
+            fontSize = 12.sp, color = ErrorRed,
+        )
     }
     if (!SpeechEnginePack.bundled() && !engineReady && SpeechEnginePack.supported() &&
         engineRunning == null
     ) {
         TextButton(onClick = { SpeechEnginePack.download() }) {
-            Text("下载语音引擎（约 ${SpeechEnginePack.approxMb()} MB）", color = Teal)
+            Text(
+                UiLang.t("Download speech engine (about ") + "${SpeechEnginePack.approxMb()}" + UiLang.t(" MB)"),
+                color = Teal,
+            )
         }
     }
 
     SectionTitle("Offline models (download before first use)")
     Text(
-        "三档都内置语音引擎；完整包还内置两套模型（首次使用解压），普通/基础包在设置里下载模型，" +
-            "逐文件校验 SHA-256。SenseVoice 约 ${SpeechEngine.SENSEVOICE.approxMb()} MB，" +
-            "Whisper 约 ${SpeechEngine.WHISPER.approxMb()} MB（均含 VAD）。",
+        UiLang.t("The three packages all include the speech engine; the Full package also bundles two models (extracted on first use), while Normal/Basic packages download models here with per-file SHA-256 verification. SenseVoice is about ") +
+            "${SpeechEngine.SENSEVOICE.approxMb()}" + UiLang.t(" MB, Whisper is about ") +
+            "${SpeechEngine.WHISPER.approxMb()}" + UiLang.t(" MB (both include VAD)."),
         fontSize = 12.sp, color = Muted,
     )
     ModelCard(SENSEVOICE_MODEL, userRoot, report)
     ModelCard(WHISPER_MODEL, userRoot, report)
-    Text("模型目录：$userRoot", fontSize = 11.sp, color = Muted)
+    Text(UiLang.t("Model folder: ") + userRoot, fontSize = 11.sp, color = Muted)
     Text(
-        "VAD：Silero（MIT）。Whisper 权重：MIT（OpenAI）。sherpa-onnx 运行时：Apache-2.0。",
+        "VAD: Silero (MIT). Whisper weights: MIT (OpenAI). sherpa-onnx runtime: Apache-2.0.",
         fontSize = 11.sp, color = Muted,
     )
 
@@ -144,14 +151,17 @@ private fun ModelCard(model: SpeechModel, userRoot: java.nio.file.Path, report: 
                 fontSize = 12.sp, color = if (ready) Teal else Muted,
             )
             Spacer(Modifier.weight(1f))
-            Text("约 ${model.engine.approxMb()} MB", fontSize = 12.sp, color = Muted)
+            Text(
+                UiLang.t("About ") + "${model.engine.approxMb()}" + " MB",
+                fontSize = 12.sp, color = Muted,
+            )
         }
         Text(model.engine.detail, fontSize = 12.sp, color = Muted)
-        Text("许可：${model.license}", fontSize = 11.sp, color = Muted)
+        Text(UiLang.t("License: ") + UiLang.t(model.license), fontSize = 11.sp, color = Muted)
         if (mine && running) {
             Text(
-                "${state.message}  ${(state.fraction * 100).roundToInt()}%" +
-                    "（${state.done / 1_048_576} / ${state.total / 1_048_576} MB）",
+                UiLang.t(state.message) + "  ${(state.fraction * 100).roundToInt()}%" +
+                    " " + UiLang.t("(") + "${state.done / 1_048_576} / ${state.total / 1_048_576} MB" + UiLang.t(")"),
                 fontSize = 12.sp, color = Ink,
             )
             Box(Modifier.fillMaxWidth().height(6.dp).background(Hairline)) {
@@ -165,16 +175,19 @@ private fun ModelCard(model: SpeechModel, userRoot: java.nio.file.Path, report: 
                 enabled = !running,
                 onClick = {
                     SpeechModels.start(model.engine, userRoot)
-                    report("开始下载 ${model.engine.title}（约 ${model.engine.approxMb()} MB）")
+                    report(
+                        UiLang.t("Starting download ") + model.engine.title +
+                            UiLang.t(" (about ") + "${model.engine.approxMb()}" + UiLang.t(" MB)"),
+                    )
                 },
             ) {
-                Text(if (ready) "校验 / 重新下载" else "Download", color = if (running) Muted else Teal)
+                Text(if (ready) "Verify / redownload" else "Download", color = if (running) Muted else Teal)
             }
             if (mine && state.phase == DownloadPhase.DONE) {
-                Text(state.message, fontSize = 12.sp, color = Teal)
+                Text(UiLang.t(state.message), fontSize = 12.sp, color = Teal)
             }
             if (mine && state.phase == DownloadPhase.ERROR) {
-                Text(state.message, fontSize = 12.sp, color = ErrorRed)
+                Text(UiLang.t(state.message), fontSize = 12.sp, color = ErrorRed)
             }
         }
     }

@@ -38,8 +38,8 @@ private const val MIN_DELAY_MS = 20
 internal class GifFrames(val frames: List<ImageBitmap>, val delaysMs: List<Int>) {
 
     init {
-        require(frames.isNotEmpty()) { "GIF 没有可用的帧" }
-        require(frames.size == delaysMs.size) { "帧与 delay 数量不一致" }
+        require(frames.isNotEmpty()) { "GIF has no usable frames" }
+        require(frames.size == delaysMs.size) { "Frame and delay counts do not match" }
     }
 
     val totalMs: Int = delaysMs.sum().coerceAtLeast(1)

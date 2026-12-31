@@ -124,8 +124,7 @@ final class ClipboardSettingsSection: UIView {
         ])
 
         addNote("Runs only while the keyboard is visible; syncing stops when it is dismissed. iOS extensions cannot run in the background.")
-        addNote("传输不能在键盘扩展里后台运行：打开上面的开关只会让工具条多一个入口，"
-                + "点它跳到宿主 App 的传输页，发现/收发都在宿主 App 完成。")
+        addNote("Transfers cannot run in the background in a keyboard extension: turning on the switch above only adds a toolbar entry; tapping it opens the host app's transfer page, where discovery and transfer run.")
         addNote("Received text appears as a top hint; it is inserted only when you tap Insert and is never written to the clipboard automatically.")
         addNote("Tap the clipboard icon in the toolbar to send; reading the local clipboard may trigger the system paste prompt.")
         addNote("Networking and clipboard reads require Full Access in system settings; the feature is unavailable without it.")
@@ -139,7 +138,7 @@ final class ClipboardSettingsSection: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     deinit {
         if let observer { NotificationCenter.default.removeObserver(observer) }

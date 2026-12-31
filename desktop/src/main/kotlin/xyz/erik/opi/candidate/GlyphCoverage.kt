@@ -44,7 +44,7 @@ internal fun <T> deferredFilter(empty: T, key: Any?, fallback: T = empty, comput
     // 过滤失败（Skia/字体链异常）不带走整个窗：记日志后落回未过滤数据。
     LaunchedEffect(key) {
         value = withContext(Dispatchers.Default) {
-            statusBarGuard("符号页字形过滤") { compute() } ?: fallback
+            statusBarGuard("symbols glyph filter") { compute() } ?: fallback
         }
     }
     return value

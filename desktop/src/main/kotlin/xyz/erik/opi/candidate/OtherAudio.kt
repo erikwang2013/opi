@@ -119,9 +119,9 @@ internal object OtherAudio {
         up.input.ki.wVk = WinDef.WORD(VK_MEDIA_PLAY_PAUSE.toLong())
         up.input.ki.dwFlags = WinDef.DWORD(WinUser.KEYBDINPUT.KEYEVENTF_KEYUP.toLong())
         val n = User32.INSTANCE.SendInput(WinDef.DWORD(2L), arrayOf(down, up), down.size()).toInt()
-        if (n == 2) null else "媒体键注入被拒绝（$n/2）"
+        if (n == 2) null else "Media key injection rejected ($n/2)"
     } catch (t: Throwable) {
-        "媒体键注入失败：${t.javaClass.simpleName}"
+        "Media key injection failed: ${t.javaClass.simpleName}"
     }
 }
 

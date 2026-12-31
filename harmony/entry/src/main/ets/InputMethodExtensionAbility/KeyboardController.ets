@@ -113,7 +113,7 @@ export class KeyboardController {
     // API 19 的 createPanel 只有异步形态；用 callback 保持 init() 同步（onCreate 不等 Promise）。
     ability.createPanel(ctx, info, (err: BusinessError, panel: inputMethodEngine.Panel) => {
       if (err) {
-        console.error(`[opi] createPanel 失败: ${err.message}`);
+        console.error(`[opi] createPanel failed: ${err.message}`);
         return;
       }
       this.panel = panel;
@@ -136,7 +136,7 @@ export class KeyboardController {
       // destroyPanel 挂在 InputMethodAbility 上（不是 Panel 上），且是异步的。
       ability.destroyPanel(this.panel, (err: BusinessError) => {
         if (err) {
-          console.error(`[opi] destroyPanel 失败: ${err.message}`);
+          console.error(`[opi] destroyPanel failed: ${err.message}`);
         }
       });
       this.panel = null; // 面板是系统资源，必须显式 destroy，不能只等 GC。
@@ -161,7 +161,7 @@ export class KeyboardController {
     if (this.dictLoaded) { return; }
     this.dictLoaded = true;
     if (this.ctx === null) {
-      console.error('[opi] 无扩展上下文，词库回退内置库');
+      console.error('[opi] no extension context; dictionaries fall back to built-in');
       OpiEngine.loadDictionary('');
     } else {
       const files: DictionaryAssets.DictionaryFiles =
@@ -169,13 +169,13 @@ export class KeyboardController {
       let ok: boolean = files.luna.length > 0 && OpiEngine.loadDictionary(files.luna);
       if (!ok) {
         // 引擎契约：坏路径 → false 且引擎保持为空；不回退就一个字都不出。
-        console.error('[opi] 完整词库不可用，回退内置词库');
+        console.error('[opi] full dictionary unavailable; falling back to built-in');
         ok = OpiEngine.loadDictionary('');
       }
       this.dictDegraded = !(ok && files.luna.length > 0);
       // 繁体是**可选增强**（Android 同条）：失败不碰 luna，繁体回退查简库，不参与 degraded。
       if (files.trad.length > 0 && !OpiEngine.loadTradDictionary(files.trad)) {
-        console.warn('[opi] trad.opid 未装载：繁体模式回退简体词库');
+        console.warn('[opi] trad.opid not loaded: Traditional mode falls back to Simplified dictionary');
       }
       InputModes.loadOptionalTables(files.stroke, files.wubi);
     }
@@ -414,7 +414,7 @@ export class KeyboardController {
       return;
     }
     this.kbController.hide().catch((err: BusinessError) => {
-      console.error(`[opi] 收起键盘失败: ${err.message}`);
+      console.error(`[opi] failed to hide keyboard: ${err.message}`);
     });
   }
 

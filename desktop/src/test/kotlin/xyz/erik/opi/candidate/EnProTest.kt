@@ -24,7 +24,7 @@ class EnProTest {
         assertNull("英文输入法下应放行", enproBlockReason(en))
         val reason = enproBlockReason(en.copy(zh = true))
         assertNotNull("中文输入法下应在动作前挡住", reason)
-        assertTrue("挡住时要说明原因（实际：$reason）", reason!!.contains("英文"))
+        assertTrue("挡住时要说明原因（实际：$reason）", reason!!.contains("English"))
     }
 
     @Test
@@ -33,7 +33,7 @@ class EnProTest {
         // err:5「未知动作」。与其把裸错误弹给用户，不如直接提示重启 fcitx5。
         val reason = enproBlockReason(ImeState(zh = false))
         assertNotNull(reason)
-        assertTrue("老插件该提示重启（实际：$reason）", reason!!.contains("重启"))
+        assertTrue("老插件该提示重启（实际：$reason）", reason!!.contains("restart"))
     }
 
     @Test

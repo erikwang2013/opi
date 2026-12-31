@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.keyboard
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,9 +48,9 @@ internal fun CustomSymbolPicker(
             modifier = Modifier.fillMaxWidth().height(44.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            KeyButton("返回", modifier = Modifier.weight(1f), onTap = onClose, fontSize = 17.sp)
+            KeyButton("Back", modifier = Modifier.weight(1f), onTap = onClose, fontSize = 17.sp)
             Text(
-                "选择自定义符号",
+                UiLang.t("Choose custom symbol"),
                 modifier = Modifier.weight(4f).padding(start = 8.dp),
                 fontSize = 15.sp,
             )
@@ -58,7 +59,7 @@ internal fun CustomSymbolPicker(
             val shown = remember(symbols) { symbols.distinct() }
             if (shown.isEmpty()) {
                 // 引擎没就绪/常用表为空：给一句话，别让用户对着空白面板。
-                Text("暂无可用符号", fontSize = 15.sp, color = palette.barDimFg)
+                Text(UiLang.t("No symbols available"), fontSize = 15.sp, color = palette.barDimFg)
             } else {
                 SymbolGrid(shown, onTap = onPick)
             }

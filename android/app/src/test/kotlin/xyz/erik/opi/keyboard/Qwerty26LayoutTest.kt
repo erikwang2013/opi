@@ -79,7 +79,7 @@ class Qwerty26LayoutTest {
     @Test
     fun englishBottomRowMatchesTheReferenceImage() {
         assertEquals(
-            listOf("!?#", "pro", ",", "空格", ".", "中", "换行"),
+            listOf("!?#", "pro", ",", "Space", ".", "CN", "Enter"),
             qwertyBottomKeys(english = true).map { it.label },
         )
     }
@@ -87,7 +87,7 @@ class Qwerty26LayoutTest {
     @Test
     fun pinyinBottomRowMatchesTheReferenceImage() {
         assertEquals(
-            listOf("符", "123", ",", "空格", "。", "英", "换行"),
+            listOf("Sym", "123", ",", "Space", "。", "EN", "Enter"),
             qwertyBottomKeys(english = false).map { it.label },
         )
     }
@@ -95,10 +95,10 @@ class Qwerty26LayoutTest {
     @Test
     fun bottomRowModeKeyShowsTheTargetLanguage() {
         // 2026-10-25：模式键写**目标语言**（英文面「中」、中文面「英」），点一次直达。
-        assertEquals("中", qwertyBottomKeys(english = true)[5].label)
-        assertEquals("英", qwertyBottomKeys(english = false)[5].label)
+        assertEquals("CN", qwertyBottomKeys(english = true)[5].label)
+        assertEquals("EN", qwertyBottomKeys(english = false)[5].label)
         val space = qwertyBottomKeys(english = true)[3]
-        assertEquals("空格", space.label)
+        assertEquals("Space", space.label)
         assertTrue("空格必须比其它键宽", space.weight > 1f)
     }
 
@@ -176,9 +176,9 @@ class Qwerty26LayoutTest {
     fun wubiLabelsDifferOnlyOnTheLeadKeyAndSpace() {
         // ads.jpg：五笔只改第三行最左与空格键面，行表/其余键面全同拼音 26 键。
         assertEquals("⇧", qwertyLeadLabel(wubi = false))
-        assertEquals("拼", qwertyLeadLabel(wubi = true))
-        assertEquals("空格", qwertySpaceLabel(wubi = false))
-        assertEquals("五笔", qwertySpaceLabel(wubi = true))
+        assertEquals("Pin", qwertyLeadLabel(wubi = true))
+        assertEquals("Space", qwertySpaceLabel(wubi = false))
+        assertEquals("Wubi", qwertySpaceLabel(wubi = true))
         val rows = qwertyRows(showNumberRow = false)
         assertEquals("⇧", rows[2].first())
         assertEquals("⌫", rows[2].last())

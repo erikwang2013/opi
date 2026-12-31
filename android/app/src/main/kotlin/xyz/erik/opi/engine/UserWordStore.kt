@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.engine
 
+import xyz.erik.opi.i18n.UiLang
 import xyz.erik.opi.ime.Debouncer
 import java.io.File
 import java.io.FileOutputStream
@@ -242,20 +243,20 @@ class UserWordStore(
      * [source] 只进读失败的文案（设置页有两条导入路径：文件 / 剪贴板）——
      * 剪贴板读不出来时说「无法读取所选文件」是骗人的。
      */
-    fun importFrom(source: String = "所选文件", readText: () -> String): ImportResult {
+    fun importFrom(source: String = "Selected file", readText: () -> String): ImportResult {
         val json = try {
             readText()
         } catch (e: Throwable) {
             // 选了目录/URI 失效/被撤权/文件已删/剪贴板无文本：读不出来就得说读不出来
-            return ImportResult.Rejected("无法读取$source（${e.message ?: e::class.simpleName}）")
+            return ImportResult.Rejected("Cannot read ${UiLang.t(source)} (${e.message ?: e::class.simpleName})")
         }
         val count = try {
             importJson(json)
         } catch (e: Throwable) {
             // 死 .so 抛的是 Error 而非 Exception（见 load 的注释）—— 这里要报给用户，不是静默
-            return ImportResult.Rejected("引擎不可用（${e::class.simpleName}）")
+            return ImportResult.Rejected("Engine unavailable (${e::class.simpleName})")
         }
-        if (count < 0) return ImportResult.Rejected("不是有效的用户词表 JSON")
+        if (count < 0) return ImportResult.Rejected("Not a valid user-word JSON")
         // 顺序不能反（见 invalidate）：先作废掉本次导入**之前**导出的在途快照。
         // 少了这一步，IME 那条「已导出、尚未 rename」的旧 JSON 可能落在本文件的 rename
         // **之后**，把刚导入的词整份盖回去 —— 而 toast 已经说了「已导入 N 条」，

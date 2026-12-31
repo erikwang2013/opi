@@ -61,23 +61,23 @@ export function load(): void {
       return; // 首次运行
     }
   } catch (e) {
-    console.error(`[opi] 用户词文件不可访问（${path}）：${e}`);
+    console.error(`[opi] user-word file inaccessible (${path}): ${e}`);
     return;
   }
   try {
     const json: string = fileIo.readTextSync(path);
     if (json.length === 0) {
-      console.error(`[opi] 用户词文件是 0 字节（可能是掉电残留），保留原文件：${path}`);
+      console.error(`[opi] user-word file is 0 bytes (possible power-loss residue); keeping original: ${path}`);
       return;
     }
     const count: number = OpiEngine.importUserWords(json);
     if (count < 0) {
-      console.error(`[opi] 用户词文件损坏或版本不符，保留原文件：${path}`);
+      console.error(`[opi] user-word file corrupt or version mismatch; keeping original: ${path}`);
       return;
     }
-    console.info(`[opi] 已载入 ${count} 条用户词：${path}`);
+    console.info(`[opi] loaded ${count} user words: ${path}`);
   } catch (e) {
-    console.error(`[opi] 用户词读取失败（保留原文件）：${path}：${e}`);
+    console.error(`[opi] user-word read failed (keeping original): ${path}: ${e}`);
   }
 }
 
@@ -120,7 +120,7 @@ export function clearPersisted(): void {
       fileIo.unlinkSync(path);
     }
   } catch (e) {
-    console.error(`[opi] 用户词文件删除失败（${path}）：${e}`);
+    console.error(`[opi] failed to delete user-word file (${path}): ${e}`);
   }
 }
 
@@ -131,7 +131,7 @@ function saveNow(): void {
   }
   const json: string = OpiEngine.exportUserWords();
   if (json.length === 0) {
-    console.error('[opi] 用户词导出为空（引擎未装载？），本次不写文件');
+    console.error('[opi] user-word export is empty (engine not loaded?); not writing this time');
     return;
   }
   const path: string = pathOf();
@@ -144,7 +144,7 @@ function saveNow(): void {
       const bytes: Uint8Array = new util.TextEncoder().encodeInto(json);
       const written: number = fileIo.writeSync(file.fd, bytes.buffer);
       if (written !== bytes.byteLength) {
-        throw new Error(`写入不完整：${written}/${bytes.byteLength}`);
+        throw new Error(`Incomplete write: ${written}/${bytes.byteLength}`);
       }
       fileIo.fsyncSync(file.fd); // 只 write 的话 rename 可能先于数据落盘（掉电后 0 字节）
     } finally {
@@ -157,6 +157,6 @@ function saveNow(): void {
     } catch (ignored) {
       // 收尸失败不掩盖原始错误
     }
-    console.error(`[opi] 用户词落盘失败（${path}）：${e}`);
+    console.error(`[opi] failed to write user words (${path}): ${e}`);
   }
 }

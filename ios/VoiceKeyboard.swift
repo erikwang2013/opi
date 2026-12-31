@@ -20,14 +20,14 @@ extension KeyboardViewController {
         guard let url = URL(string: "opi-voice://record") else { return }
         guard let context = extensionContext else {
             clearVoiceLaunch()
-            showVoiceMessage("请打开小欧 App 使用语音")
+            showVoiceMessage(OpiText.t("Open the Opi app to use voice input"))
             return
         }
         context.open(url) { [weak self] opened in
             guard !opened else { return }
             DispatchQueue.main.async {
                 self?.clearVoiceLaunch()
-                self?.showVoiceMessage("请打开小欧 App 使用语音")
+                self?.showVoiceMessage(OpiText.t("Open the Opi app to use voice input"))
             }
         }
     }
@@ -40,10 +40,10 @@ extension KeyboardViewController {
             if let text = VoiceResultChannel.take() {
                 clearVoiceLaunch()
                 insert(text)
-                showVoiceMessage("已插入语音识别结果")
+                showVoiceMessage(OpiText.t("Voice result inserted"))
             } else if launched {
                 clearVoiceLaunch()
-                showVoiceMessage("未找到语音结果；请在小欧 App 中重试或复制文本")
+                showVoiceMessage(OpiText.t("No voice result found; retry or copy the text in the Opi app"))
             }
             return
         }
@@ -52,17 +52,17 @@ extension KeyboardViewController {
         guard hasFullAccess else {
             if launched {
                 clearVoiceLaunch()
-                showVoiceMessage("语音结果需完全访问才能回填；请在小欧 App 中复制")
+                showVoiceMessage(OpiText.t("Voice results need Full Access to insert; copy the text in the Opi app"))
             }
             return
         }
         if let text = VoiceResultChannel.take() {
             clearVoiceLaunch()
             insert(text)
-            showVoiceMessage("已插入语音识别结果")
+            showVoiceMessage(OpiText.t("Voice result inserted"))
         } else if launched {
             clearVoiceLaunch()
-            showVoiceMessage("未找到语音结果；请在小欧 App 中重试或复制文本")
+            showVoiceMessage(OpiText.t("No voice result found; retry or copy the text in the Opi app"))
         }
     }
 

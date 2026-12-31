@@ -137,25 +137,25 @@ final class OpiClipboard {
 
     func sendCurrentClipboard() {
         guard isEnabled else {
-            showFlash("请先在设置里开启跨设备剪贴板")
+            showFlash(OpiText.t("Enable cross-device clipboard in Settings first"))
             return
         }
         if controller?.hasFullAccess == false {
-            showFlash("请先在系统设置里为本输入法开启完全访问")
+            showFlash(OpiText.t("Allow Full Access for this keyboard in system settings first"))
             return
         }
         // ⚠️ 读取共享剪贴板：完整访问已开时键盘扩展可直接读；是否弹系统粘贴提示
         // 随 iOS 版本与授权状态而异，未上机验证。
         guard let text = UIPasteboard.general.string, !text.isEmpty else {
-            showFlash("本机剪贴板没有文本")
+            showFlash(OpiText.t("No text in the local clipboard"))
             return
         }
         guard text.utf8.count <= Self.maxTextBytes else {
-            showFlash("文本超过 256 KiB 上限，未发送")
+            showFlash(OpiText.t("Text exceeds the 256 KiB limit; not sent"))
             return
         }
         runner.publish(text)
-        showFlash("已发送剪贴板")
+        showFlash(OpiText.t("Clipboard sent"))
     }
 
     // MARK: - 对端操作（设置页）
@@ -208,18 +208,18 @@ final class OpiClipboard {
             let trusted = event["trusted"] as? Bool ?? false
             withLock {
                 pendingCache.removeAll { $0.id == id }
-                errorText = trusted ? "" : "配对未完成（对端拒绝或超时）"
+                errorText = trusted ? "" : OpiText.t("Pairing incomplete (rejected or timed out)")
             }
             postChanged()
             DispatchQueue.main.async { [weak self] in
-                self?.showFlash(trusted ? "配对成功" : "配对未完成")
+                self?.showFlash(trusted ? OpiText.t("Pairing succeeded") : OpiText.t("Pairing incomplete"))
             }
         case "send_failed":
-            withLock { errorText = "发送失败：对端离线或会话已断开" }
+            withLock { errorText = OpiText.t("Send failed: peer offline or session closed") }
             postChanged()
-            DispatchQueue.main.async { [weak self] in self?.showFlash("发送失败") }
+            DispatchQueue.main.async { [weak self] in self?.showFlash(OpiText.t("Send failed")) }
         case "error":
-            let message = event["message"] as? String ?? "剪贴板内核报错"
+            let message = event["message"] as? String ?? OpiText.t("Clipboard core error")
             withLock { errorText = message }
             postChanged()
             DispatchQueue.main.async { [weak self] in self?.showFlash(message) }
@@ -262,7 +262,7 @@ final class OpiClipboard {
         _ = nowRunning // running 由 runner 暴露；这里只关心错误文本
         let changed = withLock { () -> Bool in
             guard errorText != message else { return false }
-            errorText = message
+            errorText = message.isEmpty ? "" : OpiText.t(message)
             return true
         }
         guard changed else { return }
@@ -329,15 +329,15 @@ final class OpiClipboard {
         container.isHidden = true
 
         let insert = UIButton(type: .system)
-        insert.setTitle("📋 收到剪贴板 · 插入", for: .normal)
+        insert.setTitle(OpiText.t("📋 Clipboard received · Insert"), for: .normal)
         insert.titleLabel?.font = .systemFont(ofSize: 12)
-        insert.accessibilityLabel = "插入收到的剪贴板内容"
+        insert.accessibilityLabel = OpiText.t("Insert received clipboard text")
         insert.addAction(UIAction { [weak self] _ in self?.insertPending() }, for: .touchUpInside)
 
         let close = UIButton(type: .system)
         close.setTitle("×", for: .normal)
         close.titleLabel?.font = .systemFont(ofSize: 15)
-        close.accessibilityLabel = "忽略这条剪贴板内容"
+        close.accessibilityLabel = OpiText.t("Dismiss this clipboard content")
         close.addAction(UIAction { [weak self] _ in self?.dismissPending() }, for: .touchUpInside)
         close.setContentHuggingPriority(.required, for: .horizontal)
 
@@ -375,14 +375,15 @@ final class OpiClipboard {
         }
         let name = displayName.isEmpty ? peerName(id) : displayName
         let alert = UIAlertController(
-            title: incoming ? "\(name) 请求配对" : "与 \(name) 配对",
-            message: "确认码：\(sas)\n请确认另一台设备显示相同的 6 位数字，再决定是否信任。",
+            title: OpiText.t(incoming ? "Pairing requested by \(name)" : "Pair with \(name)"),
+            message: OpiText.t("Pairing code: ") + sas + "\n" +
+                OpiText.t("Confirm that the other device shows the same 6-digit code, then decide whether to trust it."),
             preferredStyle: .alert
         )
-        alert.addAction(UIAlertAction(title: "信任", style: .default) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: OpiText.t("Trust"), style: .default) { [weak self] _ in
             self?.runner.confirm(id, accept: true)
         })
-        alert.addAction(UIAlertAction(title: "拒绝", style: .cancel) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: OpiText.t("Reject"), style: .cancel) { [weak self] _ in
             self?.runner.confirm(id, accept: false)
         })
         controller.present(alert, animated: true)

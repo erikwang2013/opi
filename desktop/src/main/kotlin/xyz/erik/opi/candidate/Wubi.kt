@@ -166,10 +166,10 @@ internal val WUBI_CANDIDATE_LIMIT_DEFAULT = 5
 @Composable
 internal fun WubiPage(s: OpSettings, apply: (OpSettings) -> Unit) {
     val w = s.wubi
-    SectionTitle("输入方案")
+    SectionTitle("Input scheme")
     Text(
-        "五笔码表随安装包分发，两套并存：86（老版本）与 98（新版本）。" +
-            "同一串键在两边对应的字不同，选哪套用哪套。配置键名 WubiPlan",
+        "The Wubi tables ship with the installer; both 86 (older) and 98 (newer) are included. " +
+            "The same key sequence maps to different characters, so use whichever plan you prefer. Config key WubiPlan",
         fontSize = 12.sp, color = Muted,
     )
     Spacer(Modifier.height(8.dp))
@@ -183,10 +183,10 @@ internal fun WubiPage(s: OpSettings, apply: (OpSettings) -> Unit) {
         }
     }
 
-    SectionTitle("输入风格")
+    SectionTitle("Input style")
     Text(
-        "纯五笔：候选只来自五笔码表。五笔拼音（混输）：码表候选与拼音候选并在一栏，" +
-            "两边都像的键串按同一套分数排。配置键名 WubiStyle",
+        "Pure Wubi: candidates come only from the Wubi table. Wubi+Pinyin (mixed): table and pinyin candidates " +
+            "share one list; key strings that match both are ranked by the same score. Config key WubiStyle",
         fontSize = 12.sp, color = Muted,
     )
     Spacer(Modifier.height(8.dp))
@@ -200,11 +200,11 @@ internal fun WubiPage(s: OpSettings, apply: (OpSettings) -> Unit) {
         }
     }
 
-    SectionTitle("混输进入方式")
+    SectionTitle("Mixed input entry")
     Text(
-        "只在输入风格 =「五笔拼音」时管用：直接字母 = 字母串两边都查；" +
-            "z 键 = z 开头那段按拼音解（代价：混输 + z 键档下 z 码打不出来）。" +
-            "配置键名 WubiMixedEntry",
+        "Only applies when input style is Wubi+Pinyin: Direct letters = the letter string is queried on both sides; " +
+            "Z key = a z-prefixed segment is parsed as pinyin (trade-off: in mixed mode with Z key, z-code words cannot be typed). " +
+            "Config key WubiMixedEntry",
         fontSize = 12.sp, color = Muted,
     )
     Spacer(Modifier.height(8.dp))
@@ -219,14 +219,14 @@ internal fun WubiPage(s: OpSettings, apply: (OpSettings) -> Unit) {
         }
     }
 
-    SectionTitle("特殊习惯")
+    SectionTitle("Special habits")
     SettingRow(
-        "四码唯一自动上屏",
-        "打满四码且候选只有一个时自动上屏（同码多词不自动，留给你选）；配置键名 WubiAutoCommit",
+        "Auto-commit a unique four-code candidate",
+        "Auto-commit when four codes are complete and there is only one candidate (multiple words with the same code are not auto-committed, leaving the choice to you); config key WubiAutoCommit",
         w.autoCommit,
     ) { apply(s.copy(wubi = w.copy(autoCommit = it))) }
     Spacer(Modifier.height(6.dp))
-    Text("回车键（缓冲非空时）；配置键名 WubiReturn", fontSize = 12.sp, color = Muted)
+    Text("Enter key (when the buffer is not empty); config key WubiReturn", fontSize = 12.sp, color = Muted)
     Spacer(Modifier.height(6.dp))
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -241,12 +241,12 @@ internal fun WubiPage(s: OpSettings, apply: (OpSettings) -> Unit) {
     // ⚠️ 如实写（engine_wubi.rs 的 WubiReturnStyle 头注：本波只落设置位，消费点在
     // 四端路由，未接线）—— 别把「已存设置」写成「已生效」。
     Text(
-        "本版只存这个设置：回车行为要等各端路由接上它才生效（接线前回车仍是各端既有行为）。",
+        "This version only stores this setting: Enter behavior takes effect once each client routes it (before that, Enter keeps each client's existing behavior).",
         fontSize = 12.sp, color = Muted,
     )
     Spacer(Modifier.height(6.dp))
     Text(
-        "候选个数（五笔候选一栏最多显示几个）；配置键名 WubiCandidateLimit",
+        "Candidate count (maximum candidates shown in the Wubi list); config key WubiCandidateLimit",
         fontSize = 12.sp, color = Muted,
     )
     Spacer(Modifier.height(6.dp))
@@ -264,8 +264,8 @@ internal fun WubiPage(s: OpSettings, apply: (OpSettings) -> Unit) {
     Spacer(Modifier.height(10.dp))
     // 「编码提示」不摆：读侧出口（wubiNextKeys）四端都还没接线（见文件头）。
     Text(
-        "设置保存后输入法立即重读（Windows = 控制面 reload；Linux = 重载 addon）；" +
-            "输入法没在跑时下次启动生效。码表随安装包分发（data/generated/ 的两张）。",
+        "The input method reloads immediately after saving (Windows = control-plane reload; Linux = addon reload); " +
+            "if it is not running, changes apply on next start. Tables ship with the installer (the two files in data/generated/).",
         fontSize = 12.sp, color = Muted,
     )
 }

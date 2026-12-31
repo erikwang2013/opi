@@ -24,7 +24,7 @@ enum OpiVoiceError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .message(let text): return text
-        case .cancelled: return "已取消"
+        case .cancelled: return "Canceled"
         }
     }
 }
@@ -177,7 +177,7 @@ enum OpiVoiceModels {
         isCancelled: () -> Bool,
         progress: @escaping (Int64) -> Void
     ) throws {
-        var last: Error = OpiVoiceError.message("未知错误")
+        var last: Error = OpiVoiceError.message("Unknown error")
         for attempt in 1...attempts {
             if isCancelled() { throw OpiVoiceError.cancelled }
             do {
@@ -186,10 +186,10 @@ enum OpiVoiceModels {
                 defer { try? FileManager.default.removeItem(at: temp) }
                 guard isCancelled() == false else { throw OpiVoiceError.cancelled }
                 guard size(of: temp) == file.size else {
-                    throw OpiVoiceError.message("大小不符（应为 \(file.size) 字节）")
+                    throw OpiVoiceError.message("Size mismatch (expected \(file.size) bytes)")
                 }
                 guard try sha256(temp) == file.sha256.lowercased() else {
-                    throw OpiVoiceError.message("SHA-256 校验失败")
+                    throw OpiVoiceError.message("SHA-256 verification failed")
                 }
                 try? FileManager.default.removeItem(at: dest)
                 try FileManager.default.moveItem(at: temp, to: dest)
@@ -201,7 +201,7 @@ enum OpiVoiceModels {
                 if attempt < attempts { Thread.sleep(forTimeInterval: Double(attempt)) }
             }
         }
-        throw OpiVoiceError.message("下载 \(file.name) 失败：\(last.localizedDescription)")
+        throw OpiVoiceError.message("Download \(file.name) failed: \(last.localizedDescription)")
     }
 
     private static func sha256(_ url: URL) throws -> String {

@@ -60,7 +60,7 @@ internal fun pasteKeySequence(): List<VkEvent> = listOf(
  */
 fun injectPaste(): String? {
     if (!isWindows() && !System.getenv("WAYLAND_DISPLAY").isNullOrEmpty()) {
-        return "Wayland 会话下按键注入可能到不了目标窗口"
+        return "Key injection may not reach the target window in a Wayland session"
     }
     for ((i, ev) in pasteKeySequence().withIndex()) {
         val failure = injectKey(ev.key, down = ev.down)
@@ -118,12 +118,12 @@ private fun openX11(): X11 = try {
     val xtst = Native.load("Xtst", XtstApi::class.java)
     val dpy = x11.XOpenDisplay(null)
     if (dpy == null) {
-        X11.Down("连不上 X 显示：本版不支持 Wayland 原生注入（X11/XWayland 下可用）")
+        X11.Down("Cannot connect to X display: native Wayland injection is not supported in this build (use X11/XWayland)")
     } else {
         X11.Ready(dpy, x11, xtst)
     }
 } catch (t: Throwable) {
-    X11.Down("系统缺 X11 注入库：${t.message?.take(80) ?: t.javaClass.simpleName}")
+    X11.Down("X11 injection library missing: ${t.message?.take(80) ?: t.javaClass.simpleName}")
 }
 
 private val x11: X11 by lazy { openX11() }
@@ -145,7 +145,7 @@ internal fun x11KeycodeFor(key: VkKey): Int? {
 
 private fun injectX11(key: VkKey, down: Boolean): String? {
     (x11 as? X11.Down)?.let { return it.reason }
-    val code = x11KeycodeFor(key) ?: return "当前键盘布局没有这个键（${key.label}）"
+    val code = x11KeycodeFor(key) ?: return "Current keyboard layout has no such key (${key.label})"
     val s = x11 as X11.Ready
     s.xtst.XTestFakeKeyEvent(s.dpy, code, if (down) 1 else 0, 0L)
     // Xlib 有发送缓冲：不 flush 就只是排在本进程里，用户那边一直没反应。
@@ -174,9 +174,9 @@ private fun injectWindows(key: VkKey, down: Boolean): String? = try {
     input.input.ki.dwFlags =
         WinDef.DWORD(if (down) 0L else WinUser.KEYBDINPUT.KEYEVENTF_KEYUP.toLong())
     val n = User32.INSTANCE.SendInput(WinDef.DWORD(1L), arrayOf(input), input.size()).toInt()
-    if (n == 1) null else "系统拒绝了按键注入（SendInput 返回 $n）"
+    if (n == 1) null else "System rejected key injection (SendInput returned $n)"
 } catch (t: Throwable) {
-    "按键注入失败：${t.javaClass.simpleName}"
+    "Key injection failed: ${t.javaClass.simpleName}"
 }
 
 /**
@@ -191,7 +191,7 @@ private fun injectWindows(key: VkKey, down: Boolean): String? = try {
  */
 fun injectUnicodeText(text: String): String? {
     if (text.isEmpty()) return null
-    if (!isWindows()) return "仅 Windows 支持文字注入"
+    if (!isWindows()) return "Text injection is supported on Windows only"
     return try {
         val units = text.toCharArray()
         val inputs = ArrayList<WinUser.INPUT>(units.size * 2)
@@ -201,9 +201,9 @@ fun injectUnicodeText(text: String): String? {
         }
         val arr = inputs.toTypedArray()
         val n = User32.INSTANCE.SendInput(WinDef.DWORD(arr.size.toLong()), arr, arr[0].size()).toInt()
-        if (n == arr.size) null else "系统拒绝了文字注入（SendInput 返回 $n/${arr.size}）"
+        if (n == arr.size) null else "System rejected text injection (SendInput returned $n/${arr.size})"
     } catch (t: Throwable) {
-        "文字注入失败：${t.javaClass.simpleName}"
+        "Text injection failed: ${t.javaClass.simpleName}"
     }
 }
 

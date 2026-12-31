@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.settings
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -61,13 +62,13 @@ internal fun TransferSettingsSection(toast: (String) -> Unit) {
     }
 
     ListItem(
-        headlineContent = { Text("发送与接收") },
-        supportingContent = { Text("文件/文件夹/媒体/文本/剪贴板只发给已配对且已连接的设备") },
+        headlineContent = { Text("Send & receive") },
+        supportingContent = { Text("Files/folders/media/text/clipboard go only to paired connected devices") },
     )
     if (connected.isEmpty()) {
         ListItem(
-            headlineContent = { Text("没有已连接的设备") },
-            supportingContent = { Text("先在上方完成配对；对方也要打开传输功能") },
+            headlineContent = { Text("No connected devices") },
+            supportingContent = { Text("Complete pairing above first; the other device must also enable transfer") },
         )
     } else {
         for (peer in connected) {
@@ -76,14 +77,14 @@ internal fun TransferSettingsSection(toast: (String) -> Unit) {
                 supportingContent = { Text(peer.address.ifEmpty { "Connected" }) },
                 trailingContent = {
                     TextButton(onClick = { ClipRouting.select(peer.instanceId) }) {
-                        Text(if (peer == target) "已选" else "Select")
+                        Text(if (peer == target) "Selected" else "Select")
                     }
                 },
             )
         }
         ListItem(
             headlineContent = { Text("Send/receive text/clipboard with selected device only") },
-            supportingContent = { Text("关闭时发给所有已配对设备，也接收所有设备") },
+            supportingContent = { Text("When off, send to and receive from all paired devices") },
             trailingContent = {
                 Switch(
                     checked = ClipRouting.onlySelected,
@@ -93,30 +94,30 @@ internal fun TransferSettingsSection(toast: (String) -> Unit) {
         )
     }
 
-    SendRow("照片 / 视频", "系统选择器，可多选", target != null) {
+    SendRow("Photos / videos", "System picker, multiple selection", target != null) {
         target?.let { TransferActivity.start(context, TransferActivity.MODE_MEDIA, it.instanceId) }
     }
-    SendRow("File", "任意文件，可多选", target != null) {
+    SendRow("File", "Any files, multiple selection", target != null) {
         target?.let { TransferActivity.start(context, TransferActivity.MODE_FILES, it.instanceId) }
     }
-    SendRow("Folder", "选择整棵目录树", target != null) {
+    SendRow("Folder", "Choose a whole folder tree", target != null) {
         target?.let { TransferActivity.start(context, TransferActivity.MODE_FOLDER, it.instanceId) }
     }
-    SendRow("Text", "输入一段文字发送", target != null) {
+    SendRow("Text", "Enter text to send", target != null) {
         TransferActivity.start(context, TransferActivity.MODE_TEXT)
     }
-    SendRow("Clipboard", "发送当前系统剪贴板的纯文本", target != null) {
+    SendRow("Clipboard", "Send plain text from the current system clipboard", target != null) {
         toast(ClipRuntime.publishCurrentClipboard(context))
     }
     ListItem(
-        headlineContent = { Text("接收目录") },
-        supportingContent = { Text("公共 Download 下的自定义子目录；留空 = Download/opi") },
+        headlineContent = { Text("Receive folder") },
+        supportingContent = { Text("Custom subfolder under public Download; empty = Download/opi") },
     )
     OutlinedTextField(
         value = saveSubdirDraft,
         onValueChange = { saveSubdirDraft = it },
         singleLine = true,
-        label = { Text("子目录，例如 我的传输") },
+        label = { Text("Subfolder, e.g. MyTransfer") },
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
     )
     transferSaveSubdirError(saveSubdirDraft)?.let {
@@ -129,15 +130,15 @@ internal fun TransferSettingsSection(toast: (String) -> Unit) {
                 toast(err)
             } else {
                 prefs.transferSaveSubdir = saveSubdirDraft.trim()
-                toast(if (saveSubdirDraft.isBlank()) "已恢复默认接收目录" else "Receive folder saved")
+                toast(if (saveSubdirDraft.isBlank()) "Restored default receive folder" else "Receive folder saved")
             }
         }) { Text("Save folder") }
         if (saveSubdirDraft.isNotEmpty()) {
             TextButton(onClick = {
                 saveSubdirDraft = ""
                 prefs.transferSaveSubdir = ""
-                toast("已恢复默认接收目录")
-            }) { Text("恢复默认") }
+                toast("Restored default receive folder")
+            }) { Text("Restore default") }
         }
     }
     if (ClipRuntime.transferMessage.isNotEmpty()) {
@@ -145,15 +146,15 @@ internal fun TransferSettingsSection(toast: (String) -> Unit) {
     }
 
     ListItem(
-        headlineContent = { Text("默认接收") },
-        supportingContent = { Text("开启后收到已配对设备的传输会直接保存到接收目录，不再逐次确认") },
+        headlineContent = { Text("Receive by default") },
+        supportingContent = { Text("When enabled, transfers from paired devices are saved directly to the receive folder without confirmation each time") },
         trailingContent = {
             Switch(
                 checked = autoAccept,
                 onCheckedChange = { on ->
                     autoAccept = on
                     prefs.transferAutoAccept = on
-                    toast(if (on) "已开启默认接收" else "已关闭默认接收")
+                    toast(if (on) "Default receive is on" else "Default receive is off")
                 },
             )
         },
@@ -162,10 +163,10 @@ internal fun TransferSettingsSection(toast: (String) -> Unit) {
     HorizontalDivider()
     ListItem(
         headlineContent = { Text("Transfer history") },
-        supportingContent = { Text("最近的发送与接收；接收文件保存到系统公共 Download/opi") },
+        supportingContent = { Text("Recent sends and receives; received files are saved under public Download/opi") },
     )
     if (ClipRuntime.transfers.isEmpty()) {
-        ListItem(headlineContent = { Text("暂无传输记录") })
+        ListItem(headlineContent = { Text("No transfer history yet") })
     } else {
         for (transfer in ClipRuntime.transfers) {
             TransferRecord(transfer) { folderNote = it }
@@ -197,19 +198,20 @@ private fun TransferRecord(transfer: ClipTransfer, note: (String) -> Unit) {
     ListItem(
         headlineContent = {
             Text(
-                (if (transfer.outgoing) "发送给 " else "来自 ") + transfer.peerName,
+                (if (transfer.outgoing) "Sent to " else "From ") + transfer.peerName,
                 fontWeight = FontWeight.SemiBold,
             )
         },
         supportingContent = {
             Column {
                 Text(
-                    "${transfer.files.size} 项 · ${formatTransferBytes(transfer.totalBytes)}",
+                    "${transfer.files.size} " + UiLang.t("items") + " · " +
+                        formatTransferBytes(transfer.totalBytes),
                     fontSize = 12.sp,
                 )
                 when (transfer.phase) {
                     TransferPhase.OFFERED -> {
-                        Text("对方正在等待你接收")
+                        Text("The other device is waiting for you to accept")
                         Row {
                             TextButton(onClick = {
                                 ClipRuntime.respondTransfer(context, transfer.id, accept = true)
@@ -239,7 +241,7 @@ private fun TransferRecord(transfer: ClipTransfer, note: (String) -> Unit) {
                         }
                     }
                     TransferPhase.COMPLETED -> {
-                        Text(if (transfer.outgoing) "已发送" else "已接收")
+                        Text(if (transfer.outgoing) "Sent" else "Received")
                         val dir = transfer.savedDir
                         if (!transfer.outgoing && !dir.isNullOrEmpty()) {
                             TextButton(onClick = { note(openSavedFolder(context, dir)) }) {
@@ -248,7 +250,7 @@ private fun TransferRecord(transfer: ClipTransfer, note: (String) -> Unit) {
                         }
                     }
                     TransferPhase.FAILED -> Text(
-                        "失败：${transfer.reason.ifEmpty { "未知原因" }}",
+                        UiLang.t("Failed: ") + UiLang.t(transfer.reason.ifEmpty { "Unknown reason" }),
                         color = androidx.compose.material3.MaterialTheme.colorScheme.error,
                     )
                     TransferPhase.CANCELED -> Text("Canceled")

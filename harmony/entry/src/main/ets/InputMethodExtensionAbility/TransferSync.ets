@@ -9,6 +9,7 @@
 // publish_text，内核只发给 trusted 会话；入站文件必须用户点「接收」才落盘。
 // 不记录文件内容/文本内容，路径只用于展示与打开文件夹。
 
+import * as I18n from './I18n';
 import { utf8ByteLen } from './TextLimits';
 import { Want } from '@kit.AbilityKit';
 import { fileIo, fileUri } from '@kit.CoreFileKit';
@@ -116,7 +117,7 @@ export function saveSubdirError(raw: string): string {
     return '';
   }
   if (t.length > 80) {
-    return '子目录最多 80 个字符';
+    return 'Subfolder must be at most 80 characters';
   }
   const norm: string = normalizeSaveSubdir(t);
   if (norm.length === 0) {
@@ -125,7 +126,7 @@ export function saveSubdirError(raw: string): string {
   const parts: string[] = norm.split('/');
   for (let i = 0; i < parts.length; i++) {
     if (parts[i].length === 0 || parts[i] === '.' || parts[i] === '..') {
-      return '子目录不能包含 . 或 ..';
+      return 'Subfolder cannot contain . or ..';
     }
   }
   return '';
@@ -168,7 +169,7 @@ function clipError(fallback: string): string {
 
 function errorText(e: Error): string {
   const text: string = typeof e.message === 'string' ? e.message : '';
-  return text.length > 0 ? text : '选择或复制文件失败';
+  return text.length > 0 ? text : 'Selecting the target folder failed';
 }
 
 function sleep(ms: number): Promise<void> {
@@ -192,12 +193,12 @@ async function waitConnected(peerId: string): Promise<boolean> {
 /** 选择并发送文件/文件夹/媒体；peerId 必须来自传输面板当前选中的设备。 */
 export async function sendPicked(kind: TransferKind, peerId: string): Promise<void> {
   if (ctx === null) {
-    message = '输入法尚未就绪，请重新打开键盘';
+    message = 'Input method not ready; reopen the keyboard';
     return;
   }
   const peer: ClipPeer | null = peerById(peerId);
   if (peer === null || !peer.trusted || !peer.connected) {
-    message = '请先选择一台已配对且已连接的设备';
+    message = 'Select a paired connected device first';
     return;
   }
   if (ClipSync.handleValue() === 0) {
@@ -219,7 +220,7 @@ export async function sendPicked(kind: TransferKind, peerId: string): Promise<vo
   }
   if (!(await waitConnected(peerId))) {
     cleanupStage(prepared.stageDir);
-    message = '设备连接已断开，请重新选择发送';
+    message = 'Device connection lost; select a device to send again';
     return;
   }
   const id: string = opiime.clipSendFiles(
@@ -230,7 +231,7 @@ export async function sendPicked(kind: TransferKind, peerId: string): Promise<vo
     return;
   }
   staged.set(id, prepared.stageDir);
-  message = `正在发送 ${prepared.entries.length} 项到 ${peerName(peer.instanceId)}`;
+  message = I18n.t('Sending ') + `${prepared.entries.length}` + I18n.t(' items to ') + peerName(peer.instanceId);
 }
 
 /** 只和选中设备收发文本/剪贴板；空串 = 全部已配对设备。 */
@@ -245,15 +246,15 @@ export function setTextRoutes(peerId: string): void {
 /** 文本与剪贴板走 publish_text：内核只发给已配对会话（未配对设备根本不建会话）。 */
 export function sendText(text: string): void {
   if (text.length === 0) {
-    message = '文本为空';
+    message = 'Text is empty';
     return;
   }
   if (utf8ByteLen(text) > MAX_TEXT_CHARS) {
-    message = '文本超过 256 KiB 上限';
+    message = 'Text exceeds the 256 KiB limit';
     return;
   }
   if (!hasTrustedPeer()) {
-    message = '没有已配对设备；请先在设置里完成数字配对';
+    message = 'No paired devices; complete numeric pairing in Settings first';
     return;
   }
   const handle: number = ClipSync.handleValue();
@@ -263,17 +264,17 @@ export function sendText(text: string): void {
   }
   const code: number = opiime.clipLocalText(handle, text);
   if (code < 0) {
-    message = clipError('文本发送失败');
+    message = clipError('Text send failed');
   } else if (code === 1) {
-    message = '与上次发送内容相同，已由防回环规则抑制';
+    message = 'Same content as last send; suppressed by loop prevention';
   } else {
-    message = `已发送 ${text.length} 字（仅已配对设备，内容不显示、不记录）`;
+    message = I18n.t('Sent ') + `${text.length}` + I18n.t(' characters (paired devices only; content not shown or logged)');
   }
 }
 
 export function sendClipboard(): void {
   if (!hasTrustedPeer()) {
-    message = '没有已配对设备；请先在设置里完成数字配对';
+    message = 'No paired devices; complete numeric pairing in Settings first';
     return;
   }
   message = ClipSync.publishClipboardNow();
@@ -283,7 +284,7 @@ export function sendClipboard(): void {
 
 export function respond(transferId: string, accept: boolean): void {
   if (ctx === null) {
-    message = '输入法尚未就绪';
+    message = 'Input method not ready';
     return;
   }
   const handle: number = ClipSync.handleValue();
@@ -299,17 +300,17 @@ export function respond(transferId: string, accept: boolean): void {
     } catch (e) {
       try {
         if (!fileIo.statSync(dir).isDirectory()) {
-          message = '无法创建接收目录';
+          message = 'Cannot create receive folder';
           return;
         }
       } catch (ignored) {
-        message = '无法创建接收目录';
+        message = 'Cannot create receive folder';
         return;
       }
     }
   }
   if (!opiime.clipRespondTransfer(handle, transferId, accept, dir)) {
-    message = clipError('答复传输失败');
+    message = clipError('Failed to respond to transfer');
     return;
   }
   message = '';
@@ -319,13 +320,13 @@ export function respond(transferId: string, accept: boolean): void {
 export function cancel(transferId: string): void {
   const handle: number = ClipSync.handleValue();
   if (handle === 0 || !opiime.clipCancelTransfer(handle, transferId)) {
-    message = handle === 0 ? '传输内核未启动' : clipError('取消传输失败');
+    message = handle === 0 ? 'Transfer engine is not running' : clipError('Cancel transfer failed');
   }
 }
 
 /** 尝试交给系统文件管理器；IME 扩展可能被限制拉起第三方应用，失败就显示路径。 */
 export function openFolder(dir: string): string {
-  const note: string = `已保存到：${dir}`;
+  const note: string = I18n.t('Saved to: ') + dir;
   if (ctx === null || dir.length === 0) {
     return note;
   }
@@ -336,10 +337,10 @@ export function openFolder(dir: string): string {
   };
   try {
     ctx.startAbility(want).catch((e: Error) => {
-      console.error(`[opi] 打开接收目录失败：${e.message}`);
+      console.error(`[opi] failed to open receive folder: ${e.message}`);
     });
   } catch (e) {
-    console.error('[opi] 打开接收目录调用失败');
+    console.error('[opi] open receive folder call failed');
   }
   return note;
 }
@@ -404,7 +405,7 @@ function upsertOffer(ev: TransferEvent): void {
     reason: '',
   });
   if (!ev.outgoing) {
-    message = `收到 ${peerName(ev.instanceId)} 的传输请求`;
+    message = I18n.t('Transfer request from %s').replace('%s', peerName(ev.instanceId));
   }
 }
 
@@ -478,7 +479,7 @@ function interruptActive(): void {
         outgoing: t.outgoing, files: t.files, totalBytes: t.totalBytes,
         transferredBytes: t.transferredBytes, fileIndex: t.fileIndex,
         fileCount: t.fileCount, phase: TransferPhase.Failed,
-        savedDir: t.savedDir, reason: t.outgoing ? '键盘会话已结束' : '连接已断开',
+        savedDir: t.savedDir, reason: t.outgoing ? 'Keyboard session ended' : 'Connection closed',
       };
     }
   }
@@ -491,6 +492,6 @@ export function progressText(t: ClipTransfer): string {
   const percent: number = total > 0
     ? Math.max(0, Math.min(100, Math.floor(t.transferredBytes * 100 / total))) : 0;
   const filePart: string = t.fileCount > 0
-    ? ` · 文件 ${Math.max(0, t.fileIndex) + 1}/${t.fileCount}` : '';
+    ? ' · ' + I18n.t('File ') + `${Math.max(0, t.fileIndex) + 1}/${t.fileCount}` : '';
   return `${percent}% · ${formatTransferBytes(t.transferredBytes)} / ${formatTransferBytes(total)}${filePart}`;
 }

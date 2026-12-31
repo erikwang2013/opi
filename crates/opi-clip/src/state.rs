@@ -381,6 +381,8 @@ impl Core {
         let was_revoked = self.trust.is_revoked(peer.instance_id);
         self.trust.insert(peer.clone());
         self.trust.clear_revoked(peer.instance_id);
+        self.pending_local = None;
+        self.pending_local_target = None;
         if let Err(error) = self.trust.save(&self.trust_path) {
             match previous {
                 Some(previous) => self.trust.insert(previous),

@@ -23,8 +23,7 @@ extension OpiSettingsWindow {
         transferTargetPopup = nil
         setPageHeight(760)
         label("Cross-device transfer", y: 8, size: 18, bold: true)
-        note("同一局域网内收发文件、文件夹、媒体、文本和纯文本剪贴板。"
-             + "只发给已配对/已信任且在线设备；配对码要两端一致。默认关闭。",
+        note("Send and receive files, folders, media, text, and plain-text clipboard over the same LAN. Sent only to paired/trusted online devices; pairing codes must match on both ends. Off by default.",
              y: 34, height: 40)
 
         let state = clip.isTransferEnabled
@@ -39,7 +38,7 @@ extension OpiSettingsWindow {
         host?.addSubview(nameField)
         transferNameField = nameField
         button("Save name", x: 230, y: y, w: 100, action: #selector(transferDeviceNameSaved(_:)))
-        label(OpiText.t("Chinese characters, ASCII letters, digits, - － _ ＿; renaming restarts transfer automatically"),
+        label(OpiText.t("Chinese characters, ASCII letters, digits, - - _ _; renaming restarts transfer automatically"),
               x: 340, y: y + 2, size: 11, color: .secondaryLabelColor)
         y += 34
         let dirField = NSTextField(frame: NSRect(x: 0, y: y, width: 300, height: 24))
@@ -47,13 +46,12 @@ extension OpiSettingsWindow {
         dirField.placeholderString = OpiText.t("Absolute path; leave empty for ~/Downloads/opi")
         host?.addSubview(dirField)
         transferSaveDirField = dirField
-        button("选择目录…", x: 310, y: y, w: 100, action: #selector(transferSaveDirPick(_:)))
+        button("Choose folder…", x: 310, y: y, w: 100, action: #selector(transferSaveDirPick(_:)))
         button("Save folder", x: 410, y: y, w: 100, action: #selector(transferSaveDirSaved(_:)))
         y += 26
-        note("接收的文件先落到这里（每次传输再套一层 ID 前 8 位）；留空 = ~/Downloads/opi。"
-             + "「选择目录…」与手填绝对路径等价。", y: y, height: 34)
+        note("Received files are saved here (each transfer gets a subfolder named after the first 8 chars of its ID); empty = ~/Downloads/opi. “Choose folder…” is equivalent to entering an absolute path.", y: y, height: 34)
         y += 40
-        checkbox("默认接收（已配对设备发来的传输直接保存到接收目录）", y: y,
+        checkbox("Receive by default (transfers from paired devices are saved directly to the receive folder)", y: y,
                  on: clip.transferAutoAccept,
                  action: #selector(transferAutoAcceptChanged(_:)))
         y += 36
@@ -63,7 +61,7 @@ extension OpiSettingsWindow {
             y += 24
         }
 
-        checkbox("启用跨设备传输（默认关）", y: y, on: clip.isTransferEnabled,
+        checkbox("Enable cross-device transfer (off by default)", y: y, on: clip.isTransferEnabled,
                  action: #selector(transferEnableChanged(_:)))
         y += 36
 
@@ -90,8 +88,7 @@ extension OpiSettingsWindow {
         y += 24
         let peers = clip.peers
         if peers.isEmpty {
-            note("还没有发现设备。确认两台设备在同一局域网、都已开启传输开关；"
-                 + "macOS 15+ 首次监听时会请求本地网络权限。", y: y, height: 34)
+            note("No devices found yet. Make sure both devices are on the same LAN and have transfer enabled; macOS 15+ requests Local Network permission on first listen.", y: y, height: 34)
             y += 40
         } else {
             for peer in peers {
@@ -141,28 +138,27 @@ extension OpiSettingsWindow {
         applyTextRoutes()
 
         let canSend = !sendable.isEmpty && clip.isTransferEnabled
-        sendButton("选择文件…", y: y, x: 0, action: #selector(transferPickFiles(_:)),
+        sendButton("Choose files…", y: y, x: 0, action: #selector(transferPickFiles(_:)),
                    enabled: canSend)
-        sendButton("选择文件夹…", y: y, x: 130, action: #selector(transferPickFolder(_:)),
+        sendButton("Choose folder…", y: y, x: 130, action: #selector(transferPickFolder(_:)),
                    enabled: canSend)
-        sendButton("选择媒体…", y: y, x: 260, action: #selector(transferPickMedia(_:)),
+        sendButton("Choose media…", y: y, x: 260, action: #selector(transferPickMedia(_:)),
                    enabled: canSend)
         y += 34
-        sendButton("发送文本…", y: y, x: 0, action: #selector(transferSendText(_:)),
+        sendButton("Send text…", y: y, x: 0, action: #selector(transferSendText(_:)),
                    enabled: clip.isTransferEnabled)
-        sendButton("发送剪贴板", y: y, x: 130, w: 120,
+        sendButton("Send clipboard", y: y, x: 130, w: 120,
                    action: #selector(transferSendClipboard(_:)), enabled: clip.isTransferEnabled)
         y += 42
-        note("文本与剪贴板默认发给所有已信任设备；勾选「只和选中设备收发」后只与选中设备互通。"
-             + "文件/文件夹使用传输通道，只发给上面选中的设备。",
+        note("Text and clipboard go to all trusted devices by default; check “selected device only” to exchange only with the selected device. Files/folders use the transfer channel and go only to the device selected above.",
              y: y, height: 34)
         y += 42
 
-        label("进行中与最近传输", y: y, size: 14, bold: true)
+        label("Active and recent transfers", y: y, size: 14, bold: true)
         y += 24
         let transfers = clip.transfers
         if transfers.isEmpty {
-            note("还没有传输。入站请求会先显示在这里，确认后才落盘。", y: y, height: 20)
+            note("No transfers yet. Incoming requests appear here first and are saved only after confirmation.", y: y, height: 20)
             y += 28
         } else {
             for item in transfers {
@@ -172,13 +168,13 @@ extension OpiSettingsWindow {
             y += 38
         }
 
-        label("说明", y: y, size: 14, bold: true)
+        label("Notes", y: y, size: 14, bold: true)
         y += 24
         let notes = [
-            "· 只与已配对/已信任设备通信；信任表在内核里，与剪贴板页共用。",
-            "· 单次最多 128 个条目（含文件夹）、单文件 2 GiB、总计 8 GiB；选完即前置校验。",
-            "· 接收的传输保存到「接收目录」/<传输 ID 前 8 位>（默认 ~/Downloads/opi），完成后可点「打开」。",
-            "· 传输中请保持设置窗所在进程运行；取消会同时通知对端。",
+            "· Communicate only with paired/trusted devices; the trust table lives in the core and is shared with the clipboard page.",
+            "· At most 128 entries per transfer (including folders), 2 GiB per file, 8 GiB total; validated up front after selection.",
+            "· Received transfers are saved under “Receive folder”/<first 8 chars of transfer ID> (default ~/Downloads/opi); click “Open” when done.",
+            "· Keep the settings process running during transfers; cancel also notifies the peer.",
         ]
         for line in notes {
             note(line, y: y, height: 20)
@@ -362,7 +358,7 @@ extension OpiSettingsWindow {
     private func sendChosen(_ urls: [URL]) {
         guard !urls.isEmpty else { return }
         guard let peerId = transferTargetPopup?.selectedItem?.representedObject as? String else {
-            alert("请先选择一台已配对且在线的设备")
+            alert("Select a paired online device first")
             return
         }
         if let error = OpiClipService.shared.sendFiles(urls, to: peerId) {

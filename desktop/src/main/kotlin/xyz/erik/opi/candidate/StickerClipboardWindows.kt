@@ -56,15 +56,15 @@ internal object WindowsStickerClipboard {
             if (gif != null) {
                 // 动图只放 GIF/文件：混入静态 DIB 会被微信优先取走，变成不动的一张。
                 val file = writeTempGif(gif)
-                var ok = false
-                if (file != null) {
-                    ok = setBytes("GIF", gif) or setBytes("image/gif", gif) or
-                        setData(CF_HDROP, hdrop(file.absolutePath))
-                }
+                var ok = setBytes("GIF", gif)
+                if (setBytes("image/gif", gif)) ok = true
+                if (file != null && setData(CF_HDROP, hdrop(file.absolutePath))) ok = true
                 ok
             } else {
-                setBytes("PNG", png) or setBytes("image/png", png) or
-                    setData(CF_DIBV5, dibV5(image))
+                var ok = setBytes("PNG", png)
+                if (setBytes("image/png", png)) ok = true
+                if (setData(CF_DIBV5, dibV5(image))) ok = true
+                ok
             }
         } || withClipboard {
             // 静态：PNG/DIBV5 全都失败时，保底再试一次单 PNG。

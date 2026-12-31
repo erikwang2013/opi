@@ -45,9 +45,9 @@ class AsrStateTest {
 
     @Test
     fun failureMissingDeniedAndCancelCarryTheRightPhase() {
-        val fail = reduce(AsrUiState(), AsrEvent.Fail("麦克风读取失败"))
+        val fail = reduce(AsrUiState(), AsrEvent.Fail("Microphone read failed"))
         assertEquals(AsrPhase.ERROR, fail.phase)
-        assertEquals("麦克风读取失败", fail.message)
+        assertEquals("Microphone read failed", fail.message)
 
         val missing = reduce(AsrUiState(), AsrEvent.Missing(whisper = true))
         assertEquals(AsrPhase.MODEL_MISSING, missing.phase)
@@ -55,7 +55,7 @@ class AsrStateTest {
 
         val denied = reduce(AsrUiState(), AsrEvent.Denied)
         assertEquals(AsrPhase.PERMISSION_DENIED, denied.phase)
-        assertTrue(denied.message.orEmpty().contains("麦克风"))
+        assertTrue(denied.message.orEmpty().contains("Microphone"))
 
         assertEquals(AsrPhase.IDLE, reduce(fail, AsrEvent.Cancel).phase)
     }

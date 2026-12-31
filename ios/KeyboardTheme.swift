@@ -81,7 +81,7 @@ extension KeyboardPalette {
         keyBg: UIColor(argb: 0xFFE0E0E0), keyFg: UIColor(argb: 0xFF1F1F1F),
         keyHighlightBg: UIColor(argb: 0xFF546E7A), keyHighlightFg: UIColor(argb: 0xFFFFFFFF),
         barBg: UIColor(argb: 0xFFEEEEEE), barBufferFg: UIColor(argb: 0x8A000000),
-        barDimFg: UIColor(argb: 0xFF757575), accent: UIColor(argb: 0xFF455A64),
+        barDimFg: UIColor(argb: 0xFF666666), accent: UIColor(argb: 0xFF455A64),
         panelBg: UIColor(argb: 0xFFEEEEEE), panelFg: UIColor(argb: 0xFF1F1F1F),
         toolbarBg: UIColor(argb: 0xFFE0E0E0), toolbarFg: UIColor(argb: 0xFF455A64)
     )
@@ -111,9 +111,9 @@ extension KeyboardPalette {
         keyBg: UIColor(argb: 0xFFE7DFCC), keyFg: UIColor(argb: 0xFF3D3222),
         keyHighlightBg: UIColor(argb: 0xFF8A5A2B), keyHighlightFg: UIColor(argb: 0xFFFFFBF2),
         barBg: UIColor(argb: 0xFFF5EFE1), barBufferFg: UIColor(argb: 0xCC3D3222),
-        barDimFg: UIColor(argb: 0xFF8A7A5B), accent: UIColor(argb: 0xFF8A5A2B),
+        barDimFg: UIColor(argb: 0xFF75664A), accent: UIColor(argb: 0xFF8A5A2B),
         panelBg: UIColor(argb: 0xFFF5EFE1), panelFg: UIColor(argb: 0xFF3D3222),
-        toolbarBg: UIColor(argb: 0xFFE7DFCC), toolbarFg: UIColor(argb: 0xFF8A5A2B)
+        toolbarBg: UIColor(argb: 0xFFE7DFCC), toolbarFg: UIColor(argb: 0xFF7A4E22)
     )
 
     static let cinnabar = KeyboardPalette(
@@ -130,16 +130,16 @@ extension KeyboardPalette {
         keyBg: UIColor(argb: 0xFFCFE9DF), keyFg: UIColor(argb: 0xFF16332B),
         keyHighlightBg: UIColor(argb: 0xFF2E7D6B), keyHighlightFg: UIColor(argb: 0xFFFFFFFF),
         barBg: UIColor(argb: 0xFFE6F5EE), barBufferFg: UIColor(argb: 0xCC16332B),
-        barDimFg: UIColor(argb: 0xFF4F7A6C), accent: UIColor(argb: 0xFF2E7D6B),
+        barDimFg: UIColor(argb: 0xFF3F695B), accent: UIColor(argb: 0xFF2E7D6B),
         panelBg: UIColor(argb: 0xFFE6F5EE), panelFg: UIColor(argb: 0xFF16332B),
-        toolbarBg: UIColor(argb: 0xFFCFE9DF), toolbarFg: UIColor(argb: 0xFF2E7D6B)
+        toolbarBg: UIColor(argb: 0xFFCFE9DF), toolbarFg: UIColor(argb: 0xFF1F6353)
     )
 
     static let azure = KeyboardPalette(
         keyBg: UIColor(argb: 0xFF3C6AA3), keyFg: UIColor(argb: 0xFFF4F8FD),
         keyHighlightBg: UIColor(argb: 0xFFCFE6FF), keyHighlightFg: UIColor(argb: 0xFF12395C),
         barBg: UIColor(argb: 0xFF3A679E), barBufferFg: UIColor(argb: 0xF0F4F8FD),
-        barDimFg: UIColor(argb: 0xFFC9DCF2), accent: UIColor(argb: 0xFFFFE3A8),
+        barDimFg: UIColor(argb: 0xFFD6E6F8), accent: UIColor(argb: 0xFFFFE3A8),
         panelBg: UIColor(argb: 0xFF3A679E), panelFg: UIColor(argb: 0xFFF4F8FD),
         toolbarBg: UIColor(argb: 0xFF33598A), toolbarFg: UIColor(argb: 0xFFFFE3A8),
         isDark: true
@@ -158,9 +158,9 @@ extension KeyboardPalette {
         keyBg: UIColor(argb: 0xFFF4BC8A), keyFg: UIColor(argb: 0xFF4A2317),
         keyHighlightBg: UIColor(argb: 0xFFA63412), keyHighlightFg: UIColor(argb: 0xFFFFF3E8),
         barBg: UIColor(argb: 0xFFF7C79C), barBufferFg: UIColor(argb: 0xCC4A2317),
-        barDimFg: UIColor(argb: 0xFF8E5A40), accent: UIColor(argb: 0xFFA63412),
+        barDimFg: UIColor(argb: 0xFF7A4A32), accent: UIColor(argb: 0xFFA63412),
         panelBg: UIColor(argb: 0xFFF7C79C), panelFg: UIColor(argb: 0xFF4A2317),
-        toolbarBg: UIColor(argb: 0xFFF4BC8A), toolbarFg: UIColor(argb: 0xFFB4441F)
+        toolbarBg: UIColor(argb: 0xFFF4BC8A), toolbarFg: UIColor(argb: 0xFF8C3012)
     )
 
     static let starlight = KeyboardPalette(
@@ -199,18 +199,18 @@ enum SkinOption: String, CaseIterable {
 
     var label: String {
         switch self {
-        case .follow: return "不改动"
-        case .light: return "浅色"
-        case .dark: return "深色"
-        case .paper: return "宣纸"
-        case .cinnabar: return "朱砂"
-        case .fresh: return "清爽"
-        case .azure: return "湛蓝"
-        case .lemon: return "柠檬"
-        case .sunset: return "晚霞"
-        case .starlight: return "星光"
-        case .wisteria: return "紫藤"
-        case .pine: return "松林"
+        case .follow: return "Keep"
+        case .light: return "Light"
+        case .dark: return "Dark"
+        case .paper: return "Rice paper"
+        case .cinnabar: return "Cinnabar"
+        case .fresh: return "Fresh"
+        case .azure: return "Azure"
+        case .lemon: return "Lemon"
+        case .sunset: return "Sunset"
+        case .starlight: return "Starlight"
+        case .wisteria: return "Wisteria"
+        case .pine: return "Pine"
         }
     }
 
@@ -252,9 +252,9 @@ struct KeyboardModes: Equatable {
 let SHUANGPIN_LAYOUT_NAMES = ["自然码", "微软", "小鹤", "智能ABC", "紫光", "拼音加加"]
 
 /// 五笔旋钮的名字表（顺序 = 引擎枚举序 = `opi_set_wubi_*` 的 Int 值）。
-let WUBI_STYLE_NAMES = ["纯五笔", "五笔拼音"]
-let WUBI_MIXED_ENTRY_NAMES = ["直接字母", "z键"]
-let WUBI_RETURN_NAMES = ["清空", "上屏原文"]
+let WUBI_STYLE_NAMES = ["Pure Wubi", "Wubi + Pinyin"]
+let WUBI_MIXED_ENTRY_NAMES = ["Direct letters", "z key"]
+let WUBI_RETURN_NAMES = ["Clear input", "Commit original text"]
 /// 候选个数档位（下限 3 是产品档位，上限 = 引擎上限；缺省 5）。
 let WUBI_CANDIDATE_LIMITS = Array(3...9)
 let WUBI_CANDIDATE_LIMIT_DEFAULT = 5
@@ -422,9 +422,9 @@ extension KeyboardViewController {
     /// ⚠️ internal：`KeyboardHardware.swift` 的热键路径要调它。
     static func modeKeyLabel(of mode: OpiMode) -> String {
         switch mode {
-        case .pinyin: return "繁"
-        case .traditional: return "英"
-        default: return "中"
+        case .pinyin: return "Trad"
+        case .traditional: return "EN"
+        default: return "CN"
         }
     }
 }

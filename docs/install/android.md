@@ -513,7 +513,7 @@ emoji 列**不动** —— 它管单键候选反馈（搜索路），与浏览�
 | 笔画键盘 | STROKE × PINYIN | 五个键 `h/s/p/n/z`（横竖撇捺折），查 `stroke.opid`；底部另有「生僻字」入口 |
 | 生僻字键盘 | **不进引擎** | 面板式：**选部首 → 选笔画数 → 挑字**（`keyboard/RarePanel.kt` + `RareIndex.kt`，数据 = `assets/rare_index.tsv`，Unihan 部首+总笔画索引、覆盖扩展区、懒加载 1.1MB） |
 | 拼音双拼 | SHUANGPIN × PINYIN | 键面 = 26 键 QWERTY；解码与布局（自然码/微软/小鹤/智能ABC/紫光/拼音加加）在引擎侧，布局在设置页选 |
-| 五笔 | WUBI × PINYIN | 键面 = 26 键 QWERTY + 每键主字根；纯五笔输入预览显示字根组合；码表（86/98）与风格（纯五笔/五笔拼音混输）在设置页「五笔」一节；四码唯一自动上屏默认开 |
+| 五笔 | WUBI × PINYIN | 键面 = 26 键 QWERTY + 每键字根（最多 4 个）；纯五笔输入预览显示主字根组合；码表（86/98）与风格（纯五笔/五笔拼音混输）在设置页「五笔」一节；四码唯一自动上屏默认开 |
 
 - **键面按主流输入法**（2026-10-09 用户裁决「排版太不适应」）：9 键的字母是主显、数字缩小到
   字母下方（此前是反的）。26/14/笔画盘的**底行** `[符/123] [中/英] [空格] [⌫] [↵]`
@@ -701,8 +701,8 @@ emoji 列**不动** —— 它管单键候选反馈（搜索路），与浏览�
     `QWERTY_ALTERNATIVE_DEFAULT`；拼音 Q 行的中间项是角标数字）。
   - **五笔 26**：键面同拼音 26，第三行最左「拼」（切回拼音 26，`qwertyLeadLabel`
     + 宿主传的 `onSwitchToPinyin`）、空格键面「五笔」（`qwertySpaceLabel`，动作仍是空格）；
-    字母键上方改为该键**主字根**（`keyboard/WubiRoots.kt` 的 86 表），没有数字角标/符号提示。
-    纯五笔键入时顶部预览把码串换成字根组合（`wq` → `人 金`）；混输仍显示原缓冲。
+    字母键上方改为该键**字根**（`keyboard/WubiRoots.kt` 的 86 表，每键最多 4 个代表字根），没有数字角标/符号提示。
+    纯五笔键入时顶部预览把码串换成主字根组合（`wq` → `人 金`）；混输仍显示原缓冲。
 - **9 键读数（2026-10-24 修复）**：用户报障「输入 `hou` 顶部显示 `468`」。
   `EngineController.refresh` 在 9 键下若 `displayBuffer()` 为空，用**候选读音首条**兜底
   （`candidateReadings.firstOrNull()`），仍空则留空；`ime/ComposingBar.kt` 同步去掉数字
@@ -717,7 +717,7 @@ emoji 列**不动** —— 它管单键候选反馈（搜索路），与浏览�
 门禁：`NineKeyLayoutTest.badgesFollowKeyOrderButSendingStaysSchemeDigits` /
 `popupLastValueIsTheBadgeOrdinal`、`FourteenKeyLayoutTest.bottomRowMatchesReferenceOrderAndWideSpace`、
 `Qwerty26LayoutTest.wubiLabelsDifferOnlyOnTheLeadKeyAndSpace` /
-`wubiIsWiredToSwitchBackToPinyin26`、`WubiRootsTest`（键面主字根/预览字根组合）、
+`wubiIsWiredToSwitchBackToPinyin26`、`WubiRootsTest`（键面字根/预览字根组合）、
 `ComposingRowVisibilityTest`（无匹时拼音行留空）、
 `EngineControllerComposingTest.composingTextNeverLeaksNineKeyDigits`。
 
@@ -823,13 +823,15 @@ JSON）。`OpiImeService.onCreateInputView` 每次建视图时把两套整表重
   通道，**只写剪贴板，不自动粘贴、不自动打开链接**。**2026-11-04**：接收文件先写临时
   暂存，完成后导入公共 `Download/opi`；旧版应用私有 `Download/opi` 会自动迁移并删除。
   配对提示显示设备名；发现使用独立组播 `224.0.0.168`（不干扰 LocalSend）；设置 → 传输
-  新增发送、接收与传输记录。**2026-12-30**：传输内核支持一对多自动配对（新设备上线
-  自动与多台设备互信），文件分块限速上限提升至 2 GiB/s；设置 → 传输新增「默认接收」
+  新增发送、接收与传输记录。**2026-12-30**：传输内核支持一对多自动连接（已配对设备自动重连；
+  新设备需两端核对 6 位确认码），文件分块限速上限提升至 2 GiB/s；设置 → 传输新增「默认接收」
   开关（`ImePreferences` 键 `transfer_auto_accept`，缺省 `false`）——仅当传输开关与
   默认接收都开启时，收到已配对设备的入站 offer 会直接接受并导入公共 `Download/opi`，
   不再逐次点接。
 
 **2026-12-31（v1.31.21）**：文本上限统一按 UTF-8 字节校验（修复约 10 万汉字被假报“已发送”），导出用户词失败不再用空串覆盖剪贴板并提示成功；自定义短语页加载完成前禁用写操作并用互斥串行化保存；撤销设备持久生效，入站传输不截断已有 `.part`、不覆盖同名文件，配对应答校验静态公钥指纹并按来源 IP 限流。
+
+**2026-12-31（v1.31.22）**：拼音主词库并入全国省市区乡镇地名与政府/政务/公共机构名称词库并重建联想表；界面文案统一英文源键并按中英文完整切换；隐私政策改为应用内离线页面，WebView 关闭脚本/文件访问并仅允许 `opi.erik.xyz` 链接；五笔 86 键帽完整字根、皮肤与自有表情优化。
 - **落盘**：身份/信任/配置在 `filesDir/clip`；`res/xml/backup_rules.xml` 与
   `data_extraction_rules.xml` 已把该目录排除在云备份和换机迁移之外（同一身份出现在
   两台设备会破坏实例 ID 与信任语义）。

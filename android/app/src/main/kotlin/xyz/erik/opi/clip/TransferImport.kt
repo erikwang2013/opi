@@ -55,11 +55,11 @@ internal fun safeTransferSubdir(raw: String): String =
 internal fun transferSaveSubdirError(raw: String): String? {
     val t = raw.trim()
     if (t.isEmpty()) return null
-    if (t.length > 80) return "子目录最多 80 个字符"
+    if (t.length > 80) return "Subfolder must be at most 80 characters"
     val norm = normalizeTransferSubdir(t)
     if (norm.isEmpty()) return null
     if (norm.split('/').any { it.isEmpty() || it == "." || it == ".." }) {
-        return "子目录不能包含 . 或 .."
+        return "Subfolder cannot contain . or .."
     }
     return null
 }

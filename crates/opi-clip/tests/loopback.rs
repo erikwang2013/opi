@@ -30,9 +30,8 @@ fn temp_dir(tag: &str) -> PathBuf {
     dir
 }
 
-fn start(tag: &str, discovery_port: u16) -> (ClipNode, PathBuf) {
-    let dir = temp_dir(tag);
-    let mut config = ClipConfig::new(&dir);
+fn start_with(dir: &PathBuf, tag: &str, discovery_port: u16, auto_connect: bool) -> ClipNode {
+    let mut config = ClipConfig::new(dir);
     config.discovery_port = discovery_port;
     // 设备名只允许中文/ASCII 字母/数字（ClipConfig::validate）。
     let mut name: String = tag
@@ -44,29 +43,22 @@ fn start(tag: &str, discovery_port: u16) -> (ClipNode, PathBuf) {
         name = "test".into();
     }
     config.device_name = name;
-    // 手动配对用例保持原有的 SAS 流程；自动连接由单独用例覆盖。
-    config.auto_connect = false;
-    let node = ClipNode::start(config).unwrap();
-    (node, dir)
+    config.auto_connect = auto_connect;
+    ClipNode::start(config).unwrap()
+}
+
+fn start(tag: &str, discovery_port: u16) -> (ClipNode, PathBuf) {
+    let dir = temp_dir(tag);
+    (start_with(&dir, tag, discovery_port, false), dir)
 }
 
 fn start_auto(tag: &str, discovery_port: u16) -> (ClipNode, PathBuf) {
     let dir = temp_dir(tag);
-    let mut config = ClipConfig::new(&dir);
-    config.discovery_port = discovery_port;
-    // 设备名只允许中文/ASCII 字母/数字（ClipConfig::validate）。
-    let mut name: String = tag
-        .chars()
-        .filter(|c| c.is_ascii_alphanumeric())
-        .take(20)
-        .collect();
-    if name.is_empty() {
-        name = "test".into();
-    }
-    config.device_name = name;
-    config.auto_connect = true;
-    let node = ClipNode::start(config).unwrap();
-    (node, dir)
+    (start_with(&dir, tag, discovery_port, true), dir)
+}
+
+fn start_auto_in(dir: &PathBuf, tag: &str, discovery_port: u16) -> ClipNode {
+    start_with(dir, tag, discovery_port, true)
 }
 
 struct Log(Vec<ClipEvent>);
@@ -269,7 +261,7 @@ fn pair_transfer_max_text_loop_suppression_and_stop() {
 }
 
 #[test]
-fn auto_connect_pairs_and_syncs_without_prompt() {
+fn auto_connect_reconnects_paired_devices_without_prompt() {
     if std::net::UdpSocket::bind(("0.0.0.0", 0))
         .ok()
         .and_then(|s| s.connect(("8.8.8.8", 80)).ok())
@@ -285,6 +277,15 @@ fn auto_connect_pairs_and_syncs_without_prompt() {
     let mut log_a = Log::new();
     let mut log_b = Log::new();
 
+    discover(&a, &b, &mut log_a, &mut log_b);
+    // 新设备仍然必须两端核对 SAS，不会被自动信任。
+    pair_nodes(&a, &b, &mut log_a, &mut log_b);
+
+    b.stop();
+    drop(b);
+    let b = start_auto_in(&dir_b, "auto-b", port);
+    let mut log_a2 = Log::new();
+    let mut log_b2 = Log::new();
     wait_until(WAIT, || {
         a.peers()
             .iter()
@@ -293,13 +294,13 @@ fn auto_connect_pairs_and_syncs_without_prompt() {
                 .iter()
                 .any(|peer| peer.instance_id == a_id && peer.connected && peer.trusted)
     });
-    // 自动连接不再弹出 SAS 对话框。
-    log_a
+    // 已配对设备自动重连不再弹出 SAS 对话框。
+    log_a2
         .quiet(&a, Duration::from_millis(500), |event| {
             matches!(event, ClipEvent::PairingPrompt { .. })
         })
         .none();
-    log_b
+    log_b2
         .quiet(&b, Duration::from_millis(500), |event| {
             matches!(event, ClipEvent::PairingPrompt { .. })
         })
@@ -309,7 +310,7 @@ fn auto_connect_pairs_and_syncs_without_prompt() {
         a.publish_text("auto hello").unwrap(),
         PublishOutcome::Published { peers: 1, .. }
     ));
-    log_b.wait(
+    log_b2.wait(
         &b,
         WAIT,
         |event| matches!(event, ClipEvent::ClipboardReceived { text, .. } if text == "auto hello"),
@@ -334,15 +335,10 @@ fn forgotten_peer_stays_untrusted() {
     let (a, dir_a) = start_auto("revoke-a", port);
     let (b, dir_b) = start_auto("revoke-b", port);
     let a_id = a.local_instance_id();
-    let b_id = b.local_instance_id();
-    wait_until(WAIT, || {
-        a.peers()
-            .iter()
-            .any(|p| p.instance_id == b_id && p.connected && p.trusted)
-            && b.peers()
-                .iter()
-                .any(|p| p.instance_id == a_id && p.connected && p.trusted)
-    });
+    let mut log_a = Log::new();
+    let mut log_b = Log::new();
+    discover(&a, &b, &mut log_a, &mut log_b);
+    pair_nodes(&a, &b, &mut log_a, &mut log_b);
     b.forget_peer(a_id).unwrap();
     wait_until(WAIT, || {
         b.peers()

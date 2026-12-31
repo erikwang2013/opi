@@ -72,10 +72,10 @@ export function deviceNameError(name: string): string {
     return '';
   }
   if (utf8Len(t) > 64) {
-    return '最多 64 字节（中文约 21 个字）';
+    return 'Up to 64 bytes (about 21 Chinese characters)';
   }
   return validDeviceName(t) ? ''
-    : '只能使用中文、英文字母、数字、短横线（- －）和下划线（_ ＿），不能有空格或其他符号';
+    : 'Use only Chinese characters, ASCII letters, digits, hyphens (- －) and underscores (_ ＿); spaces and other symbols are not allowed';
 }
 
 export function deviceName(): string {

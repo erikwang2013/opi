@@ -329,11 +329,12 @@ class StatusBarRenderProbeTest {
         // 无角标的两档：整块面给一个字（同一个 token 表驱动，别只测 en26）
         for (m in listOf("pinyin", "wubi")) {
             val (i2, _) = probe("mode-$m") { face(StatusBarButton.MODE, mode = m) }
-            assertEquals("$m 该只有一个槽（无角标：${modeCorner(m)}）", 1, modeSlots(m).size)
-            if (GlyphCoverage.canRender(modeFace(m))) {
+            val rendered = modeSlots(m).map { it.text }
+            assertEquals("$m 该只有一个槽（无角标：${modeCorner(m)}）", 1, rendered.size)
+            if (rendered.all(GlyphCoverage::canRender)) {
                 assertTrue("$m 面该有墨迹", !i2.empty)
             } else {
-                println("$m「${modeFace(m)}」本机缺字形（画出来 $i2）：只断不溢出（在上一条）")
+                println("$m「${rendered.joinToString("")}」本机缺字形（画出来 $i2）：只断不溢出（在上一条）")
             }
         }
     }

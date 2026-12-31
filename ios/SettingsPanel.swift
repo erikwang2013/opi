@@ -121,7 +121,7 @@ final class SettingsPanel: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     // MARK: - 数据入口
 
@@ -211,16 +211,14 @@ final class SettingsPanel: UIView {
         addSection("About")
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
             as? String ?? "Unknown"
-        addNote("小欧输入法 v\(version) · MIT · © 2026 erik.xyz")
+        addNote(("opi v" + version + " · MIT · © 2026 erik.xyz"))
         stack.addArrangedSubview(updateView)
         addNav("About and links (home / project / blog / privacy policy)") { [weak self] in self?.onOpenAbout?() }
         addNote(
-            "设置只保存在键盘扩展自己的容器里。宿主 App 与键盘扩展没有配置 App Group，"
-                + "因此宿主 App 不会读取或修改这些设置 —— 真实情况如此，不假装同步。"
+            "Settings are stored only in the keyboard extension's own container. The host app and the keyboard extension share no App Group, so the host app never reads or changes these settings — that is the real behaviour, not a pretend sync."
         )
         addNote(
-            "不可用：悬浮 / 游戏模式 —— iOS 键盘扩展不能控制键盘窗口；英文专业模式 —— "
-                + "C ABI 没有出口；五笔 98 方案 —— 码表未打包进 iOS（只能用 86）。"
+            "Unavailable: floating / game mode — iOS keyboard extensions cannot control the keyboard window; English Pro mode — the C ABI exposes no switch; Wubi 98 — the table is not bundled on iOS (only 86)."
         )
         contentBuilt = true
         refreshControls()

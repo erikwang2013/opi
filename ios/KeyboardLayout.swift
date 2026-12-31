@@ -98,7 +98,7 @@ final class KeyboardLayout: UIView {
     /// 为什么键面要跟着模式变：这个键同时是「当前是什么模式」的显示器 ——
     /// 写死「中/英」时切到繁体后键面仍在说「中/英」，用户按下去看到的是变繁，
     /// 等于键面在撒谎。（Android 那边踩过同一条：叠盘里曾硬编码「中」。）
-    private var modeLabel = "中"
+    private var modeLabel = "CN"
 
     // 这里**故意没有** ⇧ 高亮状态。原因：⇧ 的真源是 Rust 的
     // `KeyRouter::ShiftState`（Off/Single/Lock 三态），本地镜像一个「亮/不亮」
@@ -231,7 +231,7 @@ final class KeyboardLayout: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     /// 键区容器 + 键位行。顶部槽位（候选栏/工具条，44pt）由两个子视图重叠占位；
     /// 键区从槽位下沿开始，所以**候选栏隐藏时键位不会上移**（Android 同：槽位常驻）。

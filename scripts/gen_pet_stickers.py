@@ -4,11 +4,11 @@
 """小欧表情**贴纸**生成器（PNG + 动画 GIF + 移动端内嵌数据）。
 
 真源 = `shared/pet` 的 Compose 绘制（`OpiPet` 十二形态），**不是**第二套几何：
-渲染入口是 `desktop/src/test/.../OpiPetStickerRenderTest`（280×280、透明底），
+渲染入口是 `desktop/src/test/.../OpiPetStickerRenderTest`（560×560、透明底），
 本脚本跑它、校验产物、把 12 张 PNG 拷进 `shared/pet/stickers/`。
 
 动画 GIF（2026-10-19 用户要求「实在不行用 GIF」）：对同一批 PNG 做轻微弹跳 /
-缩放 / 摆动，10 帧、200×200、90ms/帧、透明底，写到 `shared/pet/stickers-gif/`。
+缩放 / 摆动，10 帧、400×400、90ms/帧、透明底，写到 `shared/pet/stickers-gif/`。
 公式与 `shared/pet/PetMotion.kt` 的 `petMotionSpec` 同源（每帧取一个相位）。
 
 iOS/鸿蒙没有可挂资源的构建工程，沿用既有的 **base64 常量内嵌**交付形态：
@@ -19,8 +19,8 @@ iOS/鸿蒙没有可挂资源的构建工程，沿用既有的 **base64 常量内
 `PetMood.name` 小写、下划线换连字符 + `.png` / `.gif`。构建期 desktop/android 的
 `copyPetStickers` 再原样拷进资源/assets —— 盘上没有第二份入库副本。
 
-校验（每张 PNG）：280×280、RGBA、四角 alpha=0（透明底）、中心 alpha=255、
-不透明像素 > 3000（不是空表）。校验不过就不落盘。
+校验（每张 PNG）：560×560、RGBA、四角 alpha=0（透明底）、中心 alpha=255、
+不透明像素 > 12000（不是空表）。校验不过就不落盘。
 
 用法：
     python3 scripts/gen_pet_stickers.py              # 渲染 + 校验 + 拷贝 + 重生成内嵌数据
@@ -44,9 +44,9 @@ PROBE = Path("/tmp/opi-render-probe")
 STICKERS = ROOT / "shared/pet/stickers"
 GIFS = ROOT / "shared/pet/stickers-gif"
 TEST = "xyz.erik.opi.pet.OpiPetStickerRenderTest"
-SIZE = 280
+SIZE = 560
 
-GIF_SIZE = 200
+GIF_SIZE = 400
 GIF_FRAMES = 10
 GIF_MS = 90
 
@@ -88,7 +88,7 @@ def load_forms() -> list[tuple[str, str, str]]:
     return forms
 
 
-# 每个形态一个周期的位移/缩放/旋转。振幅单位是 280 设计像素。
+# 每个形态一个周期的位移/缩放/旋转。振幅单位是 280 设计像素（与渲染尺寸无关）。
 # GIF 只有 10 帧：频率高于 ~3 周/周期会在采样点上混叠（实测哭脸只剩 2 帧），
 # 所以这里用低倍频 + sin/cos 正交分量，保证每个采样点都不同。Compose 端的
 # 高频抖动仍由 shared/pet/PetMotion.kt 在 60fps 下负责。
@@ -126,17 +126,26 @@ def motion(stem: str, phase: float) -> tuple[float, float, float, float, float]:
 def to_gif_frame(rgba: Image.Image) -> Image.Image:
     """RGBA → P 帧：索引 0 = 透明，其余 255 色（GIF 只有 1 位 alpha）。"""
     rgb = rgba.convert("RGB")
-    q = rgb.quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    opaque_mask = rgba.getchannel("A").point(lambda v: 255 if v >= 128 else 0).tobytes()
+    raw = rgb.tobytes()
+    opaque = bytearray()
+    for i, m in enumerate(opaque_mask):
+        if m:
+            opaque += raw[i * 3 : i * 3 + 3]
+    sample = Image.frombytes("RGB", (len(opaque) // 3, 1), bytes(opaque))
+    q = sample.quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    mapping = rgb.quantize(palette=q, dither=Image.Dither.NONE)
+    pal = q.getpalette()[:765]
     frame = Image.new("P", rgba.size, 0)
-    frame.putpalette([0, 0, 0] + q.getpalette()[:765])
-    frame.paste(q.point(lambda v: v + 1))
+    frame.putpalette([0, 0, 0] + pal + [0] * (765 - len(pal)))
+    frame.paste(mapping.point(lambda v: v + 1))
     transparent = rgba.getchannel("A").point(lambda v: 255 if v < 128 else 0)
     frame.paste(0, mask=transparent)
     return frame
 
 
 def gif_bytes(path: Path) -> bytes:
-    """从一张 280×280 PNG 生成确定性的动画 GIF 字节。"""
+    """从一张 560×560 PNG 生成确定性的动画 GIF 字节。"""
     with Image.open(path) as source:
         source.load()
         base = source.convert("RGBA")
@@ -209,14 +218,14 @@ def embedded_swift(forms, pngs, gifs) -> dict[Path, bytes]:
 // **生成文件 —— 别手改。** 源：shared/pet/stickers/*.png
 // 重新生成：python3 scripts/gen_pet_stickers.py
 //
-// 「自有」表情的 12 张小欧贴纸 PNG（280×280、透明底）以 base64 内嵌。本仓没有
+// 「自有」表情的 12 张小欧贴纸 PNG（560×560、透明底）以 base64 内嵌。本仓没有
 // Xcode 工程，资源没有落点，常量内嵌与 KaomojiData.swift 是同一种交付形态。
 
 import UIKit
 
 enum PetStickerImages {{
 
-    /// 文件名（不含 `.png`）→ 280×280 透明底 PNG 的 base64。
+    /// 文件名（不含 `.png`）→ 560×560 透明底 PNG 的 base64。
     static let base64: [String: String] = [
 {chr(10).join(png_lines)}
     ]
@@ -234,7 +243,7 @@ enum PetStickerImages {{
 // **生成文件 —— 别手改。** 源：shared/pet/stickers-gif/*.gif
 // 重新生成：python3 scripts/gen_pet_stickers.py
 //
-// 12 张动画 GIF（200×200、10 帧、透明底）以 base64 内嵌：面板里用
+// 12 张动画 GIF（400×400、10 帧、透明底）以 base64 内嵌：面板里用
 // `animatedImage(named:)` 播动画，剪贴板用 `data(named:)` 写 `com.compuserve.gif`
 // （UIPasteboard 支持 GIF；接收方不支持时仍可退回 `PetStickerImages.image`）。
 
@@ -308,7 +317,7 @@ def embedded_harmony(forms, pngs, gifs) -> bytes:
 // **生成文件 —— 别手改。** 源：shared/pet/stickers/*.png + stickers-gif/*.gif
 // 重新生成：python3 scripts/gen_pet_stickers.py
 //
-// 「自有」表情的 12 张小欧贴纸：PNG（280×280）与动画 GIF（200×200、10 帧）
+// 「自有」表情的 12 张小欧贴纸：PNG（560×560）与动画 GIF（400×400、10 帧）
 // 都以 base64 内嵌。本端没有可构建的工程资源拷贝链路，沿用 KaomojiData.ets
 // 的交付形态。
 //
@@ -390,7 +399,7 @@ def verify(path: Path) -> None:
         raise SystemExit(f"{path.name}: 中心透明 —— 小欧没画出来")
     # alpha 直方图：0 号桶是全透明，其余各桶之和 = 有内容的像素数。
     opaque = sum(rgba.getchannel("A").histogram()[1:])
-    if opaque <= 3000:
+    if opaque <= 12000:
         raise SystemExit(f"{path.name}: 不透明像素只有 {opaque}，脸是空的")
 
 

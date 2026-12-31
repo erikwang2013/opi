@@ -54,7 +54,7 @@ fun NumberPad(
                 KeyButton("ABC", modifier = Modifier.weight(1f), onTap = onLetters, fontSize = labelFont)
                 KeyButton("?123", modifier = Modifier.weight(1f), onTap = onSymbol, fontSize = labelFont)
                 KeyButton(
-                    "空格",
+                    "Space",
                     modifier = Modifier.weight(5f),
                     onTap = onSpace,
                     mic = true,

@@ -183,10 +183,10 @@ internal class SpeechHostImpl {
                 if (updateErrors) {
                     fail(
                         if (SpeechEnginePack.supported()) {
-                            "语音引擎未下载（约 ${SpeechEnginePack.approxMb()} MB）：" +
-                                "打开 设置 → 语音 先下载语音引擎，再下载模型"
+                            "Speech engine not downloaded (about ${SpeechEnginePack.approxMb()} MB): " +
+                                "open Settings → Speech to download the engine first, then the model"
                         } else {
-                            "当前平台没有可用的语音引擎组件"
+                            "No speech engine component available on this platform"
                         },
                     )
                 }
@@ -195,14 +195,14 @@ internal class SpeechHostImpl {
             if (!modelReady(engine, root)) {
                 if (!updateErrors) return null
                 if (!bundledJar()) {
-                    fail("未下载 ${engine.title} 模型（约 ${engine.approxMb()} MB）：打开 设置 → 语音 下载")
+                    fail("Model ${engine.title} not downloaded (about ${engine.approxMb()} MB): open Settings → Speech to download")
                     return null
                 }
                 val prep = ensureBundledModels(
                     root, engine,
                     onProgress = { done, total ->
                         val pct = if (total <= 0) 0 else (done * 100 / total).toInt().coerceIn(0, 100)
-                        update(ui.copy(text = "正在准备内置模型… $pct%"))
+                        update(ui.copy(text = "Preparing bundled model… $pct%"))
                     },
                     isCancelled = { epoch != startEpoch },
                 )
@@ -214,7 +214,7 @@ internal class SpeechHostImpl {
                     }
                     ModelPrep.Ready -> Unit
                 }
-                update(ui.copy(text = "正在加载模型…"))
+                update(ui.copy(text = "Loading model…"))
             }
             // 文件齐全但清单缺失（旧版下载/解压）⇒ 补写；Rust 加载器无条件读它。
             ensureModelManifest(engine, root)
@@ -233,13 +233,13 @@ internal class SpeechHostImpl {
             val cfgArg = cStringArg(asrConfigJson(root, language))
             val ptr = ffi.opi_asr_create(cfgArg)
             if (ptr == null) {
-                if (updateErrors) fail("创建识别器失败：${ffi.lastError(null)}")
+                if (updateErrors) fail("Failed to create recognizer: ${ffi.lastError(null)}")
                 return null
             }
             if (ffi.opi_asr_load_model(ptr) != 0) {
                 val why = ffi.lastError(ptr)
                 runCatching { ffi.opi_asr_destroy(ptr) }
-                if (updateErrors) fail("模型加载失败：$why")
+                if (updateErrors) fail("Model failed to load: $why")
                 return null
             }
             val max = runCatching { ffi.opi_asr_max_event_bytes() }.getOrDefault(65_536)
@@ -260,17 +260,17 @@ internal class SpeechHostImpl {
             val engine = cfg.language.engine
             update(SpeechUi(phase = nextSpeechPhase(ui.phase, SpeechTransition.START), engine = engine))
             if (!cfg.enabled) {
-                fail("语音输入已关闭：打开 设置 → 语音 打开总开关")
+                fail("Speech input is off: open Settings → Speech to enable it")
                 return
             }
             // 升级后旧 TSF DLL 可能仍活在已打开的程序里（Windows 不能热替换进程内 DLL）：
             // 旧版会把 SendInput 的中文合成成 “-”；不一致就明确让用户重开/注销。
             val ime = if (isWindows()) runCatching { controlImeState() }.getOrNull() else null
             if (ime != null && ime.im == "opi" && ime.dllVersion != OPI_VERSION) {
-                val got = ime.dllVersion.ifEmpty { "旧版/未知" }
+                val got = ime.dllVersion.ifEmpty { "Old/unknown" }
                 fail(
-                    "目标程序里的输入法组件是 v$got，语音需要 v$OPI_VERSION。" +
-                        "请注销或重启 Windows，或把正在输入的程序完全退出再打开后重试。",
+                    "The IME component in the target app is v$got; speech requires v$OPI_VERSION. " +
+                        "Sign out or restart Windows, or fully exit and reopen the app you are typing in, then retry.",
                 )
                 return
             }
@@ -280,7 +280,7 @@ internal class SpeechHostImpl {
             if (myEpoch != epoch) return
             drain(ffi, h)
             if (ffi.opi_asr_start(h.handle) != 0) {
-                fail("启动识别失败：${ffi.lastError(h.handle)}")
+                fail("Failed to start recognition: ${ffi.lastError(h.handle)}")
                 return
             }
             val capture = AudioCapture(
@@ -292,7 +292,7 @@ internal class SpeechHostImpl {
             )
             // 模型加载完不等于能录音：麦克风被占用/驱动卡住时，别让浮层继续写
             // “正在加载模型”误导用户。真正的失败仍由 capture.start() 的返回值报。
-            update(ui.copy(text = "正在打开麦克风…"))
+            update(ui.copy(text = "Opening microphone…"))
             val audioErr = capture.start()
             if (audioErr != null) {
                 runCatching { ffi.opi_asr_cancel(h.handle) }
@@ -319,7 +319,7 @@ internal class SpeechHostImpl {
             OtherAudio.resume()
             update(ui.copy(phase = nextSpeechPhase(ui.phase, SpeechTransition.STOP), level = 0f, text = ""))
             if (h.ffi.opi_asr_finish(h.handle) != 0) {
-                fail("结束录音失败：${h.ffi.lastError(h.handle)}")
+                fail("Failed to finish recording: ${h.ffi.lastError(h.handle)}")
                 cancelSession(keepUi = true)
                 return
             }
@@ -331,7 +331,7 @@ internal class SpeechHostImpl {
             val s = session ?: return
             if (s.epoch != epoch) return
             if (s.deadlineMs > 0 && System.currentTimeMillis() > s.deadlineMs) {
-                fail("识别超时（60 秒）：请缩短录音或检查模型")
+                fail("Recognition timed out (60 s): shorten the recording or check the model")
                 cancelSession(keepUi = true)
                 return
             }
@@ -344,12 +344,12 @@ internal class SpeechHostImpl {
                         if (!onEvent(h, s, json)) return
                     }
                     n == -8 -> {
-                        fail("事件缓冲不足（${h.eventCap} B）：识别器与桌面绑定版本不一致")
+                        fail("Event buffer too small (${h.eventCap} B): recognizer and desktop binding versions do not match")
                         cancelSession(keepUi = true)
                         return
                     }
                     else -> {
-                        fail("读取识别事件失败（$n）：${h.ffi.lastError(h.handle)}")
+                        fail("Failed to read recognition event ($n): ${h.ffi.lastError(h.handle)}")
                         cancelSession(keepUi = true)
                         return
                     }
@@ -371,7 +371,7 @@ internal class SpeechHostImpl {
                         val err = try {
                             s.commit(text)
                         } catch (t: Throwable) {
-                            "上屏通道异常：${t.message ?: t.javaClass.simpleName}"
+                            "Commit channel error: ${t.message ?: t.javaClass.simpleName}"
                         }
                         if (err == null) {
                             s.segmentsCommitted++
@@ -379,7 +379,7 @@ internal class SpeechHostImpl {
                         } else {
                             // 这段没进文档：记下来，停止时再整体试一次。
                             s.failedText += text
-                            update(ui.copy(error = "上屏失败：$err"))
+                            update(ui.copy(error = "Commit failed: $err"))
                         }
                     }
                     true
@@ -390,8 +390,8 @@ internal class SpeechHostImpl {
                     false
                 }
                 "error" -> {
-                    val message = eventText(json) ?: "识别器内部错误"
-                    fail(if (message.isBlank()) "识别器内部错误" else message)
+                    val message = eventText(json) ?: "Recognizer internal error"
+                    fail(if (message.isBlank()) "Recognizer internal error" else message)
                     cancelSession(keepUi = true)
                     false
                 }
@@ -400,7 +400,7 @@ internal class SpeechHostImpl {
         }
         private fun finishFinal(s: Session, text: String) {
             session = null
-            val shown = text.ifBlank { "（未识别到语音）" }
+            val shown = text.ifBlank { "(no speech detected)" }
             update(
                 ui.copy(
                     phase = nextSpeechPhase(ui.phase, SpeechTransition.FINAL),
@@ -416,11 +416,11 @@ internal class SpeechHostImpl {
             val err = try {
                 s.commit(retry)
             } catch (t: Throwable) {
-                "上屏通道异常：${t.message ?: t.javaClass.simpleName}"
+                "Commit channel error: ${t.message ?: t.javaClass.simpleName}"
             }
             if (err != null) {
                 pendingRetry = PendingRetry(retry, s.commit)
-                update(ui.copy(error = "上屏失败：$err（关闭浮层时会再试一次）"))
+                update(ui.copy(error = "Commit failed: $err (will retry once when the overlay closes)"))
             } else {
                 pendingRetry = null
             }
@@ -443,7 +443,7 @@ internal class SpeechHostImpl {
                 }
                 if (rc == -4 || rc == -5) return
                 if (session === s) {
-                    fail("音频写入失败（$rc）：${h.ffi.lastError(h.handle)}")
+                    fail("Failed to write audio ($rc): ${h.ffi.lastError(h.handle)}")
                     cancelSession(keepUi = true)
                 }
                 return
@@ -471,7 +471,7 @@ internal class SpeechHostImpl {
             val active = ui.phase != SpeechPhase.IDLE
             runCatching { cancelSession() }
             // 启动预热（Warm）失败且用户没点话筒：静默保住线程，别在登录时弹错误浮层。
-            if (active) fail("语音内部错误：${t.message ?: t.javaClass.simpleName}")
+            if (active) fail("Internal speech error: ${t.message ?: t.javaClass.simpleName}")
         }
         /** 丢掉句柄里已经排队的事件（取消后/新会话开始前）。 */
         private fun drain(ffi: OpiAsrFfi, h: LoadedAsr) {

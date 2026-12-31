@@ -65,7 +65,7 @@ extension OpiEngine {
     func scheme() -> OpiScheme {
         let raw = opi_scheme()
         guard let s = OpiScheme(rawValue: raw) else {
-            NSLog("[OPI] 未知方案编码 %d —— 两端方案表已漂移，按全拼处理", raw)
+            NSLog("[OPI] unknown scheme code %d — scheme tables drifted; treating as full pinyin", raw)
             return .full
         }
         return s
@@ -117,7 +117,7 @@ extension OpiEngine {
     /// 只做 Swift 侧的类型收窄：`Int` → `Int32` 溢出的强转会**运行时崩**。
     func setShuangpinLayout(_ index: Int) {
         guard let v = Int32(exactly: index) else {
-            NSLog("[OPI] 双拼布局下标 %ld 超出 Int32 —— 已忽略（引擎侧的钳制只处理值域内越界）", index)
+            NSLog("[OPI] shuangpin layout index %ld exceeds Int32 — ignored (engine clamp handles in-range overflow only)", index)
             return
         }
         opi_set_shuangpin_layout(v)

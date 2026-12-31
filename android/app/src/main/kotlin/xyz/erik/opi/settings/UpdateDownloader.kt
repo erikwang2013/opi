@@ -16,6 +16,7 @@
 
 package xyz.erik.opi.settings
 
+import xyz.erik.opi.i18n.UiLang
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -36,9 +37,9 @@ import kotlinx.coroutines.launch
 import java.security.MessageDigest
 
 internal enum class UpdatePackageKind(val id: String, val label: String) {
-    FULL("full", "完整包"),
-    NORMAL("normal", "普通包"),
-    BASIC("basic", "基础包"),
+    FULL("full", "Full package"),
+    NORMAL("normal", "Normal package"),
+    BASIC("basic", "Basic package"),
     HOT("hot", "Hot update"),
 }
 
@@ -132,12 +133,12 @@ internal object UpdateDownloader {
     fun start(context: Context, kind: UpdatePackageKind, pkg: UpdatePackage, version: String) {
         val ctx = context.applicationContext
         if (!pkg.url.startsWith("https://")) {
-            _state.value = DownloadState.Failed(kind, version, "下载地址不是 HTTPS，已拒绝")
+            _state.value = DownloadState.Failed(kind, version, "Download URL is not HTTPS; refused")
             return
         }
         val sha = pkg.sha256
         if (sha == null || !Regex("^[0-9a-fA-F]{64}$").matches(sha)) {
-            _state.value = DownloadState.Failed(kind, version, "缺少有效 SHA-256，已拒绝下载")
+            _state.value = DownloadState.Failed(kind, version, "Missing a valid SHA-256; download refused")
             return
         }
         val gen = ++generation
@@ -155,7 +156,7 @@ internal object UpdateDownloader {
             // 构造 Request 也可能抛（如外部存储不可用），和 enqueue 一起兜住。
             val id = runCatching {
                 val request = DownloadManager.Request(Uri.parse(pkg.url))
-                    .setTitle("小欧输入法 v$version")
+                    .setTitle(UiLang.t("opi v") + version)
                     .setDescription(kind.label)
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                     // 用户可见的系统 Downloads/opi；写入由 DownloadProvider 完成，不需要存储权限。
@@ -165,7 +166,10 @@ internal object UpdateDownloader {
                 dm.enqueue(request)
             }.getOrElse { e ->
                 if (gen == generation) {
-                    _state.value = DownloadState.Failed(kind, version, "无法开始下载：${e.message ?: e.javaClass.simpleName}")
+                    _state.value = DownloadState.Failed(
+                        kind, version,
+                        UiLang.t("Cannot start download: ") + "${e.message ?: e.javaClass.simpleName}",
+                    )
                 }
                 return@launch
             }
@@ -211,7 +215,7 @@ internal object UpdateDownloader {
             clearPrefs(context)
             null
         } catch (_: ActivityNotFoundException) {
-            "没有能打开 ${done.fileName} 的应用"
+            UiLang.t("No app can open file: ") + done.fileName
         }
     }
 
@@ -231,7 +235,7 @@ internal object UpdateDownloader {
                 val q = DownloadManager.Query().setFilterById(id)
                 dm.query(q).use { c ->
                     if (c == null || !c.moveToFirst()) {
-                        fail(ctx, kind, version, "下载任务丢失")
+                        fail(ctx, kind, version, "Download task lost")
                         return@launch
                     }
                     val status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
@@ -251,7 +255,7 @@ internal object UpdateDownloader {
                         }
                         DownloadManager.STATUS_FAILED -> {
                             val reason = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON))
-                            fail(ctx, kind, version, "系统下载失败（$reason）")
+                            fail(ctx, kind, version, UiLang.t("System download failed: ") + "$reason")
                             return@launch
                         }
                     }
@@ -273,14 +277,14 @@ internal object UpdateDownloader {
         val dm = downloadManager(ctx)
         val pfd = runCatching { dm.openDownloadedFile(id) }.getOrNull()
         if (pfd == null) {
-            fail(ctx, kind, version, "下载完成但无法读取文件")
+            fail(ctx, kind, version, "Download finished but file cannot be read")
             return
         }
         // AutoCloseInputStream 关闭流时一并关掉 PFD；别再单独 close（同一 fd 关两次
         // 在多线程进程里可能误关被复用的 fd）。
         if (sha == null || !Regex("^[0-9a-fA-F]{64}$").matches(sha)) {
             runCatching { dm.remove(id) }
-            fail(ctx, kind, version, "缺少有效 SHA-256，已删除下载文件")
+            fail(ctx, kind, version, "Missing a valid SHA-256; downloaded file deleted")
             return
         }
         val measured = runCatching {
@@ -289,24 +293,32 @@ internal object UpdateDownloader {
             }
         }.getOrElse { e ->
             runCatching { pfd.close() }
-            fail(ctx, kind, version, "读取下载文件失败：${e.message ?: e.javaClass.simpleName}")
+            fail(
+                ctx, kind, version,
+                UiLang.t("Failed to read downloaded file: ") +
+                    "${e.message ?: e.javaClass.simpleName}",
+            )
             return
         }
         val (actualSize, actualSha) = measured
         if (size != null && actualSize != size) {
             runCatching { dm.remove(id) }
-            fail(ctx, kind, version, "大小校验失败：期望 ${formatDownloadSize(size)}，实际 ${formatDownloadSize(actualSize)}")
+            fail(
+                ctx, kind, version,
+                UiLang.t("Size check failed: expected ") + formatDownloadSize(size) +
+                    UiLang.t(", actual ") + formatDownloadSize(actualSize),
+            )
             return
         }
         if (actualSha == null || !sha.equals(actualSha, ignoreCase = true)) {
             runCatching { dm.remove(id) }
-            fail(ctx, kind, version, "SHA-256 校验失败，已删除下载文件")
+            fail(ctx, kind, version, "SHA-256 verification failed; downloaded file deleted")
             return
         }
         val shaOk = true
         val uri = runCatching { dm.getUriForDownloadedFile(id) }.getOrNull()
         if (uri == null) {
-            fail(ctx, kind, version, "无法获取下载文件（任务 $id）")
+            fail(ctx, kind, version, UiLang.t("Cannot get downloaded file (task ") + "$id" + UiLang.t(")"))
             return
         }
         // 保留任务 id/prefs 供 Done 后的「取消」清理；点安装/打开成功时再清。

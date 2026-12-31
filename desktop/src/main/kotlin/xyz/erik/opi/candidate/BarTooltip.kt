@@ -14,7 +14,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -67,7 +66,7 @@ internal fun BarTooltip(
         alwaysOnTop = true,
         resizable = false,
         focusable = false,
-        title = "小欧输入法 提示",
+        title = UiLang.t("opi Tooltip"),
     ) {
         // 条窗一藏，Compose 就不再重组它的内容（悬停也收不到 Exit）⇒ 提示会变成孤儿浮窗。
         // 直接听条窗的 AWT 隐藏事件，把自己一起收掉。
@@ -79,7 +78,7 @@ internal fun BarTooltip(
             onDispose { barWindow.removeComponentListener(hide) }
         }
         // 与条同一套摘除任务栏的逻辑（见 SkipTaskbar）；标题唯一，BFS 不会认错窗。
-        LaunchedEffect(window) { statusBarGuard("提示窗 SkipTaskbar") { SkipTaskbar.apply(window) } }
+        LaunchedEffect(window) { statusBarGuard("tooltip SkipTaskbar") { SkipTaskbar.apply(window) } }
         Box(
             Modifier.fillMaxSize().background(palette.bg).border(1.dp, palette.line)
                 .padding(horizontal = 8.dp, vertical = 4.dp),

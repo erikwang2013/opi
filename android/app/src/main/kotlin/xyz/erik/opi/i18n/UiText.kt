@@ -45,6 +45,35 @@ internal object UiLang {
     private var zhToEn: Map<String, String> = emptyMap()
     private var enPrefixes: List<Pair<String, String>> = emptyList()
     private var zhPrefixes: List<Pair<String, String>> = emptyList()
+    private var templates: List<Triple<String, String, Int>> = emptyList()
+
+    private fun parts(s: String): List<String> = s.split("%s")
+
+    private fun matchParts(parts: List<String>, text: String): List<String>? {
+        if (parts.size == 1) return if (text == parts[0]) emptyList() else null
+        if (!text.startsWith(parts[0])) return null
+        var idx = parts[0].length
+        val caps = ArrayList<String>(parts.size - 1)
+        for (i in 1 until parts.size) {
+            val part = parts[i]
+            if (i == parts.lastIndex) {
+                if (!text.endsWith(part) || text.length - part.length < idx) return null
+                caps += text.substring(idx, text.length - part.length)
+            } else {
+                val j = text.indexOf(part, idx)
+                if (j < 0) return null
+                caps += text.substring(idx, j)
+                idx = j + part.length
+            }
+        }
+        return caps
+    }
+
+    private fun fill(template: String, caps: List<String>): String {
+        var out = template
+        for (cap in caps) out = out.replaceFirst("%s", cap)
+        return out
+    }
 
     fun ensure(context: Context) {
         if (loaded) return
@@ -80,6 +109,10 @@ internal object UiLang {
             .filter { it.key.length >= 2 }
             .sortedByDescending { it.key.length }
             .map { it.key to it.value }
+        templates = pairs
+            .filter { (k, v) -> k.split("%s").size == v.split("%s").size && k.contains("%s") }
+            .map { (k, v) -> Triple(k, v, k.split("%s").size - 1) }
+            .sortedByDescending { it.second.replace("%s", "").length }
     }
 
     fun setEnglish(context: Context, on: Boolean) {
@@ -92,12 +125,18 @@ internal object UiLang {
         if (text.isEmpty()) return text
         if (english) {
             zhToEn[text]?.let { return it }
+            for ((en, zh, _) in templates) {
+                matchParts(parts(zh), text)?.let { return fill(en, it) }
+            }
             for ((zh, en) in zhPrefixes) {
                 if (text.startsWith(zh)) return en + text.substring(zh.length)
             }
             return text
         }
         enToZh[text]?.let { return it }
+        for ((en, zh, _) in templates) {
+            matchParts(parts(en), text)?.let { return fill(zh, it) }
+        }
         for ((en, zh) in enPrefixes) {
             if (text.startsWith(en)) return zh + text.substring(en.length)
         }

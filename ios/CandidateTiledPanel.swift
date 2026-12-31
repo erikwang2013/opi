@@ -69,7 +69,7 @@ final class CandidateTiledPanel: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 平铺候选全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic tiled candidates") }
 
     private func buildReadingColumn() {
         readingColumn.translatesAutoresizingMaskIntoConstraints = false
@@ -110,14 +110,14 @@ final class CandidateTiledPanel: UIView {
         actionStack.spacing = 4
         actionStack.translatesAutoresizingMaskIntoConstraints = false
         let specs: [(String, Selector)] = [
-            ("返回", #selector(tapBack)),
+            ("Back", #selector(tapBack)),
             ("⌫", #selector(tapBackspace)),
-            ("重输", #selector(tapRetype)),
-            ("空格", #selector(tapSpace)),
+            ("Reset", #selector(tapRetype)),
+            ("Space", #selector(tapSpace)),
         ]
         for (title, action) in specs {
             let b = UIButton(type: .system)
-            b.setTitle(title, for: .normal)
+            b.setTitle(OpiText.t(title), for: .normal)
             b.titleLabel?.numberOfLines = 1
             b.addTarget(self, action: action, for: .touchUpInside)
             if title == "⌫" {

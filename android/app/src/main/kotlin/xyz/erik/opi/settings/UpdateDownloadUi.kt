@@ -7,6 +7,7 @@
 
 package xyz.erik.opi.settings
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -65,9 +66,10 @@ internal fun UpdateDownloadControls(
         when (val s = state) {
             DownloadState.Idle -> Unit
             is DownloadState.Running -> {
-                val pct = s.fraction?.let { "（${(it * 100).toInt()}%）" } ?: ""
+                val pct = s.fraction?.let { " (${(it * 100).toInt()}%)" } ?: ""
                 Text(
-                    "正在下载${s.kind.label}：${formatDownloadSize(s.downloaded)} / ${formatDownloadSize(s.total)}$pct",
+                    UiLang.t("Downloading (") + UiLang.t(s.kind.label) + UiLang.t("): ") +
+                        "${formatDownloadSize(s.downloaded)} / ${formatDownloadSize(s.total)}$pct",
                     fontSize = 12.sp, color = dim,
                 )
                 Spacer(Modifier.height(3.dp))
@@ -87,22 +89,26 @@ internal fun UpdateDownloadControls(
                 )
             }
             is DownloadState.Verifying -> Text(
-                "正在校验 ${s.kind.label} 的 SHA-256…", fontSize = 12.sp, color = dim,
+                UiLang.t("Verifying ") + UiLang.t(s.kind.label) + UiLang.t(" SHA-256…"),
+                fontSize = 12.sp, color = dim,
             )
             is DownloadState.Done -> {
-                Text("已下载${s.kind.label}：${s.fileName}", fontSize = 12.sp, color = dim)
+                Text(
+                    UiLang.t("Downloaded (") + UiLang.t(s.kind.label) + UiLang.t("): ") + s.fileName,
+                    fontSize = 12.sp, color = dim,
+                )
                 Text(
                     when (s.shaOk) {
-                        true -> "SHA-256 校验通过"
-                        null -> "清单未提供 SHA-256（未校验，已阻止安装）"
-                        false -> "SHA-256 校验失败（文件不会保留）"
+                        true -> "SHA-256 verified"
+                        null -> "Manifest has no SHA-256 (not verified; installation blocked)"
+                        false -> "SHA-256 verification failed (file will not be kept)"
                     },
                     fontSize = 11.sp, color = if (s.shaOk == true) accent else dim,
                 )
                 Row {
                     if (s.shaOk == true) {
                         Text(
-                            if (s.fileName.endsWith(".apk", ignoreCase = true)) "安装" else "Open file",
+                            if (s.fileName.endsWith(".apk", ignoreCase = true)) "Install" else "Open file",
                             fontSize = 12.sp, color = accent, fontWeight = FontWeight.Bold,
                             modifier = Modifier.clickable {
                                 UpdateDownloader.open(context, s)?.let(onNote)
@@ -116,7 +122,11 @@ internal fun UpdateDownloadControls(
                 }
             }
             is DownloadState.Failed -> {
-                Text("下载失败（${s.kind.label}）：${s.reason}", fontSize = 12.sp, color = dim)
+                Text(
+                    UiLang.t("Download failed (") + UiLang.t(s.kind.label) + UiLang.t("): ") +
+                        UiLang.t(s.reason),
+                    fontSize = 12.sp, color = dim,
+                )
                 val pkg = when (s.kind) {
                     UpdatePackageKind.FULL -> full
                     UpdatePackageKind.NORMAL -> normal

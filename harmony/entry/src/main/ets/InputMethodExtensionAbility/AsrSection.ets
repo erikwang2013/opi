@@ -84,7 +84,7 @@ export struct AsrSection {
       case AsrModels.ModelPhase.Failed:
         return this.reason.length > 0 ? t(this.reason) : t('Voice model unavailable');
       default:
-        return `${t('Not downloaded')}（${Math.round(this.total / 1048576)} MB）`;
+        return t('Not downloaded') + t(' (') + `${Math.round(this.total / 1048576)}` + ' MB' + t(')');
     }
   }
 

@@ -63,8 +63,8 @@ final class EmojiPanel: UIView {
     private var topBarHeight: NSLayoutConstraint!
     private var groupBarHeight: NSLayoutConstraint!
     /// 空颜文字 / 空搜索两句话（文案对齐 Android）。
-    private static let noKaomoji = "没有颜文字数据"
-    private static let noMatch = "无匹配"
+    private static let noKaomoji = OpiText.t("No kaomoji data")
+    private static let noMatch = OpiText.t("No match")
 
     /// 表情页的三个子页（2026-10-18 用户裁决：自有是独立顶级分类）。
     /// internal：分类条代码搬到 `EmojiPanelGroups.swift`（500 行门禁）。
@@ -101,13 +101,13 @@ final class EmojiPanel: UIView {
     private lazy var searchButton = BarButton(title: "🔍") { [weak self] in
         self?.searchTapped()
     }
-    private lazy var petTab = BarButton(title: "自有") { [weak self] in
+    private lazy var petTab = BarButton(title: "Own") { [weak self] in
         self?.switchSub(.pet)
     }
     private lazy var emojiTab = BarButton(title: "Emoji") { [weak self] in
         self?.switchSub(.emoji)
     }
-    private lazy var kaomojiTab = BarButton(title: "颜文字") { [weak self] in
+    private lazy var kaomojiTab = BarButton(title: "Kaomoji") { [weak self] in
         self?.switchSub(.kaomoji)
     }
 
@@ -162,7 +162,7 @@ final class EmojiPanel: UIView {
             self?.copySticker(form)
         }
 
-        searchField.placeholder = "搜索（拼音/英文）"
+        searchField.placeholder = OpiText.t("Search (pinyin/English)")
         searchField.font = .systemFont(ofSize: 14)
         searchField.borderStyle = .roundedRect
         searchField.autocorrectionType = .no
@@ -227,7 +227,7 @@ final class EmojiPanel: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     // MARK: - 数据入口（控制器调）
 
@@ -311,7 +311,7 @@ final class EmojiPanel: UIView {
             // 空切片有两种原因：整表没拿到（库未就绪） vs 该组被字形过滤摘空。
             grid.showEmoji(
                 groupSlice(browseList, current), columns: emojiColumns, rowHeight: gridRowHeight,
-                empty: emojiGroups.isEmpty ? "（表情库未就绪）" : "该分类暂无可用表情"
+                empty: emojiGroups.isEmpty ? OpiText.t("(Emoji library not ready)") : OpiText.t("No emoji available in this category")
             )
         case .kaomoji:
             grid.showTexts(
@@ -340,9 +340,9 @@ final class EmojiPanel: UIView {
     }
 
     private func styleTabs() {
-        if showOwn { styleTab(petTab, title: "自有", selected: sub == .pet) }
-        styleTab(emojiTab, title: "Emoji", selected: sub == .emoji)
-        styleTab(kaomojiTab, title: "颜文字", selected: sub == .kaomoji)
+        if showOwn { styleTab(petTab, title: OpiText.t("Own"), selected: sub == .pet) }
+        styleTab(emojiTab, title: OpiText.t("Emoji"), selected: sub == .emoji)
+        styleTab(kaomojiTab, title: OpiText.t("Kaomoji"), selected: sub == .kaomoji)
     }
 
     /// 设置面板的「表情页显示自有贴纸」开关（Android `showOwn`）。
@@ -371,9 +371,10 @@ final class EmojiPanel: UIView {
     }
 
     private func styleTab(_ b: BarButton, title: String, selected: Bool) {
+        b.setTitle(title, for: .normal)
         b.titleLabel?.font = .systemFont(ofSize: 15, weight: selected ? .bold : .regular)
         b.setTitleColor(selected ? .systemBlue : .secondaryLabel, for: .normal)
-        b.accessibilityLabel = title + (selected ? "，已选中" : "")
+        b.accessibilityLabel = title + (selected ? OpiText.t(", selected") : "")
         if selected {
             b.accessibilityTraits.insert(.selected)
         } else {
@@ -413,7 +414,7 @@ final class EmojiPanel: UIView {
         // 先清空再按顺序装 —— 换的是整套工具条（返回键两边都在，所以要重装）。
         topBar.arrangedSubviews.forEach { $0.removeFromSuperview() }
         topBar.addArrangedSubview(backButton)
-        backButton.accessibilityLabel = on ? "返回表情" : "关闭表情页"
+        backButton.accessibilityLabel = on ? OpiText.t("Back to emoji") : OpiText.t("Close emoji panel")
         if on {
             topBar.addArrangedSubview(searchField)
             // 未验证的关键一跳：扩展里 `becomeFirstResponder()` 能否真收到键入。
@@ -426,7 +427,7 @@ final class EmojiPanel: UIView {
             // 自有子页没有可搜的文本：不画 🔍（别留一个点了没反应的按钮）。
             if sub != .pet {
                 topBar.addArrangedSubview(searchButton)
-                searchButton.accessibilityLabel = "搜索"
+                searchButton.accessibilityLabel = OpiText.t("Search")
             }
             // 退出搜索就清词：不清的话下次进来网格会停在旧查询的过滤结果上
             // （Android `back()` 里那句 `onSearchText("")` 同款理由）。
@@ -491,9 +492,9 @@ final class EmojiPanel: UIView {
     private func copySticker(_ form: PetEmojiTable.Form) {
         guard PetStickerClipboard.copy(form) else {
             // 内嵌数据缺了这张图：说出来，别让用户点了个没反应的格子。
-            toast.show("贴纸缺失：\(form.sticker).png")
+            toast.show(OpiText.t("Sticker missing: ") + "\(form.sticker).png")
             return
         }
-        toast.show("已复制，去粘贴")
+        toast.show(OpiText.t("Copied; paste it now"))
     }
 }

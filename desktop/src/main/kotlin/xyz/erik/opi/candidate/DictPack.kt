@@ -97,14 +97,14 @@ internal object DictPack {
             for (source in listOf(URL, FALLBACK)) {
                 try {
                     downloadFile(source, zip)
-                    if (sha256(zip) != SHA256) error("词库包校验失败（SHA-256 不符）")
+                    if (sha256(zip) != SHA256) error("Dictionary package verification failed (SHA-256 mismatch)")
                     extract(zip, dir)
                     return
                 } catch (t: Throwable) {
                     lastError = t
                 }
             }
-            throw lastError ?: IllegalStateException("词库包下载失败")
+            throw lastError ?: IllegalStateException("Dictionary package download failed")
         } finally {
             zip.delete()
         }
@@ -135,7 +135,7 @@ internal object DictPack {
                     }
                 }
             }
-            if (received != BYTES) error("词库包大小不符：$received，应 $BYTES")
+            if (received != BYTES) error("Dictionary package size mismatch: $received, expected $BYTES")
         } finally {
             conn.disconnect()
         }
@@ -166,7 +166,7 @@ internal object DictPack {
                 }
             }
             val missing = allowed - names
-            if (missing.isNotEmpty()) error("词库包缺文件：${missing.joinToString()}")
+            if (missing.isNotEmpty()) error("Dictionary package is missing files: ${missing.joinToString()}")
             for (name in FILES) {
                 val src = tmp.resolve(name)
                 val dst = dir.resolve(name)

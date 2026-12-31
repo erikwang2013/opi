@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.clip
 
+import xyz.erik.opi.i18n.UiLang
 /**
  * opi-clip 的宿主侧协议面（纯 JVM，无 android.*）：FFI 的 JSON 出口 → Kotlin 模型，
  * 以及反向的配置 JSON。
@@ -235,7 +236,7 @@ private fun Map<*, *>.long(key: String): Long = (this[key] as? Number)?.toLong()
 /** `ClipConfig` 的 JSON（字段名与 `crates/opi-clip/src/config.rs` 一致）。 */
 /** 设备名只允许中文、英文字母、数字、短横线（- －）和下划线（_ ＿）（与内核同一口径）。 */
 internal fun allowedDeviceChar(c: Char): Boolean =
-    c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c in "-－_＿" ||
+    c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c in "-\uFF0D_\uFF3F" ||
         c.code in 0x3400..0x4DBF || c.code in 0x4E00..0x9FFF ||
         c.code in 0xF900..0xFAFF || c.code in 0x20000..0x2FA1F
 
@@ -246,8 +247,8 @@ internal fun validDeviceName(text: String): Boolean =
 internal fun deviceNameError(text: String): String? {
     val t = text.trim()
     if (t.isEmpty()) return null
-    if (t.toByteArray(Charsets.UTF_8).size > 64) return "最多 64 字节（中文约 21 个字）"
-    if (!validDeviceName(t)) return "只能使用中文、英文字母、数字、短横线（- －）和下划线（_ ＿），不能有空格或其他符号"
+    if (t.toByteArray(Charsets.UTF_8).size > 64) return "Up to 64 bytes (about 21 Chinese characters)"
+    if (!validDeviceName(t)) return "Use only Chinese characters, ASCII letters, digits, hyphens (-) and underscores (_); spaces and other symbols are not allowed"
     return null
 }
 
@@ -310,7 +311,7 @@ internal object ClipJson {
         val p = Parser(text)
         val value = p.value()
         p.skipWs()
-        require(p.atEnd) { "JSON 末尾有多余内容" }
+        require(p.atEnd) { "Trailing content after JSON" }
         return value
     }
 
@@ -325,7 +326,7 @@ internal object ClipJson {
 
         fun value(): Any? {
             skipWs()
-            require(i < s.length) { "JSON 意外结束" }
+            require(i < s.length) { "Unexpected end of JSON" }
             return when (val c = s[i]) {
                 '{' -> obj()
                 '[' -> arr()
@@ -333,7 +334,13 @@ internal object ClipJson {
                 't' -> literal("true", true)
                 'f' -> literal("false", false)
                 'n' -> literal("null", null)
-                else -> if (c == '-' || c.isDigit()) num() else throw IllegalArgumentException("JSON 非法字符 '$c'")
+                else -> if (c == '-' || c.isDigit()) {
+                    num()
+                } else {
+                    throw IllegalArgumentException(
+                        UiLang.t("JSON invalid character: '") + c + "'",
+                    )
+                }
             }
         }
 
@@ -352,7 +359,7 @@ internal object ClipJson {
                 when {
                     peek(',') -> i++
                     peek('}') -> { i++; return out }
-                    else -> throw IllegalArgumentException("JSON 对象缺 , 或 }")
+                    else -> throw IllegalArgumentException("JSON object missing , or }")
                 }
             }
         }
@@ -368,7 +375,7 @@ internal object ClipJson {
                 when {
                     peek(',') -> i++
                     peek(']') -> { i++; return out }
-                    else -> throw IllegalArgumentException("JSON 数组缺 , 或 ]")
+                    else -> throw IllegalArgumentException("JSON array missing , or ]")
                 }
             }
         }
@@ -380,7 +387,7 @@ internal object ClipJson {
                 when (val c = s[i++]) {
                     '"' -> return sb.toString()
                     '\\' -> {
-                        require(i < s.length) { "JSON 转义未完成" }
+                        require(i < s.length) { "Incomplete JSON escape" }
                         when (val e = s[i++]) {
                             '"' -> sb.append('"')
                             '\\' -> sb.append('\\')
@@ -391,17 +398,19 @@ internal object ClipJson {
                             'r' -> sb.append('\r')
                             't' -> sb.append('\t')
                             'u' -> {
-                                require(i + 4 <= s.length) { "JSON \\u 不完整" }
+                                require(i + 4 <= s.length) { "Incomplete JSON \\\\u escape" }
                                 sb.append(s.substring(i, i + 4).toInt(16).toChar())
                                 i += 4
                             }
-                            else -> throw IllegalArgumentException("JSON 非法转义 \\$e")
+                            else -> throw IllegalArgumentException(
+                                UiLang.t("JSON invalid escape: \\") + e,
+                            )
                         }
                     }
                     else -> sb.append(c)
                 }
             }
-            throw IllegalArgumentException("JSON 字符串未闭合")
+            throw IllegalArgumentException("Unterminated JSON string")
         }
 
         private fun num(): Double {
@@ -421,14 +430,16 @@ internal object ClipJson {
         }
 
         private fun literal(word: String, value: Any?): Any? {
-            require(s.startsWith(word, i)) { "JSON 非法字面量" }
+            require(s.startsWith(word, i)) { "Invalid JSON literal" }
             i += word.length
             return value
         }
 
         private fun expect(c: Char) {
             skipWs()
-            require(i < s.length && s[i] == c) { "JSON 期望 '$c'" }
+            require(i < s.length && s[i] == c) {
+                UiLang.t("JSON expected: '") + c + "'"
+            }
             i++
         }
 

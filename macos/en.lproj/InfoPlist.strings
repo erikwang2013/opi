@@ -1,0 +1,4 @@
+"CFBundleDisplayName" = "Opi Input Method";
+"CFBundleName" = "Opi Input Method";
+"NSLocalNetworkUsageDescription" = "Discover and sync plain-text clipboard content between paired devices on the same local network.";
+"NSMicrophoneUsageDescription" = "Convert speech to text locally and insert it into the current app; audio is processed in memory, never uploaded or stored.";

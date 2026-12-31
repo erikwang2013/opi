@@ -53,7 +53,7 @@ internal fun reduce(state: AsrUiState, event: AsrEvent): AsrUiState = when (even
     is AsrEvent.Missing -> AsrUiState(AsrPhase.MODEL_MISSING, whisper = event.whisper)
     AsrEvent.Denied -> AsrUiState(
         AsrPhase.PERMISSION_DENIED,
-        "需要麦克风权限才能语音输入",
+        "Microphone permission is required for voice input",
     )
     is AsrEvent.Level ->
         if (state.phase == AsrPhase.LISTENING) {

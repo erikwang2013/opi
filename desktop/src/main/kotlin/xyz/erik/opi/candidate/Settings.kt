@@ -353,12 +353,14 @@ internal fun reloadImeSettings(): Boolean =
  * 设置窗的状态行与状态栏的提示行**共用这一份**：两处各写一句必然会漂，而「没立即生效」
  * 正是最容易被写错的一句。星号（`**…**`）一概不加：两处都是纯 Text，会原样显示。
  */
-internal fun saveStatusMessage(live: Boolean): String = when {
-    live && isWindows() -> "已保存；已通知输入法重载（立即生效）"
-    live -> "已保存并通知 fcitx5 重载（立即生效）"
-    isWindows() -> "已保存；Windows 侧在输入法下一次激活时生效"
-    else -> "已保存到文件；但没能通知 fcitx5 重载（它没在跑？重启输入法后生效）"
-}
+internal fun saveStatusMessage(live: Boolean): String = UiLang.t(
+    when {
+        live && isWindows() -> "Saved; input method notified to reload (in effect immediately)"
+        live -> "Saved and fcitx5 notified to reload (in effect immediately)"
+        isWindows() -> "Saved; takes effect on Windows on the next input-method activation"
+        else -> "Saved to file, but fcitx5 reload could not be notified (not running? restart the input method to apply)"
+    },
+)
 
 /**
  * 让 fcitx5 重载**本 addon** 的配置（= 重读刚写的文件）。

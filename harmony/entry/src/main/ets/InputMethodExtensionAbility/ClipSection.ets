@@ -133,7 +133,7 @@ export struct ClipSection {
       .width('100%').padding({ left: 14, right: 14, top: 8, bottom: 8 })
 
       if (!this.running) {
-        this.Info(t('Status'), t(this.clipOn ? '等待键盘输入会话' : 'Disabled'), true)
+        this.Info(t('Status'), t(this.clipOn ? 'Waiting for keyboard input session' : 'Disabled'), true)
       } else {
         this.Info(t('Status'), `${t('Running · discovered')} ${this.peers.length} ${t('device(s)')}`, false)
         if (this.fingerprint.length > 0) {
@@ -155,7 +155,7 @@ export struct ClipSection {
       // ---- 配对确认：SAS 只能人工核对，绝不自动接受 ----
       if (this.promptId.length > 0) {
         Column() {
-          Text(this.promptName.length > 0 ? this.promptName : t(this.promptIncoming ? '对方请求配对' : '确认配对'))
+          Text(this.promptName.length > 0 ? this.promptName : t(this.promptIncoming ? 'Pairing requested' : 'Confirm pairing'))
             .fontSize(this.fs(12)).fontColor(this.pal().dimFg)
           Text(this.sasText())
             .fontSize(this.fs(26)).fontWeight(FontWeight.Bold)

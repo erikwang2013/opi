@@ -68,7 +68,7 @@
 > `const brokenSyntax: = ;` → `@parsing-error`（1:20）+ `-Defects: 1` / `errorFileCount: 1`。
 > **仍然只到解析层**：无类型检查、无装饰器语义；`OpiPet.ets` 的 9 个形态绘制缺口见「已知缺口」14。
 > **2026-10-18 二补**：`ets/**` 再从 9 个长到 11 个 —— 新增「自有」贴纸两件
-> `PetStickerImages.ets`（12 张 280×280 PNG 的 base64 内嵌，生成物）与
+> `PetStickerImages.ets`（12 张 560×560 PNG 的 base64 内嵌，生成物）与
 > `PetStickerClipboard.ets`（base64 → `PixelMap` → 系统剪贴板）。同一份探针重跑
 > （base64 已填好的那一版）：11 个文件 `checkedFiles` 一个不少、`module language is ets`、
 > `errorFileCount: 0`，探针与仓库逐文件 sha256 相同。正控：往探针副本的
@@ -225,7 +225,7 @@
 | `ets/InputMethodExtensionAbility/DictionaryAssets.ets` | **词库随包**（2026-10-20）：rawfile → `ctx.filesDir` 的幂等拷贝（大小校验），返回沙箱**绝对路径**。失败返回空串（并打 `[opi]` 错误日志），由 `KeyboardController` 回退内置库并置 degraded |
 | `ets/InputMethodExtensionAbility/KeyPanels.ets` | 9 键 / 大 9 键 / 14 键 / 笔画 四个键面 + 生僻字面板骨架 + 「输入模式」九宫格面板（2026-10-14）。与 Android 的三处差异（左列读数、底行、生僻字无数据）写在文件头 |
 | `ets/InputMethodExtensionAbility/EmojiPad.ets` | 表情页（Symbol 模式）。2026-10-18 重写为与 Android `EmojiPanel.kt` 同布局：顶部 `[‹ 返回] [自有 \| Emoji \| 颜文字] [🔍]`、网格、**底部**可横滑分类条；Emoji 子页 = 引擎 9 组（**不再含「自有」偏移**），自有子页 = 4 列 GIF 网格（2026-10-19，点击复制图片）。**2026-10-20 起「自有」缺省隐藏**（`SHOW_OWN = false`；无设置页） |
-| `ets/InputMethodExtensionAbility/PetStickerImages.ets` | 自有 12 张**小欧贴纸 PNG + 动画 GIF**（PNG 280×280 / GIF 200×200 十帧，base64 内嵌）+ 标签/文件名映射（顺序 = `PetEmojiMap.kt`，文件名 = `PetStickerAssets.kt`）。生成物，**别手改**；由 `scripts/gen_pet_stickers.py` 的产物再编码 |
+| `ets/InputMethodExtensionAbility/PetStickerImages.ets` | 自有 12 张**小欧贴纸 PNG + 动画 GIF**（PNG 560×560 / GIF 400×400 十帧，base64 内嵌）+ 标签/文件名映射（顺序 = `PetEmojiMap.kt`，文件名 = `PetStickerAssets.kt`）。生成物，**别手改**；由 `scripts/gen_pet_stickers.py` 的产物再编码 |
 | `ets/InputMethodExtensionAbility/PetStickerClipboard.ets` | 自有贴纸的落点：PNG → `PixelMap` → `pasteboard.createData(MIMETYPE_PIXELMAP)`（2026-10-20 起 PNG 优先），PNG 缺失才走 GIF 字节 → `createData('image/gif', ArrayBuffer)`；`promptAction` toast。**剪贴板回退**（IME Kit 不能往宿主输入框插图片），**不提交任何文本**。⚠️ release 构建已编译，API 行为未上机 |
 | `ets/InputMethodExtensionAbility/KaomojiData.ets` | **机械生成**的颜文字数据（7 类 / 390 条，源 `data/raw/kaomoji.tsv`；解析/分类口径同 Android `KaomojiCategories.parse`）。**别手改** |
 | `ets/InputMethodExtensionAbility/pages/Index.ets` | 键盘 UI 最小骨架：候选栏（候选带页内序号 + ⌨ 输入模式入口）+ preedit + 按键面**分支**（**数字键面按语言模式**、26 键族 QWERTY / 9 键 / 14 键 / 笔画 / 生僻字 / 表情页，2026-10-14）+ 功能行 |
@@ -1488,7 +1488,7 @@ grep -rn "opiBuffer\|opiCandidates\|opiPage\|opiPageCount\|opiMode\|opiShift\|op
     A/Z 行上方符号提示；英文 26 有 0–9 行、键面小写；浮层
     `[大写, 符号, 小写]`、默认中间项（拼音 Q 行中间项是角标数字）。
     五笔键面同拼音 26，第三行最左换成「拼」（走输入模式状态机回拼音 26），
-    空格键面写「五笔」；字母键上方显示主字根（`WubiRoots.ets` 的 `wubiRootHint`，
+    空格键面写「五笔」；字母键上方显示字根（`WubiRoots.ets` 的 `wubiRootHint`，每键最多 4 个，
     无数字角标），纯五笔输入预览按字根组合显示（`wubiRootsText`，混输保留原缓冲）。
 - **9 键读数修复（不再显示按键数字）**：`TopBar.ets` 的 `composingText()` 先取
   `displayBuffer`；9 键下若为空取 `readings[0]`，仍空**留空行**，绝不回退数字

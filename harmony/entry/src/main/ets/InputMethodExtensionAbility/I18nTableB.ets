@@ -2,7 +2,20 @@
 // SPDX-License-Identifier: MIT
 
 // 设置/关于页翻译表（从 I18n.ets 拆出守 500 行门禁；同步 shared/i18n/en-zh.tsv）。
-export const I18N_TABLE_B: string = `Hover\t悬停
+export const I18N_TABLE_B: string = `
+⇧ Space   Full width ⇄ half width\t⇧ Space   全角 ⇄ 半角
+⌃ ⇧ F      Simplified ⇄ Traditional\t⌃ ⇧ F      简体 ⇄ 繁体
+⌃ ⇧ Z      Open symbols panel\t⌃ ⇧ Z      打开符号面板
+Virtual keyboard\t虚拟键盘
+A self-drawn NSPanel; key taps go straight to the engine (no synthetic system key events): no Accessibility permission, no focus stealing, hardware keyboard unaffected.\t自绘 NSPanel，点键直接把键值喂给引擎（不注入系统按键）：不需要辅助功能授权，不抢焦点，硬件键盘不受影响。
+Open virtual keyboard…\t打开虚拟键盘…
+Layouts: 26 / 9 / 14 / stroke; the 9-key layout includes a 123 number panel. With an empty buffer, ⌫ only deletes the input buffer, never characters in the host document (IMK exposes no delete API).\t布局：26 / 9 / 14 / 笔画；9 键含 123 数字面板。空缓冲时 ⌫ 只能删输入缓冲，不能删宿主文档字符（IMK 无删除出口）。
+“Shift tap toggles Chinese/English” (ShiftToggle): wired up (2026-10-28, claims flagsChanged via recognizedEvents); hosts that do not send modifier events (iTerm / VS Code) still need ⌃ '.\t「Shift 轻按切换中英文」（ShiftToggle）：已接（2026-10-28，经 recognizedEvents 申领 flagsChanged）；iTerm / VS Code 这类不送修饰键事件的宿主仍请用 ⌃ '。
+11 solid palettes + 19 dynamic illustrations: solids change colors only, dynamic themes change both art and colors. Applies only to OPI-drawn panels (status bar, virtual keyboard, emoji/sticker panels); system candidates and the settings window keep the macOS appearance.\t11 款纯色 + 19 套动态插画：纯色只换配色，动态主题插画与配色一起换。只作用于 OPI 自绘面板（状态栏、虚拟键盘、表情/贴纸）；系统候选窗与设置窗本身保持 macOS 外观。
+Current: \t当前：
+Background\t底色
+Text\t文字
+Hover\t悬停
 Border\t边线
 Accent\t强调
 Dark mode (use dark panels when the skin is “Keep”)\t暗光模式（皮肤为「不改动」时用深色面板）
@@ -74,8 +87,7 @@ Pond\t池塘
 Autumn\t秋色
 Snow\t冬雪
 Mist\t迷雾
-Vegetable patch\t菜地
-Sunset\t落日
+Vegetable\t菜地
 Study\t书房
 Kitchen\t灶台
 Countryside\t乡村
@@ -322,7 +334,7 @@ Clipboard engine is not ready; try again shortly\t剪贴板内核未就绪，请
 Cross-device clipboard is off; not sent\t跨设备剪贴板未开启，未发送
 User words are stored in this app's container; import/export is not supported.\t用户词保存在本机应用容器内；不支持导入/导出。
 Transfer\t传输
-中文\t中文
+Chinese\t中文
 Failed to prepare the built-in voice model; retry or reinstall the full package\t内置语音模型准备失败，请重试或重新安装完整包
 Voice engine initialisation failed\t语音引擎初始化失败
 Voice engine initialisation failed: \t语音引擎初始化失败：
@@ -363,7 +375,7 @@ The system restricts background clipboard reads: tap Paste to sync once manually
 Devices\t设备
 Link copied\t链接已复制
 The HarmonyOS IME extension cannot open a browser directly; tap the link to copy the address and open it in a browser.\t鸿蒙输入法扩展不能直接拉起浏览器；点链接复制地址后到浏览器打开。
-11 solid colours + 19 dynamic themes; applies on selection\t11 款纯色 + 19 套动态；选中即换
+11 solid + 19 dynamic; tap to apply\t11 款纯色 + 19 套动态；点按即换
 Use Traditional Chinese dictionary for Chinese input\t中文输入使用繁体词库
 About and links\t关于与链接
 Delete learned word frequencies; built-in dictionaries are unaffected\t删除学习积累的词频；内置词库不受影响
@@ -391,38 +403,4 @@ Up to 64 bytes (about 21 Chinese characters)\t最多 64 字节（中文约 21 �
 Chinese characters, ASCII letters, digits, - － _ ＿; renaming restarts transfer automatically\t中文、英文字母、数字、- － _ ＿；改名后自动重启传输
 Send → \t发送 → 
 Clipboard text sent\t已发送剪贴板文本
-Text sent\t已发送文本
-Transfer submitted\t已提交传输
-Receive ← \t接收 ← 
-Unknown device\t未知设备
-No paired online devices\t没有已配对且在线的设备
-Sends through trusted devices' clipboard channel (up to 256 KiB); never pastes automatically.\t经已信任设备的剪贴板通道发送（最多 256 KiB），不会自动粘贴。
-Absolute path; leave empty for ~/Downloads/opi\t绝对路径，留空用 ~/Downloads/opi
-Input mode\t输入模式
-Keyboard\t键盘
-Keyboard layout and input scheme\t键盘布局与输入方案
-Narrow and center the keyboard; draggable\t键盘收窄居中，可拖动
-Stop recording\t停止录音
-When off, send to and receive from all paired devices\t关闭时发给所有已配对设备，也接收所有设备
-Waiting for keyboard input session\t等待键盘输入会话
-Current v\t当前 v
-Cannot open the browser directly; download link copied: \t无法直接打开浏览器，下载链接已复制：
-Open manually: \t请手动访问：
- (current v\t（当前 v
-%d 项\t%d items
-Item %d/%d\t第 %d/%d 项
-Full package\t完整包
-Normal package\t普通包
-Basic package\t基础包
-Unrecognized version information from the site\t站点返回的版本信息无法识别
-Failed to prepare the built-in voice model: \t内置语音模型准备失败：
-Voice model download failed: \t语音模型下载失败：
-Incomplete download: \t下载不完整：
-bytes\t字节
-Model checksum failed (SHA-256 mismatch)\t模型校验失败（SHA-256 不符）
-Built-in model failed verification\t内置模型校验失败
-Built-in model installation verification failed\t内置模型安装后校验失败
-Verification failed after download\t下载后校验失败
-Receive transfers by default\t默认接收
-Automatically accept transfers from paired devices and save to the receive folder\t自动接收已配对设备发来的传输并保存到接收目录
 `;

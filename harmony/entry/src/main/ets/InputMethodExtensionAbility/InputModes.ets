@@ -164,15 +164,15 @@ export class InputMode {
 
 /** 九项。**下标就是 AppStorage `opiLayout` 存的值** ⇒ 只许在末尾增，不许改序。 */
 export const INPUT_MODES: InputMode[] = [
-  new InputMode('拼音26键', OpiScheme.Full, OpiMode.Pinyin),
-  new InputMode('英文26键', OpiScheme.Full, OpiMode.English),
-  new InputMode('拼音9键', OpiScheme.Nine, OpiMode.Pinyin),
-  new InputMode('拼音14键', OpiScheme.Fourteen, OpiMode.Pinyin),
-  new InputMode('拼音大9键', OpiScheme.Nine, OpiMode.Pinyin, true),
-  new InputMode('笔画键盘', OpiScheme.Stroke, OpiMode.Pinyin),
-  new InputMode('生僻字键盘', OpiScheme.Full, OpiMode.Pinyin, false, true),
-  new InputMode('拼音双拼', OpiScheme.Shuangpin, OpiMode.Pinyin),
-  new InputMode('五笔', OpiScheme.Wubi, OpiMode.Pinyin),
+  new InputMode('Pinyin 26-key', OpiScheme.Full, OpiMode.Pinyin),
+  new InputMode('English 26-key', OpiScheme.Full, OpiMode.English),
+  new InputMode('Pinyin 9-key', OpiScheme.Nine, OpiMode.Pinyin),
+  new InputMode('Pinyin 14-key', OpiScheme.Fourteen, OpiMode.Pinyin),
+  new InputMode('Big 9-key', OpiScheme.Nine, OpiMode.Pinyin, true),
+  new InputMode('Stroke keyboard', OpiScheme.Stroke, OpiMode.Pinyin),
+  new InputMode('Rare-character keyboard', OpiScheme.Full, OpiMode.Pinyin, false, true),
+  new InputMode('Pinyin Shuangpin', OpiScheme.Shuangpin, OpiMode.Pinyin),
+  new InputMode('Wubi', OpiScheme.Wubi, OpiMode.Pinyin),
 ];
 
 /** 九项的下标常量（Index.ets 按它挑键面；数字与上表逐条对应）。 */
@@ -286,7 +286,7 @@ export function lastChineseModeIndex(): number {
 
 /** 9/14/笔画底行的模式键：**只切简繁**（Android 2026-10-15 裁决），键面 = 点它会到哪。 */
 export function traditionalModeLabel(m: number): string {
-  return m === (OpiMode.Traditional as number) ? '中' : '繁';
+  return m === (OpiMode.Traditional as number) ? 'CN' : 'Trad';
 }
 
 /**
@@ -315,12 +315,12 @@ function ensureTable(scheme: number): void {
   if (scheme === (OpiScheme.Stroke as number) && !strokeTableLoaded) {
     strokeTableLoaded = loadStroke(strokeTablePath);
     if (!strokeTableLoaded) {
-      console.warn('[opi] stroke.opid 未装载：笔画方案将查不出字（引擎未装载该表）');
+      console.warn('[opi] stroke.opid not loaded: stroke scheme will return no characters (table not loaded)');
     }
   } else if (scheme === (OpiScheme.Wubi as number) && !wubiTableLoaded) {
     wubiTableLoaded = loadWubi(wubiTablePath);
     if (!wubiTableLoaded) {
-      console.warn('[opi] wubi86.opid 未装载：五笔方案将查不出字（引擎未装载该表）');
+      console.warn('[opi] wubi86.opid not loaded: Wubi scheme will return no characters (table not loaded)');
     }
   }
 }

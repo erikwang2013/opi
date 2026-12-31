@@ -114,7 +114,7 @@ class CustomPhraseStoreTest {
     fun pushRejectionIsVisibleAndSkipsEnabledWrite() {
         val engine = FakeEngine().apply { pushResult = -1 }
         val error = store(target(), engine).push(CustomPhraseStore.State(true, emptyList()))
-        val rejected = error != null && error.contains("拒绝")
+        val rejected = error != null && error.contains("rejected")
         assertTrue("实际：$error", rejected)
         assertTrue(engine.enabledPushes.isEmpty())
     }
@@ -134,7 +134,7 @@ class CustomPhraseStoreTest {
     fun deadLibraryErrorIsReportedNotThrown() {
         val engine = FakeEngine().apply { pushThrows = UnsatisfiedLinkError("so missing") }
         val error = store(target(), engine).push(CustomPhraseStore.State(true, emptyList()))
-        val dead = error != null && error.contains("引擎不可用")
+        val dead = error != null && error.contains("Engine unavailable")
         assertTrue("实际：$error", dead)
     }
 

@@ -48,7 +48,7 @@ extension KeyboardLayout {
         candidateStack.translatesAutoresizingMaskIntoConstraints = false
 
         // 隐藏「中」键：小号低对比度，按下时系统高亮让它可见。
-        chineseButton.setTitle("中", for: .normal)
+        chineseButton.setTitle(OpiText.t("CN"), for: .normal)
         chineseButton.titleLabel?.font = .systemFont(ofSize: 13)
         chineseButton.setTitleColor(
             UIColor.secondaryLabel.withAlphaComponent(0.4),
@@ -60,7 +60,7 @@ extension KeyboardLayout {
         chineseButton.addTarget(self, action: #selector(tapChinese), for: .touchUpInside)
 
         expandButton.setTitle("⌄", for: .normal)
-        expandButton.accessibilityLabel = "展开候选"
+        expandButton.accessibilityLabel = OpiText.t("Expand candidates")
         expandButton.translatesAutoresizingMaskIntoConstraints = false
 
         let trailingStack = UIStackView(arrangedSubviews: [chineseButton, expandButton])

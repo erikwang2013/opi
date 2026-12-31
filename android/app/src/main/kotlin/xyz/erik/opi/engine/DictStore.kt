@@ -142,13 +142,13 @@ class DictStore(private val dir: File, private val api: DictApi) {
      */
     fun importTsv(displayName: String, open: () -> InputStream): ImportResult {
         val name = nameOf(displayName)
-            ?: return ImportResult.Rejected("文件名不能用（$displayName）")
-        if (!dir.isDirectory && !dir.mkdirs()) return ImportResult.Rejected("建不了词库目录")
+            ?: return ImportResult.Rejected("Invalid file name ($displayName)")
+        if (!dir.isDirectory && !dir.mkdirs()) return ImportResult.Rejected("Cannot create dictionary folder")
         val target = File(dir, "$name$EXT")
         val backup = File(dir, "$name$EXT.bak")
         if (target.exists()) {
             backup.delete()
-            if (!target.renameTo(backup)) return ImportResult.Rejected("旧词库文件挪不动（$name$EXT）")
+            if (!target.renameTo(backup)) return ImportResult.Rejected("Cannot move old dictionary file ($name$EXT)")
         }
         // 超限统一走这条：删新文件、还原旧文件，再把原因交给设置页原样显示。
         fun reject(reason: String): ImportResult {
@@ -181,35 +181,35 @@ class DictStore(private val dir: File, private val api: DictApi) {
         }
         if (!copied) {
             return reject(
-                if (tooBig) "词库文件达到上限（${MAX_BYTES / 1024 / 1024} MiB）"
-                else "无法读取所选文件（$displayName）",
+                if (tooBig) "Dictionary file exceeds limit (${MAX_BYTES / 1024 / 1024} MiB)"
+                else "Cannot read selected file ($displayName)",
             )
         }
         // 条目数先按非空行估上界（引擎还会按有效行精确复核）；再核启用数/总条目。
         val lines = try {
             target.useLines { seq -> seq.count { it.isNotBlank() } }
         } catch (e: Throwable) {
-            return reject("无法读取已拷贝的词库（${e::class.simpleName}）")
+            return reject("Cannot read copied dictionary (${e::class.simpleName})")
         }
-        if (lines > MAX_ENTRIES) return reject("词库条目达到上限（$MAX_ENTRIES 条）")
+        if (lines > MAX_ENTRIES) return reject("Dictionary entries exceed limit ($MAX_ENTRIES)")
         val others = try {
             list().filter { !it.system && it.enabled && it.name != name }
         } catch (e: Throwable) {
             emptyList()
         }
         if (others.size + 1 > MAX_ENABLED_DICTS) {
-            return reject("同时启用的导入词库达到上限（$MAX_ENABLED_DICTS 个）")
+            return reject("Too many imported dictionaries enabled ($MAX_ENABLED_DICTS)")
         }
         if (others.sumOf { it.count } + lines > MAX_TOTAL_ENTRIES) {
-            return reject("导入词库总条目达到上限（$MAX_TOTAL_ENTRIES 条）")
+            return reject("Imported dictionary entries exceed limit ($MAX_TOTAL_ENTRIES)")
         }
         val count = try {
             api.importDict(target.absolutePath)
         } catch (e: Throwable) {
-            return reject("引擎不可用（${e::class.simpleName}）")
+            return reject("Engine unavailable (${e::class.simpleName})")
         }
         if (count < 0) {
-            return reject("不是有效的词库 tsv（引擎拒收；也可能达到上限）")
+            return reject("Not a valid dictionary TSV (rejected by engine; limit may be reached)")
         }
         backup.delete()
         return ImportResult.Imported(name, count)

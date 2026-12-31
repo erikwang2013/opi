@@ -27,7 +27,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -86,16 +85,16 @@ private fun startDir(): Path {
 private fun quickPlaces(): List<Pair<String, Path>> {
     val home = Paths.get(System.getProperty("user.home") ?: ".").toAbsolutePath().normalize()
     val places = mutableListOf(
-        "主页" to home,
-        "下载" to home.resolve("Downloads"),
-        "桌面" to home.resolve("Desktop"),
-        "文档" to home.resolve("Documents"),
-        "图片" to home.resolve("Pictures"),
-        "视频" to home.resolve("Videos"),
-        "音乐" to home.resolve("Music"),
+        "Home" to home,
+        "Download" to home.resolve("Downloads"),
+        "Desktop" to home.resolve("Desktop"),
+        "Documents" to home.resolve("Documents"),
+        "Pictures" to home.resolve("Pictures"),
+        "Videos" to home.resolve("Videos"),
+        "Music" to home.resolve("Music"),
     )
     if (isWindows()) {
-        File.listRoots()?.forEach { root -> places += ("磁盘 ${root.path}" to root.toPath()) }
+        File.listRoots()?.forEach { root -> places += ("Disk ${root.path}" to root.toPath()) }
     }
     return places.filter { Files.isDirectory(it.second) }.distinctBy { it.second }
 }
@@ -130,11 +129,11 @@ internal fun TransferPickerWindow(
 ) {
     DialogWindow(
         onCloseRequest = onCancel,
-        title = when (mode) {
-            TransferPickerMode.FILES -> "选择文件"
-            TransferPickerMode.MEDIA -> "选择照片 / 视频"
-            TransferPickerMode.FOLDER -> "选择文件夹"
-        },
+        title = UiLang.t(when (mode) {
+            TransferPickerMode.FILES -> "Choose file"
+            TransferPickerMode.MEDIA -> "Choose photos / videos"
+            TransferPickerMode.FOLDER -> "Choose folder"
+        }),
         state = rememberDialogState(width = 800.dp, height = 580.dp),
         icon = OpiPetWindowIcon,
         resizable = false,
@@ -182,7 +181,7 @@ private fun TransferPickerBody(
             selected = emptySet()
             current = target
         } else {
-            error = "目录不存在：$target"
+            error = "Folder does not exist: $target"
         }
     }
 
@@ -190,45 +189,45 @@ private fun TransferPickerBody(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 when (mode) {
-                    TransferPickerMode.FILES -> "选择文件"
-                    TransferPickerMode.MEDIA -> "选择照片 / 视频"
-                    TransferPickerMode.FOLDER -> "选择文件夹"
+                    TransferPickerMode.FILES -> "Choose file"
+                    TransferPickerMode.MEDIA -> "Choose photos / videos"
+                    TransferPickerMode.FOLDER -> "Choose folder"
                 },
                 fontSize = 18.sp, color = Ink, fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.width(10.dp))
             Text(
                 when (mode) {
-                    TransferPickerMode.FILES -> "可多选；单击文件夹进入"
-                    TransferPickerMode.MEDIA -> "只显示图片/视频；可多选"
-                    TransferPickerMode.FOLDER -> "进入目标文件夹后点右下角选择"
+                    TransferPickerMode.FILES -> "Multiple selection; click a folder to open"
+                    TransferPickerMode.MEDIA -> "Shows images/videos only; multiple selection"
+                    TransferPickerMode.FOLDER -> "Open the target folder, then choose at bottom right"
                 },
                 fontSize = 11.sp, color = Muted,
             )
         }
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PickerGhost("↑ 上一级", enabled = current.parent != null) {
+            PickerGhost("↑ Up", enabled = current.parent != null) {
                 current.parent?.let(::go)
             }
             Spacer(Modifier.width(8.dp))
             ImeTextField(
                 value = pathText,
                 onValueChange = { pathText = it },
-                label = "路径",
+                label = "Path",
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(8.dp))
-            PickerGhost("前往") {
+            PickerGhost("Go") {
                 runCatching { Paths.get(pathText) }.getOrNull()?.let(::go) ?: run {
-                    error = "路径无效"
+                    error = "Invalid path"
                 }
             }
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Column(Modifier.width(150.dp).fillMaxHeight().verticalScroll(rememberScrollState())) {
-                Text("常用位置", fontSize = 11.sp, color = Muted)
+                Text("Quick places", fontSize = 11.sp, color = Muted)
                 Spacer(Modifier.height(4.dp))
                 for ((label, place) in quickPlaces()) {
                     val active = current == place
@@ -252,9 +251,9 @@ private fun TransferPickerBody(
                     .background(PickerCard),
             ) {
                 when {
-                    loading -> CenterHint("正在读取目录…")
-                    error != null -> CenterHint("读取失败：$error")
-                    entries.isEmpty() -> CenterHint("这个文件夹是空的")
+                    loading -> CenterHint("Reading folder…")
+                    error != null -> CenterHint("Read failed: $error")
+                    entries.isEmpty() -> CenterHint("This folder is empty")
                     else -> LazyColumn(Modifier.fillMaxSize()) {
                         items(entries, key = { it.path.toString() }) { entry ->
                             PickerRow(
@@ -277,20 +276,21 @@ private fun TransferPickerBody(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 if (mode == TransferPickerMode.FOLDER) {
-                    "当前：${current.fileName ?: current}"
+                    "Current: ${current.fileName ?: current}"
                 } else {
-                    "已选 ${selected.size} 项"
+                    UiLang.t("Selected ") + selected.size + UiLang.t(" items")
                 },
                 fontSize = 12.sp,
                 color = Muted,
                 modifier = Modifier.weight(1f),
             )
-            PickerGhost("取消", onClick = onCancel)
+            PickerGhost("Cancel", onClick = onCancel)
             Spacer(Modifier.width(8.dp))
             PickerPrimary(
                 label = when (mode) {
-                    TransferPickerMode.FOLDER -> "选择此文件夹"
-                    TransferPickerMode.FILES, TransferPickerMode.MEDIA -> "发送所选 ${selected.size} 项"
+                    TransferPickerMode.FOLDER -> "Choose this folder"
+                    TransferPickerMode.FILES, TransferPickerMode.MEDIA ->
+                        UiLang.t("Send selected ") + selected.size + UiLang.t(" items")
                 },
                 enabled = if (mode == TransferPickerMode.FOLDER) {
                     Files.isDirectory(current)
@@ -324,7 +324,7 @@ private fun PickerRow(entry: PickerEntry, selected: Boolean, onClick: () -> Unit
             modifier = Modifier.weight(1f),
         )
         Text(
-            if (entry.isDir) "文件夹" else formatTransferBytes(entry.size),
+            if (entry.isDir) "Folder" else formatTransferBytes(entry.size),
             fontSize = 11.sp,
             color = Muted,
         )

@@ -34,7 +34,7 @@ final class OpiCandidateWindow {
         guard let w = IMKCandidates(server: server,
                                     panelType: kIMKSingleRowSteppingCandidatePanel,
                                     styleType: kIMKMain) else {
-            NSLog("opi: 候选窗建不起来（IMKCandidates init 返回 nil）—— 输入法仍可用，仅无候选面板")
+            NSLog("opi: cannot create candidate window (IMKCandidates init returned nil) — input method still works, only candidate panel missing")
             return
         }
         // 可见性由本层驱动（缓冲空就 hide、有候选就 show），不让面板自己关。

@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.settings
 
+import xyz.erik.opi.i18n.UiLang
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -106,7 +107,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
     }
 
     fun toast(msg: String) {
-        scope.launch { snackbar.showSnackbar(msg) }
+        scope.launch { snackbar.showSnackbar(UiLang.t(msg)) }
     }
 
     /** 一次变更的唯一落点：先存盘 → 再改 UI → 再推引擎（磁盘/引擎调用都走 IO 线程）。 */
@@ -120,7 +121,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                 val state = CustomPhraseStore.State(nextEnabled, next)
                 val saveError = withContext(Dispatchers.IO) { store.save(state) }
                 if (saveError != null) {
-                    toast("保存失败：$saveError")
+                    toast(UiLang.t("Save failed: ") + UiLang.t(saveError))
                     return@withLock
                 }
                 enabled = nextEnabled
@@ -128,7 +129,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                 page = CustomPhraseCodec.clampPage(page, next.size)
                 val pushError = withContext(Dispatchers.IO) { store.push(state) }
                 when {
-                    pushError != null -> toast("已保存，但引擎未接受：$pushError")
+                    pushError != null -> toast(UiLang.t("Saved, but the engine rejected it: ") + UiLang.t(pushError))
                     okMessage != null -> toast(okMessage)
                 }
             }
@@ -143,12 +144,12 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
         scope.launch {
             val error = withContext(Dispatchers.IO) {
                 runCatching {
-                    val out = context.contentResolver.openOutputStream(uri) ?: throw IOException("打不开目标文件")
+                    val out = context.contentResolver.openOutputStream(uri) ?: throw IOException("Cannot open target file")
                     out.bufferedWriter(Charsets.UTF_8).use { it.write(text) }
                 }.exceptionOrNull()
             }
             if (error == null) toast("Exported")
-            else toast("导出失败：${error.message ?: error::class.simpleName}")
+            else toast(UiLang.t("Export failed: ") + "${error.message ?: error::class.simpleName}")
         }
     }
 
@@ -177,28 +178,33 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
             val result = withContext(Dispatchers.IO) {
                 val raw = try {
                     val stream = context.contentResolver.openInputStream(uri)
-                        ?: throw IOException("打不开所选文件")
+                        ?: throw IOException("Cannot open selected file")
                     stream.bufferedReader().use { r ->
                         UserWordStore.readImportText(r, MAX_IMPORT_CHARS)
-                            ?: throw IOException("文件超过 ${MAX_IMPORT_CHARS / 1024} KB")
+                            ?: throw IOException(
+                                UiLang.t("File exceeds ") + "${MAX_IMPORT_CHARS / 1024}" + " KB",
+                            )
                     }
                 } catch (e: Throwable) {
-                    return@withContext "无法读取所选文件（${e.message ?: e::class.simpleName}）"
+                    return@withContext UiLang.t("Could not read selected file (") +
+                        "${e.message ?: e::class.simpleName}" + ")"
                 }
                 when (val decoded = CustomPhraseCodec.decode(raw)) {
-                    is CustomPhraseDecode.Invalid -> "导入失败：${decoded.reason}"
+                    is CustomPhraseDecode.Invalid -> UiLang.t("Import failed: ") + UiLang.t(decoded.reason)
                     is CustomPhraseDecode.Ok -> {
                         val merged = CustomPhraseCodec.merge(currentPhrases, decoded.phrases)
                         if (merged.phrases.size > CustomPhraseCodec.MAX_PHRASES) {
                             return@withContext (
-                                "导入失败：合并后达到上限（最多 ${CustomPhraseCodec.MAX_PHRASES} 条，" +
-                                    "当前 ${merged.phrases.size} 条）"
+                                UiLang.t("Import failed: merged result exceeds the limit (at most ") +
+                                    "${CustomPhraseCodec.MAX_PHRASES}" +
+                                    UiLang.t(" phrases, currently ") +
+                                    "${merged.phrases.size}" + UiLang.t(" phrases)")
                             )
                         }
                         val state = CustomPhraseStore.State(currentEnabled, merged.phrases)
                         val saveError = store.save(state)
                         if (saveError != null) {
-                            return@withContext "导入失败，未保存：$saveError"
+                            return@withContext UiLang.t("Import failed, not saved: ") + UiLang.t(saveError)
                         }
                         val pushError = store.push(state)
                         ImportOutcome(merged, pushError)
@@ -212,9 +218,13 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                     page = 0
                     val pushError = result.pushError
                     if (pushError != null) {
-                        toast("已导入，但引擎未接受：$pushError")
+                        toast(UiLang.t("Imported, but the engine rejected it: ") + UiLang.t(pushError))
                     } else {
-                        toast("导入完成：新增 ${result.merged.added} 条，更新 ${result.merged.updated} 条")
+                        toast(
+                            UiLang.t("Import complete: added ") + "${result.merged.added}" +
+                                UiLang.t(" phrases, updated ") + "${result.merged.updated}" +
+                                UiLang.t(" entries"),
+                        )
                     }
                 }
                 else -> toast(result.toString())
@@ -229,7 +239,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                 title = { Text(if (english) "English custom phrases" else "Custom phrases") },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(OpiIcons.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(OpiIcons.ArrowBack, contentDescription = UiLang.t("Back")) }
                 },
             )
         },
@@ -255,9 +265,9 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                     supportingContent = {
                         Text(
                             if (english) {
-                                "只在英文键盘匹配：输入完整字母后出现短语"
+                                "Matches only on the English keyboard: phrases appear after typing the full letters"
                             } else {
-                                "输入完整字母后，候选栏出现对应短语"
+                                "Phrases appear in the candidate bar after typing the complete letters"
                             },
                         )
                     },
@@ -270,8 +280,15 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                 )
                 HorizontalDivider()
                 ListItem(
-                    headlineContent = { Text("共 ${phrases.size} 条") },
-                    supportingContent = { Text("每页 ${CustomPhraseCodec.PAGE_SIZE} 条") },
+                    headlineContent = {
+                        Text(UiLang.t("Total ") + "${phrases.size}" + UiLang.t(" entries"))
+                    },
+                    supportingContent = {
+                        Text(
+                            UiLang.t("Per page ") + "${CustomPhraseCodec.PAGE_SIZE}" +
+                                UiLang.t(" entries"),
+                        )
+                    },
                     trailingContent = {
                         TextButton(onClick = { dialog = PhraseDialog.Add }) { Text("Add") }
                     },
@@ -279,7 +296,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
 
                 if (phrases.isEmpty()) {
                     Text(
-                        text = "还没有短语。点右上角「添加」，或从文件导入。",
+                        text = "No phrases yet. Tap Add or import from a file.",
                         modifier = Modifier.fillMaxWidth().padding(16.dp),
                         fontSize = 14.sp,
                     )
@@ -321,7 +338,8 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                             modifier = Modifier.weight(1f),
                         ) { Text("‹ Previous") }
                         Text(
-                            text = "第 ${pageIndex + 1} / $pageCount 页",
+                            text = UiLang.t("Page number ") + "${pageIndex + 1} / $pageCount" +
+                                UiLang.t(" page"),
                             modifier = Modifier.weight(1f),
                             textAlign = TextAlign.Center,
                             fontSize = 13.sp,
@@ -345,7 +363,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                 ListItem(
                     headlineContent = { Text("Import phrases") },
                     supportingContent = {
-                        Text("支持 JSON / TSV / CSV / 字母=短语 / 字母 空格 短语；重复字母以新导入为准")
+                        Text("Supports JSON / TSV / CSV / letter=phrase / letter space phrase; duplicate letters use the newly imported value")
                     },
                     trailingContent = {
                         TextButton(onClick = {
@@ -370,7 +388,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
         AlertDialog(
             onDismissRequest = { exportMenu = false },
             title = { Text("Export format") },
-            text = { Text("JSON 带版本号，可原样再导入；TSV 每行「字母⇥短语」，适合表格软件。") },
+            text = { Text("JSON includes a version and can be imported back as-is; TSV has one \"letter⇥phrase\" per line, suitable for spreadsheets.") },
             confirmButton = {
                 TextButton(onClick = {
                     exportMenu = false
@@ -420,12 +438,8 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
  * 另外挡住**与本表内其它行重复**的 trigger —— 引擎按字母匹配，重复行没有意义。
  */
 @Composable
-private fun PhraseEditDialog(
-    initial: CustomPhrase?,
-    existing: List<CustomPhrase>,
-    onDismiss: () -> Unit,
-    onSave: (CustomPhrase) -> Unit,
-) {
+private fun PhraseEditDialog(initial: CustomPhrase?, existing: List<CustomPhrase>,
+    onDismiss: () -> Unit, onSave: (CustomPhrase) -> Unit) {
     var trigger by remember(initial) { mutableStateOf(initial?.trigger ?: "") }
     var text by remember(initial) { mutableStateOf(initial?.text ?: "") }
     var error by remember(initial) { mutableStateOf<String?>(null) }
@@ -437,17 +451,18 @@ private fun PhraseEditDialog(
             t.isEmpty() -> "Shortcut cannot be empty"
             !CustomPhraseCodec.validTrigger(t) -> "Shortcut must contain English letters only (a–z)"
             t.length > CustomPhraseCodec.MAX_TRIGGER_LEN ->
-                "字母最多 ${CustomPhraseCodec.MAX_TRIGGER_LEN} 个"
+                UiLang.t("Shortcut max ") + "${CustomPhraseCodec.MAX_TRIGGER_LEN}" + UiLang.t(" characters")
             x.isEmpty() -> "Phrase cannot be empty"
-            existing.any { it.trigger == t.lowercase() } -> "字母「${t.lowercase()}」已被其它短语使用"
+            existing.any { it.trigger == t.lowercase() } ->
+                UiLang.t("The code \"") + t.lowercase() + UiLang.t("\" is already used by another phrase")
             initial == null && existing.size >= CustomPhraseCodec.MAX_PHRASES ->
-                "达到上限（最多 ${CustomPhraseCodec.MAX_PHRASES} 条）"
+                UiLang.t("Reached the limit (at most ") + "${CustomPhraseCodec.MAX_PHRASES}" +
+                    UiLang.t(" phrases)")
             else -> null
         }
         error = problem
         if (problem == null) onSave(CustomPhrase(t.lowercase(), x))
     }
-
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (initial == null) "Add phrase" else "Edit phrase") },
@@ -458,7 +473,7 @@ private fun PhraseEditDialog(
                     onValueChange = { trigger = it },
                     label = { Text("Trigger") },
                     singleLine = true,
-                    supportingText = { Text("输入这些字母后出现短语（大小写不敏感）") },
+                    supportingText = { Text("Phrases appear after typing these letters (case-insensitive)") },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(

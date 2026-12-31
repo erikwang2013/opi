@@ -110,7 +110,7 @@ internal fun BarButton(
             .clickable(interactionSource = interaction, indication = null) { onClick(b) }
             .then(if (b == StatusBarButton.LOGO) dragToMove(windowState) else Modifier)
             .onGloballyPositioned { anchor = it.boundsInWindow() }
-            .semantics { contentDescription = b.label },
+            .semantics { contentDescription = UiLang.t(b.label) },
         contentAlignment = Alignment.Center,
     ) {
         StatusBarButtonFace(b, st, mode, metrics.button, speechPhase)

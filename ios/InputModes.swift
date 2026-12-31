@@ -88,15 +88,15 @@ enum InputMode: Int, CaseIterable {
     /// 菜单里的名字（与 Android 逐字相同，别各端各叫）。
     var label: String {
         switch self {
-        case .pinyin26: return "拼音26键"
-        case .english26: return "英文26键"
-        case .pinyin9: return "拼音9键"
-        case .pinyin14: return "拼音14键"
-        case .big9: return "拼音大9键"
-        case .stroke: return "笔画键盘"
-        case .rare: return "生僻字键盘"
-        case .shuangpin: return "拼音双拼"
-        case .wubi: return "五笔"
+        case .pinyin26: return OpiText.t("Pinyin 26-key")
+        case .english26: return OpiText.t("English 26-key")
+        case .pinyin9: return OpiText.t("Pinyin 9-key")
+        case .pinyin14: return OpiText.t("Pinyin 14-key")
+        case .big9: return OpiText.t("Pinyin big 9-key")
+        case .stroke: return OpiText.t("Stroke keyboard")
+        case .rare: return OpiText.t("Rare character keyboard")
+        case .shuangpin: return OpiText.t("Pinyin Shuangpin")
+        case .wubi: return OpiText.t("Wubi")
         }
     }
 }
@@ -208,8 +208,8 @@ enum ModeKeyTables {
             // （`SymbolTab.Emoji`，任何一层都能直达）；iOS 这一版先只加这一个入口 ——
             // 与上面「#+= → 符号」同级，别的地点（字母层功能行）保持原样。
             KeySpec("😊", function: .showEmoji),
-            KeySpec("空格", keyval: OpiKey.space, fallback: .text(" "), widthUnits: 5),
-            KeySpec("回车", keyval: OpiKey.ret, fallback: .text("\n"), widthUnits: 1.6),
+            KeySpec("Space", keyval: OpiKey.space, fallback: .text(" "), widthUnits: 5),
+            KeySpec("Return", keyval: OpiKey.ret, fallback: .text("\n"), widthUnits: 1.6),
         ]
         return [
             ModeRow.plain(r1), ModeRow.plain(r2), ModeRow.plain(r3), ModeRow.plain(funcRow),
@@ -239,7 +239,7 @@ enum ModeKeyTables {
         // 末尾自定义格（Android 同）：未选 = 面「自定义」、点开选择器；已选 = 点它直提、
         // 长按换（选择结果持久化）。符号不是键盘键码，直提走 `.commitText`。
         let customKey: KeySpec = customPunctuation.isEmpty
-            ? KeySpec("自定义", function: .showPunctuationPicker, fontSize: 15, defersPress: true)
+            ? KeySpec("Custom", function: .showPunctuationPicker, fontSize: 15, defersPress: true)
             : KeySpec(
                 customPunctuation, function: .commitText(customPunctuation),
                 longPressFunction: .showPunctuationPicker, fontSize: 17, defersPress: true
@@ -260,7 +260,7 @@ enum ModeKeyTables {
             // 2026-10-24 裁决：徽标 = 九宫格格序 1–9（分词格也是 1）；浮层末项 = 该序号
             // （选中输入该数字），默认选中。大 9 键只隐藏徽标，浮层照旧。
             KeySpec(
-                "分词", function: .segment, fontSize: letterSize * 0.72,
+                "Split", function: .segment, fontSize: letterSize * 0.72,
                 cornerHint: big ? nil : "1",
                 // 2026-10-25：大 9 键没有数字/符号的格（分词）不再有长按/上滑弹层。
                 popupItems: big ? [] : [KeyPopupItem("1", direct: true)]
@@ -283,7 +283,7 @@ enum ModeKeyTables {
             KeySpec("⌫", keyval: OpiKey.backspace, fallback: .deleteBackward, longPressRepeatsBackspace: true),
             // 重输 = 清掉当前组合重来（缓冲空时是空操作，engine.clear() 幂等）。
             // 分词键在主区第一格（见 col1），不在这一列。
-            KeySpec("重输", function: .retype),
+            KeySpec("Reset", function: .retype),
             KeySpec.char("0"),
         ]
         let main = ModeRow(
@@ -296,13 +296,13 @@ enum ModeKeyTables {
         // ---- 底行：[🌐][符][中/繁][123][空格(宽)][英][↵] ----
         let funcRow = ModeRow.plain([
             systemInputKey,
-            KeySpec("符", function: .showSymbols),
+            KeySpec("Sym", function: .showSymbols),
             KeySpec(modeLabel, function: .toggleTraditional, longPressFunction: .showModes),
             KeySpec("123", function: .showNumbers),
-            KeySpec("空格", keyval: OpiKey.space, fallback: .text(" "), widthUnits: 2.4),
+            KeySpec("Space", keyval: OpiKey.space, fallback: .text(" "), widthUnits: 2.4),
             // 「英」= 切到英文 26 键（与菜单里的「英文26键」**同一条路**：
             // 走 `.selectInputMode`，不是本地换层 —— 语义含「换方案 + 换模式」）。
-            KeySpec("英", function: .selectInputMode(.english26)),
+            KeySpec("EN", function: .selectInputMode(.english26)),
             KeySpec("↵", keyval: OpiKey.ret, fallback: .text("\n")),
         ])
         return [main, funcRow]
@@ -338,13 +338,13 @@ enum ModeKeyTables {
         // 「英」一次点击直达英文 26 键（2026-10-25；不再走三态循环的两跳）。
         let funcRow: [KeySpec] = [
             systemInputKey,
-            KeySpec("符", function: .showSymbols),
+            KeySpec("Sym", function: .showSymbols),
             KeySpec("123", function: .showNumbers),
             punctSpec("，", ","),
-            KeySpec("空格", keyval: OpiKey.space, fallback: .text(" "), widthUnits: 3),
+            KeySpec("Space", keyval: OpiKey.space, fallback: .text(" "), widthUnits: 3),
             punctSpec("。", "."),
-            KeySpec("英", function: .toggleChineseEnglish, longPressFunction: .showModes),
-            KeySpec("换行", keyval: OpiKey.ret, fallback: .text("\n"), widthUnits: 1.4),
+            KeySpec("EN", function: .toggleChineseEnglish, longPressFunction: .showModes),
+            KeySpec("Enter", keyval: OpiKey.ret, fallback: .text("\n"), widthUnits: 1.4),
         ]
         return pairRows + [ModeRow.plain(r3), ModeRow.plain(funcRow)]
     }
@@ -359,22 +359,22 @@ enum ModeKeyTables {
     /// 键盘照常可打。
     static func strokeRows(modeLabel: String) -> [ModeRow] {
         let keys = [
-            strokeSpec("一", "h", "横"),
-            strokeSpec("丨", "s", "竖"),
-            strokeSpec("丿", "p", "撇"),
-            strokeSpec("丶", "n", "捺"),
-            strokeSpec("乙", "z", "折"),
+            strokeSpec("一", "h", "Heng"),
+            strokeSpec("丨", "s", "Shu"),
+            strokeSpec("丿", "p", "Pie"),
+            strokeSpec("丶", "n", "Na"),
+            strokeSpec("乙", "z", "Zhe"),
         ]
         // 功能行含「生僻字」入口（找不到字时下一步就是它）：🌐 / 符 / 模式 / 英文 /
         // 生僻字(1.4) / 空格(2) / ⌫ / ↵（Android 同序；英文是模式键只切简繁后的
         // 独立入口）。
         let funcRow: [KeySpec] = [
             systemInputKey,
-            KeySpec("符", function: .showSymbols),
+            KeySpec("Sym", function: .showSymbols),
             KeySpec(modeLabel, function: .toggleTraditional, longPressFunction: .showModes),
-            KeySpec("英文", function: .selectInputMode(.english26)),
-            KeySpec("生僻字", function: .showRare, widthUnits: 1.4),
-            KeySpec("空格", keyval: OpiKey.space, fallback: .text(" "), widthUnits: 2),
+            KeySpec("English", function: .selectInputMode(.english26)),
+            KeySpec("Rare", function: .showRare, widthUnits: 1.4),
+            KeySpec("Space", keyval: OpiKey.space, fallback: .text(" "), widthUnits: 2),
             KeySpec("⌫", keyval: OpiKey.backspace, fallback: .deleteBackward, longPressRepeatsBackspace: true),
             KeySpec("↵", keyval: OpiKey.ret, fallback: .text("\n")),
         ]

@@ -201,8 +201,12 @@ internal fun listDicts(dir: Path): List<DictEntry> = try {
  * 非 `.tsv`/源不存在 ⇒ [IllegalArgumentException]（UI 侧如实显示，不静默）。
  */
 internal fun importDict(src: Path, dir: Path): Path {
-    require(src.fileName.toString().endsWith(".tsv")) { "只支持 .tsv 词库文件：${src.fileName}" }
-    require(Files.isRegularFile(src)) { "源文件不存在或不是普通文件：$src" }
+    require(src.fileName.toString().endsWith(".tsv")) {
+        UiLang.t("Only .tsv dictionary files are supported: ") + "${src.fileName}"
+    }
+    require(Files.isRegularFile(src)) {
+        UiLang.t("Source file does not exist or is not a regular file: ") + "$src"
+    }
     val stem = src.fileName.toString().removeSuffix(".tsv")
     Files.createDirectories(dir)
     var dst = dir.resolve("$stem.tsv")
@@ -254,9 +258,10 @@ internal fun OpSettings.withDictEnabled(name: String, enabled: Boolean): OpSetti
 
 /** 条数文案（三态都如实；「太大」不冒充 0）。 */
 internal fun countText(c: DictCount): String = when (c) {
-    is DictCount.Lines -> "${c.n} 条"
-    DictCount.TooLarge -> "太大（超过 ${DICT_COUNT_MAX_BYTES / (1024 * 1024)} MB，未数）"
-    DictCount.Unreadable -> "读不了"
+    is DictCount.Lines -> "${c.n} " + UiLang.t("entries")
+    DictCount.TooLarge -> UiLang.t("Too large (over ") +
+        "${DICT_COUNT_MAX_BYTES / (1024 * 1024)}" + UiLang.t(" MB, not counted)")
+    DictCount.Unreadable -> "Unreadable"
 }
 
 /** 字节 → 人读（整数量级；不用 String.format —— 小数点符号会跟 locale 走）。 */
@@ -282,8 +287,8 @@ internal fun pickTsvFile(): Path? {
         SwingUtilities.invokeAndWait {
             val parent = java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow
             val fc = JFileChooser()
-            fc.dialogTitle = "Choose a dictionary file (*.tsv)"
-            fc.fileFilter = FileNameExtensionFilter("小欧词库 (*.tsv)", "tsv")
+            fc.dialogTitle = UiLang.t("Choose a dictionary file (*.tsv)")
+            fc.fileFilter = FileNameExtensionFilter(UiLang.t("Opi dictionaries (*.tsv)"), "tsv")
             if (fc.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION) picked = fc.selectedFile
         }
         picked?.toPath()
@@ -322,14 +327,15 @@ internal fun DictsPage(
     SectionTitle("System dictionaries")
     for (name in SYSTEM_DICTS) SystemDictRow(name)
     Text(
-        "随安装包分发，不可改；条数由输入法引擎管，本窗读不到就不显示。",
+        "Distributed with the installer and read-only; entry count is managed by the input-method engine and hidden here when unreadable.",
         fontSize = 12.sp, color = Muted,
     )
 
     SectionTitle("Import dictionaries")
     ActionRow(
         "Import dictionaries",
-        "选一个 .tsv 复制进词库目录（$dir）；重名自动改名（foo-2.tsv），不会覆盖",
+        UiLang.t("Choose a .tsv to copy into the dictionary folder (") + "$dir" +
+            UiLang.t("); duplicates are renamed automatically (foo-2.tsv), never overwritten"),
     ) {
         scope.launch {
             val picked = withContext(Dispatchers.IO) { pickTsvFile() } ?: return@launch
@@ -342,11 +348,18 @@ internal fun DictsPage(
             status(
                 result.fold(
                     onSuccess = { dst ->
-                        val what = if (isSameFile(picked, dst)) "该文件已在词库目录里：$dst"
-                        else "已导入词库：$dst"
-                        what + if (live) "（已生效）" else "（输入法未运行，下次启动生效）"
+                        val what = if (isSameFile(picked, dst)) {
+                            UiLang.t("The file is already in the dictionary folder: ") + "$dst"
+                        } else {
+                            UiLang.t("Dictionary imported: ") + "$dst"
+                        }
+                        what + if (live) {
+                            UiLang.t("(active)")
+                        } else {
+                            UiLang.t("(input method not running; applies on next start)")
+                        }
                     },
-                    onFailure = { "导入失败：${it.message ?: it}" },
+                    onFailure = { UiLang.t("Import failed: ") + "${it.message ?: it}" },
                 ),
             )
             refresh()
@@ -367,7 +380,10 @@ internal fun DictsPage(
                             // 不改文件、开关弹回原位，状态行明说（拒绝 + 告知 > 静默失效）。
                             val next = s.withDictEnabled(e.name, on)
                             if (next == null) {
-                                status("「${e.name}」这个名字在停用名单里表达不了（含逗号或首尾空白）；请先重命名文件")
+                                status(
+                                    UiLang.t("The name \"") + e.name +
+                                        UiLang.t("\" cannot be represented in the disabled list (contains a comma or leading/trailing whitespace); rename the file first"),
+                                )
                             } else {
                                 apply(next)
                             }
@@ -378,15 +394,20 @@ internal fun DictsPage(
             }
     }
     Text(
-        "保存/导入后输入法立即重读（Windows = 控制面 reload；Linux = 重载 addon）；没在跑时下次启动生效。配置键名 DisabledDicts。",
+        "Save/import triggers an immediate reload (Windows = control-plane reload; Linux = addon reload); if not running, takes effect on next start. Config key DisabledDicts.",
         fontSize = 12.sp, color = Muted,
     )
 
     confirmDelete?.let { name ->
         AlertDialog(
             onDismissRequest = { confirmDelete = null },
-            title = { Text("删除词库「$name」") },
-            text = { Text("将从词库目录删除 $name.tsv（不可恢复），确定吗？") },
+            title = { Text(UiLang.t("Delete dictionary: ") + name) },
+            text = {
+                Text(
+                    UiLang.t("Delete ") + name +
+                        UiLang.t(".tsv from the dictionary folder (cannot be undone). Continue?"),
+                )
+            },
             buttons = {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
@@ -399,7 +420,10 @@ internal fun DictsPage(
                             val ok = withContext(Dispatchers.IO) { deleteDict(dir, name) }
                             // 删除同样只动目录：让 IME 立刻卸下这层（没人再引用它）。
                             if (ok) withContext(Dispatchers.IO) { reloadImeSettings() }
-                            status(if (ok) "已删除词库「$name」" else "词库目录里已经没有「$name」了")
+                            status(
+                                if (ok) UiLang.t("Deleted dictionary: ") + name
+                                else UiLang.t("Dictionary no longer exists: ") + name,
+                            )
                             refresh()
                         }
                     }) { Text("Delete") }

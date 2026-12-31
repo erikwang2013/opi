@@ -100,11 +100,11 @@ class WireContractTest {
      */
     @Test
     fun modeStringsMatchModeStr() {
-        assertEquals("拼音", modeLabel("pinyin")) // ← 同时是 Mode::Traditional 的落点
-        assertEquals("英文", modeLabel("english"))
-        assertEquals("数字", modeLabel("number"))
-        assertEquals("符号", modeLabel("symbol"))
-        assertEquals("拼音", modeLabel("traditional")) // 发端目前不发；见 mode_str 注释
+        assertEquals("Pinyin", modeLabel("pinyin")) // ← 同时是 Mode::Traditional 的落点
+        assertEquals("English", modeLabel("english"))
+        assertEquals("Numbers", modeLabel("number"))
+        assertEquals("Symbols", modeLabel("symbol"))
+        assertEquals("Pinyin", modeLabel("traditional")) // 发端目前不发；见 mode_str 注释
     }
 
     /** 坏行只丢弃，不许抛、不许污染已有状态（serveLoop 存活靠这条）。 */

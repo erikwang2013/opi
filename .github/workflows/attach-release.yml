@@ -11,7 +11,7 @@ on:
         default: ''
         type: string
       version:
-        description: '版本号（必须与 tag 的 v 前缀一致，如 1.31.21）'
+        description: '版本号（必须与 tag 的 v 前缀一致，如 1.31.22）'
         required: true
         type: string
       build_sha:

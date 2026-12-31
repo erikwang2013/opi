@@ -118,7 +118,7 @@ export function checkForUpdate(current: string, done: (result: UpdateResult) => 
   try {
     req = http.createHttp();
   } catch (e) {
-    console.error(`[opi] 创建 HTTP 请求失败：${e}`);
+    console.error(`[opi] failed to create HTTP request: ${e}`);
     done(new UpdateResult(UpdateState.Failed, '', '', t('Network unavailable')));
     return;
   }
@@ -154,7 +154,7 @@ export function checkForUpdate(current: string, done: (result: UpdateResult) => 
     });
   } catch (e) {
     req.destroy();
-    console.error(`[opi] 更新检测请求失败：${e}`);
+    console.error(`[opi] update check request failed: ${e}`);
     done(new UpdateResult(UpdateState.Failed, '', '', t('Network unavailable')));
   }
 }
@@ -229,11 +229,11 @@ export struct UpdateSection {
     const want: Want = { action: 'ohos.want.action.viewData', uri: url };
     try {
       (host as InputMethodExtensionContext).startAbility(want).catch((e: BusinessError) => {
-        console.error(`[opi] 打开下载页失败：${e.message}`);
+        console.error(`[opi] failed to open download page: ${e.message}`);
         this.copyUrl(url);
       });
     } catch (e) {
-      console.error(`[opi] 打开下载页失败：${e}`);
+      console.error(`[opi] failed to open download page: ${e}`);
       this.copyUrl(url);
     }
   }
