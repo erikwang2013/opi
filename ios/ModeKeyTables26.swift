@@ -17,7 +17,7 @@ extension ModeKeyTables {
     /// - 拼音 26 键：**没有独立数字行**，Q–P 头上是小号数字徽标；大写键面。
     /// - 英文 26 键：独立数字行 + 小写键面；每个字母头上是符号提示。
     /// - 五笔：键面同拼音，第三行最左是「拼」（回拼音 26 键），空格键面写「五笔」；
-    ///   字母键头顶显示该键主字根（`ModeKeySymbols.swift` 的 `wubiMainRoots`），无数字角标。
+    ///   字母键头顶显示该键字根（`ModeKeySymbols.swift` 的 `wubiKeyRoots`），无数字角标。
     /// 其余两行（A–L、Z–M）头上都是符号提示；提示表在 `ModeKeySymbols.swift`。
     ///
     /// 字母键一律送**小写码点 + states 0**，不自己做大写化：keys.rs 的约定是

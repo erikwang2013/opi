@@ -42,7 +42,7 @@ internal fun UpdateDownloadSection(
     var note by remember { mutableStateOf("") }
     if (full == null && normal == null && basic == null && hot == null) {
         Text(
-            "前往下载页：" + available.download,
+            "Go to downloads: " + available.download,
             fontSize = 12.sp,
             color = SymAccent,
             modifier = Modifier.clickable { onBrowser(available.download) },
@@ -61,7 +61,7 @@ internal fun UpdateDownloadSection(
     if (hot != null) {
         DownloadLink(UpdatePackageKind.HOT, hot, available.latest, busy, downloader)
         Text(
-            "热更新包：关闭小欧后解压覆盖安装目录的 app 文件夹（Linux 需 sudo）；只下载，不自动替换。",
+            "Hot update package: close Opi and extract over the app folder in the install directory (needs sudo on Linux); download only, no automatic replacement.",
             fontSize = 11.sp, color = Muted,
         )
     }
@@ -69,9 +69,10 @@ internal fun UpdateDownloadSection(
         DownloadState.Idle -> Unit
         is DownloadState.Running -> {
             val total = state.total
-            val pct = state.fraction?.let { "（${(it * 100).toInt()}%）" } ?: ""
+            val pct = state.fraction?.let { " (${(it * 100).toInt()}%)" } ?: ""
             Text(
-                "正在下载${state.kind.label}：${formatDownloadSize(state.downloaded)} / ${formatDownloadSize(total)}$pct",
+                UiLang.t("Downloading (") + UiLang.t(state.kind.label) + UiLang.t("): ") +
+                    "${formatDownloadSize(state.downloaded)} / ${formatDownloadSize(total)}$pct",
                 fontSize = 12.sp, color = Ink,
             )
             Spacer(Modifier.height(4.dp))
@@ -91,19 +92,19 @@ internal fun UpdateDownloadSection(
             )
         }
         is DownloadState.Verifying -> Text(
-            "正在校验 ${state.kind.label} 的 SHA-256…",
+            UiLang.t("Verifying ") + UiLang.t(state.kind.label) + UiLang.t(" SHA-256…"),
             fontSize = 12.sp, color = Ink,
         )
         is DownloadState.Done -> {
             Text(
-                "已下载${state.kind.label}：${state.file.name}",
+                UiLang.t("Downloaded (") + UiLang.t(state.kind.label) + UiLang.t("): ") + state.file.name,
                 fontSize = 12.sp, color = Ink,
             )
             Text(
                 when (state.shaOk) {
-                    true -> "SHA-256 校验通过"
-                    null -> "清单未提供 SHA-256（未校验，已阻止打开；请等清单补全校验值后重下）"
-                    false -> "SHA-256 校验失败（文件不会保留）"
+                    true -> "SHA-256 verified"
+                    null -> "Manifest has no SHA-256 (not verified; opening blocked; wait for the manifest checksum and download again)"
+                    false -> "SHA-256 verification failed (file will not be kept)"
                 },
                 fontSize = 11.sp, color = if (state.shaOk == true) Teal else Muted,
             )
@@ -126,7 +127,8 @@ internal fun UpdateDownloadSection(
         }
         is DownloadState.Failed -> {
             Text(
-                "下载失败（${state.kind.label}）：${state.reason}",
+                UiLang.t("Download failed (") + UiLang.t(state.kind.label) + UiLang.t("): ") +
+                    UiLang.t(state.reason),
                 fontSize = 12.sp, color = Muted,
             )
             val pkg = when (state.kind) {
@@ -158,7 +160,7 @@ private fun DownloadLink(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            "下载${kind.label}",
+            UiLang.t("Download") + " " + UiLang.t(kind.label),
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = if (busy) Muted else SymAccent,

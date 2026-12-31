@@ -79,7 +79,7 @@ class TransferProtocolTest {
 
             assertEquals(
                 "重复路径",
-                "选择了重复路径",
+                "Duplicate paths selected",
                 (prepareTransferPaths(listOf(root.toString(), root.toString()))
                     as TransferPrep.Rejected).reason,
             )
@@ -104,7 +104,7 @@ class TransferProtocolTest {
             }
             val prep = prepareTransferPaths(listOf(link.toString()))
             assertTrue(prep is TransferPrep.Rejected)
-            assertTrue((prep as TransferPrep.Rejected).reason.contains("符号链接"))
+            assertTrue((prep as TransferPrep.Rejected).reason.contains("Symbolic links"))
         } finally {
             root.toFile().deleteRecursively()
         }

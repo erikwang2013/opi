@@ -810,8 +810,8 @@ comm -23 \
   （`cornerFor`）；英文 26 有 0–9 数字行（`NumberRow`）、键面小写。字母弹层
   `[大写, 符号(拼音 Q 行是数字), 小写]`，`defaultChoice = 1`。**五笔**：第三行最左
   「拼」（`selectInputMode(MODE_PINYIN26)`，走输入模式状态机，不是只改 UI）、空格键面
-  「五笔」（动作仍是空格）；字母键上方显示该键主字根（`WubiRoots.ets` 的
-  `wubiRootHint`，去掉数字角标），纯五笔输入时 `TopBar.composingText()` 按主字根组合
+  「五笔」（动作仍是空格）；字母键上方显示该键字根（`WubiRoots.ets` 的
+  `wubiRootHint`，每键最多 4 个，去掉数字角标），纯五笔输入时 `TopBar.composingText()` 按主字根组合
   显示（`wubiRootsText`），混输保留原缓冲。
 - **9 键读数（2026-10-24 修复）**：`TopBar.ets` 的 `composingText()` 在
   `displayBuffer` 为空且当前方案是 9 键时取 `readings[0]` 兜底，仍空则留空 —— 绝不再

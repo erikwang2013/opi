@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.settings
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -42,16 +43,19 @@ internal fun DictPackSection() {
     val failed = state as? DictPack.State.Failed
 
     ListItem(
-        headlineContent = { Text("词库包") },
+        headlineContent = { Text("Dictionary package") },
         supportingContent = {
             Column {
                 Text(
                     when {
-                        installed -> "已安装 · 拼音主词库 / 繁体 / 笔画 / 五笔 / 生僻字索引"
-                        packaged -> "随安装包提供 · 拼音主词库 / 繁体 / 笔画 / 五笔 / 生僻字索引"
-                        baseBundled -> "扩展词库未安装 · 约 ${DictPack.mb(DictPack.BYTES)} · " +
-                            "含繁体、笔画、五笔与生僻字索引（拼音主词库已随包提供）"
-                        else -> "未安装 · 约 ${DictPack.mb(DictPack.BYTES)} · 含拼音主词库、繁体、笔画、五笔与生僻字索引"
+                        installed -> "Installed · pinyin main dictionary / Traditional / stroke / Wubi / rare-character index"
+                        packaged -> "Bundled · pinyin main dictionary / Traditional / stroke / Wubi / rare-character index"
+                        baseBundled -> UiLang.t("Extra dictionaries not installed · about ") +
+                            "${DictPack.mb(DictPack.BYTES)}" + " MB · " +
+                            UiLang.t("Includes Traditional, stroke, Wubi and rare-character index (pinyin main dictionary is bundled)")
+                        else -> UiLang.t("Not installed · about ") +
+                            "${DictPack.mb(DictPack.BYTES)}" + " MB · " +
+                            UiLang.t("Includes pinyin main dictionary, Traditional, stroke, Wubi and rare-character index")
                     },
                 )
                 if (running != null) {
@@ -68,7 +72,7 @@ internal fun DictPackSection() {
                 }
                 if (failed != null) {
                     Text(
-                        "下载失败：${failed.message}",
+                        UiLang.t("Download failed: ") + UiLang.t(failed.message),
                         color = MaterialTheme.colorScheme.error,
                         fontSize = 12.sp,
                     )
@@ -77,7 +81,7 @@ internal fun DictPackSection() {
         },
         trailingContent = {
             when {
-                installed -> Text("已安装")
+                installed -> Text("Installed")
                 packaged -> Text("Bundled")
                 else -> TextButton(
                     onClick = { DictPack.download(context) },

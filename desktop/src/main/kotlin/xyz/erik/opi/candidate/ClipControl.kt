@@ -172,12 +172,12 @@ internal class ClipControlServer(
             return
         }
         if (bytes.size > CLIP_CONTROL_MAX_LINE) {
-            replyError(socket, "控制请求过大")
+            replyError(socket, "Control request too large")
             return
         }
         val line = String(bytes, Charsets.UTF_8)
         val m = parseLine(line) ?: run {
-            replyError(socket, "控制请求不是合法 JSON")
+            replyError(socket, "Control request is not valid JSON")
             return
         }
         val given = (m["token"] as? JVal.JStr)?.v
@@ -186,25 +186,25 @@ internal class ClipControlServer(
                 token.toByteArray(Charsets.UTF_8),
             )
         ) {
-            replyError(socket, "token 无效")
+            replyError(socket, "Invalid token")
             return
         }
         when ((m["cmd"] as? JVal.JStr)?.v) {
             "status" -> writeJson(socket, status())
             "enable" -> {
                 val on = (m["on"] as? JVal.JBool)?.v
-                if (on == null) return replyError(socket, "enable 缺少 on")
+                if (on == null) return replyError(socket, "enable is missing on")
                 enqueue(ClipCommand.SetEnabled(on))
                 writeJson(socket, "{\"ok\":true}")
             }
             "probe" -> {
                 val ip = (m["ip"] as? JVal.JStr)?.v?.trim().orEmpty()
-                if (ip.isEmpty() || ip.length > 64) return replyError(socket, "ip 不合法")
+                if (ip.isEmpty() || ip.length > 64) return replyError(socket, "Invalid IP address")
                 enqueue(ClipCommand.Probe(ip))
                 writeJson(socket, "{\"ok\":true}")
             }
             "pair", "forget" -> {
-                val peer = peerArg(m) ?: return replyError(socket, "peer 必须是 32 位十六进制")
+                val peer = peerArg(m) ?: return replyError(socket, "peer must be 32 hex characters")
                 enqueue(
                     if ((m["cmd"] as? JVal.JStr)?.v == "pair") {
                         ClipCommand.Pair(peer)
@@ -215,53 +215,53 @@ internal class ClipControlServer(
                 writeJson(socket, "{\"ok\":true}")
             }
             "confirm" -> {
-                val peer = peerArg(m) ?: return replyError(socket, "peer 必须是 32 位十六进制")
+                val peer = peerArg(m) ?: return replyError(socket, "peer must be 32 hex characters")
                 val accept = (m["accept"] as? JVal.JBool)?.v
-                    ?: return replyError(socket, "confirm 缺少 accept")
+                    ?: return replyError(socket, "confirm is missing accept")
                 enqueue(ClipCommand.Confirm(peer, accept))
                 writeJson(socket, "{\"ok\":true}")
             }
             "send" -> {
                 val text = (m["text"] as? JVal.JStr)?.v
-                    ?: return replyError(socket, "send 缺少 text")
+                    ?: return replyError(socket, "send is missing text")
                 if (clipTextTooLarge(text)) {
-                    return replyError(socket, "文本超过 256 KiB 上限")
+                    return replyError(socket, "Text exceeds the 256 KiB limit")
                 }
                 enqueue(ClipCommand.SendText(text))
                 writeJson(socket, "{\"ok\":true}")
             }
             "send_files" -> {
-                val peer = peerArg(m) ?: return replyError(socket, "peer 必须是 32 位十六进制")
+                val peer = peerArg(m) ?: return replyError(socket, "peer must be 32 hex characters")
                 val files = (m["files"] as? JVal.JStr)?.v
-                    ?: return replyError(socket, "send_files 缺少 files")
+                    ?: return replyError(socket, "send_files is missing files")
                 val picks = parseTransferFiles(files)
-                    ?: return replyError(socket, "files 清单不合法或超过上限")
+                    ?: return replyError(socket, "files list is invalid or exceeds the limit")
                 enqueue(ClipCommand.SendFiles(peer, encodeTransferFiles(picks)))
                 writeJson(socket, "{\"ok\":true}")
             }
             "respond_transfer" -> {
-                val id = transferArg(m) ?: return replyError(socket, "transfer id 必须是 32 位十六进制")
+                val id = transferArg(m) ?: return replyError(socket, "transfer id must be 32 hex characters")
                 val accept = (m["accept"] as? JVal.JBool)?.v
-                    ?: return replyError(socket, "respond_transfer 缺少 accept")
+                    ?: return replyError(socket, "respond_transfer is missing accept")
                 val saveDir = (m["save_dir"] as? JVal.JStr)?.v?.takeIf { it.isNotEmpty() }
                 if (accept) {
                     val valid = saveDir != null && saveDir.length <= 4096 &&
                         runCatching { java.nio.file.Paths.get(saveDir).isAbsolute }.getOrDefault(false)
-                    if (!valid) return replyError(socket, "接受传输需要绝对 save_dir")
+                    if (!valid) return replyError(socket, "Accepting a transfer requires an absolute save_dir")
                 }
                 enqueue(ClipCommand.RespondTransfer(id, accept, saveDir))
                 writeJson(socket, "{\"ok\":true}")
             }
             "cancel_transfer" -> {
-                val id = transferArg(m) ?: return replyError(socket, "transfer id 必须是 32 位十六进制")
+                val id = transferArg(m) ?: return replyError(socket, "transfer id must be 32 hex characters")
                 enqueue(ClipCommand.CancelTransfer(id))
                 writeJson(socket, "{\"ok\":true}")
             }
             "transfer_policy" -> {
                 val autoAccept = (m["auto_accept"] as? JVal.JBool)?.v
-                    ?: return replyError(socket, "transfer_policy 缺少 auto_accept")
+                    ?: return replyError(socket, "transfer_policy is missing auto_accept")
                 val saveDir = (m["save_dir"] as? JVal.JStr)?.v.orEmpty()
-                if (saveDir.length > 4096) return replyError(socket, "save_dir 过长")
+                if (saveDir.length > 4096) return replyError(socket, "save_dir is too long")
                 enqueue(ClipCommand.SetTransferPolicy(autoAccept, saveDir))
                 writeJson(socket, "{\"ok\":true}")
             }
@@ -271,9 +271,9 @@ internal class ClipControlServer(
             }
             "text_routes" -> {
                 val send = routeArg(m, "send")
-                    ?: return replyError(socket, "send 必须为空或 32 位十六进制")
+                    ?: return replyError(socket, "send must be empty or 32 hex characters")
                 val receive = routeArg(m, "receive")
-                    ?: return replyError(socket, "receive 必须为空或 32 位十六进制")
+                    ?: return replyError(socket, "receive must be empty or 32 hex characters")
                 enqueue(ClipCommand.SetTextRoutes(send, receive))
                 writeJson(socket, "{\"ok\":true}")
             }
@@ -281,7 +281,7 @@ internal class ClipControlServer(
                 enqueue(ClipCommand.SetEnabled(false))
                 writeJson(socket, "{\"ok\":true}")
             }
-            else -> replyError(socket, "未知命令")
+            else -> replyError(socket, "Unknown command")
         }
     }
 

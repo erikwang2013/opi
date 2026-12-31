@@ -90,7 +90,7 @@ final class UpdateChecker {
         }
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
             let code = (response as? HTTPURLResponse)?.statusCode ?? -1
-            fail("服务器返回 HTTP \(code)", manual: manual)
+            fail("Server returned HTTP \(code)", manual: manual)
             return
         }
         guard let data, let payload = try? JSONDecoder().decode(Payload.self, from: data) else {

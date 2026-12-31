@@ -76,11 +76,11 @@ class ClipSyncService : Service() {
             Notification.Builder(this)
         }
         @Suppress("DEPRECATION")
-        val stopAction = Notification.Action.Builder(0, "停止", stopIntent).build()
+        val stopAction = Notification.Action.Builder(0, "Stop", stopIntent).build()
         val notification = builder
             .setSmallIcon(R.drawable.ic_clip_notification)
-            .setContentTitle("跨设备剪贴板")
-            .setContentText("局域网剪贴板共享运行中")
+            .setContentTitle("Cross-device clipboard")
+            .setContentText("LAN clipboard sharing running")
             .setOngoing(true)
             .setShowWhen(false)
             .setContentIntent(openSettingsIntent())
@@ -121,10 +121,10 @@ class ClipSyncService : Service() {
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "跨设备剪贴板",
+                "Cross-device clipboard",
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "局域网内已配对设备之间的纯文本剪贴板共享"
+                description = "Plain-text clipboard sharing between paired devices on the LAN"
                 setShowBadge(false)
             },
         )

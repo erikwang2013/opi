@@ -171,8 +171,8 @@
 | `EmojiFilter.swift` | 引擎表情表 → 「本机能画的列表 + 对齐的分类条」纯函数（2026-10-18 从 `EmojiPanel` 拆出，500 行门禁）。过滤与 `start`/`count` 重算必须同一函数 |
 | `KaomojiData.swift` | 颜文字数据（2026-10-18，**生成文件**）：390 条 / 7 类，源 `data/raw/kaomoji.tsv`，头部写了生成命令。Swift 常量，**不走 bundle 资源** |
 | `PetEmojiTable.swift` | 「自有」12 形态的 label + 贴纸文件名（2026-10-18），与 `shared/pet/PetEmojiMap.kt` 的标签、`PetStickerAssets.kt` 的文件名逐条对应。**不含 emoji 字形**（自有不再提交文本） |
-| `PetStickerImages.swift` | 「自有」12 张**小欧 PNG**（280×280，透明底）的 base64 内嵌 + `UIImage(data:)` 解码（2026-10-18）。**生成文件**，源 `shared/pet/stickers/*.png`，头部写了生成命令。（CI 已编译，未上机） |
-| `PetStickerGifs.swift` | 「自有」12 张**小欧动画 GIF**（200×200、10 帧、透明底）的 base64 内嵌 + `CGImageSource` 解码为 `UIImage.animatedImage`（2026-10-19）。**生成文件**，源 `shared/pet/stickers-gif/`。（CI 已编译，未上机） |
+| `PetStickerImages.swift` | 「自有」12 张**小欧 PNG**（560×560，透明底）的 base64 内嵌 + `UIImage(data:)` 解码（2026-10-18）。**生成文件**，源 `shared/pet/stickers/*.png`，头部写了生成命令。（CI 已编译，未上机） |
+| `PetStickerGifs.swift` | 「自有」12 张**小欧动画 GIF**（400×400、10 帧、透明底）的 base64 内嵌 + `CGImageSource` 解码为 `UIImage.animatedImage`（2026-10-19）。**生成文件**，源 `shared/pet/stickers-gif/`。（CI 已编译，未上机） |
 | `PetStickerClipboard.swift` | 「自有」贴纸的落点（2026-10-19 改）：优先 `UIPasteboard.setItems` 写 `com.compuserve.gif` + `public.png`，无 GIF 才 `UIPasteboard.general.image`；触觉/读屏公告 + 面板内 `ToastLabel`。**剪贴板回退**（iOS 键盘扩展不能往宿主输入框插图片），不提交文本。（CI 已编译，未上机） |
 | `KeyboardViewController.swift` | `UIInputViewController` 入口：生命周期、词库装载（luna/trad 启动装；笔画/五笔 2026-10-23 起按输入模式懒加载）、**软键盘**路由（数字层直提在 `KeyboardNumbers.swift`）、`textDocumentProxy`，外加外接键盘的两个入口 `pressesBegan/pressesEnded`（逻辑在下一行那个文件） |
 | `KeyboardHardware.swift` | **外接键盘那一路**：`UIKey`/`UIPress` → 引擎键码、修饰位，以及**引擎之前**判掉的三个热键（`Ctrl+'` / `Ctrl+\` / `Shift+Space`）。不含触摸与布局 |
@@ -1281,7 +1281,7 @@ OpiString opi_select_page(uint32_t k);  /* 当前页第 k 个；越界/未装载
 | UI | `EmojiPanel.swift`（顶部 `[‹ 返回][自有 \| Emoji \| 颜文字][🔍]` + 底部横滑分类条 + 两套工具条）+ 键盘第四层 `Layer.emoji` | `EmojiPanel.kt` 的 `EmojiTopBar` / `CategoryBar` |
 | 网格 | `EmojiGridView.swift`（固定列数、文本行高 40 / 贴纸行高 64、滚动位置回调）；从 `EmojiPanel` 按 500 行门禁拆出 | `SymbolGrid` / `LazyVerticalGrid`（8 列 / 颜文字 3 列 / 自有 4 列） |
 | 颜文字 | `KaomojiData.swift`（**生成**自 `data/raw/kaomoji.tsv`：390 条 / 7 类；Swift 常量，**不走 bundle 资源**） | `KaomojiCategories.kt`（解析口径逐条一致） |
-| 自有 | `PetStickerGifs.swift`（**生成**：12 张 200×200 十帧动画 GIF 的 base64，源 `shared/pet/stickers-gif/`，缺失退回 `PetStickerImages.swift` 的 PNG）+ `PetEmojiTable.swift`（label + 文件名）+ `PetStickerClipboard.swift`（GIF/PNG 复制 + 面板内 toast）。点击**只复制到剪贴板，不提交文本** | `PetStickerAssets.kt`（文件名契约）/ `PetEmojiMap.kt`（标签与顺序）/ 桌面 `Painter` 渲染产物 |
+| 自有 | `PetStickerGifs.swift`（**生成**：12 张 400×400 十帧动画 GIF 的 base64，源 `shared/pet/stickers-gif/`，缺失退回 `PetStickerImages.swift` 的 PNG）+ `PetEmojiTable.swift`（label + 文件名）+ `PetStickerClipboard.swift`（GIF/PNG 复制 + 面板内 toast）。点击**只复制到剪贴板，不提交文本** | `PetStickerAssets.kt`（文件名契约）/ `PetEmojiMap.kt`（标签与顺序）/ 桌面 `Painter` 渲染产物 |
 | 入口 | 数字层功能行 `😊`（紧挨 `#+=`，`KeyboardFunctionKey.showEmoji`） | 工具栏的表情入口（`SymbolTab.Emoji`；iOS 只加了这一个入口） |
 | 搜索 | 控制器 250ms 防抖 + trim（`runEmojiSearch`）；颜文字子页在面板内本地子串匹配；自有子页无搜索 | `ImeState.SEARCH_DEBOUNCE_MS` / `KaomojiCategories.flatten(...).filter` |
 | 字形过滤 | `SymbolPanel.canRender` + `EmojiFilter.filterAndRegroup`（前缀存活表） | `SymbolCatalog.canRenderGlyph` / `emojiGroups` 的 `aliveUpTo` |
@@ -1776,7 +1776,7 @@ Swift 侧则**无法**进这个 CI（需要 macOS runner），只能靠人。
     **默认中间项**（`ModeKeyTables.letterRows` / `ModeKeySymbols.letterSpec`）。
     五笔键面同拼音 26，但第三行最左是「拼」（`selectInputMode(.pinyin26)` →
     `applyInputMode`），空格键面写「五笔」（`ModeKeyTables26.swift`）；字母键头顶显示
-    该键主字根（`ModeKeySymbols.wubiMainRoots`，无数字角标），纯五笔输入预览按字根组合
+    该键字根（`ModeKeySymbols.wubiKeyRoots`，每键最多 4 个，无数字角标），纯五笔输入预览按主字根组合
     显示（`wubiRootsText`，混输保留原缓冲）。
 - **9 键读数修复（不再显示按键数字）**：`KeyboardCandidates.refresh` 先取
   `displayBuffer`，空则取 `candidateReadings.first`，仍空**留空行**；不再回退

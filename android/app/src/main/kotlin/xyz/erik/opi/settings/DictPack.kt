@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.settings
 
+import xyz.erik.opi.i18n.UiLang
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -109,7 +110,7 @@ internal object DictPack {
         for (source in listOf(URL, FALLBACK)) {
             try {
                 downloadFile(source, zip)
-                if (sha256(zip) != SHA256) throw IOException("词库包校验失败（SHA-256 不符）")
+                if (sha256(zip) != SHA256) throw IOException("Dictionary package verification failed (SHA-256 mismatch)")
                 extract(context, zip)
                 zip.delete()
                 return
@@ -118,7 +119,7 @@ internal object DictPack {
                 zip.delete()
             }
         }
-        throw IOException(lastError?.message ?: "词库包下载失败")
+        throw IOException(lastError?.message ?: "Dictionary package download failed")
         zip.delete()
     }
 
@@ -148,7 +149,12 @@ internal object DictPack {
                     }
                 }
             }
-            if (received != BYTES) throw IOException("词库包大小不符：$received，应 $BYTES")
+            if (received != BYTES) {
+                throw IOException(
+                    UiLang.t("Dictionary package size mismatch: ") + "$received" +
+                        UiLang.t(", expected ") + "$BYTES",
+                )
+            }
             if (!part.renameTo(dest)) {
                 part.copyTo(dest, overwrite = true)
                 part.delete()
@@ -183,7 +189,11 @@ internal object DictPack {
             }
         }
         val missing = allowed - names
-        if (missing.isNotEmpty()) throw IOException("词库包缺文件：${missing.joinToString()}")
+        if (missing.isNotEmpty()) {
+            throw IOException(
+                UiLang.t("Dictionary package is missing files: ") + missing.joinToString(),
+            )
+        }
     }
 
     private fun publish(received: Long) {

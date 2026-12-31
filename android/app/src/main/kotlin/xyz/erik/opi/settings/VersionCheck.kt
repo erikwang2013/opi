@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.settings
 
+import xyz.erik.opi.i18n.UiLang
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
@@ -157,14 +158,14 @@ internal fun fetchLatestRelease(): Result<RemoteRelease> = runCatching {
     val deadline = System.currentTimeMillis() + VERSION_CHECK_TIMEOUT_MS
     fun budget(): Int {
         val left = deadline - System.currentTimeMillis()
-        if (left <= 0) error("检测超时")
+        if (left <= 0) error("Update check timed out")
         return left.toInt()
     }
     runCatching {
         parseReleaseJson(httpGet(OPI_VERSION_URL, budget()))
     }.getOrNull()
         ?: parseJsonLdVersion(httpGet(OPI_HOME_URL, budget()))?.let { RemoteRelease(it) }
-        ?: error("版本端点没有可用版本号")
+        ?: error("Version endpoint has no usable version")
 }
 
 /** 组件（词库/模型/引擎）在 `components` 下的 size + SHA-256 + 稳定地址。 */
@@ -185,7 +186,7 @@ internal fun httpGet(url: String, timeoutMs: Int): String {
         if (conn.responseCode !in 200..299) error("HTTP ${conn.responseCode}")
         // 跟随重定向后最终 URL 仍必须是 HTTPS。
         if (!conn.url.protocol.equals("https", ignoreCase = true)) {
-            error("重定向到非 HTTPS，已拒绝")
+            error("Redirect to non-HTTPS refused")
         }
         val limit = 256 * 1024
         val out = java.io.ByteArrayOutputStream()
@@ -194,7 +195,9 @@ internal fun httpGet(url: String, timeoutMs: Int): String {
             while (true) {
                 val n = input.read(buf)
                 if (n < 0) break
-                if (out.size() + n > limit) error("响应超过 ${limit / 1024} KiB 上限")
+                if (out.size() + n > limit) {
+                    error(UiLang.t("Response exceeds ") + "${limit / 1024}" + UiLang.t(" KiB limit"))
+                }
                 out.write(buf, 0, n)
             }
         }
@@ -252,9 +255,12 @@ internal suspend fun checkForUpdate(currentVersion: String, manual: Boolean): Up
 
 /** 「更新」一行的状态文案（设置页、键盘关于/设置面板共用同一口径）。 */
 internal fun updateStatusText(state: UpdateState, currentVersion: String): String = when (state) {
-    UpdateState.Idle -> "当前 v$currentVersion"
-    UpdateState.Checking -> "Checking for updates…"
-    is UpdateState.Newer -> "发现新版本 v${state.version}（当前 v$currentVersion）"
-    UpdateState.Latest -> "已是最新版本 v$currentVersion"
-    is UpdateState.Failed -> "检测更新失败：${state.reason}"
+    UpdateState.Idle -> UiLang.t("Current v") + currentVersion
+    UpdateState.Checking -> UiLang.t("Checking for updates…")
+    is UpdateState.Newer ->
+        UiLang.t("New version available v") + state.version +
+            UiLang.t(" (current v") + currentVersion + ")"
+    UpdateState.Latest -> UiLang.t("Already up to date (v") + "$currentVersion)"
+    is UpdateState.Failed ->
+        UiLang.t("Update check failed: ") + UiLang.t(state.reason)
 }

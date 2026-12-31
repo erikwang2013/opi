@@ -67,8 +67,12 @@ internal fun validDeviceName(text: String): Boolean =
 internal fun deviceNameError(text: String): String? {
     val t = text.trim()
     if (t.isEmpty()) return null
-    if (t.toByteArray(Charsets.UTF_8).size > 64) return "最多 64 字节（中文约 21 个字）"
-    if (!validDeviceName(t)) return "只能使用中文、英文字母、数字、短横线（- －）和下划线（_ ＿），不能有空格或其他符号"
+    if (t.toByteArray(Charsets.UTF_8).size > 64) {
+        return "Up to 64 bytes (about 21 Chinese characters)"
+    }
+    if (!validDeviceName(t)) {
+        return "Use only Chinese characters, ASCII letters, digits, hyphens (- －) and underscores (_ ＿); spaces and other symbols are not allowed"
+    }
     return null
 }
 
@@ -316,8 +320,9 @@ internal fun ClipUiState.applyEvent(event: ClipEvent): ClipUiState = when (event
         lastError = if (event.trusted) {
             null
         } else {
-            "与设备 ${displayName(event.instanceId, names, emptyList())} 的配对未完成" +
-                (event.reason?.takeIf { it.isNotBlank() }?.let { "：$it" } ?: "")
+            UiLang.t("Pairing with device ") + displayName(event.instanceId, names, emptyList()) +
+                UiLang.t(" did not complete") +
+                (event.reason?.takeIf { it.isNotBlank() }?.let { ": $it" } ?: "")
         },
     )
     is ClipEvent.ClipboardReceived -> {
@@ -333,7 +338,8 @@ internal fun ClipUiState.applyEvent(event: ClipEvent): ClipUiState = when (event
         }
     }
     is ClipEvent.SendFailed -> copy(
-        lastError = "发送到 ${displayName(event.instanceId, names, emptyList())} 失败",
+        lastError = UiLang.t("Sending to ") + displayName(event.instanceId, names, emptyList()) +
+            UiLang.t(" failed"),
     )
     is ClipEvent.Error -> copy(lastError = event.message.take(300))
     // 传输状态由宿主单独的 TransferService 维护，不混进剪贴板 UI 状态。

@@ -32,9 +32,9 @@ import kotlin.math.ceil
 
 /** 语言 → 引擎的路由**只有这一处**：zh/auto = SenseVoice；en = Whisper。 */
 internal enum class SpeechLanguage(val value: String, val label: String) {
-    AUTO("auto", "自动"),
+    AUTO("auto", "Auto"),
     ZH("zh", "Chinese"),
-    EN("en", "English（高精度）"),
+    EN("en", "English (high accuracy)"),
     ;
 
     val engine: SpeechEngine get() = if (this == EN) SpeechEngine.WHISPER else SpeechEngine.SENSEVOICE
@@ -45,8 +45,8 @@ internal enum class SpeechLanguage(val value: String, val label: String) {
 }
 
 internal enum class SpeechEngine(val title: String, val detail: String) {
-    SENSEVOICE("SenseVoice", "中文 / 中英混合短句，本地快速"),
-    WHISPER("Whisper small.en", "英文高精度；适合长句，15 秒内短句建议用自动"),
+    SENSEVOICE("SenseVoice", "Chinese / mixed Chinese-English short phrases, fast on-device"),
+    WHISPER("Whisper small.en", "English high accuracy; good for longer sentences. For short phrases under 15 seconds, Auto is recommended"),
 }
 
 /** 一个要下载的文件。`role` = Rust manifest 的绑定名（VAD 不写 manifest ⇒ null）。 */
@@ -75,7 +75,7 @@ private const val WHISPER_REPO = "csukuangfj/sherpa-onnx-whisper-small.en"
 internal val SENSEVOICE_MODEL = SpeechModel(
     engine = SpeechEngine.SENSEVOICE,
     dirName = "sensevoice",
-    license = "FunASR Model Open Source License v1.1（分发需保留署名）",
+    license = "FunASR Model Open Source License v1.1 (attribution required for redistribution)",
     files = listOf(
         ModelFileSpec(
             "model.int8.onnx", 239_233_841L,
@@ -93,7 +93,7 @@ internal val SENSEVOICE_MODEL = SpeechModel(
 internal val WHISPER_MODEL = SpeechModel(
     engine = SpeechEngine.WHISPER,
     dirName = "whisper-small.en",
-    license = "MIT（OpenAI Whisper 权重）",
+    license = "MIT (OpenAI Whisper weights)",
     files = listOf(
         ModelFileSpec(
             "small.en-encoder.int8.onnx", 112_442_483L,
@@ -262,7 +262,7 @@ internal object SpeechModels {
             phase = DownloadPhase.RUNNING,
             engine = engine,
             total = engine.totalBytes(),
-            message = "准备下载…",
+            message = "Preparing download…",
         )
         worker = Thread({ runDownload(engine, root, gen) }, "opi-speech-download").apply {
             isDaemon = true
@@ -283,7 +283,7 @@ internal object SpeechModels {
         cancelled = true
         generation++
         activeConn?.disconnect()
-        state = state.copy(phase = DownloadPhase.IDLE, message = "已取消下载")
+        state = state.copy(phase = DownloadPhase.IDLE, message = "Download cancelled")
     }
 
     private fun isStale(gen: Int): Boolean = gen != generation || cancelled
@@ -298,7 +298,7 @@ internal object SpeechModels {
                 val target = if (spec === VAD_FILE) vadPath(root) else engine.dir(root).resolve(spec.name)
                 ensurePrivateDir(target.parent)
                 if (isStale(gen)) return
-                state = state.copy(message = "检查 ${spec.name}…")
+                state = state.copy(message = "Checking ${spec.name}…")
                 if (fileMatches(target, spec) && sha256(target, gen) == spec.sha256) {
                     done += spec.size
                     if (isStale(gen)) return
@@ -307,10 +307,10 @@ internal object SpeechModels {
                 }
                 Files.deleteIfExists(target)
                 if (isStale(gen)) return
-                state = state.copy(message = "下载 ${spec.name}…")
+                state = state.copy(message = "Downloading ${spec.name}…")
                 downloadVerified(spec, target, engine, gen) { fileBytes ->
                     if (!isStale(gen)) {
-                        state = state.copy(done = done + fileBytes, message = "下载 ${spec.name}…")
+                        state = state.copy(done = done + fileBytes, message = "Downloading ${spec.name}…")
                     }
                 }
                 done += spec.size
@@ -326,20 +326,20 @@ internal object SpeechModels {
             state = state.copy(
                 phase = DownloadPhase.DONE,
                 done = state.total,
-                message = "下载完成，SHA-256 校验通过",
+                message = "Download complete, SHA-256 verified",
             )
         } catch (_: DownloadCancelled) {
             if (gen == generation && cancelled) {
-                state = state.copy(phase = DownloadPhase.IDLE, message = "已取消下载")
+                state = state.copy(phase = DownloadPhase.IDLE, message = "Download cancelled")
             }
         } catch (t: Throwable) {
             if (gen != generation) return
             if (cancelled) {
-                state = state.copy(phase = DownloadPhase.IDLE, message = "已取消下载")
+                state = state.copy(phase = DownloadPhase.IDLE, message = "Download cancelled")
             } else {
                 state = state.copy(
                     phase = DownloadPhase.ERROR,
-                    message = "下载失败：${t.message ?: t.javaClass.simpleName}",
+                    message = "Download failed: ${t.message ?: t.javaClass.simpleName}",
                 )
             }
         } finally {
@@ -383,7 +383,7 @@ internal object SpeechModels {
         for (url in urls(spec, engine)) {
             checkCancelled(gen)
             try {
-                if (URI(url).scheme != "https") error("只允许 HTTPS：$url")
+                if (URI(url).scheme != "https") error("HTTPS is required: $url")
                 Files.deleteIfExists(part)
                 val digest = MessageDigest.getInstance("SHA-256")
                 var total = 0L
@@ -422,9 +422,12 @@ internal object SpeechModels {
                     conn.disconnect()
                 }
                 checkCancelled(gen)
-                if (total != spec.size) error("大小不符：期望 ${spec.size}，收到 $total")
+                if (total != spec.size) {
+                    error(UiLang.t("Size mismatch: expected ") + "${spec.size}" +
+                        UiLang.t(", received ") + "$total")
+                }
                 val got = digest.digest().joinToString("") { "%02x".format(it) }
-                if (!got.equals(spec.sha256, ignoreCase = true)) error("SHA-256 不符")
+                if (!got.equals(spec.sha256, ignoreCase = true)) error("SHA-256 mismatch")
                 try {
                     Files.move(part, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
                 } catch (_: Exception) {

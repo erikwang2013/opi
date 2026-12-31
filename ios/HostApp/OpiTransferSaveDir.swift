@@ -15,12 +15,12 @@ func opiTransferSaveSubdir() -> String {
 func opiTransferSaveSubdirError(_ raw: String) -> String? {
     let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
     if t.isEmpty { return nil }
-    if t.count > 80 { return "子目录最多 80 个字符" }
+    if t.count > 80 { return "Subfolder must be at most 80 characters" }
     let norm = t.replacingOccurrences(of: "\\", with: "/")
         .trimmingCharacters(in: CharacterSet(charactersIn: "/"))
     if norm.isEmpty { return nil }
     if norm.split(separator: "/").contains(where: { $0.isEmpty || $0 == "." || $0 == ".." }) {
-        return "子目录不能包含 . 或 .."
+        return "Subfolder cannot contain . or .."
     }
     return nil
 }
@@ -59,7 +59,7 @@ extension OpiTransferService {
             guard let i = transfersCache.firstIndex(where: { $0.id == id }),
                   transfersCache[i].state == .waiting else { return }
             transfersCache[i].state = accept ? .active : .canceled
-            transfersCache[i].message = accept ? "" : "已取消"
+            transfersCache[i].message = accept ? "" : "Canceled"
         }
     }
 
@@ -68,7 +68,7 @@ extension OpiTransferService {
             guard let i = transfersCache.firstIndex(where: { $0.id == id }),
                   transfersCache[i].state == .active else { return }
             transfersCache[i].state = .waiting
-            transfersCache[i].message = "待确认接收"
+            transfersCache[i].message = "Waiting for confirmation"
         }
     }
 }

@@ -134,7 +134,7 @@ export struct SymbolPage {
   private hint(): string {
     const cat: SymbolCategory | null = this.current();
     if (cat === null) {
-      return '没有类目数据';
+      return 'No category data';
     }
     return `${cat.index}.${cat.label}  ${this.page + 1}/${this.pageCount()}`;
   }

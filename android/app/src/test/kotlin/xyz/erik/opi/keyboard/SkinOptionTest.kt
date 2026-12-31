@@ -16,10 +16,13 @@ class SkinOptionTest {
 
     @Test
     fun twelveSkinsShareTheDesktopNames() {
-        // 与桌面设置窗（desktop/.../Settings.kt 的 SkinOption）和 fcitx5 配置面
-        // （opi_config.h 的 OpiSkin i18n 名）**逐字同名** —— 三处漂开就是三套词汇表。
+        // 英文 key 与 en-zh.tsv 的中文名一一对应（SettingsLockstepTest 钉跨端顺序）；
+        // 显示层走 UiLang.t，中文界面仍显示中文名。
         assertEquals(
-            listOf("不改动", "浅色", "深色", "宣纸", "朱砂", "清爽", "湛蓝", "柠檬", "晚霞", "星光", "紫藤", "松林"),
+            listOf(
+                "Keep", "Light", "Dark", "Rice paper", "Cinnabar", "Fresh",
+                "Azure", "Lemon", "Sunset", "Starlight", "Wisteria", "Pine",
+            ),
             SkinOption.entries.map { it.label },
         )
     }

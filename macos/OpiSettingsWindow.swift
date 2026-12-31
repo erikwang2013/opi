@@ -188,7 +188,7 @@ final class OpiSettingsWindow: NSObject {
         let code = sender.indexOfSelectedItem == 1 ? "en" : "zh"
         UserDefaults.standard.set(code, forKey: OpiText.languageKey)
         UserDefaults.standard.set([code == "en" ? "en" : "zh-Hans"], forKey: "AppleLanguages")
-        alert("重启 App 后生效 / Restart the app to apply")
+        alert("Restart the app to apply / Restart the app to apply")
     }
 
     /// 页面构建器在开头调用：内容比窗口高时滚动，不裁字。

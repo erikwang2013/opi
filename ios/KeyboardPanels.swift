@@ -20,7 +20,7 @@ final class KeyboardPanelHeader: UIView {
     private let titleLabel = UILabel()
     private let hintLabel = UILabel()
 
-    init(title: String, hint: String, backTitle: String = "‹ 返回") {
+    init(title: String, hint: String, backTitle: String = "‹ " + OpiText.t("Back")) {
         super.init(frame: .zero)
         backButton.setTitle(backTitle, for: .normal)
         backButton.titleLabel?.font = .systemFont(ofSize: 14)

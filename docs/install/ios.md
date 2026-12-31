@@ -346,8 +346,8 @@ Payload/Opi.app/
   英文 26 有 0–9 数字行、键面小写；字母弹层 `[大写, 符号, 小写]`、默认中间项
   （`ModeKeySymbols.letterSpec`，`popupDefaultIndex = 1`）。**五笔**：键面同拼音 26，
   第三行最左换成「拼」（`.selectInputMode(.pinyin26)` → 既有 `InputModeApply.applyInputMode`，
-  不是只改 UI）、空格键面写「五笔」（发送仍是空格）；字母键头顶显示该键主字根
-  （`ModeKeySymbols.wubiMainRoots`，无数字角标），纯五笔输入预览在 `KeyboardCandidates.refresh`
+  不是只改 UI）、空格键面写「五笔」（发送仍是空格）；字母键头顶显示该键字根
+  （`ModeKeySymbols.wubiKeyRoots`，每键最多 4 个，无数字角标），纯五笔输入预览在 `KeyboardCandidates.refresh`
   中按主字根组合显示（`wubiRootsText`），混输保留原缓冲。
 - **9 键读数（2026-10-24 修复）**：`KeyboardCandidates.refresh` 先读
   `engine.displayBuffer()`；为空且 `layout.wantsReadings` 时用 `readings.first` 兜底，

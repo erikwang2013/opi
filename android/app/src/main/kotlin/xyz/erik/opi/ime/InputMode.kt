@@ -50,15 +50,15 @@ enum class InputMode(
     /** 菜单里的名字（与主流同款措辞）。 */
     val label: String
         get() = when (this) {
-            PINYIN26 -> "拼音26键"
-            ENGLISH26 -> "英文26键"
-            PINYIN9 -> "拼音9键"
-            PINYIN14 -> "拼音14键"
-            BIG9 -> "拼音大9键"
-            STROKE -> "笔画键盘"
-            RARE -> "生僻字键盘"
-            SHUANGPIN -> "拼音双拼"
-            WUBI -> "五笔"
+            PINYIN26 -> "Pinyin 26-key"
+            ENGLISH26 -> "English 26-key"
+            PINYIN9 -> "Pinyin 9-key"
+            PINYIN14 -> "Pinyin 14-key"
+            BIG9 -> "Big 9-key"
+            STROKE -> "Stroke keyboard"
+            RARE -> "Rare-character keyboard"
+            SHUANGPIN -> "Pinyin Shuangpin"
+            WUBI -> "Wubi"
         }
 }
 

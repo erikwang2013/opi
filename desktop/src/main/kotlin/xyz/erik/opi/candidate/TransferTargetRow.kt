@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,12 +49,12 @@ internal fun TransferTargetRow(
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             )
             if (selected) {
-                Text("当前发送目标", fontSize = 10.sp, color = Teal)
+                Text("Current send target", fontSize = 10.sp, color = Teal)
             }
         }
         Spacer(Modifier.width(8.dp))
         Text(
-            if (selected) "已选 ✓" else "选择",
+            if (selected) "Selected ✓" else "Select",
             fontSize = 12.sp,
             color = if (selected) Teal else Muted,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,

@@ -88,12 +88,12 @@ final class HomeViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "小欧输入法"
+        title = HostText.t("Opi Input Method")
         view.backgroundColor = .systemGroupedBackground
         // 右上角直达系统设置。iOS **不允许** App 跳到「键盘」子页，
         // 只能到本 App 的设置页，所以卡片里另写了手动路径（不骗用户）。
         navigationItem.rightBarButtonItem = UIBarButtonItem(
-            title: "系统设置", style: .plain,
+            title: HostText.t("System Settings"), style: .plain,
             target: self, action: #selector(openSystemSettings)
         )
         buildScroll()
@@ -140,66 +140,62 @@ final class HomeViewController: UIViewController {
     private func buildContent() {
         addHero()
 
-        addCard(title: "语音输入", body: [
-            "点「打开语音输入」说话，识别结果会回填到键盘。",
-            "使用 iOS 系统本地语音识别，无需下载模型；音频只在内存中处理。",
+        addCard(title: "Voice input", body: [
+            "Tap Open Voice Input and speak; the result is inserted back into the keyboard.",
+            "Uses iOS on-device speech recognition with no model download; audio is processed in memory only.",
         ])
-        addPrimaryButton("打开语音输入", action: #selector(openVoice))
+        addPrimaryButton("Open Voice Input", action: #selector(openVoice))
 
-        addCard(title: "跨设备传输", body: [
-            "在同一局域网发现已配对设备，收发文件、文件夹、媒体、文本与纯文本剪贴板。",
-            "传输完全在局域网内进行；只发给已配对/已信任设备。",
-            "键盘扩展不能后台传输：先在键盘设置里打开传输入口开关，点工具条图标会跳到这里。",
+        addCard(title: "Cross-device transfer", body: [
+            "Discover paired devices on the same LAN and send files, folders, media, text, and plain-text clipboard.",
+            "Transfers stay entirely on the LAN and go only to paired/trusted devices.",
+            "Keyboard extensions cannot transfer in the background: enable the transfer entry in keyboard settings first, then tap the toolbar icon to come here.",
         ])
-        addPrimaryButton("打开跨设备传输", action: #selector(openTransfer))
+        addPrimaryButton("Open Cross-device Transfer", action: #selector(openTransfer))
 
-        addCard(title: "启用键盘（三步）", body: [
-            "1. 打开「设置 → 通用 → 键盘 → 键盘 → 添加新键盘」，选择「小欧输入法」。",
-            "2. 在任意输入框里长按地球键，切换到「小欧输入法」。",
-            "3. 第一次使用时，如系统提示，请在键盘上允许本键盘。",
+        addCard(title: "Enable the keyboard (3 steps)", body: [
+            "1. Open Settings → General → Keyboard → Keyboards → Add New Keyboard and choose “Opi Input Method”.",
+            "2. Long-press the globe key in any text field and switch to “Opi Input Method”.",
+            "3. On first use, allow the keyboard when the system prompts you.",
         ])
-        addPrimaryButton("打开系统设置", action: #selector(openSystemSettings))
+        addPrimaryButton("Open System Settings", action: #selector(openSystemSettings))
         addNote(
-            "iOS 不让 App 直接跳到「键盘」设置页：按钮只到系统设置首页，"
-                + "再按第 1 步手动进入。"
+            "iOS does not let apps jump directly to the Keyboard settings page: the button opens the Settings home, then follow step 1 manually."
         )
 
-        addCard(title: "设置在哪里", body: [
-            "调出小欧键盘，点顶部工具条上的齿轮（⚙，在收起键左边）。",
-            "常用：学习、模糊音（逐组）、拼音纠错、简拼。",
-            "按键：中文标点、双拼布局、键盘模式（单手 / 暗光 / 长辈）。",
-            "外观：12 款皮肤。符号与表情：表情页「自有」贴纸开关。",
-            "跨设备：剪贴板节里的「工具条显示传输入口」开关（默认关），点图标跳到本 App。",
-            "关于：版本、主页、项目、博客与隐私政策地址。",
+        addCard(title: "Where are the settings", body: [
+            "Open the Opi keyboard and tap the gear on the top toolbar (⚙, left of the hide key).",
+            "Common: learning, fuzzy pinyin (per pair), typo correction, abbreviated pinyin.",
+            "Keys: Chinese punctuation, Shuangpin layout, keyboard modes (one-handed / dark / elder).",
+            "Appearance: 12 skins. Symbols & emoji: the “Own” sticker switch on the emoji page.",
+            "Cross-device: the “show transfer entry in toolbar” switch in the clipboard section (off by default); tapping the icon opens this app.",
+            "About: version, homepage, project, blog, and privacy policy links.",
         ])
         addNote(
-            "宿主 App 与键盘扩展默认没有共享容器，两边设置不会互相同步。"
-                + "真正生效的设置只在键盘内，所以这里不摆会撒谎的开关。"
+            "The host app and keyboard extension do not share a container by default; settings do not sync between them. The actual settings that apply live only in the keyboard, so no fake switches are shown here."
         )
 
-        addCard(title: "数据与隐私", body: [
-            "输入、候选与用户词学习全部在本机完成。",
-            "语音识别使用 iOS 系统本地能力；音频只在内存中交给系统识别，"
-                + "不落盘、不上传，也不下载任何语音模型。",
-            "学到的词只存在键盘扩展自己的容器里；删除 App 即一并删除，"
-                + "不经过任何服务器。",
-            "语音结果默认经带标记的剪贴板回填；键盘需「允许完全访问」才能读取，"
-                + "签名构建若启用 App Group 则不需要。",
-            "键盘不需要「允许完全访问」即可打字；密码输入框由系统强制使用内置键盘。",
+        addCard(title: "Data & privacy", body: [
+            "Typing, candidates, and word learning all stay on-device.",
+            "Speech recognition uses iOS on-device capabilities; audio is handed to the system in memory only, never written to disk, uploaded, or used to download any speech model.",
+            "Learned words live only in the keyboard extension's own container and are deleted with the app; no server is involved.",
+            "Voice results return through a tagged clipboard by default; the keyboard needs Full Access to read it unless a signed build enables App Group.",
+            "The keyboard does not need Full Access to type; password fields are forced by the system to use the built-in keyboard.",
         ])
 
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
-            as? String ?? "未知"
-        addCard(title: "关于", body: [
-            "小欧输入法（opi）v\(version) · 回归本质、人人可用的多端输入法。",
-            "代码按 MIT 许可；词库数据与代码分开授权。© 2026 erik.xyz",
+            as? String ?? "Unknown"
+        addCard(title: "About", body: [
+            HostText.t("Opi Input Method (opi) v") + version +
+                HostText.t(" · Back to basics, a multi-platform input method for everyone."),
+            "Code is MIT licensed; dictionary data is licensed separately from the code. © 2026 erik.xyz",
         ])
         addLink(Self.homeURL)
         addLink(Self.projectURL)
         addLink(Self.privacyURL)
 
         let footer = makeLabel(
-            "Open People Input · 开放、纯粹、跨端", style: .footnote, bold: false
+            "Open People Input · open, pure, cross-platform", style: .footnote, bold: false
         )
         footer.textAlignment = .center
         footer.textColor = .tertiaryLabel
@@ -215,9 +211,9 @@ final class HomeViewController: UIViewController {
         icon.translatesAutoresizingMaskIntoConstraints = false
         icon.heightAnchor.constraint(equalToConstant: 44).isActive = true
 
-        let name = makeLabel("小欧输入法", style: .largeTitle, bold: true)
+        let name = makeLabel("Opi Input Method", style: .largeTitle, bold: true)
         let tagline = makeLabel(
-            "回归本质、人人可用的离线输入法", style: .body, bold: false
+            "Back to basics: an offline input method for everyone", style: .body, bold: false
         )
         tagline.textColor = .secondaryLabel
         addCard(views: [icon, name, tagline])
@@ -254,7 +250,7 @@ final class HomeViewController: UIViewController {
 
     private func addPrimaryButton(_ title: String, action: Selector) {
         let b = UIButton(type: .system)
-        b.setTitle(title, for: .normal)
+        b.setTitle(HostText.t(title), for: .normal)
         b.titleLabel?.font = .preferredFont(forTextStyle: .headline)
         b.titleLabel?.adjustsFontForContentSizeCategory = true
         b.titleLabel?.numberOfLines = 0
@@ -292,7 +288,7 @@ final class HomeViewController: UIViewController {
         _ text: String, style: UIFont.TextStyle, bold: Bool
     ) -> UILabel {
         let label = UILabel()
-        label.text = text
+        label.text = HostText.t(text)
         label.numberOfLines = 0
         let base = UIFont.preferredFont(forTextStyle: style)
         if bold, let descriptor = base.fontDescriptor.withSymbolicTraits(.traitBold) {

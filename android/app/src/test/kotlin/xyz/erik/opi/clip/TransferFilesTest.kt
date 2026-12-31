@@ -54,7 +54,7 @@ class TransferFilesTest {
         assertNotNull(transferLimitError(emptyList()))
         val many = List(MAX_TRANSFER_FILES + 1) { entry("f$it.txt") }
         assertEquals(
-            "条目超过 $MAX_TRANSFER_FILES 个（当前 ${MAX_TRANSFER_FILES + 1} 个），请减少文件",
+            "Entries exceed $MAX_TRANSFER_FILES (currently ${MAX_TRANSFER_FILES + 1}), choose fewer files",
             transferLimitError(many),
         )
     }
@@ -62,13 +62,13 @@ class TransferFilesTest {
     @Test
     fun rejectsOversizedSingleFile() {
         val result = transferLimitError(listOf(entry("huge.bin", MAX_TRANSFER_FILE_BYTES + 1)))
-        assertEquals("单个文件超过 2 GiB：huge.bin", result)
+        assertEquals("A single file exceeds 2 GiB: huge.bin", result)
     }
 
     @Test
     fun rejectsOversizedTotal() {
         val entries = List(5) { entry("f$it.bin", MAX_TRANSFER_FILE_BYTES) }
-        assertEquals("总大小超过 8 GiB，请分批发送", transferLimitError(entries))
+        assertEquals("Total size exceeds 8 GiB; send in batches", transferLimitError(entries))
     }
 
     @Test
@@ -76,7 +76,7 @@ class TransferFilesTest {
         val long = "a".repeat(MAX_TRANSFER_PATH_BYTES + 1)
         assertNotNull(transferLimitError(listOf(entry(long))))
         assertEquals(
-            "存在重名路径：a.txt",
+            "Duplicate path: a.txt",
             transferLimitError(listOf(entry("a.txt"), entry("a.txt"))),
         )
     }
@@ -86,7 +86,7 @@ class TransferFilesTest {
         assertEquals("a.txt", safeTransferName("/storage/emulated/0/a.txt"))
         assertEquals("a_b.txt", safeTransferName("a:b.txt"))
         assertEquals("c.txt", safeTransferName("a\\c.txt"))
-        assertEquals("文件", safeTransferName("..."))
+        assertEquals("File", safeTransferName("..."))
     }
 
     @Test

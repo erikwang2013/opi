@@ -162,7 +162,7 @@ export struct SettingsPanel {
           this.SwitchRow(t('Show own stickers in emoji'), t('Show Opi sticker category in the emoji page'), this.showOwn === 1, () => {
             this.ctrl.toggleShowOwn();
           })
-          this.InfoRow(t('Dictionaries'), t(this.ctrl.dictionaryDegraded() ? '内置回退词库（完整词库未装上）' : '完整词库'))
+          this.InfoRow(t('Dictionaries'), t(this.ctrl.dictionaryDegraded() ? 'Built-in fallback dictionary (full dictionary not installed)' : 'Full dictionary'))
           this.ActionRow(t('Clear user words'), t('Delete learned word frequencies; built-in dictionaries are unaffected'), '', () => {
             this.clearConfirm = true;
           })
@@ -290,7 +290,7 @@ export struct SettingsPanel {
           })
 
           this.Section(t('Appearance'))
-          this.ActionRow(t('Skin'), t('11 solid colours + 19 dynamic themes; applies on selection'),
+          this.ActionRow(t('Skin'), t('11 solid + 19 dynamic; tap to apply'),
             t(this.scene.length > 0 ? sceneLabel(this.scene) : SKINS[this.skin].label), () => {
             this.openSub(PanelView.Skin);
           })

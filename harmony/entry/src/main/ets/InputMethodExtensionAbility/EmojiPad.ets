@@ -13,7 +13,7 @@ import { KeyboardController } from './KeyboardController';
 import { EmojiGroup } from './OpiEngine';
 import { OpiPet, PetMood } from './OpiPet';
 import { emojiGroups, emojiSymbols, searchEmoji } from './EmojiData';
-import { Palette, paletteFor, scenePanelBg, sceneKeyBg } from './Palette';
+import { Palette, paletteFor, scenePanelBg, sceneKeyBg, sceneBarBg } from './Palette';
 import { KAOMOJI_CATEGORIES } from './KaomojiData';
 import { SearchPad } from './SearchPad';
 import { StickerGrid } from './StickerGrid';
@@ -164,7 +164,7 @@ export struct EmojiPad {
             this.Tab('自有', 0)
           }
           this.Tab('Emoji', 1)
-          this.Tab('颜文字', 2)
+          this.Tab('Kaomoji', 2)
         }
         .layoutWeight(1).justifyContent(FlexAlign.Center)
 
@@ -179,7 +179,7 @@ export struct EmojiPad {
         }
       }
     }
-    .width('100%').height(44).backgroundColor(this.pal().panelBg)
+    .width('100%').height(44).backgroundColor('#00000000')
   }
 
   @Builder
@@ -187,7 +187,7 @@ export struct EmojiPad {
     Text(label)
       .fontSize(15)
       .fontColor(this.subTab === i ? this.pal().highlightFg : this.pal().dimFg)
-      .backgroundColor(this.subTab === i ? this.pal().highlightBg : this.pal().panelBg)
+      .backgroundColor(this.subTab === i ? this.pal().highlightBg : '#00000000')
       .borderRadius(6).padding({ left: 14, right: 14, top: 5, bottom: 5 })
       .margin({ left: 3, right: 3 })
       .onClick(() => { this.selectSub(i); })
@@ -234,7 +234,7 @@ export struct EmojiPad {
     if (this.searchRows.length === 0) {
       Row() {
         OpiPet({ mood: PetMood.Puzzled, petSize: 30, dark: false, forceLegend: false })
-        Text('无匹配').fontSize(14).fontColor(this.pal().dimFg).margin({ left: 8 })
+        Text('No match').fontSize(14).fontColor(this.pal().dimFg).margin({ left: 8 })
       }
       .width('100%').layoutWeight(1).justifyContent(FlexAlign.Center)
     } else {
@@ -323,7 +323,7 @@ export struct EmojiPad {
           Text(name)
             .fontSize(14)
             .fontColor(i === this.selectedCategory() ? this.pal().highlightFg : this.pal().panelFg)
-            .backgroundColor(i === this.selectedCategory() ? this.pal().highlightBg : this.pal().barBg)
+            .backgroundColor(i === this.selectedCategory() ? this.pal().highlightBg : '#00000000')
             .borderRadius(8).padding({ left: 12, right: 12, top: 13, bottom: 13 })
             .margin({ left: 3, right: 3 })
             .onClick(() => { this.selectCategory(i); })
@@ -331,7 +331,7 @@ export struct EmojiPad {
       }
     }
     .scrollable(ScrollDirection.Horizontal)
-    .width('100%').height(52).backgroundColor(this.pal().barBg)
+    .width('100%').height(52).backgroundColor(sceneBarBg(this.pal().barBg))
   }
 
   // ------------------------------------------------------------ 状态与数据

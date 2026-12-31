@@ -13,10 +13,13 @@ import * as SettingsStore from './SettingsStore';
 import { Palette, paletteFor } from './Palette';
 import { I18N_TABLE_A } from './I18nTableA';
 import { I18N_TABLE_B } from './I18nTableB';
+import { I18N_TABLE_C } from './I18nTableC';
+import { I18N_TABLE_D } from './I18nTableD';
+import { I18N_TABLE_E } from './I18nTableE';
 
 export const LANG_KEY: string = 'opiLang';
 
-const TABLE: string = I18N_TABLE_A + I18N_TABLE_B;
+const TABLE: string = I18N_TABLE_A + I18N_TABLE_B + I18N_TABLE_C + I18N_TABLE_D + I18N_TABLE_E;
 
 interface LangPair {
   en: string;

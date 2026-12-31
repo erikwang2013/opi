@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.settings
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -35,7 +36,7 @@ import androidx.compose.ui.unit.dp
  * ⚠️ 两条如实写、不许写成「已生效」：
  * · **回车行为**：引擎侧判据已接线（`Engine::enter_action`，fcitx5 / Windows 已消费），
  *   **Android 的 JNI 出口尚未接** —— 文案如实写「等待接线」，不写「已生效」；
- * · **键面字根 / 输入预览**：五笔键面显示每键主字根，顶部预览把键入的码串换成
+ * · **键面字根 / 输入预览**：五笔键面显示每键字根（最多 4 个），顶部预览把键入的码串换成
  *   字根组合（`keyboard/WubiRoots.kt`）—— 两者跟着五笔态自动出现，本节不摆开关。
  */
 @Composable
@@ -61,43 +62,43 @@ internal fun WubiSection(prefs: ImePreferences, toast: (String) -> Unit) {
     HorizontalDivider()
     ListItem(
         headlineContent = { Text("Wubi") },
-        supportingContent = { Text("输入方案 / 风格 / 特殊习惯；拼音方式选「五笔」时生效") },
+        supportingContent = { Text("Input scheme / style / special habits; applies when pinyin method is Wubi") },
         trailingContent = {
-            TextButton(onClick = { pending = "plan" }) { Text("方案 $plan") }
+            TextButton(onClick = { pending = "plan" }) { Text(UiLang.t("Scheme ") + plan) }
         },
     )
     ListItem(
-        headlineContent = { Text("　输入风格") },
-        supportingContent = { Text("纯五笔只出码表候选；五笔拼音把码表与拼音候选并在一栏") },
+        headlineContent = { Text("　Input style") },
+        supportingContent = { Text("Pure Wubi only returns table candidates; Wubi+Pinyin puts table and pinyin candidates in one list") },
         trailingContent = { TextButton(onClick = { pending = "style" }) { Text(style) } },
     )
     ListItem(
-        headlineContent = { Text("　混输进入方式") },
-        supportingContent = { Text("只在「五笔拼音」时管用：z 键档下 z 码打不出来（如实）") },
+        headlineContent = { Text("　Mixed input entry") },
+        supportingContent = { Text("Only applies to Wubi+Pinyin: with Z key entry, z-code words cannot be typed (as-is)") },
         trailingContent = { TextButton(onClick = { pending = "entry" }) { Text(mixedEntry) } },
     )
     ListItem(
-        headlineContent = { Text("　候选个数") },
-        supportingContent = { Text("五笔候选一栏最多显示几个") },
+        headlineContent = { Text("　Candidate count") },
+        supportingContent = { Text("Maximum candidates shown in the Wubi list") },
         trailingContent = { TextButton(onClick = { pending = "limit" }) { Text("$limit") } },
     )
     ListItem(
-        headlineContent = { Text("　回车键（缓冲非空时）") },
+        headlineContent = { Text("　Enter key (when buffer is not empty)") },
         supportingContent = {
-            Text("本版只存设置：桌面端（fcitx5 / Windows）已按它走；Android 的回车要等接线（在此之前回车仍是既有行为：选首候选）")
+            Text("This version only stores the setting: desktop (fcitx5 / Windows) already follows it; Android Enter handling awaits wiring (until then Enter keeps existing behavior: select first candidate)")
         },
         trailingContent = { TextButton(onClick = { pending = "return" }) { Text(returnStyle) } },
     )
     ListItem(
-        headlineContent = { Text("　四码唯一自动上屏") },
-        supportingContent = { Text("打满四码且候选只有一个时自动上屏（同码多词不自动）") },
+        headlineContent = { Text("　Auto-commit unique 4-code") },
+        supportingContent = { Text("Auto-commit when four codes are complete and there is only one candidate (multiple words with the same code are not auto-committed)") },
         trailingContent = {
             Switch(
                 checked = autoCommit,
                 onCheckedChange = { v ->
                     autoCommit = v
                     push()
-                    toast(if (v) "四码唯一自动上屏：开" else "四码唯一自动上屏：关")
+                    toast(if (v) "Unique 4-code auto-commit: on" else "Unique 4-code auto-commit: off")
                 },
             )
         },
@@ -114,7 +115,7 @@ internal fun WubiSection(prefs: ImePreferences, toast: (String) -> Unit) {
     if (options != null) {
         AlertDialog(
             onDismissRequest = { pending = null },
-            title = { Text("五笔 · 选择") },
+            title = { Text("Wubi · select") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (opt in options) {
@@ -131,7 +132,10 @@ internal fun WubiSection(prefs: ImePreferences, toast: (String) -> Unit) {
                                     plan = opt
                                     prefs.wubiPlan = opt
                                     // 码表在启动时按方案装 —— 这里如实说清生效时机。
-                                    toast("方案切到 $opt：码表在输入法下次启动时装载")
+                                    toast(
+                                        UiLang.t("Scheme set to ") + opt +
+                                            UiLang.t(": the table loads on next input-method start"),
+                                    )
                                 }
                                 "style" -> {
                                     style = opt
@@ -162,17 +166,17 @@ internal fun WubiSection(prefs: ImePreferences, toast: (String) -> Unit) {
     // 五笔的「词库」入口复用词库一节（五笔码表随包分发、属于系统库那一档；
     // 用户导入 tsv 走上面的「词库」节）—— 这里只留一句指引，不再摆第二个列表。
     ListItem(
-        headlineContent = { Text("　五笔词库") },
+        headlineContent = { Text("　Wubi dictionaries") },
         supportingContent = {
             Text(
-                "五笔码表（86/98）随安装包分发，属系统库；导入自定义词库用上面的「词库」一节" +
-                    "（导入层在五笔下同样参与候选）",
+                "The Wubi tables (86/98) ship with the installer as system dictionaries; import custom dictionaries via the Dictionaries section above" +
+                    "(imported layers also participate in Wubi candidates)",
             )
         },
     )
-    // 五笔态键面显示每键主字根，输入预览显示字根组合（无需开关，这里只留一句指引）。
+    // 五笔态键面显示每键字根，输入预览显示字根组合（无需开关，这里只留一句指引）。
     Text(
-        "五笔键面显示主字根；键入时顶部预览按字根组合显示（如 wq → 人 金）。",
+        "The Wubi keycap shows the roots for each key; the top preview shows the main-root combination while typing (e.g. wq → 人 金).",
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.padding(horizontal = 16.dp),
     )

@@ -175,7 +175,7 @@ class UpdateCheckTest {
     @Test
     fun `offline and unparseable sites are failures, never silent up-to-date`() {
         assertEquals(
-            UpdateCheck.Failed("连不上更新服务器（网络不可用？）"),
+            UpdateCheck.Failed("Cannot reach the update server (network unavailable?)"),
             checkForUpdate("1.20.2") { null },
         )
         assertTrue(

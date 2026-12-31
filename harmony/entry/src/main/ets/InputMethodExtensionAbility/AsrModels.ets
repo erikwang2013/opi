@@ -168,7 +168,7 @@ function writeText(path: string, text: string): void {
   try {
     const written: number = fileIo.writeSync(file.fd, text);
     if (written !== text.length) {
-      throw new Error('清单写入不完整');
+      throw new Error('Incomplete manifest write');
     }
   } finally {
     fileIo.closeSync(file);
@@ -190,13 +190,13 @@ async function copyRaw(rm: resourceManager.ResourceManager, name: string, dest: 
       // raw.offset 是资产在 HAP 里的起点；fs.read 的 offset 相对同一个 fd。
       const n: number = await fileIo.read(raw.fd, chunk, { offset: raw.offset + pos, length: want });
       if (n <= 0) {
-        throw new Error('读取内置模型失败');
+        throw new Error('Failed to read built-in model');
       }
       const view: Uint8Array = new Uint8Array(chunk, 0, n);
       md.updateSync({ data: view });
       const written: number = fileIo.writeSync(file.fd, n === chunk.byteLength ? chunk : chunk.slice(0, n));
       if (written !== n) {
-        throw new Error('写入内置模型失败');
+        throw new Error('Failed to write built-in model');
       }
       pos += n;
     }
@@ -218,7 +218,7 @@ function copyRawWhole(rm: resourceManager.ResourceManager, name: string, dest: s
   expectedBytes: number, expectedSha: string): void {
   const bytes: Uint8Array = rm.getRawFileContentSync(name);
   if (bytes.byteLength !== expectedBytes) {
-    throw new Error('内置模型大小不符');
+    throw new Error('Built-in model size mismatch');
   }
   const md = cryptoFramework.createMd('SHA256');
   md.updateSync({ data: bytes });
@@ -230,7 +230,7 @@ function copyRawWhole(rm: resourceManager.ResourceManager, name: string, dest: s
   try {
     const buffer: ArrayBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
     if (fileIo.writeSync(file.fd, buffer) !== bytes.byteLength) {
-      throw new Error('写入内置模型失败');
+      throw new Error('Failed to write built-in model');
     }
   } finally {
     fileIo.closeSync(file);
@@ -248,7 +248,7 @@ export async function installBundled(ctx: common.Context): Promise<boolean> {
     setPhase(ModelPhase.Missing, '');
     return false;
   }
-  setPhase(ModelPhase.Installing, '正在准备内置语音模型…');
+  setPhase(ModelPhase.Installing, 'Preparing bundled speech model…');
   doneBytes = 0;
   try {
     const dir: string = root(ctx);
@@ -316,7 +316,7 @@ async function downloadFile(f: ModelFile): Promise<void> {
       const data: Uint8Array = new Uint8Array(chunk);
       const written: number = fileIo.writeSync(fd, chunk);
       if (written !== data.byteLength) {
-        writeError = '模型写入失败（存储空间不足？）';
+        writeError = 'Failed to write model (storage full?)';
         return;
       }
       md.updateSync({ data: data });
@@ -387,7 +387,7 @@ export async function download(ctx: common.Context): Promise<void> {
         }
       }
       if (!ok) {
-        throw new DownloadFailure(last.length > 0 ? last : '下载失败');
+        throw new DownloadFailure(last.length > 0 ? last : 'Download failed');
       }
     }
     writeText(currentRoot + '/' + MANIFEST_FILE, MANIFEST_JSON);

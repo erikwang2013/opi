@@ -53,6 +53,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import xyz.erik.opi.ime.sceneSurface
 import kotlinx.coroutines.launch
 import xyz.erik.opi.pet.PetMood
 import xyz.erik.opi.settings.ImePreferences
@@ -237,8 +238,8 @@ private fun EmojiTopBar(
                         Text("搜索（拼音/英文）", fontSize = 14.sp, color = p.barDimFg)
                     },
                     colors = TextFieldDefaults.colors(
-                        focusedContainerColor = p.panelBg,
-                        unfocusedContainerColor = p.panelBg,
+                        focusedContainerColor = sceneSurface(p.panelBg),
+                        unfocusedContainerColor = sceneSurface(p.panelBg),
                         focusedIndicatorColor = Color.Transparent,
                         unfocusedIndicatorColor = Color.Transparent,
                     ),
@@ -366,7 +367,7 @@ private fun CategoryBar(
 ) {
     val p = LocalKeyboardPalette.current
     LazyRow(
-        modifier = Modifier.fillMaxWidth().height(52.dp).background(p.barBg),
+        modifier = Modifier.fillMaxWidth().height(52.dp).background(sceneSurface(p.barBg)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         itemsIndexed(groups) { i, g ->
@@ -376,7 +377,7 @@ private fun CategoryBar(
                     .padding(horizontal = 3.dp)
                     .height(44.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(if (on) p.keyBg else Color.Transparent)
+                    .background(if (on) sceneSurface(p.keyBg) else Color.Transparent)
                     .clickable { onSelect(i) }
                     .padding(horizontal = 12.dp)
                     .semantics {

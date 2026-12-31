@@ -402,16 +402,4 @@ dictionary not loaded\t词典未装载
 Hardware shortcuts are fixed in InputController.swift (same table as Linux/Windows); this page is read-only.\t硬件快捷键固定在 InputController.swift（与 Linux/Windows 同一张表）；本页只读。
 ⌃ '        English ⇄ Pinyin\t⌃ '        英文 ⇄ 拼音
 ⌃ \\        Pinyin ⇄ symbol mode\t⌃ \\        拼音 ⇄ 符号模式
-⇧ Space   Full width ⇄ half width\t⇧ Space   全角 ⇄ 半角
-⌃ ⇧ F      Simplified ⇄ Traditional\t⌃ ⇧ F      简体 ⇄ 繁体
-⌃ ⇧ Z      Open symbols panel\t⌃ ⇧ Z      打开符号面板
-Virtual keyboard\t虚拟键盘
-A self-drawn NSPanel; key taps go straight to the engine (no synthetic system key events): no Accessibility permission, no focus stealing, hardware keyboard unaffected.\t自绘 NSPanel，点键直接把键值喂给引擎（不注入系统按键）：不需要辅助功能授权，不抢焦点，硬件键盘不受影响。
-Open virtual keyboard…\t打开虚拟键盘…
-Layouts: 26 / 9 / 14 / stroke; the 9-key layout includes a 123 number panel. With an empty buffer, ⌫ only deletes the input buffer, never characters in the host document (IMK exposes no delete API).\t布局：26 / 9 / 14 / 笔画；9 键含 123 数字面板。空缓冲时 ⌫ 只能删输入缓冲，不能删宿主文档字符（IMK 无删除出口）。
-“Shift tap toggles Chinese/English” (ShiftToggle): wired up (2026-10-28, claims flagsChanged via recognizedEvents); hosts that do not send modifier events (iTerm / VS Code) still need ⌃ '.\t「Shift 轻按切换中英文」（ShiftToggle）：已接（2026-10-28，经 recognizedEvents 申领 flagsChanged）；iTerm / VS Code 这类不送修饰键事件的宿主仍请用 ⌃ '。
-11 solid palettes + 19 dynamic illustrations: solids change colors only, dynamic themes change both art and colors. Applies only to OPI-drawn panels (status bar, virtual keyboard, emoji/sticker panels); system candidates and the settings window keep the macOS appearance.\t11 款纯色 + 19 套动态插画：纯色只换配色，动态主题插画与配色一起换。只作用于 OPI 自绘面板（状态栏、虚拟键盘、表情/贴纸）；系统候选窗与设置窗本身保持 macOS 外观。
-Current: \t当前：
-Background\t底色
-Text\t文字
 `;

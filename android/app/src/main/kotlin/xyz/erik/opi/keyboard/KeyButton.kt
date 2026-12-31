@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -261,16 +263,25 @@ fun KeyButton(
             .fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        // 26 键的符号提示 / 拼音 Q 行的数字角标：只作视觉提示，读屏名仍走 contentDescription。
-        val hintFont = fontSize * 0.45f
+        // 26 键的符号提示 / 拼音 Q 行的数字角标 / 五笔键面字根：只作视觉提示，读屏名仍走 contentDescription。
+        // 五笔键面是多字字根（最多 4 个），按字数缩小字号，避免窄键上溢出到相邻键。
+        val hintFont = fontSize * when {
+            hint == null -> 0.45f
+            hint.length >= 4 -> 0.30f
+            hint.length == 3 -> 0.34f
+            hint.length == 2 -> 0.38f
+            else -> 0.45f
+        }
         if (hint != null) {
             Text(
                 hint,
                 fontSize = hintFont,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
                 color = palette.barDimFg,
                 style = sceneTextStyle(palette.barDimFg),
-                modifier = Modifier.align(Alignment.TopCenter).padding(top = 2.dp),
+                modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth().padding(top = 2.dp, start = 2.dp, end = 2.dp),
             )
         }
         if (cornerHint != null) {

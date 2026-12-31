@@ -148,11 +148,12 @@ enum OpiMenu {
         menu.addItem(scheme)
 
         // 皮肤：与状态栏 LOGO 单击循环是同一份枚举/同一份落盘键。
-        let skin = NSMenuItem(title: "皮肤", action: nil, keyEquivalent: "")
-        let skinMenu = NSMenu(title: "皮肤")
+        let skinTitle = OpiText.t("Skin")
+        let skin = NSMenuItem(title: skinTitle, action: nil, keyEquivalent: "")
+        let skinMenu = NSMenu(title: skinTitle)
         skinMenu.autoenablesItems = false
         for (index, value) in OpiSkin.allCases.enumerated() {
-            let it = item(value.title, target: target,
+            let it = item(OpiText.t(value.title), target: target,
                           tag: OpiMenuTag.skinBase.rawValue + index,
                           on: OpiTheme.skin == value)
             skinMenu.addItem(it)

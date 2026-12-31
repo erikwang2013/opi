@@ -194,7 +194,7 @@ export struct CandidateTiled {
 
       // 右列：返回 / ⌫ / 重输 / 空格（Android CandidateTiledView 同款）。
       Column() {
-        this.SideKey('返回', () => {
+        this.SideKey('Back', () => {
           this.ctrl.collapseTiled();
         })
         this.BackspaceSideKey()

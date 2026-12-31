@@ -18,7 +18,8 @@ final class SkinPanel: UIView {
     var onClose: (() -> Void)?
 
     private let header = KeyboardPanelHeader(
-        title: "皮肤", hint: "11 款纯色 + 19 套动态；选中即换"
+        title: OpiText.t("Skin"),
+        hint: OpiText.t("11 solid + 19 dynamic; tap to apply")
     )
     private let scroll = UIScrollView()
     private let grid = UIStackView()
@@ -111,33 +112,34 @@ final class SkinPanel: UIView {
 
     private func addSection(_ title: String) {
         let label = UILabel()
-        label.text = title
+        label.text = OpiText.t(title)
         label.font = .boldSystemFont(ofSize: 12)
-        label.textColor = palette.barDimFg
+        label.textColor = palette.panelFg
         label.translatesAutoresizingMaskIntoConstraints = false
         label.heightAnchor.constraint(equalToConstant: 20).isActive = true
         grid.addArrangedSubview(label)
     }
 
-    /// 纯色 11 张（不含旧「不改动」），动态 19 张；窄屏折行由固定列数承担。
+    /// 纯色 11 张（不含旧「不改动」），动态 19 张；两段统一 4 列。
     private func buildCards() {
-        addSection("纯色")
+        addSection("Solid colour")
         let solids = [SkinOption.fresh]
             + SkinOption.allCases.filter { $0 != .fresh && $0 != .follow }
-        for start in stride(from: 0, to: solids.count, by: 5) {
+        for start in stride(from: 0, to: solids.count, by: 4) {
             let row = UIStackView()
             row.axis = .horizontal
             row.distribution = .fillEqually
             row.spacing = 4
-            for skin in solids[start..<min(start + 5, solids.count)] {
+            for skin in solids[start..<min(start + 4, solids.count)] {
                 let card = SkinCard(skin: skin)
                 card.addTarget(self, action: #selector(tapSolid(_:)), for: .touchUpInside)
                 solidCards[skin] = card
                 row.addArrangedSubview(card)
             }
+            padRow(row, filled: min(4, solids.count - start))
             grid.addArrangedSubview(row)
         }
-        addSection("动态")
+        addSection("Dynamic")
         for start in stride(from: 0, to: SceneTheme.allCases.count, by: 4) {
             let row = UIStackView()
             row.axis = .horizontal
@@ -149,7 +151,16 @@ final class SkinPanel: UIView {
                 sceneCards[theme] = card
                 row.addArrangedSubview(card)
             }
+            padRow(row, filled: min(4, SceneTheme.allCases.count - start))
             grid.addArrangedSubview(row)
+        }
+    }
+
+    private func padRow(_ row: UIStackView, filled: Int) {
+        for _ in filled..<4 {
+            let spacer = UIView()
+            spacer.isUserInteractionEnabled = false
+            row.addArrangedSubview(spacer)
         }
     }
 
@@ -195,9 +206,12 @@ final class SkinCard: UIControl {
         preview.addSubview(rows)
 
         nameLabel.isUserInteractionEnabled = false
-        nameLabel.text = skin.label
+        nameLabel.text = OpiText.t(skin.label)
         nameLabel.font = .systemFont(ofSize: 11)
         nameLabel.textAlignment = .center
+        nameLabel.adjustsFontSizeToFitWidth = true
+        nameLabel.minimumScaleFactor = 0.75
+        nameLabel.numberOfLines = 1
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
         addSubview(nameLabel)
 
@@ -217,7 +231,7 @@ final class SkinCard: UIControl {
         ])
         isAccessibilityElement = true
         accessibilityTraits = .button
-        accessibilityLabel = "皮肤 \(skin.label)"
+        accessibilityLabel = OpiText.t("Skin ") + OpiText.t(skin.label)
     }
 
     @available(*, unavailable)
@@ -229,7 +243,7 @@ final class SkinCard: UIControl {
         nameLabel.textColor = on ? accent : foreground
         nameLabel.font = on ? .boldSystemFont(ofSize: 11) : .systemFont(ofSize: 11)
         accessibilityTraits = on ? [.button, .selected] : .button
-        accessibilityLabel = "皮肤 \(skin.label)\(on ? "，已选中" : "")"
+        accessibilityLabel = OpiText.t("Skin ") + OpiText.t(skin.label) + (on ? OpiText.t(", selected") : "")
     }
 }
 
@@ -254,25 +268,28 @@ final class SceneSkinCard: UIControl {
         addSubview(preview)
 
         nameLabel.isUserInteractionEnabled = false
-        nameLabel.text = theme.label
+        nameLabel.text = OpiText.t(theme.label)
         nameLabel.font = .systemFont(ofSize: 11)
         nameLabel.textAlignment = .center
+        nameLabel.adjustsFontSizeToFitWidth = true
+        nameLabel.minimumScaleFactor = 0.75
+        nameLabel.numberOfLines = 1
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
         addSubview(nameLabel)
 
         NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: 82),
+            heightAnchor.constraint(equalToConstant: 62),
             preview.topAnchor.constraint(equalTo: topAnchor, constant: 2),
             preview.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
             preview.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
-            preview.heightAnchor.constraint(equalToConstant: 54),
+            preview.heightAnchor.constraint(equalToConstant: 38),
             nameLabel.topAnchor.constraint(equalTo: preview.bottomAnchor, constant: 3),
             nameLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
             nameLabel.trailingAnchor.constraint(equalTo: trailingAnchor),
         ])
         isAccessibilityElement = true
         accessibilityTraits = .button
-        accessibilityLabel = "皮肤 \(theme.label)"
+        accessibilityLabel = OpiText.t("Skin ") + OpiText.t(theme.label)
     }
 
     @available(*, unavailable)
@@ -284,6 +301,6 @@ final class SceneSkinCard: UIControl {
         nameLabel.textColor = on ? accent : foreground
         nameLabel.font = on ? .boldSystemFont(ofSize: 11) : .systemFont(ofSize: 11)
         accessibilityTraits = on ? [.button, .selected] : .button
-        accessibilityLabel = "皮肤 \(theme.label)\(on ? "，已选中" : "")"
+        accessibilityLabel = OpiText.t("Skin ") + OpiText.t(theme.label) + (on ? OpiText.t(", selected") : "")
     }
 }

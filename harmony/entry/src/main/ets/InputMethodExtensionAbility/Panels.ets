@@ -56,14 +56,14 @@ export struct PanelHeader {
           .onClick(this.onClose)
       }.width('100%').height(28)
       Row() {
-        Text(this.title)
+        Text(t(this.title))
           .fontSize(15).fontColor(this.pal().panelFg).fontWeight(FontWeight.Bold)
-        Text(this.hint)
+        Text(t(this.hint))
           .fontSize(11).fontColor(this.pal().dimFg).layoutWeight(1)
           .padding({ left: 8 }).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
       }.width('100%').height(24).padding({ left: 10 })
     }
-    .width('100%').height(54).backgroundColor(this.pal().panelBg)
+    .width('100%').height(54)
   }
 }
 
@@ -79,7 +79,7 @@ export struct ModeChip {
   @StorageLink('opiElder') elder: number = 0;
 
   build() {
-    Text(this.selected ? `${this.label} ✓` : this.label)
+    Text(this.selected ? `${t(this.label)} ✓` : t(this.label))
       .fontSize(this.elder === 1 ? 17 : 14)
       .fontColor(this.selected ? paletteFor(this.skin, this.dark === 1, this.elder === 1).accent
         : paletteFor(this.skin, this.dark === 1, this.elder === 1).panelFg)
@@ -126,13 +126,13 @@ struct SkinCard {
         width: this.selected ? 2 : 1,
         color: this.selected ? SKINS[this.index].palette.accent : SKINS[this.index].palette.dimFg
       })
-      Text(SKINS[this.index].label)
+      Text(t(SKINS[this.index].label))
         .fontSize(11).margin({ top: 3 }).maxLines(1)
         .fontColor(this.selected ? SKINS[this.index].palette.accent : SKINS[this.index].palette.panelFg)
         .fontWeight(this.selected ? FontWeight.Bold : FontWeight.Normal)
     }
-    .width(60).height(84).justifyContent(FlexAlign.Center)
-    .margin({ left: 5, right: 5 })
+    .width(78).height(84).justifyContent(FlexAlign.Center)
+    .margin({ left: 4, right: 4 })
     .onClick(this.onTap)
   }
 }
@@ -148,18 +148,18 @@ struct SceneCard {
   build() {
     Column() {
       Image(SCENES[this.index].image)
-        .width('90%').height(46).objectFit(ImageFit.Cover).borderRadius(6)
+        .width('90%').height(35).objectFit(ImageFit.Cover).borderRadius(6)
         .border({
           width: this.selected ? 2 : 1,
           color: this.selected ? SKINS[SCENES[this.index].skin].palette.accent : '#33000000'
         })
-      Text(SCENES[this.index].label)
+      Text(t(SCENES[this.index].label))
         .fontSize(11).margin({ top: 3 }).maxLines(1)
         .fontColor(this.selected ? SKINS[SCENES[this.index].skin].palette.accent
           : SKINS[SCENES[this.index].skin].palette.panelFg)
         .fontWeight(this.selected ? FontWeight.Bold : FontWeight.Normal)
     }
-    .width(78).height(84).justifyContent(FlexAlign.Center)
+    .width(78).height(68).justifyContent(FlexAlign.Center)
     .margin({ left: 4, right: 4 })
     .onClick(this.onTap)
   }
@@ -182,15 +182,15 @@ export struct SkinPanel {
   build() {
     Column() {
       PanelHeader({
-        title: 'Skin', hint: '11 solid colours + 19 dynamic themes; applies on selection',
+        title: 'Skin', hint: '11 solid + 19 dynamic; tap to apply',
         onClose: () => {
           this.ctrl.closePanel();
         }
       })
       Scroll() {
         Column() {
-          Text('Solid colour')
-            .fontSize(12).fontWeight(FontWeight.Bold).fontColor(this.pal().dimFg)
+          Text(t('Solid colour'))
+            .fontSize(12).fontWeight(FontWeight.Bold).fontColor(this.pal().panelFg)
             .width('100%').padding({ left: 8, top: 8, bottom: 2 })
           // 11 款纯色（清爽排首；SKINS[0] 是旧「不改动」，不再列出）。
           Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Start }) {
@@ -204,8 +204,8 @@ export struct SkinPanel {
               })
             }, (idx: number, i: number) => `skin-${idx}`)
           }.width('100%').padding({ left: 8, right: 8, top: 2 })
-          Text('Dynamic')
-            .fontSize(12).fontWeight(FontWeight.Bold).fontColor(this.pal().dimFg)
+          Text(t('Dynamic'))
+            .fontSize(12).fontWeight(FontWeight.Bold).fontColor(this.pal().panelFg)
             .width('100%').padding({ left: 8, top: 10, bottom: 2 })
           Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Start }) {
             ForEach(SCENES, (s: SceneSkin, i: number) => {
@@ -246,7 +246,7 @@ export struct KeyboardModePanel {
   build() {
     Column() {
       PanelHeader({
-        title: '键盘模式', hint: '可连开多个；再点一下关',
+        title: 'Keyboard mode', hint: 'Multiple can be on; tap again to turn off',
         onClose: () => {
           this.ctrl.closePanel();
         }
@@ -303,7 +303,7 @@ export struct KeyboardModePanel {
             }
           })
           ModeChip({
-            label: '表情页显示自有', selected: this.showOwn === 1,
+            label: 'Show own stickers in emoji', selected: this.showOwn === 1,
             onTap: () => {
               this.ctrl.toggleShowOwn();
             }
@@ -463,7 +463,7 @@ export struct InputModePanel {
   build() {
     Column() {
       PanelHeader({
-        title: '输入模式', hint: '选中即换',
+        title: 'Input mode', hint: 'Tap to switch',
         onClose: () => {
           this.ctrl.closePanel();
         }
@@ -472,7 +472,7 @@ export struct InputModePanel {
         // Flex 折行 + 可滚动（Android FlowRow）：320vp 窄屏与长辈字号下都不裁项。
         Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Start }) {
           ForEach(INPUT_MODES, (m: InputMode, i: number) => {
-            Text(m.label)
+            Text(t(m.label))
               .fontSize(this.elder === 1 ? 17 : 14)
               .fontColor(i === currentModeIndex() ? this.pal().highlightFg : this.pal().panelFg)
               .backgroundColor(i === currentModeIndex() ? this.pal().highlightBg : this.pal().keyBg)

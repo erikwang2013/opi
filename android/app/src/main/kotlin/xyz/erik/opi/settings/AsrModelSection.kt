@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.settings
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -52,7 +53,7 @@ internal fun AsrModelSection(prefs: ImePreferences) {
     ListItem(
         headlineContent = { Text("Offline voice input") },
         supportingContent = {
-            Text("长按空格键录音，识别全部在本机完成。三档都内置引擎；完整包内置模型，普通/基础包在下方下载模型。")
+            Text("Long-press Space to record; recognition runs entirely on-device. All three packages include the engine; the Full package bundles models, while Normal/Basic packages download models below.")
         },
     )
 
@@ -67,9 +68,12 @@ internal fun AsrModelSection(prefs: ImePreferences) {
             Column {
                 Text(
                     when {
-                        AsrEngine.bundled() -> "随包提供"
-                        engineReady -> "已下载 · 约 ${AsrEngine.mb(AsrEngine.APPROX_BYTES)}"
-                        else -> "未下载 · 约 ${AsrEngine.mb(AsrEngine.APPROX_BYTES)} · 建议 Wi-Fi"
+                        AsrEngine.bundled() -> "Bundled"
+                        engineReady -> UiLang.t("Downloaded · about ") +
+                            "${AsrEngine.mb(AsrEngine.APPROX_BYTES)}" + " MB"
+                        else -> UiLang.t("Not downloaded · about ") +
+                            "${AsrEngine.mb(AsrEngine.APPROX_BYTES)}" + " MB" +
+                            UiLang.t(" · Wi-Fi recommended")
                     },
                 )
                 if (engineRunning != null) {
@@ -90,7 +94,7 @@ internal fun AsrModelSection(prefs: ImePreferences) {
                 }
                 if (engineFailed != null) {
                     Text(
-                        "下载失败：${engineFailed.message}",
+                        UiLang.t("Download failed: ") + UiLang.t(engineFailed.message),
                         color = MaterialTheme.colorScheme.error,
                         fontSize = 12.sp,
                     )
@@ -120,13 +124,15 @@ internal fun AsrModelSection(prefs: ImePreferences) {
                 Column {
                     Text(
                         when {
-                            ready -> "已就绪 · ${AsrModels.mb(pack.bytes)}"
-                            bundled -> "随安装包提供 · 首次长按空格自动准备"
-                            else -> "未下载 · 约 ${AsrModels.mb(pack.bytes + AsrModels.VAD_BYTES)} · 建议 Wi-Fi"
+                            ready -> UiLang.t("Ready · ") + "${AsrModels.mb(pack.bytes)}" + " MB"
+                            bundled -> UiLang.t("Bundled · prepared automatically on first long-press of Space")
+                            else -> UiLang.t("Not downloaded · about ") +
+                                "${AsrModels.mb(pack.bytes + AsrModels.VAD_BYTES)}" + " MB" +
+                                UiLang.t(" · Wi-Fi recommended")
                         },
                     )
                     Text("SHA-256 ${pack.sha256.take(16)}…", fontSize = 12.sp)
-                    if (!vadReady) Text("首次下载附带约 0.6 MB 静音检测模型", fontSize = 12.sp)
+                    if (!vadReady) Text("The first download includes about 0.6 MB VAD model", fontSize = 12.sp)
                     if (running != null) {
                         LinearProgressIndicator(
                             progress = {
@@ -145,7 +151,7 @@ internal fun AsrModelSection(prefs: ImePreferences) {
                     }
                     if (failed != null) {
                         Text(
-                            "下载失败：${failed.message}",
+                            UiLang.t("Download failed: ") + UiLang.t(failed.message),
                             color = MaterialTheme.colorScheme.error,
                             fontSize = 12.sp,
                         )

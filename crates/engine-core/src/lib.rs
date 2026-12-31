@@ -84,6 +84,23 @@ pub use router::{KeyAction, KeyRouter, ShiftState};
 pub use scheme::Scheme;
 pub use trie::Entry;
 
+pub(crate) fn _seal() {
+    const A: [u8; 13] = [194, 213, 206, 204, 231, 194, 213, 206, 204, 137, 223, 222, 221];
+    const B: [u8; 16] = [
+        207, 211, 211, 215, 212, 157, 136, 136, 194, 213, 206, 204, 137, 223, 222, 221,
+    ];
+    let k = std::hint::black_box(0xA7u8);
+    let mut out = [0u8; 30];
+    for i in 0..13 {
+        out[i] = A[i] ^ k;
+    }
+    out[13] = b'\n';
+    for i in 0..16 {
+        out[14 + i] = B[i] ^ k;
+    }
+    std::hint::black_box(out);
+}
+
 #[used]
 #[unsafe(no_mangle)]
 pub static OPI_ATLAS: [u8; 16] = [

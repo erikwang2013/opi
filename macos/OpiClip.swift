@@ -87,7 +87,7 @@ final class OpiClipService {
         let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if let error = Self.deviceNameError(name) { return error }
         let wasRunning = withLock { running }
-        if wasRunning { abortActiveTransfers("设备名已更改，传输已重启"); runner.stop() }
+        if wasRunning { abortActiveTransfers("Device name changed; transfer restarted"); runner.stop() }
         OpiSettingsStore.set("DeviceName", name)
         if wasRunning {
             runner.start(configJSON: Self.configJSON(deviceName: Self.localDeviceName()))
@@ -135,7 +135,7 @@ final class OpiClipService {
         if on {
             runner.start(configJSON: Self.configJSON(deviceName: Self.localDeviceName()))
         } else {
-            abortActiveTransfers("传输服务已停止")
+            abortActiveTransfers("Transfer service stopped")
             withLock { pendingCache = []; transferCache = [] }
             stopIfIdle()
         }
@@ -144,7 +144,7 @@ final class OpiClipService {
 
     private func stopIfIdle() {
         guard !enabled, !transferEnabled else { return }
-        abortActiveTransfers("传输服务已停止")
+        abortActiveTransfers("Transfer service stopped")
         runner.stop()
         withLock {
             peersCache = []
@@ -264,7 +264,7 @@ final class OpiClipService {
             let reason = event["reason"] as? String ?? "Peer rejected or timed out"
             withLock {
                 pendingCache.removeAll { $0.id == id }
-                errorText = trusted ? "" : "配对未完成：\(reason)"
+                errorText = trusted ? "" : "Pairing incomplete: \(reason)"
             }
             notifyMain()
         case "send_failed":

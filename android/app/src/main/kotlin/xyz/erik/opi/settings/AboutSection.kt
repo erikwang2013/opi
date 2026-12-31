@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.settings
 
+import xyz.erik.opi.i18n.UiLang
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -87,7 +88,7 @@ internal fun AboutSection(toast: (String) -> Unit) {
                 Text("v${BuildConfig.VERSION_NAME}")
                 Text(
                     "The engine ships with this app (libopi_ffi.so) and exposes no separate version to the app." +
-                        " —— 只有上面的 App 版本。",
+                        " — only the app version above.",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -135,7 +136,7 @@ internal fun AboutSection(toast: (String) -> Unit) {
     // 开源致谢（2026-11-02）：文案在 `Credits.kt`，键盘内关于面板读同一份。
     ListItem(
         modifier = Modifier.clickable { creditsOpen = !creditsOpen },
-        headlineContent = { Text("开源致谢") },
+        headlineContent = { Text("Open-source credits") },
         supportingContent = {
             if (creditsOpen) {
                 Column {
@@ -147,10 +148,10 @@ internal fun AboutSection(toast: (String) -> Unit) {
                     }
                 }
             } else {
-                Text("点击展开：Rust/crate、词库数据、平台框架、表情、语音与 LocalSend 致谢")
+                Text("Tap to expand: Rust/crates, dictionary data, platforms, emoji, speech, and LocalSend credits")
             }
         },
-        trailingContent = { TextButton(onClick = { creditsOpen = !creditsOpen }) { Text(if (creditsOpen) "Collapse" else "展开") } },
+        trailingContent = { TextButton(onClick = { creditsOpen = !creditsOpen }) { Text(if (creditsOpen) "Collapse" else "Expand") } },
     )
 }
 
@@ -167,7 +168,7 @@ private fun LinkItem(label: String, url: String, toast: (String) -> Unit) {
             openExternal(context, url, toast)
         },
         headlineContent = { Text(label) },
-        supportingContent = { Text("点按打开") },
+        supportingContent = { Text("Tap to open") },
     )
 }
 
@@ -191,6 +192,6 @@ private fun openExternal(context: Context, url: String, toast: (String) -> Unit)
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (_: ActivityNotFoundException) {
-        toast("没有能打开链接的应用：$url")
+        toast(UiLang.t("No app can open the link: ") + url)
     }
 }

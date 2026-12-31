@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Text
 import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,7 +41,7 @@ internal const val PRIVACY_URL = "https://opi.erik.xyz/privacy/index.html"
 internal fun PrivacyWindow(onClose: () -> Unit) {
     DialogWindow(
         onCloseRequest = onClose,
-        title = "隐私政策",
+        title = UiLang.t("Privacy policy"),
         state = rememberDialogState(width = 760.dp, height = 600.dp),
         icon = OpiPetWindowIcon,
         resizable = true,
@@ -78,7 +77,7 @@ internal fun PrivacyWindow(onClose: () -> Unit) {
             val html = withContext(Dispatchers.IO) { httpGet(PRIVACY_URL, 15_000) }
             SwingUtilities.invokeLater {
                 if (html == null) {
-                    pane.text = "无法加载隐私政策：$PRIVACY_URL"
+                    pane.text = UiLang.t("Cannot load privacy policy: ") + PRIVACY_URL
                     return@invokeLater
                 }
                 // 只取正文，避开站点导航/页脚；JEditorPane 不认现代 CSS，
@@ -110,7 +109,7 @@ internal fun PrivacyWindow(onClose: () -> Unit) {
                 Modifier.fillMaxWidth().padding(8.dp),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(onClick = onClose) { Text("关闭") }
+                TextButton(onClick = onClose) { Text("Close") }
             }
         }
     }

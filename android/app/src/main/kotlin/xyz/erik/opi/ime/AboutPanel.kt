@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.ime
 
+import xyz.erik.opi.i18n.UiLang
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -92,7 +93,7 @@ fun AboutPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
             if (note.isNotEmpty()) {
                 Text(note, fontSize = 11.sp, color = p.accent, modifier = Modifier.padding(top = 6.dp))
             }
-            Head("开源致谢")
+            Head("Open-source credits")
             Link(if (creditsOpen) "Hide open-source credits" else "Show open-source credits (Rust/crates, dictionaries, platforms, emoji, speech, LocalSend)") {
                 creditsOpen = !creditsOpen
             }
@@ -201,7 +202,7 @@ private fun openExternal(context: Context, url: String): String {
             )
             ""
         } catch (t: Throwable) {
-            "无法打开隐私政策：${t.message ?: t.javaClass.simpleName}"
+            UiLang.t("Cannot open privacy policy: ") + "${t.message ?: t.javaClass.simpleName}"
         }
     }
     return try {
@@ -210,6 +211,6 @@ private fun openExternal(context: Context, url: String): String {
         )
         ""
     } catch (_: ActivityNotFoundException) {
-        "没有能打开链接的应用：$url"
+        UiLang.t("No app can open the link: ") + url
     }
 }

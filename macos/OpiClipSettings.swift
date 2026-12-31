@@ -21,8 +21,7 @@ extension OpiSettingsWindow {
 
         setPageHeight(720)
         label("Cross-device clipboard", y: 8, size: 18, bold: true)
-        note("同一局域网内同步纯文本剪贴板：局域网发现 + 加密会话。默认关闭；"
-             + "配对时两端必须显示同一个 6 位确认码。远端内容只写入剪贴板，不自动粘贴。",
+        note("Sync plain-text clipboard over the same LAN: LAN discovery + encrypted sessions. Off by default; both ends must show the same 6-digit confirmation code when pairing. Remote content is written only to the clipboard and never pasted automatically.",
              y: 34, height: 40)
 
         let state = clip.isEnabled
@@ -71,8 +70,7 @@ extension OpiSettingsWindow {
         y += 26
         let peers = clip.peers
         if peers.isEmpty {
-            note("还没有发现设备。确认两台设备在同一局域网、都已开启本开关；"
-                 + "macOS 15+ 首次监听时会请求本地网络权限。", y: y, height: 34)
+            note("No devices found yet. Make sure both devices are on the same LAN and have this switch on; macOS 15+ requests Local Network permission on first listen.", y: y, height: 34)
             y += 40
         } else {
             for peer in peers {
@@ -95,7 +93,7 @@ extension OpiSettingsWindow {
 
         label("Stop all", y: y, size: 14, bold: true)
         y += 24
-        note("关闭开关并释放监听。已配对设备仍保留信任，重新开启后可直接使用。",
+        note("Turn the switch off and release the listener. Paired devices keep their trust and work again when you turn it back on.",
              y: y, height: 20)
         button("Stop sharing", y: y + 24, w: 120, action: #selector(clipStopAll(_:)))
         y += 66
@@ -103,7 +101,7 @@ extension OpiSettingsWindow {
         label("Security & network", y: y, size: 14, bold: true)
         y += 24
         let notes = [
-            "· 默认关闭；开启后只在局域网内通信（局域网发现 + 加密会话）。",
+            "· Off by default; when enabled it communicates only on the LAN (LAN discovery + encrypted sessions).",
             "· Pairing requires both ends to verify the same 6-digit code; remote content is written to the clipboard only and never pasted automatically.",
             "· Clipboard content is never recorded and no history is kept; the state file stores only device identity and the trust table.",
             "· On first listen the system asks for Local Network permission; if denied, the feature is unavailable until you allow it in System Settings.",

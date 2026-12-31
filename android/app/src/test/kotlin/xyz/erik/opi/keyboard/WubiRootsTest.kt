@@ -12,19 +12,21 @@ import org.junit.Test
 import xyz.erik.opi.engine.InputScheme
 import xyz.erik.opi.ime.composingPreviewText
 
-/** 五笔 86 主字根表与键面/预览映射（纯函数，JVM 可测）。 */
+/** 五笔 86 键面字根表与键面/预览映射（纯函数，JVM 可测）。 */
 class WubiRootsTest {
 
     @Test
-    fun everyWubiKeyExceptZHasAMainRoot() {
-        assertEquals(25, WUBI86_MAIN_ROOTS.size)
+    fun everyWubiKeyExceptZHasMultipleRoots() {
+        assertEquals(25, WUBI86_KEY_ROOTS.size)
         for (ch in "abcdefghijklmnopqrstuvwxy") {
-            assertEquals("$ch 应有主字根", 1, WUBI86_MAIN_ROOTS[ch]!!.length)
+            val roots = WUBI86_KEY_ROOTS[ch]!!
+            assertTrue("$ch 应显示多个字根", roots.length in 2..4)
+            assertEquals("$ch 主字根取字根首字", roots.take(1), WUBI86_MAIN_ROOTS[ch])
         }
-        assertNull("z 是万能键，没有主字根", wubiRootFor('z'))
-        assertEquals("金", wubiRootHint("Q"))
-        assertEquals("人", wubiRootHint("w"))
-        assertEquals("山", wubiRootHint("m"))
+        assertNull("z 是万能键，没有字根", wubiRootFor('z'))
+        assertEquals("金勺儿夕", wubiRootHint("Q"))
+        assertEquals("人八亻", wubiRootHint("w"))
+        assertEquals("山由贝几", wubiRootHint("m"))
     }
 
     @Test
@@ -37,8 +39,8 @@ class WubiRootsTest {
 
     @Test
     fun wubiKeysShowRootHintsWithoutDigitCorners() {
-        assertEquals("金", qwertyKeyHint("q", wubi = true, englishLayout = false, pinyinLayout = true))
-        assertEquals("人", qwertyKeyHint("w", wubi = true, englishLayout = false, pinyinLayout = true))
+        assertEquals("金勺儿夕", qwertyKeyHint("q", wubi = true, englishLayout = false, pinyinLayout = true))
+        assertEquals("人八亻", qwertyKeyHint("w", wubi = true, englishLayout = false, pinyinLayout = true))
         assertNull(qwertyKeyHint("z", wubi = true, englishLayout = false, pinyinLayout = true))
         assertNull(qwertyCornerHint("q", wubi = true, pinyinLayout = true))
         // 拼音 26 键行为不变：Q 行仍有数字角标，A/Z 行仍是符号。
@@ -56,20 +58,20 @@ class WubiRootsTest {
 
     @Test
     fun wubiRootTableStaysInSyncAcrossClients() {
-        val expected = WUBI86_MAIN_ROOTS.mapKeys { (k, _) -> k.toString() }
+        val expected = WUBI86_KEY_ROOTS.mapKeys { (k, _) -> k.toString() }
         val ios = File("../../ios/ModeKeySymbols.swift").readText()
-            .substringAfter("static let wubiMainRoots")
+            .substringAfter("static let wubiKeyRoots")
             .substringAfter("= [")
             .substringBefore("]")
         val iosRoots = Regex("\"([a-z])\"\\s*:\\s*\"([^\"]+)\"").findAll(ios)
             .associate { it.groupValues[1] to it.groupValues[2] }
-        assertEquals("iOS 五笔主字根表必须与 Android 一致", expected, iosRoots)
+        assertEquals("iOS 五笔键面字根表必须与 Android 一致", expected, iosRoots)
         val harmony = File(
             "../../harmony/entry/src/main/ets/InputMethodExtensionAbility/WubiRoots.ets",
-        ).readText().substringAfter("const WUBI86_MAIN_ROOTS").substringBefore("};")
+        ).readText().substringAfter("const WUBI86_KEY_ROOTS").substringBefore("};")
         val harmonyRoots = Regex("'([a-z])'\\s*:\\s*'([^']+)'").findAll(harmony)
             .associate { it.groupValues[1] to it.groupValues[2] }
-        assertEquals("鸿蒙五笔主字根表必须与 Android 一致", expected, harmonyRoots)
+        assertEquals("鸿蒙五笔键面字根表必须与 Android 一致", expected, harmonyRoots)
     }
 
     @Test

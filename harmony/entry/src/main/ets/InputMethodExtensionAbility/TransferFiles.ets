@@ -41,7 +41,7 @@ function displayName(uri: string): string {
   } catch (e) {
     console.error('[opi] 读取选中文件名失败');
   }
-  return '文件';
+  return 'File';
 }
 
 async function pickUris(ctx: common.Context, kind: TransferKind): Promise<string[]> {
@@ -112,7 +112,7 @@ function scanDir(uri: string, prefix: string, entries: TransferEntry[]): void {
 export async function prepare(ctx: common.Context, kind: TransferKind): Promise<PreparedTransfer> {
   const uris: string[] = await pickUris(ctx, kind);
   if (uris.length === 0) {
-    throw new Error('没有选择任何项目');
+    throw new Error('No items selected');
   }
   const root: string = `${ctx.cacheDir}/transfer`;
   fileIo.mkdirSync(root, true);

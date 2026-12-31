@@ -216,9 +216,9 @@ internal fun checkForUpdate(
         }
     }
     val html = fetch(UPDATE_INDEX_URL)
-        ?: return UpdateCheck.Failed("连不上更新服务器（网络不可用？）")
+        ?: return UpdateCheck.Failed("Cannot reach the update server (network unavailable?)")
     val latest = parseSiteVersion(html)
-        ?: return UpdateCheck.Failed("站点上没有可识别的版本信息")
+        ?: return UpdateCheck.Failed("No recognizable version information on the site")
     return if (compareVersions(latest, current) > 0) {
         UpdateCheck.Available(latest, UPDATE_DOWNLOAD_URL)
     } else {

@@ -40,7 +40,7 @@ class PrivacyActivity : Activity() {
             loadUrl(ABOUT_PRIVACY_URL)
         }
         val bar = TextView(this).apply {
-            text = "‹  隐私政策"
+            text = "‹  Privacy policy"
             setTextColor(Color.WHITE)
             setBackgroundColor(0xFF2E8B80.toInt())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)

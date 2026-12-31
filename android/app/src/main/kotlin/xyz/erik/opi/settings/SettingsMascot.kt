@@ -32,9 +32,9 @@ internal fun SettingsMascot(dictionaryDegraded: Boolean, learner: Boolean) {
         supportingContent = {
             Text(
                 when {
-                    dictionaryDegraded -> "小欧的词典没装上 —— 现在只认得几十个常用词"
-                    learner -> "小欧醒着 —— 你选的词它都记着"
-                    else -> "小欧睡着了 —— 不记词，也不联网"
+                    dictionaryDegraded -> "Opi's dictionary is not installed — it only knows a few dozen common words now"
+                    learner -> "Opi is awake — it remembers every word you choose"
+                    else -> "Opi is asleep — it does not learn words and does not go online"
                 },
             )
         },

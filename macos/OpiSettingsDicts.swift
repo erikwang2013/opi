@@ -167,7 +167,7 @@ extension OpiSettingsWindow {
             }
         }
         if !OpiEngine.shared.removeDict(entry.name) {
-            NSLog("opi: 引擎里没删掉词库 %@（文件已删，重启后不再装载）", entry.name)
+            NSLog("opi: the engine did not remove dictionary %@ (file deleted; it will not load after restart)", entry.name)
         }
         persistDisabled()
         rebuildPage()
@@ -351,7 +351,7 @@ extension OpiSettingsWindow {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Unknown"
         label("OPI input method", y: 8, size: 20, bold: true)
         label("macOS · InputMethodKit", y: 40, size: 13)
-        label("版本 \(version)", y: 66, size: 12, color: .secondaryLabelColor)
+        label("Version \(version)", y: 66, size: 12, color: .secondaryLabelColor)
         // 窗口里的项目宠物（与状态栏 LOGO、菜单「关于」同一份资源）。
         if let url = Bundle.main.url(forResource: "idle", withExtension: "png",
                                      subdirectory: "pet/stickers"),

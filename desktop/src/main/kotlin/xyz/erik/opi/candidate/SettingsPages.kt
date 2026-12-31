@@ -51,16 +51,16 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun CommonPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (String) -> Unit) {
-    SectionTitle("常规")
+    SectionTitle("General")
     SettingRow(
-        "学习（记住选过的词）",
-        "关掉后不再累计词频；已学的词仍在（用下面「清空用户词」删除）",
+        "Learning (remember chosen words)",
+        "Off: stop counting word frequency; learned words remain (use Clear user words below to delete them)",
         s.learn,
     ) { apply(s.copy(learn = it)) }
     ClearUserWordsRow(status)
     SettingRow(
         "Chinese punctuation",
-        "，。、 与成对引号的自动转换（与全角开关相互独立）",
+        "Auto-convert ，。、 and paired quotes (independent of the full-width switch)",
         s.chinesePunct,
     ) { apply(s.copy(chinesePunct = it)) }
     SectionTitle("Input")
@@ -81,7 +81,7 @@ internal fun CommonPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (Str
     }
     SettingRow(
         "Abbreviated pinyin",
-        "声母缩写：nh → 你好、zg → 中国",
+        "Initials: nh → 你好, zg → 中国",
         s.jianpin,
     ) { apply(s.copy(jianpin = it)) }
     SettingRow("Smart association", "Suggest common continuations after a word; off by default. Config key Association", s.association) {
@@ -90,17 +90,17 @@ internal fun CommonPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (Str
     // 表情页「自有」（2026-10-20，缺省关）：开 = 表情页顶栏出现小欧贴纸子页。
     SettingRow(
         "Show own stickers in emoji",
-        "在表情页显示小欧贴纸分类（默认隐藏）；点选仍复制 GIF/PNG 图片",
+        "Show Opi stickers category on the emoji page (hidden by default); tapping still copies the GIF/PNG image",
         s.showOwn,
     ) { apply(s.copy(showOwn = it)) }
     SettingRow(
         "Typo correction",
-        "相邻键错按 / 多打 / 少打一个字母也能出候选（如 nihap → nihao）；配置键名 Correction",
+        "Adjacent-key typos, extra or missing letters still produce candidates (e.g. nihap → nihao); config key Correction",
         s.correction,
     ) { apply(s.copy(correction = it)) }
     SectionTitle("Pinyin method")
     Text(
-        "全拼（打完整拼音）或双拼（一键一韵母，键位见表）；配置键名 PinyinMethod",
+        "Full pinyin (type the full syllable sequence) or Shuangpin (one key per final; see the table); config key PinyinMethod",
         fontSize = 12.sp, color = Muted,
     )
     Spacer(Modifier.height(8.dp))
@@ -115,7 +115,7 @@ internal fun CommonPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (Str
     }
     Spacer(Modifier.height(10.dp))
     Text(
-        "双拼布局（拼音方式选「双拼」时生效）；配置键名 ShuangpinLayout",
+        "Shuangpin layout (applies when Pinyin method is Shuangpin); config key ShuangpinLayout",
         fontSize = 12.sp, color = Muted,
     )
     Spacer(Modifier.height(8.dp))
@@ -160,10 +160,10 @@ internal fun KeysPage(s: OpSettings, apply: (OpSettings) -> Unit) {
     SectionTitle("Toggle key")
     SettingRow(
         "Tap Shift to switch Chinese/English",
-        "组合键（Shift+字母）与长按不触发；配置键名 ShiftToggle",
+        "Modifier combos (Shift+letter) and long-press do not trigger; config key ShiftToggle",
         s.shiftToggle,
     ) { apply(s.copy(shiftToggle = it)) }
-    SectionTitle("固定热键（暂不可改）")
+    SectionTitle("Fixed hotkeys (not editable yet)")
     Spacer(Modifier.height(6.dp))
     for ((key, what) in fixedHotkeys(isWindows())) {
         Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
@@ -175,7 +175,7 @@ internal fun KeysPage(s: OpSettings, apply: (OpSettings) -> Unit) {
     // 如实说：这些键位判在插件里（Windows = tsf-opi；Linux = fcitx5 addon），
     // 本轮没做成可配置。
     Text(
-        "热键判在输入法插件里，本窗只展示。要改键位目前得改代码（改完重新编译插件）。",
+        "Hotkeys are handled in the input-method plugin; this window only displays them. Changing them currently requires code changes and recompiling the plugin.",
         fontSize = 12.sp, color = Muted,
     )
 }
@@ -189,19 +189,19 @@ internal fun fixedHotkeys(windows: Boolean): List<Pair<String, String>> =
     if (windows) FIXED_HOTKEYS_WINDOWS else FIXED_HOTKEYS_LINUX
 
 private val FIXED_HOTKEYS_WINDOWS = listOf(
-    "Shift 轻按" to "Chinese ⇄ English (tap only; not on modifiers or long-press)",
+    "Shift tap" to "Chinese ⇄ English (tap only; not on modifiers or long-press)",
     "Ctrl+'" to "English ⇄ Pinyin",
     "Ctrl+\\" to "Symbols ⇄ Pinyin",
     "Shift+Space" to "Full-width ⇄ Half-width",
 )
 
 private val FIXED_HOTKEYS_LINUX = listOf(
-    "Shift 轻按" to "Chinese ⇄ English (tap only; not on modifiers or long-press)",
+    "Shift tap" to "Chinese ⇄ English (tap only; not on modifiers or long-press)",
     "Ctrl+'" to "English ⇄ Pinyin",
     "Ctrl+\\" to "Symbols ⇄ Pinyin",
     "Ctrl+Shift+F" to "Simplified ⇄ Traditional",
     "Shift+Space" to "Full-width ⇄ Half-width",
-    "Ctrl+Shift+Z" to "符号大全（与编辑器「重做」冲突是已知项）",
+    "Ctrl+Shift+Z" to "Symbols panel (conflicts with editor Redo; known issue)",
 )
 
 // ---------- 外观 ----------
@@ -223,11 +223,9 @@ internal fun AppearancePage(s: OpSettings, apply: (OpSettings) -> Unit) {
     Spacer(Modifier.height(7.dp))
     Text(
         if (windows) {
-            "11 款纯色 + 19 套动态皮肤：纯色只换配色，动态插画与配色一起换；" +
-                "候选窗 / 状态栏 1 秒内跟随，状态栏 logo 单击也会按顺序循环。"
+            "11 solid colours + 19 dynamic skins: solid skins change colours only; dynamic skins change illustration and colours together; the candidate window and status bar follow within 1 second, and clicking the status-bar logo cycles them in order."
         } else {
-            "11 款纯色 + 19 套动态皮肤：纯色只换配色，动态插画与配色一起换；" +
-                "同时写入 fcitx5 的全局主题，状态栏 logo 单击也会按顺序循环。"
+            "11 solid colours + 19 dynamic skins: solid skins change colours only; dynamic skins change illustration and colours together; also written to the global fcitx5 theme, and clicking the status-bar logo cycles them in order."
         },
         fontSize = 12.sp, color = Muted,
     )
@@ -249,14 +247,9 @@ internal fun AppearancePage(s: OpSettings, apply: (OpSettings) -> Unit) {
     // （ClassicUiFontTest 钉行为）；Windows 是候选窗每次读配置。
     Text(
         if (windows) {
-            "作用于小欧候选窗（拼音 / 候选 / 序号 / 页码）：小 = 基准 ×0.83、" +
-                "中 = 基准、大 = 基准 ×1.17；保存后 1 秒内跟随（不改变状态栏字号）。"
+            "Applies to the Opi candidate window (pinyin / candidates / numbers / paging): small = base ×0.83, medium = base, large = base ×1.17; follows within 1 second after saving (status-bar font size unchanged)."
         } else {
-            "改的是 fcitx5 候选面板（classicui）的字体，对所有输入法生效：" +
-                "小 = Sans 10（fcitx5 默认）、中 = Sans 12、大 = Sans 14。" +
-                "选择写进 fcitx5 的 classicui.conf 的 Font= 行（缺省路径 " +
-                "~/.config/fcitx5/conf/classicui.conf；只在改这一档时写，" +
-                "那时会把手改的那行盖回）。"
+            "Changes the fcitx5 candidate panel (classicui) font, affecting all input methods: small = Sans 10 (fcitx5 default), medium = Sans 12, large = Sans 14. The choice is written to the Font= line in fcitx5's classicui.conf (default path ~/.config/fcitx5/conf/classicui.conf; written only when this setting changes, overwriting any manual edit)."
         },
         fontSize = 12.sp, color = Muted,
     )
@@ -270,8 +263,7 @@ internal fun StatusBarPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (
     SectionTitle("Floating bar")
     SettingRow(
         "Show floating status bar",
-        "关掉整条隐藏（进程还在跑，拨回来就出现）；隐藏后就点不到条上的设置了，" +
-            "要回来用应用菜单里的「小欧输入法」再进本页",
+        "Turning it off hides the whole bar (the process keeps running; turn it back on to show it); once hidden you cannot reach settings from the bar — use “Opi Input Method” in the app menu to return here",
         !s.statusbar.hidden,
     ) {
         val next = s.copy(statusbar = s.statusbar.copy(hidden = !it))
@@ -285,9 +277,11 @@ internal fun StatusBarPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (
     }
     SectionTitle("Key size")
     Text(
-        "当前 ${s.statusbar.scale}%。统一调整条上所有按钮（含 en/pro、en26 键帽）及其间距，" +
-            "基准 30dp（Windows 另乘 $WINDOWS_BAR_FACTOR 的紧凑系数）；配置键名 StatusBarScale。" +
-            "The status bar is a separate process that polls every second; changes usually apply in 1–2 seconds without restarting.",
+        UiLang.t("Current ") + "${s.statusbar.scale}%" +
+            UiLang.t("。Uniformly scales all buttons on the bar (including en/pro, en26 keycaps) and their spacing; base 30dp (Windows multiplies by ") +
+            "$WINDOWS_BAR_FACTOR" +
+            UiLang.t(" compact factor); config key StatusBarScale.") +
+            UiLang.t("The status bar is a separate process that polls every second; changes usually apply in 1–2 seconds without restarting."),
         fontSize = 12.sp, color = Muted,
     )
     Spacer(Modifier.height(8.dp))
@@ -309,8 +303,7 @@ internal fun StatusBarPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (
         }
     }
     Text(
-        "这些开关存在配置文件里（Linux = fcitx5 addon 配置，Windows = settings.ini）。" +
-            "⚠️ 用 fcitx5 自带配置工具改别的选项并保存时，这些键会不会被它清掉未经验证。",
+        "These switches are stored in the config file (Linux = fcitx5 addon config, Windows = settings.ini). ⚠️ Whether fcitx5's own config tool clears these keys when saving other options is unverified.",
         fontSize = 12.sp, color = Muted,
     )
 }
@@ -324,21 +317,20 @@ internal fun SymbolsPage(onOpenSymbols: () -> Unit, onOpenEmoji: () -> Unit) {
     SectionTitle("Symbols")
     ActionRow(
         "Open symbols",
-        "22 类目、12×6 一页、左右滑动翻页；点一下就把符号插进当前输入框",
+        "22 categories, 12×6 per page, swipe left/right to page; tapping inserts the symbol into the focused field",
     ) { onOpenSymbols() }
     SectionTitle("Emoji")
     ActionRow(
         "Open emoji",
-        "OpenMoji 常用分组（笑脸/人物/动物/植物/…/符号）；点分类条跳组，点表情上屏",
+        "Common OpenMoji groups (smileys/people/animals/plants/…/symbols); tap the category bar to jump, tap an emoji to insert",
     ) { onOpenEmoji() }
     Spacer(Modifier.height(8.dp))
     Text(
-        "上屏要求当前应用里有焦点输入框（Linux 经 fcitx5，Windows 经 TSF）；" +
-            "When nothing is focused, the page shows the failure reason.",
+        "Inserting requires a focused input field in the current app (Linux via fcitx5, Windows via TSF); when nothing is focused, the page shows the failure reason.",
         fontSize = 12.sp, color = Muted,
     )
     Text(
-        "表情表与引擎同一份（data/raw/emoji.tsv，构建期拷进程序）；符号表见 /usr/share/opi/。",
+        "The emoji table is shared with the engine (data/raw/emoji.tsv, copied at build time); symbol tables are in /usr/share/opi/.",
         fontSize = 12.sp, color = Muted,
     )
 }
@@ -363,7 +355,7 @@ internal fun AboutPage(
 
     // 版本与更新检测（2026-10-22 用户裁决）。当前版本 = 构建时生成的 OPI_VERSION。
     SectionTitle("Version")
-    Text("当前版本：v$OPI_VERSION", fontSize = 13.sp, color = Ink)
+    Text("Current version: v$OPI_VERSION", fontSize = 13.sp, color = Ink)
     Spacer(Modifier.height(6.dp))
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
@@ -406,8 +398,7 @@ internal fun AboutPage(
     // 一句话说明「为什么只有这几页」——主流输入法那套有十几页，我们引擎现在只有这几个真旋钮；
     // 把引擎没有的开关摆上来就是假承诺（宁可少一页，不做点不动的开关）。
     Text(
-        "本窗只列引擎真的支持的开关（常用 / 按键 / 外观 / 状态栏 / 符号与表情 / 词库）。" +
-            "搜索、云词库、按键自定义那些页要等引擎支持了再加。",
+        "This window lists only switches the engine actually supports (Common / Keys / Appearance / Status bar / Symbols & emoji / Dictionaries). Search, cloud dictionaries, and key customization will be added once the engine supports them.",
         fontSize = 12.sp, color = Muted,
     )
     Spacer(Modifier.height(10.dp))
@@ -418,7 +409,7 @@ internal fun AboutPage(
     }
     Spacer(Modifier.height(6.dp))
     Text(
-        "表情数据 OpenMoji（CC BY-SA 4.0）· 颜文字 rime_kaomoji_dict（MIT）· 小欧贴纸/图标为项目专有资产，商业使用需授权",
+        "Emoji data OpenMoji (CC BY-SA 4.0) · Kaomoji rime_kaomoji_dict (MIT) · Opi stickers/icons are proprietary project assets; commercial use requires a license",
         fontSize = 12.sp, color = Muted,
     )
     // 开源致谢（2026-11-02）：文案在 Credits.kt，设置窗口整体可滚动。
@@ -431,8 +422,8 @@ internal fun AboutPage(
     if (creditsOpen) {
         OPEN_SOURCE_CREDITS.forEach { section ->
             Spacer(Modifier.height(6.dp))
-            Text(section.title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ink)
-            section.items.forEach { Text("· $it", fontSize = 12.sp, color = Muted) }
+            Text(UiLang.t(section.title), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Ink)
+            section.items.forEach { Text("· " + UiLang.t(it), fontSize = 12.sp, color = Muted) }
         }
     }
     if (privacyOpen) PrivacyWindow(onClose = { privacyOpen = false })

@@ -61,6 +61,10 @@ export struct QwertyPad {
   }
 
   private hintSize(): number {
+    // 五笔键面是多字字根（最多 4 个），按字数缩小字号，避免窄键上溢出到相邻键。
+    if (this.isWubi()) {
+      return this.elder === 1 ? 8 : 7;
+    }
     return this.elder === 1 ? 12 : 10;
   }
 
@@ -74,7 +78,7 @@ export struct QwertyPad {
     return i < 0 ? '' : HINT_SYMBOLS.charAt(i);
   }
 
-  /** 键面上方小字：五笔态 = 该键主字根；拼音 Q 行数字在右上角，不占提示行。 */
+  /** 键面上方小字：五笔态 = 该键字根；拼音 Q 行数字在右上角，不占提示行。 */
   private hintFor(ch: string, rowIndex: number): string {
     if (this.isWubi()) {
       return wubiRootHint(ch);
@@ -245,7 +249,7 @@ export struct QwertyPad {
       })
       FuncButton({
         // 五笔键面空格键显示「五笔」（ads.jpg）；动作仍是空格。
-        label: this.isWubi() ? '五笔' : '空格', fontSize: this.keySize(), weight: 2.5,
+        label: this.isWubi() ? 'Wubi' : '空格', fontSize: this.keySize(), weight: 2.5,
         onTap: () => {
           this.ctrl.tapSpace();
         }
@@ -259,7 +263,7 @@ export struct QwertyPad {
       FuncButton({
         // 2026-10-25：键面 = 目标语言（中文面「英」、英文面「中」），一次点击直达；
         // 不再走 中→繁→英 三态循环（繁体仍可从输入模式面板选）。
-        label: this.isEnglish() ? '中' : '英', fontSize: this.keySize(),
+        label: this.isEnglish() ? 'Medium' : '英', fontSize: this.keySize(),
         onTap: () => {
           if (this.isEnglish()) {
             this.ctrl.selectInputMode(lastChineseModeIndex());

@@ -168,7 +168,7 @@ class ClipProtocolTest {
 
         ui = ui.applyEvent(ClipEvent.PairingFinished(ID, false, "rejected"))
         assertNull(ui.pending[ID])
-        assertEquals("与设备 书桌 的配对未完成：rejected", ui.lastError)
+        assertEquals("Pairing with device 书桌 did not complete: rejected", ui.lastError)
 
         val received = ui.applyEvent(ClipEvent.ClipboardReceived(ID, "TOP-SECRET", EID))
         assertEquals("书桌", received.lastSource)
@@ -181,7 +181,7 @@ class ClipProtocolTest {
         assertFalse(second.toString().contains("OTHER"))
 
         val failed = second.applyEvent(ClipEvent.SendFailed(ID))
-        assertEquals("发送到 书桌 失败", failed.lastError)
+        assertEquals("Sending to 书桌 failed", failed.lastError)
         val longError = failed.applyEvent(ClipEvent.Error("x".repeat(400)))
         assertEquals(300, longError.lastError?.length)
         assertNull(failed.applyEvent(ClipEvent.PairingFinished(ID, true, null)).lastError)

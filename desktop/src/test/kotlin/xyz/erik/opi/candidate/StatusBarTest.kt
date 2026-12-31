@@ -1,6 +1,5 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
-
 //! 状态栏的**纯逻辑**门禁（无 UI、无进程、无 JNA）：可见性判定、命令映射、条宽、
 //! 状态解析与图标选择、动作后补读。
 //!
@@ -53,8 +52,9 @@ class StatusBarTest {
         // **2026-11-02 用户裁决「话筒放到简键前面」**：紧挨标点之后、简繁之前。
         assertEquals(
             listOf(
-                "logo", "中英文切换", "中英标点", "语音输入", "简繁转换", "英文专业",
-                "模式", "全半角", "软键盘", "符号大全", "设置",
+                "logo", "Chinese / English", "Chinese/English punctuation", "Voice input",
+                "Simplified/Traditional toggle", "English Pro", "Mode", "Full/Half width",
+                "Virtual keyboard", "Symbols", "Settings",
             ),
             StatusBarButton.entries.map { it.label },
         )

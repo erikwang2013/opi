@@ -54,12 +54,16 @@ class SettingsLockstepTest {
         // 轮要换掉的形态）。
         val desktop = SkinOption.entries.map { it.value }
 
-        // Android：SkinOption(id, label) —— 显式中文名
+        // Android：SkinOption(id, label) —— 英文 key（中文名在 shared/i18n/en-zh.tsv）
         val androidPairs = Regex("""\b([A-Z][A-Z_0-9]*)\("([a-z]+)", "([^"]+)"\)""")
             .findAll(repoFile("android/app/src/main/kotlin/xyz/erik/opi/keyboard/Palette.kt"))
             .map { it.groupValues[1] to (it.groupValues[2] to it.groupValues[3]) }.toList()
         val androidIds = androidPairs.map { it.second.first }
         val androidLabels = androidPairs.map { it.second.second }
+        val enToZh = repoFile("shared/i18n/en-zh.tsv").lineSequence()
+            .filter { it.isNotBlank() && !it.startsWith("#") && it.contains('\t') }
+            .map { it.substringBefore('\t') to it.substringAfter('\t') }
+            .toList().toMap()
 
         // fcitx5：i18n 名（=写进配置的字面值）+ 枚举名→主题目录映射
         val config = repoFile("crates/fcitx5-opi/cpp/opi_config.h")
@@ -90,7 +94,8 @@ class SettingsLockstepTest {
         )
 
         assertEquals("十二款（含不改动）", 12, desktop.size)
-        assertEquals("Android 的中文名与桌面同集合同序", desktop, androidLabels)
+        assertEquals("Android 的英文名经 en-zh.tsv 与桌面中文名同集合同序",
+            desktop, androidLabels.map { enToZh[it] })
         assertEquals("fcitx5 的 i18n 名与桌面同集合同序", desktop, cppNames)
         // 英文 id 一侧：「不改动」不映射主题（Keep → nullptr），故三份目录清单都是十一款
         assertEquals("Android 的 id 顺序与桌面常量名一致",

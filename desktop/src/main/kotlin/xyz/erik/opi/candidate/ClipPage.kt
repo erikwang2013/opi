@@ -70,9 +70,10 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
     }
     var deviceNameDraft by remember { mutableStateOf(s.clipDeviceName) }
     LaunchedEffect(s.clipDeviceName) { deviceNameDraft = s.clipDeviceName }
-    SectionTitle("本机设备名称")
+    SectionTitle("Local device name")
     Text(
-        "附近设备看到的名字：${status?.deviceName ?: "…"}（中文、英文字母、数字、- － _ ＿）",
+        UiLang.t("Nearby devices see this name: ") + (status?.deviceName ?: "…") +
+            UiLang.t(" (Chinese, English letters, digits, - － _ ＿)"),
         fontSize = 12.sp, color = Muted,
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -90,7 +91,7 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
             } else {
                 val next = deviceNameDraft.trim()
                 apply(s.copy(clipDeviceName = next))
-                report(if (next.isEmpty()) "已恢复系统默认设备名" else "设备名已保存：$next")
+                report(if (next.isEmpty()) "Restored system default device name" else "Device name saved: $next")
             }
         }
     }
@@ -99,14 +100,14 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
     fun toggle(on: Boolean) {
         apply(s.copy(clipEnabled = on))
         if (!on) {
-            report("正在关闭跨设备传输…")
+            report("Turning off cross-device transfer…")
             scope.launch {
                 withContext(Dispatchers.IO) { ClipClient.setEnabled(false) }
-                report("已关闭跨设备传输")
+                report("Cross-device transfer disabled")
             }
             return
         }
-        report("正在启动跨设备传输…")
+        report("Starting cross-device transfer…")
         scope.launch {
             val spawnErr = withContext(Dispatchers.IO) {
                 if (statusBarRunning()) null else spawnStatusBar()
@@ -118,22 +119,22 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
             val st = awaitClipHost()
             status = st
             if (st == null) {
-                report("开关已保存；宿主未运行，点「启动宿主」重试")
+                report("Switch saved; host is not running. Tap “Start host” to retry")
                 return@launch
             }
             val ok = withContext(Dispatchers.IO) { ClipClient.setEnabled(true) }
             report(
                 if (ok) {
-                    "已开启：可发送文件/文本；剪贴板文本仅在有已信任设备时自动同步"
+                    "Enabled: can send files/text; clipboard text syncs automatically only with trusted devices"
                 } else {
-                    "宿主未接受开启命令"
+                    "Host did not accept the enable command"
                 },
             )
         }
     }
 
     fun startHost() {
-        report("正在启动宿主…")
+        report("Starting host…")
         scope.launch {
             val err = withContext(Dispatchers.IO) {
                 if (statusBarRunning()) null else spawnStatusBar()
@@ -145,38 +146,38 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
             val st = awaitClipHost()
             status = st
             if (st == null) {
-                report("宿主启动超时；请确认应用能从命令行启动")
+                report("Host start timed out; check that the app can be launched from the command line")
             } else {
                 withContext(Dispatchers.IO) { ClipClient.setEnabled(s.clipEnabled) }
-                report("宿主已运行，正在跟随开关")
+                report("Host is running and following the switch")
             }
         }
     }
 
     fun stopAll() {
         apply(s.copy(clipEnabled = false))
-        report("已停止共享（已配对设备保留）")
+        report("Stopped sharing (paired devices kept)")
         scope.launch { withContext(Dispatchers.IO) { ClipClient.stop() } }
     }
 
     fun pair(peer: String) {
         scope.launch {
             val ok = withContext(Dispatchers.IO) { ClipClient.pair(peer) }
-            report(if (ok) "已发起配对；请核对两台设备上的 6 位数字" else "配对命令未送达宿主")
+            report(if (ok) "Pairing started; verify the 6-digit code on both devices" else "Pairing command was not delivered to the host")
         }
     }
 
     fun confirm(peer: String, accept: Boolean) {
         scope.launch {
             val ok = withContext(Dispatchers.IO) { ClipClient.confirm(peer, accept) }
-            if (!ok) report("配对确认未送达宿主")
+            if (!ok) report("Pairing confirmation was not delivered to the host")
         }
     }
 
     fun forget(peer: String) {
         scope.launch {
             val ok = withContext(Dispatchers.IO) { ClipClient.forget(peer) }
-            report(if (ok) "已撤销该设备的信任" else "撤销命令未送达宿主")
+            report(if (ok) "Trust revoked for this device" else "Revoke command was not delivered to the host")
         }
     }
 
@@ -184,7 +185,7 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
         scope.launch {
             val text = withContext(Dispatchers.IO) { readLocalClipboardText() }
             if (text.isNullOrEmpty()) {
-                report("本机剪贴板里没有文本")
+                report("No text in the local clipboard")
                 return@launch
             }
             if (clipTextTooLarge(text)) {
@@ -193,7 +194,11 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
             }
             val ok = withContext(Dispatchers.IO) { ClipClient.sendText(text) }
             report(
-                if (ok) "已发送 ${text.length} 字（内容不显示、不记录）" else "发送失败：宿主未运行",
+                if (ok) {
+                    UiLang.t("Sent ") + text.length + UiLang.t(" characters (content not shown or logged)")
+                } else {
+                    "Send failed: host is not running"
+                },
             )
         }
     }
@@ -204,9 +209,8 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
 
     SectionTitle("Cross-device transfer")
     SettingRow(
-        "开启跨设备传输",
-        "默认关闭。开启后可向已配对设备发送文件/文件夹/媒体/文本；本机复制的文本只在有" +
-            "已信任设备时自动同步。远端内容只写入本机剪贴板，不会自动粘贴。配置键名 ClipEnabled",
+        "Enable cross-device transfer",
+        "Off by default. When enabled, files/folders/media/text can be sent to paired devices; text copied on this device syncs automatically only with trusted devices. Remote content is written only to the local clipboard and is never pasted automatically. Config key ClipEnabled",
         s.clipEnabled,
     ) { toggle(it) }
 
@@ -214,33 +218,33 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
         !probed -> Text("Connecting to host…", fontSize = 12.sp, color = Muted)
         st == null -> {
             Text(
-                "宿主未运行。剪贴板内核挂在状态栏常驻进程里（`--statusbar`），" +
-                    "设置窗自己不开内核。",
+                "Host is not running. The clipboard core lives in the status-bar daemon (`--statusbar`); this settings window does not start the core itself.",
                 fontSize = 12.sp, color = Muted,
             )
             Spacer(Modifier.height(6.dp))
-            ClipButton("启动宿主", enabled = true) { startHost() }
+            ClipButton("Start host", enabled = true) { startHost() }
         }
         else -> {
             val localIp = remember { localLanAddress() }
             val addr = st.advertiseIp?.let { "${it}/${st.advertisePrefix ?: "-"}" }
-                ?: localIp?.let { "${it.ip}/${it.prefix}（${it.iface}）" } ?: "未找到"
+                ?: localIp?.let { "${it.ip}/${it.prefix}（${it.iface}）" } ?: "Not found"
             Text(
-                "本机设备：${st.deviceName} · " +
-                    (if (running) "Running" else if (st.enabled) "Starting" else "Stopped") +
-                    " · 局域网地址：$addr · 发现报文 ${st.beaconsSent} 发 / ${st.beaconsReceived} 收" +
-                    " · 监听方式：" + if (mode == ClipMode.MANUAL) "手动（Wayland）" else "轮询",
+                UiLang.t("This device: ") + "${st.deviceName} · " +
+                    UiLang.t(if (running) "Running" else if (st.enabled) "Starting" else "Stopped") +
+                    UiLang.t(" · LAN address: ") + addr +
+                    UiLang.t(" · discovery packets: ") + "${st.beaconsSent}" + UiLang.t(" sent / ") + "${st.beaconsReceived}" + UiLang.t(" received") +
+                    UiLang.t(" · listen mode: ") + UiLang.t(if (mode == ClipMode.MANUAL) "manual (Wayland)" else "polling"),
                 fontSize = 12.sp, color = Muted,
             )
             if (s.clipEnabled && !st.enabled) {
-                Text("开关已保存，宿主将在 1 秒内跟随。", fontSize = 12.sp, color = Muted)
+                Text("Switch saved; the host will follow within 1 second.", fontSize = 12.sp, color = Muted)
             }
             st.ffiError?.let { ErrorLine(it) }
             st.lastError?.let { ErrorLine(it) }
             st.lastSource?.let {
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "最近一次来源：$it（内容已写入本机剪贴板，未自动粘贴）",
+                    UiLang.t("Last source: ") + it + UiLang.t(" (written to this device's clipboard; not pasted automatically)"),
                     fontSize = 12.sp, color = Teal,
                 )
             }
@@ -248,10 +252,9 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
     }
 
     if (mode == ClipMode.MANUAL) {
-        SectionTitle("Wayland 手动发送")
+        SectionTitle("Manual send (Wayland)")
         Text(
-            "GNOME/Wayland 不允许后台进程全局监听剪贴板，所以这里没有自动发送。" +
-                "复制文本后点下面的按钮；远端内容能否写入本机剪贴板取决于桌面授权。",
+            "GNOME/Wayland does not allow background processes to monitor the clipboard globally, so there is no automatic send here. Copy text and press the button below; whether remote content can be written to the local clipboard depends on desktop permission.",
             fontSize = 12.sp, color = Muted,
         )
         Spacer(Modifier.height(6.dp))
@@ -272,11 +275,11 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
 
     SectionTitle("Nearby devices")
     when {
-        st == null -> Text("宿主运行后，这里会列出同一局域网内发现的小欧设备。", fontSize = 12.sp, color = Muted)
+        st == null -> Text("Once the host is running, devices found on the same LAN will be listed here.", fontSize = 12.sp, color = Muted)
         st.peers.isEmpty() -> Text(
-            "正在发现局域网设备…两边都开启本功能即可自动发现并连接（多台可同时在线）；" +
-                "If the router blocks broadcasts, use Manual connect below and enter the peer IP." +
-                "On Windows, make sure the installer's program-scoped firewall rule is enabled.",
+            "Discovering LAN devices… enable this feature on both devices to discover and connect automatically (multiple devices can be online at once); " +
+                UiLang.t("If the router blocks broadcasts, use Manual connect below and enter the peer IP.") +
+                UiLang.t("On Windows, make sure the installer's program-scoped firewall rule is enabled."),
             fontSize = 12.sp, color = Muted,
         )
         else -> for (p in st.peers) {
@@ -319,7 +322,7 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
         ) {
             scope.launch {
                 val ok = withContext(Dispatchers.IO) { ClipClient.probe(manualIp.trim()) }
-                report(if (ok) "已发送探测；对方在线会出现在「已发现设备」" else "探测命令未送达宿主")
+                report(if (ok) "Probe sent; an online peer will appear under Nearby devices" else "Probe command was not delivered to the host")
             }
         }
     }
@@ -327,21 +330,20 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
 
     SectionTitle("Stop sharing")
     Text(
-        "关闭开关并释放监听。已配对设备仍保留信任，重新开启后可直接使用。",
+        "Turn the switch off and release the listener. Paired devices keep their trust and work again when you turn it back on.",
         fontSize = 12.sp, color = Muted,
     )
     Spacer(Modifier.height(6.dp))
     ClipButton("Stop sharing", enabled = s.clipEnabled || running) { stopAll() }
 
     SectionTitle("Security & network")
-    Text("· 默认关闭；开启后只在局域网内通信（局域网发现 + 加密会话）。", fontSize = 12.sp, color = Muted)
-    Text("· 新版本默认自动配对（TOFU）：发现即连接，多台设备可同时在线；旧版仍走 6 位数字核对。" +
-            "文件只发给已配对设备，远端内容只写剪贴板，不自动粘贴。", fontSize = 12.sp, color = Muted)
-    Text("· 接收文件默认保存到 Downloads/opi，可在「接收目录」里选目录或手填绝对路径；不记录剪贴板内容，状态文件只存设备与开关。", fontSize = 12.sp, color = Muted)
+    Text("· Off by default; when enabled it communicates only on the LAN (LAN discovery + encrypted sessions).", fontSize = 12.sp, color = Muted)
+    Text("· New versions auto-pair by default (TOFU): discovery connects automatically and multiple devices can be online at once; older versions still verify a 6-digit code. Files are sent only to paired devices; remote content is written only to the clipboard and never pasted automatically.", fontSize = 12.sp, color = Muted)
+    Text("· Received files are saved to Downloads/opi by default; choose a folder or enter an absolute path under “Receive folder”; clipboard content is never recorded and the state file stores only devices and switches.", fontSize = 12.sp, color = Muted)
     if (isWindows()) {
         Text(
-            "· Windows 安装器会为 opi.exe 添加覆盖全部网络类型的程序入站规则（局域网发现与加密会话）。" +
-                "If it still cannot connect, check in Windows Security that the rule is enabled.",
+            "· The Windows installer adds a program-scoped inbound firewall rule for opi.exe covering all network types (LAN discovery and encrypted sessions)." +
+                UiLang.t("If it still cannot connect, check in Windows Security that the rule is enabled."),
             fontSize = 12.sp, color = Muted,
         )
     } else {
@@ -389,8 +391,8 @@ private fun PeerRow(
             Text(
                 buildString {
                     append(peer.instanceId.take(8))
-                    append(if (peer.connected) " · 在线" else " · 离线")
-                    append(if (peer.trusted) " · 已信任" else " · 未配对")
+                    append(UiLang.t(if (peer.connected) " · online" else " · offline"))
+                    append(UiLang.t(if (peer.trusted) " · trusted" else " · unpaired"))
                     if (peer.address.isNotBlank()) append(" · ").append(peer.address.take(48))
                 },
                 fontSize = 11.sp, color = Muted,
@@ -416,7 +418,8 @@ private fun PairingCard(
             .border(1.dp, Teal.copy(alpha = 0.45f)).padding(14.dp),
     ) {
         Text(
-            if (pending.incoming) "$name 请求配对" else "与 $name 配对",
+            if (pending.incoming) name + UiLang.t(" requests pairing")
+            else UiLang.t("Pairing with ") + name,
             fontSize = 14.sp, color = Ink, fontWeight = FontWeight.Bold,
         )
         Text(

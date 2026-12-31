@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.clip
 
+import xyz.erik.opi.i18n.UiLang
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.wifi.WifiManager
@@ -72,13 +73,13 @@ internal object ClipRuntime {
     fun start(context: Context) {
         if (bridge != null) return
         if (!xyz.erik.opi.jni.OpiEngine.nativeAvailable) {
-            lastError = "引擎不可用（原生库未加载）"
+            lastError = "Engine unavailable (native library not loaded)"
             return
         }
         val app = context.applicationContext
         val clipboard = app.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         if (clipboard == null) {
-            lastError = "系统剪贴板不可用"
+            lastError = "System clipboard unavailable"
             return
         }
         // 只对已配对设备自动发送：未配对设备既不产生会话，内核 publish_text 也只发给
@@ -180,31 +181,31 @@ internal object ClipRuntime {
     /** 手动发送当前剪贴板（后台读剪贴板可能被系统拒绝，这里由设置页前台触发）。 */
     fun publishCurrentClipboard(context: Context): String {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            ?: return "系统剪贴板不可用"
+            ?: return "System clipboard unavailable"
         val text = try {
             clipboard.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
         } catch (_: SecurityException) {
             null
         }
-        if (text.isNullOrEmpty()) return "剪贴板里没有文本"
-        if (clipTextExceedsLimit(text)) return "文本超过 256 KiB 上限"
-        if (bridge?.publishLocalText(text) != true) return "剪贴板内核未启动"
-        return "已发送 ${text.length} 字（内容不显示、不记录）"
+        if (text.isNullOrEmpty()) return "No text in the clipboard"
+        if (clipTextExceedsLimit(text)) return "Text exceeds the 256 KiB limit"
+        if (bridge?.publishLocalText(text) != true) return "Clipboard engine is not running"
+        return UiLang.t("Sent ") + "${text.length}" + UiLang.t(" characters (content not shown or logged)")
     }
 
     /** 传输面板「文本」：与系统剪贴板同一条 publish_text（内核只发给 trusted 会话）。 */
     fun publishText(text: String): String {
-        if (text.isEmpty()) return "文本为空"
-        if (clipTextExceedsLimit(text)) return "文本超过 256 KiB 上限"
-        if (bridge?.publishLocalText(text) != true) return "传输内核未启动"
-        return "已发送 ${text.length} 字（内容不显示、不记录）"
+        if (text.isEmpty()) return "Text is empty"
+        if (clipTextExceedsLimit(text)) return "Text exceeds the 256 KiB limit"
+        if (bridge?.publishLocalText(text) != true) return "Transfer engine is not running"
+        return UiLang.t("Sent ") + "${text.length}" + UiLang.t(" characters (content not shown or logged)")
     }
 
     /** 发送侧 staging 目录（cacheDir/transfer/<uuid>），调用方负责复制完再交给内核。 */
     fun newStageDir(context: Context): File {
         val root = File(context.cacheDir, STAGING_DIR)
         if (!root.isDirectory && !root.mkdirs()) {
-            throw IllegalStateException("无法创建传输缓存目录")
+            throw IllegalStateException("Cannot create transfer staging directory")
         }
         return File(root, java.util.UUID.randomUUID().toString()).apply { mkdirs() }
     }
@@ -215,7 +216,7 @@ internal object ClipRuntime {
         val current = bridge
         if (current == null) {
             stage.deleteRecursively()
-            transferMessage = "传输内核未启动"
+            transferMessage = "Transfer engine is not running"
             return
         }
         current.sendFiles(peerId, filesJson) { id ->
@@ -243,12 +244,12 @@ internal object ClipRuntime {
         transferMessage = ""
         val current = bridge
         if (current == null) {
-            transferMessage = "传输内核未启动"
+            transferMessage = "Transfer engine is not running"
             return
         }
         val dir = if (accept) incomingSaveDir(context) else ""
         if (dir == null) {
-            transferMessage = "无法创建接收目录"
+            transferMessage = "Cannot create receive folder"
             return
         }
         // 内核答复成功后才乐观切状态；失败要回滚并删掉刚建的入站暂存目录。
@@ -263,7 +264,7 @@ internal object ClipRuntime {
                         )
                     }
                 } else {
-                    if (accept) runCatching { File(dir).deleteRecursively() }; transferMessage = "答复传输失败"
+                    if (accept) runCatching { File(dir).deleteRecursively() }; transferMessage = "Failed to respond to transfer"
                 }
             }
         }
@@ -329,9 +330,10 @@ internal object ClipRuntime {
             if (ClipRuntime.pairingPrompt?.instanceId == instanceId) ClipRuntime.pairingPrompt = null
             val name = peerName(instanceId)
             ClipRuntime.lastPairing = if (trusted) {
-                "已与 $name 配对"
+                UiLang.t("Paired with ") + name + UiLang.t(" successfully")
             } else {
-                "与 $name 的配对未完成" + (reason?.takeIf { it.isNotEmpty() }?.let { "：$it" } ?: "")
+                UiLang.t("Pairing with ") + name + UiLang.t(" did not complete") +
+                    (reason?.takeIf { it.isNotEmpty() }?.let { ": $it" } ?: "")
             }
         }
 

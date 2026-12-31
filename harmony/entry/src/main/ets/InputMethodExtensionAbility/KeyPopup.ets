@@ -181,6 +181,7 @@ export struct PopupKey {
         Text(this.hint)
           .fontSize(this.hintSize)
           .fontColor(this.pal().dimFg)
+          .maxLines(1)
           .height(this.hintSize + 2)
       }
       Text(this.label)

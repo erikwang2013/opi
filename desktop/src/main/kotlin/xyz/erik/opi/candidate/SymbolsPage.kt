@@ -154,7 +154,7 @@ fun SymbolWindow(onCommit: (String) -> String?, onClose: () -> Unit, initialEmoj
         // 防抖 250ms：用户打字约 100ms 一个字，每个字都发一次进程 + D-Bus 太贵。
         delay(250)
         // ⚠️ 不能在组合线程上跑：那是一整次子进程 + D-Bus 往返（超时 3s），会把界面冻住。
-        search = withContext(Dispatchers.IO) { statusBarGuard("符号页搜索") { desktopSymbolSearch(q) } }
+        search = withContext(Dispatchers.IO) { statusBarGuard("Symbols page search") { desktopSymbolSearch(q) } }
     }
     val windowState = rememberWindowState(
         width = WIN_W.dp,
@@ -181,7 +181,7 @@ fun SymbolWindow(onCommit: (String) -> String?, onClose: () -> Unit, initialEmoj
         val focus = LocalFocusManager.current
         LaunchedEffect(window) {
             window.isAutoRequestFocus = false
-            statusBarGuard("符号页 SkipTaskbar") { SkipTaskbar.apply(window) }
+            statusBarGuard("Symbols page SkipTaskbar") { SkipTaskbar.apply(window) }
         } // 同虚拟键盘：输入工具窗不进任务栏（设置窗不贴）
         val scope = rememberCoroutineScope()
         // 上屏串行锁：从前「点一下 = EDT 冻到上屏返回」，连点两下是 EDT 队列里顺序执行；
@@ -197,7 +197,7 @@ fun SymbolWindow(onCommit: (String) -> String?, onClose: () -> Unit, initialEmoj
         // :0 探针实测 —— 关掉后 X 焦点仍留在本窗、用户的键入被静默丢掉；重挂一次窗才会按
         // WM 的焦点历史落回文档窗，且 focusable=false 的窗重新映射不会再抢回来。
         LaunchedEffect(typing) {
-            statusBarGuard("符号页焦点") {
+            statusBarGuard("Symbols page focus") {
                 if (typing) {
                     if (!window.isFocused) window.requestFocus()
                 } else if (window.isFocused) {
@@ -236,7 +236,7 @@ fun SymbolWindow(onCommit: (String) -> String?, onClose: () -> Unit, initialEmoj
                     )
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        "点符号上屏；左右滑动翻页",
+                        "Tap a symbol to insert; swipe left/right to page",
                         fontSize = 11.sp, color = SymDim,
                     )
                     Spacer(Modifier.weight(1f))
@@ -283,7 +283,7 @@ fun SymbolWindow(onCommit: (String) -> String?, onClose: () -> Unit, initialEmoj
                     scope.launch {
                         var waited = 0
                         while (window.isFocused && waited < 300) { delay(20); waited += 20 }
-                        withContext(Dispatchers.IO) { statusBarGuard("符号页上屏") { pickLock.withLock { onCommit(sym) } } }?.let {
+                        withContext(Dispatchers.IO) { statusBarGuard("Symbols page commit") { pickLock.withLock { onCommit(sym) } } }?.let {
                             noticeIsError = true
                             notice = it
                         }
@@ -301,7 +301,7 @@ fun SymbolWindow(onCommit: (String) -> String?, onClose: () -> Unit, initialEmoj
                         val r = withContext(Dispatchers.IO) {
                             pickLock.withLock {
                                 copyPetSticker(form, SystemImageClipboard, paste = {
-                                    if (stillFocused) "符号窗口仍持有键盘焦点" else injectPaste()
+                                    if (stillFocused) "Symbols window still holds keyboard focus" else injectPaste()
                                 })
                             }
                         }
@@ -315,7 +315,7 @@ fun SymbolWindow(onCommit: (String) -> String?, onClose: () -> Unit, initialEmoj
                         !onEmoji -> SearchResultPane(
                             searchView(search, emojiTab = false, emojiSet),
                             emoji = false,
-                            emptyText = "没有匹配的符号",
+                            emptyText = "No matching symbols",
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                             onPick = ::pick,
                         )
@@ -329,7 +329,7 @@ fun SymbolWindow(onCommit: (String) -> String?, onClose: () -> Unit, initialEmoj
                         emojiSub == EmojiSubTab.Emoji -> SearchResultPane(
                             searchView(search, emojiTab = true, emojiSet),
                             emoji = true,
-                            emptyText = "没有匹配的表情",
+                            emptyText = "No matching emoji",
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                             onPick = ::pick,
                         )
@@ -355,11 +355,11 @@ fun SymbolWindow(onCommit: (String) -> String?, onClose: () -> Unit, initialEmoj
                     val cat = catsShown.getOrNull(selected)
                     if (cat == null) {
                         // 过滤在后台（deferredFilter）：类目表非空而这里空 = 还没落地；真没数据仍报原话。
-                        CenteredHint(if (categories.isEmpty()) "没有类目数据" else "正在检查字形…", Modifier.weight(1f).fillMaxHeight())
+                        CenteredHint(if (categories.isEmpty()) "No category data" else "Checking glyph coverage…", Modifier.weight(1f).fillMaxHeight())
                     } else if (cat.symbols.isEmpty()) {
                         // 整类被字形过滤摘空（这一类的字本机一个都画不出）：既不是「没有类目
                         // 数据」，也不能给分页器一个 0 页数（pageCount=0 是未定义用法）。
-                        CenteredHint("这一类在本机没有可显示的字形", Modifier.weight(1f).fillMaxHeight())
+                        CenteredHint("No displayable glyphs for this category on this device", Modifier.weight(1f).fillMaxHeight())
                     } else {
                         val pages = (cat.symbols.size + SymbolCategories.PAGE_SIZE - 1) / SymbolCategories.PAGE_SIZE
                         val pager = rememberPagerState { pages }
@@ -459,7 +459,13 @@ internal fun SymbolCell(
             .padding(1.dp)
             .background(if (hovered) SymHover else Color.Transparent)
             .clickable(interactionSource = interaction, indication = null, onClick = onPick)
-            .semantics { contentDescription = if (emoji) "表情 $sym" else "符号 $sym" },
+            .semantics {
+                    contentDescription = if (emoji) {
+                        UiLang.t("Emoji ") + sym
+                    } else {
+                        UiLang.t("Symbol ") + sym
+                    }
+                },
         contentAlignment = Alignment.Center,
     ) {
         Text(

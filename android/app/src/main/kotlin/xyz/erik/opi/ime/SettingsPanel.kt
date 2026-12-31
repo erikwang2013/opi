@@ -148,7 +148,7 @@ fun SettingsPanel(
                         prefs.clipEnabled = false
                         runCatching { ClipSyncService.stop(context) }
                         if (!prefs.transferEnabled) runCatching { ClipRuntime.stop(context) }
-                        clipError = it.message ?: "启动失败"
+                        clipError = it.message ?: "Failed to start"
                     }
                 } else {
                     clip = false
@@ -161,10 +161,13 @@ fun SettingsPanel(
             }
             Text(
                 when {
-                    clipError.isNotEmpty() -> "启动失败：$clipError"
-                    !clip && transfer -> "剪贴板开关关闭；传输模式仍会同步纯文本"
+                    clipError.isNotEmpty() -> UiLang.t("Failed to start: ") + clipError
+                    !clip && transfer -> "Clipboard switch is off; transfer mode still syncs plain text"
                     !clip -> "Off by default; syncs plain text only between paired devices on the same LAN."
-                    ClipRuntime.running -> "运行中 · 已发现 ${ClipRuntime.peers.size} 台设备 · 配对/移除请到应用设置"
+                    ClipRuntime.running ->
+                        UiLang.t("Running · ") + UiLang.t("Discovered ") +
+                            "${ClipRuntime.peers.size}" +
+                            UiLang.t(" devices discovered · pair/remove in app settings")
                     else -> "Starting LAN listener…"
                 },
                 fontSize = 11.sp,
@@ -187,7 +190,7 @@ fun SettingsPanel(
                         prefs.transferEnabled = false
                         runCatching { ClipSyncService.stop(context) }
                         if (!prefs.clipEnabled) runCatching { ClipRuntime.stop(context) }
-                        clipError = it.message ?: "启动失败"
+                        clipError = it.message ?: "Failed to start"
                         onTransferEnabledChanged(false)
                     }
                 } else {
@@ -202,8 +205,8 @@ fun SettingsPanel(
             }
             Text(
                 when {
-                    !transfer -> "默认关闭；开启后工具条齿轮前出现传输入口"
-                    ClipRuntime.running -> "工具条已显示传输图标 · 配对/移除请到应用设置"
+                    !transfer -> "Off by default; when enabled a transfer entry appears before the toolbar gear"
+                    ClipRuntime.running -> "Transfer icon shown in the toolbar · pair/remove in app settings"
                     else -> "Starting LAN listener…"
                 },
                 fontSize = 11.sp,

@@ -18,7 +18,7 @@ function commonSymbols(): string[] {
   }
   let source: string[] = categories[0].symbols;
   for (let i = 0; i < categories.length; i++) {
-    if (categories[i].label === '常用') {
+    if (categories[i].label === 'Common') {
       source = categories[i].symbols;
       break;
     }

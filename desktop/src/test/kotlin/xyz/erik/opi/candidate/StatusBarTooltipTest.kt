@@ -22,7 +22,7 @@ class StatusBarTooltipTest {
         }
         // LOGO 的提示要说明它兼顾品牌、拖动与换肤（用户可见的功能说明）。
         val logo = tooltipText(StatusBarButton.LOGO)
-        assertTrue("LOGO 提示该说明拖动", logo.contains("拖动"))
-        assertTrue("LOGO 提示该说明换肤", logo.contains("皮肤"))
+        assertTrue("LOGO 提示该说明拖动", logo.contains("drag"))
+        assertTrue("LOGO 提示该说明换肤", logo.contains("skin"))
     }
 }

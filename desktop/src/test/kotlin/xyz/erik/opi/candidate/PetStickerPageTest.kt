@@ -195,7 +195,7 @@ class PetStickerPageTest {
         assertTrue("应解出多帧（实际 ${gif!!.frames.size}）", gif.frames.size > 1)
         assertEquals("帧与 delay 一一对应", gif.frames.size, gif.delaysMs.size)
         assertTrue("每帧 delay 必须 > 0：${gif.delaysMs}", gif.delaysMs.all { it > 0 })
-        // 帧降到 ~128px，别把 200×200 的原图整批留在内存里。
+        // 帧降到 ~128px，别把 400×400 的原图整批留在内存里。
         assertTrue("帧应降到 ≤ $GIF_FRAME_MAX_PX", gif.frames.all { it.width <= GIF_FRAME_MAX_PX && it.height <= GIF_FRAME_MAX_PX })
 
         val a = gif.frames[0].toPixelMap()

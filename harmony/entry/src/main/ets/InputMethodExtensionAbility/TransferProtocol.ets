@@ -204,7 +204,7 @@ export function transferFilesJson(specs: TransferSpec[]): string {
 /** 超限原因；空串 = 可发送。判据与内核 validate_offer 同序（数量→路径→单文件→总量）。 */
 export function transferLimitError(entries: TransferEntry[]): string {
   if (entries.length === 0) {
-    return '没有可发送的文件';
+    return 'No files to send';
   }
   if (entries.length > MAX_TRANSFER_FILES) {
     return `条目超过 ${MAX_TRANSFER_FILES} 个（当前 ${entries.length} 个），请减少文件`;
@@ -227,7 +227,7 @@ export function transferLimitError(entries: TransferEntry[]): string {
       }
       total += entry.size;
       if (total > MAX_TRANSFER_TOTAL_BYTES) {
-        return '总大小超过 8 GiB，请分批发送';
+        return 'Total size exceeds 8 GiB; send in batches';
       }
     }
   }
@@ -258,7 +258,7 @@ export function safeTransferName(raw: string): string {
   while (cleaned.endsWith('.')) {
     cleaned = cleaned.substring(0, cleaned.length - 1);
   }
-  return cleaned.length > 0 ? cleaned : '文件';
+  return cleaned.length > 0 ? cleaned : 'File';
 }
 
 /** 同一批选择里的重名：保留扩展名，在主干后加 ` (n)`。 */
