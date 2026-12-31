@@ -962,8 +962,17 @@ jobs:
             echo "::error::卸载入口必须清 Run 值与状态栏锁（CleanupStatusBarState）"; exit 1; }
           grep -Fq "/f /t /im opi.exe" <<<"$iss_code" || {
             echo "::error::卸载 kill 必须是 /f /t /im opi.exe（覆盖全部模式）"; exit 1; }
-          grep -Fq 'Type: filesandordirs; Name: "{app}"' <<<"$iss_code" || {
-            echo "::error::卸载必须用 [UninstallDelete] filesandordirs 清 {app}"; exit 1; }
+          # 2027-01-01 用户数据保护：卸载不得整棵删 {app}（data 由用户选择保留），
+          # 改为清程序树 {app}\app 与运行环境 {app}\runtime；data 在代码里按选择删除。
+          grep -Fq 'Type: filesandordirs; Name: "{app}\app"' <<<"$iss_code" || {
+            echo "::error::卸载必须用 [UninstallDelete] filesandordirs 清 {app}\app"; exit 1; }
+          grep -Fq 'Type: filesandordirs; Name: "{app}\runtime"' <<<"$iss_code" || {
+            echo "::error::卸载必须用 [UninstallDelete] filesandordirs 清 {app}\runtime"; exit 1; }
+          if grep -Eq '^[[:space:]]*Type:[[:space:]]*filesandordirs;[[:space:]]*Name:[[:space:]]*"\{app\}"' <<<"$iss_code"; then
+            echo "::error::卸载不得整棵递归删除 {app}（会误删用户数据 data）"; exit 1
+          fi
+          grep -Fq "DelTree(ExpandConstant('{app}\\data')" <<<"$uninst_block" || {
+            echo "::error::卸载入口必须在用户选择删除时清理 {app}\\data"; exit 1; }
           if grep -Eq '^[[:space:]]*Source:.*Flags:.*uninsrestartdelete' <<<"$iss_code"; then
             echo "::error::不得用 uninsrestartdelete（卸载会请求重启）"; exit 1
           fi
