@@ -305,6 +305,30 @@
     if (target && target.id) setActive(target.id);
   }
 
+  // Collapse long history sections to the latest three entries.
+  const moreLabels = isZh ? ['显示全部', '收起'] : ['Show all', 'Show less'];
+  const setupCollapse = (root, selector, extras) => {
+    if (!root) return;
+    const items = $$(selector, root);
+    if (items.length <= 3) return;
+    root.classList.add('is-collapsed');
+    extras.forEach((el) => { el.hidden = true; });
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-ghost show-more';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.textContent = moreLabels[0];
+    btn.addEventListener('click', () => {
+      const open = !root.classList.toggle('is-collapsed');
+      extras.forEach((el) => { el.hidden = !open; });
+      btn.textContent = moreLabels[open ? 1 : 0];
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    root.insertAdjacentElement('afterend', btn);
+  };
+  setupCollapse($('.timeline'), '.timeline-item', []);
+  setupCollapse($('.release-latest'), 'a', [$('.release-scroll')].filter(Boolean));
+
   // Mark the primary download for the system in use; purely additive, no layout shift.
   const detectOS = () => {
     const ua = navigator.userAgent || '';
