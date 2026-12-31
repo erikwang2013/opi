@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.candidate
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -87,13 +88,13 @@ fun CandidateBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                "EN",
+                UiLang.t("EN"),
                 modifier = Modifier.padding(horizontal = 8.dp),
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
                 color = p.accent,
             )
-            Text("字母直接上屏", fontSize = 13.sp, color = p.barDimFg)
+            Text(UiLang.t("Letters commit directly"), fontSize = 13.sp, color = p.barDimFg)
             Spacer(Modifier.weight(1f))
             if (inEnglish) ChineseHiddenButton(onSwitchToChinese)
         }
@@ -139,7 +140,7 @@ fun CandidateBar(
                             // customActions 会出现在 TalkBack 的「操作」菜单里，长按本身
                             // 也由 combinedClickable 报给读屏（双击并按住）。
                             customActions = listOf(
-                                CustomAccessibilityAction(REMOVE_USER_WORD_ACTION) {
+                                CustomAccessibilityAction(UiLang.t(REMOVE_USER_WORD_ACTION)) {
                                     onLongPress(i)
                                     true
                                 },
@@ -176,7 +177,7 @@ fun CandidateBar(
                         modifier = Modifier.padding(start = 8.dp),
                     )
                     Text(
-                        "无匹配",
+                        UiLang.t("No match"),
                         modifier = Modifier.padding(start = 8.dp, end = 8.dp),
                         fontSize = 13.sp,
                         color = p.barDimFg,
@@ -189,7 +190,7 @@ fun CandidateBar(
         // 空网格没有意义。
         if (candidates.isNotEmpty()) {
             IconButton(onClick = onExpand) {
-                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "展开候选")
+                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = UiLang.t("Expand candidates"))
             }
         }
         if (inEnglish) ChineseHiddenButton(onSwitchToChinese)
@@ -212,10 +213,10 @@ private fun ChineseHiddenButton(onClick: () -> Unit) {
             .clip(RoundedCornerShape(6.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 7.dp, vertical = 5.dp)
-            .semantics { contentDescription = "切换到中文" },
+            .semantics { contentDescription = UiLang.t("Switch to Chinese") },
         contentAlignment = Alignment.Center,
     ) {
-        Text("中", fontSize = 13.sp, color = p.toolbarFg.copy(alpha = 0.35f))
+        Text(UiLang.t("CN"), fontSize = 13.sp, color = p.toolbarFg.copy(alpha = 0.35f))
     }
 }
 
@@ -239,11 +240,24 @@ private fun ChineseHiddenButton(onClick: () -> Unit) {
 internal fun composingAnnouncement(
     buffer: String,
     candidateCount: Int,
-    label: String = "拼音",
+    label: String = "Pinyin",
 ): String {
-    val head = if (buffer.isEmpty()) "" else "$label $buffer，"
-    return if (candidateCount == 0) "${head}无候选" else "$head$candidateCount 个候选"
+    val head = if (buffer.isEmpty()) "" else "$label $buffer, "
+    return if (candidateCount == 0) "${head}No candidates"
+    else "$head$candidateCount candidates"
 }
 
 /** 读屏「操作」菜单里的删词动作名。 */
-internal const val REMOVE_USER_WORD_ACTION = "删除自造词"
+internal const val REMOVE_USER_WORD_ACTION = "Remove user word"
+
+/** 读屏播报：缓冲 + 候选数；按界面语言拼装。 */
+internal fun localizedComposingAnnouncement(
+    buffer: String,
+    candidateCount: Int,
+    label: String = "Pinyin",
+): String {
+    val sep = UiLang.t(", ")
+    val head = if (buffer.isEmpty()) "" else UiLang.t(label) + " " + buffer + sep
+    return if (candidateCount == 0) head + UiLang.t("No candidates")
+    else head + "$candidateCount " + UiLang.t("candidates")
+}

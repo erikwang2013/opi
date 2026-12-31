@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 // 设置/关于页翻译表（从 I18n.ets 拆出守 500 行门禁；同步 shared/i18n/en-zh.tsv）。
-export const I18N_TABLE_E: string = `Received files are saved here (each transfer gets a subfolder named after the first 8 chars of its ID); empty = ~/Downloads/opi.\t接收的文件先落到这里（每次传输再套一层 ID 前 8 位）；留空 = ~/Downloads/opi。
+export const I18N_TABLE_E: string = `
+Received files are saved here (each transfer gets a subfolder named after the first 8 chars of its ID); empty = ~/Downloads/opi.\t接收的文件先落到这里（每次传输再套一层 ID 前 8 位）；留空 = ~/Downloads/opi。
 “Choose folder…” is equivalent to entering an absolute path.\t「选择目录…」与手填绝对路径等价。
 Receive by default (transfers from paired devices are saved directly to the receive folder)\t默认接收（已配对设备发来的传输直接保存到接收目录）
 Enable cross-device transfer (off by default)\t启用跨设备传输（默认关）
@@ -146,4 +147,260 @@ Letters commit directly\t字母直接上屏
 Expand candidates\t展开候选
 No items selected\t没有选择任何项目
 Setting sun\t落日
+Space\t空格
+Enter\t换行
+Return\t回车
+Sym\t符
+CN\t中
+EN\t英
+Trad\t繁
+Simp\t简
+Pin\t拼
+Reset\t重输
+Rare\t生僻字
+Split\t分词
+Custom\t自定义
+Lang\t中英
+Numbers\t数字
+Letters\t字母
+Pinyin\t拼音
+Switch to Traditional Chinese\t切到繁体
+Switch to English\t切到英文
+Toggle Chinese/English\t中英切换
+Numbers & symbols\t数字与符号
+Backspace\t退格
+Shift\t大写
+Switch to pinyin keyboard\t切换到拼音键盘
+Next letter uppercase\t仅下一个字母大写
+Caps lock\t大写锁定
+Switch Simplified/Traditional\t简繁切换
+Space — hold to record voice input\t空格，长按语音输入
+Rare character keyboard\t生僻字键盘
+Comma\t逗号
+Period\t句号
+Enumeration comma\t顿号
+Question mark\t问号
+Exclamation mark\t感叹号
+Colon\t冒号
+Semicolon\t分号
+Left parenthesis\t左括号
+Right parenthesis\t右括号
+Left square bracket\t左方括号
+Right square bracket\t右方括号
+Left book-title mark\t左书名号
+Right book-title mark\t右书名号
+Double quote\t双引号
+Single quote\t单引号
+Tilde\t波浪号
+Letters \t字母 
+Number \t数字 
+, letters \t，字母 
+Number 0\t数字 0
+, roots \t，字根 
+Custom symbol, tap to choose\t自定义符号，点按选择
+Custom symbol \t自定义符号 
+, tap to insert, long press to change\t，点按输入，长按更换
+Horizontal\t横
+Vertical\t竖
+Left-falling\t撇
+Right-falling\t捺
+Turning\t折
+ (\t（
+ key)\t 键）
+Remove user word\t删除自造词
+No candidates\t无候选
+candidates\t个候选
+Roots\t字根
+Code\t编码
+Search (pinyin/English)\t搜索（拼音/英文）
+Search\t搜索
+Back to emoji\t返回表情
+Close emoji panel\t关闭表情页
+No emoji available in this category\t该分类暂无可用表情
+No kaomoji data\t没有颜文字数据
+No kaomoji in this category\t该分类暂无颜文字
+Category \t分类 
+Own\t自有
+Happy\t开心
+Sad\t难过
+Angry\t生气
+Surprised\t惊讶
+Shy\t害羞
+Smileys\t笑脸
+People\t人物
+Animals\t动物
+Plants\t植物
+Food\t食物
+Travel\t旅行
+Activities\t活动
+Objects\t物品
+Tap a symbol to insert; swipe left or right to flip pages\t点符号上屏；左右滑动翻页
+Close symbols page\t关闭符号页
+Symbol category \t符号类目 
+Internet\t网络
+Marks\t角标
+Numbering\t序号
+Phonetic\t音标
+Hiragana\t平假
+Katakana\t片假
+Arrows\t箭头
+Special\t特殊
+Bopomofo\t注音
+Vertical forms\t竖标
+Radicals\t部首
+Cyrillic\t俄文
+Greek\t希文
+Latin\t拉丁
+Box drawing\t制表
+Taiwanese phonetic\t土音
+Tibetan\t藏文
+No Opi sticker data\t没有小欧表情数据
+, insert image sticker\t，插入图片表情
+Choose custom symbol\t选择自定义符号
+No symbols available\t暂无可用符号
+Rare characters · Choose radical\t生僻字 · 选部首
+Rare characters · \t生僻字 · 
+ (radical \t（部首 
+) · Choose stroke count\t）· 选笔画数
+Rare characters · Radical \t生僻字 · 部首 
+ · \t · 
+strokes\t画
+‹ Back\t‹ 返回
+Hide\t收起
+No index data for this radical\t该部首没有索引数据
+Rare character %s\t生僻字 %s
+Radical %s\t部首 %s
+All\t全部
+Pure Wubi\t纯五笔
+Clear input\t清空
+Commit original text\t上屏原文
+Ziranma\t自然码
+Zhineng ABC\t智能ABC
+Pinyin Jiajia\t拼音加加
+Microphone permission is required for voice input\t需要麦克风权限才能语音输入
+The speech engine is not supported on this device ABI\t当前设备 ABI 不支持语音引擎
+Preparing on-device speech model…\t正在准备本地语音模型…
+Speech engine downloaded but failed to load: %s\t语音引擎已下载但加载失败：%s
+Speech engine not downloaded (model is ready). Open Settings → Speech to download the engine, then retry.\t语音引擎未下载（语音模型已就绪）。打开「设置 → 语音」下载语音引擎后重试。
+Speech engine not downloaded yet. Open Settings → Speech to download the engine and model, then retry.\t语音引擎尚未下载。打开「设置 → 语音」下载语音引擎与模型后重试。
+Failed to initialize speech model\t语音模型初始化失败
+Model failed to load (%s)\t模型加载失败（%s）
+Microphone read failed (%s)\t麦克风读取失败（%s）
+Audio processing cannot keep up; shorten the recording\t音频处理跟不上，请缩短录音
+Recognition timed out; please retry\t识别超时，请重试
+No speech detected; please retry\t没有识别到语音，请重试
+Event read failed (%s)\t事件读取失败（%s）
+Failed to parse event\t事件解析失败
+Microphone unavailable\t麦克风不可用
+Failed to initialize microphone\t麦克风初始化失败
+Speech recognition failed (%s)\t语音识别失败（%s）
+Component list is missing %s\t组件清单缺少 %s
+Cannot get speech engine manifest: %s\t无法获取语音引擎清单：%s
+File size mismatch: server %s, expected %s\t文件大小不符：服务器 %s，应 %s
+File too large\t文件超长
+File size mismatch: downloaded %s, expected %s\t文件大小不符：下载 %s，应 %s
+Speech engine file is empty: %s\t语音引擎文件为空：%s
+Speech engine package is incomplete; missing %s\t语音引擎包不完整：缺 %s
+Download failed (tried %s mirrors): %s\t下载失败（已尝试 %s 个源）：%s
+SenseVoice (Chinese/English, recommended)\tSenseVoice（中英文，推荐）
+Whisper small.en (high-accuracy English)\tWhisper small.en（英文高精度）
+Preparing on-device model…\t正在准备本地模型…
+Listening\t正在聆听
+Transcribing…\t正在识别…
+Speech model not downloaded\t语音模型未下载
+Voice input not ready\t语音输入未就绪
+Microphone permission needed\t需要麦克风权限
+Voice input failed\t语音输入失败
+First use loads about 228 MB of on-device model\t首次使用需加载约 228 MB 本地模型
+Commits a segment every 3 seconds; tap “Stop” to finish, Cancel discards\t每 3 秒自动上屏一段；点“停止”结束，取消不会上屏
+On-device offline recognition, please wait\t本地离线识别，请稍候
+Download in Settings (recommended on Wi-Fi, private folder, SHA-256 verified)\t前往设置下载（建议 Wi-Fi，私有目录，校验 SHA-256）
+Please retry\t请重试
+Microphone permission granted; long-press Space again\t麦克风权限已授予，请再次长按空格
+Microphone permission not granted; voice input unavailable\t未授予麦克风权限，无法语音输入
+Grant permission\t去授权
+Got it\t知道了
+Download now\t去下载
+Invalid file name (%s)\t文件名不能用（%s）
+Cannot create dictionary folder\t建不了词库目录
+Cannot move old dictionary file (%s)\t旧词库文件挪不动（%s）
+Dictionary file exceeds limit (%s MiB)\t词库文件达到上限（%s MiB）
+Cannot read selected file (%s)\t无法读取所选文件（%s）
+Cannot read copied dictionary (%s)\t无法读取已拷贝的词库（%s）
+Dictionary entries exceed limit (%s)\t词库条目达到上限（%s 条）
+Too many imported dictionaries enabled (%s)\t同时启用的导入词库达到上限（%s 个）
+Imported dictionary entries exceed limit (%s)\t导入词库总条目达到上限（%s 条）
+Engine unavailable (%s)\t引擎不可用（%s）
+Not a valid dictionary TSV (rejected by engine; limit may be reached)\t不是有效的词库 tsv（引擎拒收；也可能达到上限）
+Selected file\t所选文件
+Cannot read %s (%s)\t无法读取%s（%s）
+Not a valid user-word JSON\t不是有效的用户词表 JSON
+Reason unknown\t原因未知
+Clipboard core call failed\t剪贴板内核调用失败
+Saved to: %s\t已保存到：%s
+Folder does not exist (it may have been cleaned up): %s\t目录不存在（可能已被系统清理）：%s
+Opi sticker unavailable\t小欧表情暂不可用
+Current app does not support images; text label inserted\t当前应用不支持插入图片，已用文字标签
+Sticker image copied; long-press the text field and choose Paste\t表情图片已复制，请在输入框长按选择「粘贴」
+opi · Emoji\t小欧·表情
+Failed to read symbol_categories.tsv; symbols page will be empty: %s\tsymbol_categories.tsv 读取失败，符号页将为空: %s
+Failed to read kaomoji.tsv; kaomoji page will be empty: %s\tkaomoji.tsv 读取失败，颜文字页将为空: %s
+Action\t动作
+Wu\t五
+: \t：
+Virtual keyboard \t虚拟键盘 
+opi Status Bar\t小欧输入法 状态栏
+opi Virtual Keyboard\t小欧输入法 虚拟键盘
+opi Voice Input\t小欧输入法 语音输入
+No speech engine component available on this platform\t当前平台没有可用的语音引擎组件
+Loading model…\t正在加载模型…
+Failed to create recognizer: %s\t创建识别器失败：%s
+Old/unknown\t旧版/未知
+The IME component in the target app is v%s; speech requires v%s. Sign out or restart Windows, or fully exit and reopen the app you are typing in, then retry.\t目标程序里的输入法组件是 v%s，语音需要 v%s。请注销或重启 Windows，或把正在输入的程序完全退出再打开后重试。
+Opening microphone…\t正在打开麦克风…
+Failed to finish recording: %s\t结束录音失败：%s
+Recognition timed out (60 s): shorten the recording or check the model\t识别超时（60 秒）：请缩短录音或检查模型
+Event buffer too small (%s B): recognizer and desktop binding versions do not match\t事件缓冲不足（%s B）：识别器与桌面绑定版本不一致
+Failed to read recognition event (%s): %s\t读取识别事件失败（%s）：%s
+Commit channel error: %s\t上屏通道异常：%s
+Commit failed: %s\t上屏失败：%s
+Recognizer internal error\t识别器内部错误
+(no speech detected)\t（未识别到语音）
+Commit failed: %s (will retry once when the overlay closes)\t上屏失败：%s（关闭浮层时会再试一次）
+Failed to write audio (%s): %s\t音频写入失败（%s）：%s
+Model failed to load: %s\t模型加载失败：%s
+Speech input is off: open Settings → Speech to enable it\t语音输入已关闭：打开 设置 → 语音 打开总开关
+Failed to start recognition: %s\t启动识别失败：%s
+Speech engine not downloaded (about %s MB): open Settings → Speech to download the engine first, then the model\t语音引擎未下载（约 %s MB）：打开 设置 → 语音 先下载语音引擎，再下载模型
+Model %s not downloaded (about %s MB): open Settings → Speech to download\t未下载 %s 模型（约 %s MB）：打开 设置 → 语音 下载
+Preparing bundled model… %s%\t正在准备内置模型… %s%
+Internal speech error: %s\t语音内部错误：%s
+Whisper high-accuracy English\tWhisper 英文高精度
+SenseVoice on-device recognition\tSenseVoice 本地识别
+Loading model… first load may take tens of seconds (reused afterwards)\t正在加载模型…首次加载可能需要几十秒（之后复用）
+(elapsed %s s)\t（已 %s 秒）
+Recording… %s segments committed; auto-commits every 3 s, tap “Stop” to finish\t正在录音…已上屏 %s 段；每 3 秒自动上屏一段，点「停止」结束
+Inserted at cursor; you can close\t已输出到光标，可关闭
+Recognition finished\t识别结束
+Open settings\t打开设置
+Microphone unavailable: no input device can record (16/44.1/48 kHz, 16-bit required)\t麦克风不可用：系统没有可录音的输入设备（需要 16/44.1/48 kHz、16 bit）
+Microphone unavailable (possibly in use by another app): %s\t麦克风不可用（可能被其他程序占用）：%s
+Failed to read recording: %s\t录音读取失败：%s
+Cannot create data folder: %s\t无法创建数据目录：%s
+Remote content received, but writing to the local clipboard failed\t收到远端内容，但写入本机剪贴板失败
+Clipboard adapter unavailable (not supported by this desktop environment)\t剪贴板适配器不可用（当前桌面环境不支持）
+Control request is not a JSON object\t请求不是 JSON 对象
+Missing action\t缺 action
+Unknown action: %s\t未知动作：%s
+Missing query\t缺 query
+Search query is empty or too long\t搜索词为空或过长
+Missing text\t缺 text
+Text is empty or too long\t文本为空或过长
+Unknown control operation: %s\t未知控制操作：%s
+Cannot reach the input method (candidate window not running, or TSF not connected)\t连不上输入法（候选窗进程未运行，或 TSF 未连接）
+Cannot reach the input method (candidate window not running)\t连不上输入法（候选窗进程未运行）
+The input method rejected the action\t输入法拒绝了该动作
+The input method rejected the request\t输入法拒绝了该请求
+The input method rejected the search request\t输入法拒绝了搜索请求
+Search response is missing texts\t搜索应答缺 texts
 `;

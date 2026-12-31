@@ -235,6 +235,8 @@ done
 cp macos/opi.tiff "$APP/Contents/Resources/opi.tiff"
 # 设置/关于页翻译表（英文键 → 中文；Swift 按 Bundle resource en-zh.tsv 读回）。
 cp shared/i18n/en-zh.tsv "$APP/Contents/Resources/en-zh.tsv"
+mkdir -p "$APP/Contents/Resources/en.lproj"
+cp macos/en.lproj/InfoPlist.strings "$APP/Contents/Resources/en.lproj/InfoPlist.strings"
 # 应用包图标（Finder 里看到的那张，浅底小欧），CFBundleIconFile 指向它；
 # 与上面那张必须保持透明的输入源模板图标是两码事。
 cp desktop/icons/opi-pet.icns "$APP/Contents/Resources/opi-pet.icns"
@@ -425,6 +427,7 @@ for f in shared/pet/stickers/*.png; do sticker_res+=("pet/stickers/${f##*/}"); d
 for f in shared/pet/stickers-gif/*.gif; do sticker_res+=("pet/stickers-gif/${f##*/}"); done
 for res in "symbol_categories.tsv" "opi.tiff" "opi-pet.icns" \
            "en-zh.tsv" \
+           "en.lproj/InfoPlist.strings" \
            "emoji.tsv" "kaomoji.tsv" "pet-map.tsv" \
            "scenes/scene-meadow.png" \
            "${sticker_res[@]}" \

@@ -51,7 +51,7 @@ export struct PanelHeader {
       // 2026-10-21 用户裁决：返回箭头单独一行，标题/提示下一行（对齐 Android）。
       Row() {
         SymbolGlyph($r('sys.symbol.arrow_left'))
-          .fontSize(20).fontColor([this.pal().toolbarFg]).accessibilityText('Back')
+          .fontSize(20).fontColor([this.pal().toolbarFg]).accessibilityText(t('Back'))
           .padding({ left: 14, right: 10, top: 4, bottom: 4 })
           .onClick(this.onClose)
       }.width('100%').height(28)
@@ -326,7 +326,7 @@ export function appVersion(): string {
   try {
     cachedVersion = bundleManager.getBundleInfoForSelfSync(0).versionName;
   } catch (e) {
-    console.error(`[opi] 读取版本失败：${e}`);
+    console.error(`[opi] failed to read version: ${e}`);
     cachedVersion = 'Unknown';
   }
   return cachedVersion;
@@ -346,7 +346,7 @@ function copyLink(url: string): void {
       toast(t('Copy failed'));
     });
   } catch (e) {
-    console.error(`[opi] 复制链接失败：${e}`);
+    console.error(`[opi] failed to copy link: ${e}`);
     toast(t('Copy failed'));
   }
 }
@@ -432,7 +432,7 @@ export struct AboutPanel {
             .onClick(() => { this.creditsOpen = !this.creditsOpen; })
           if (this.creditsOpen) {
             ForEach(OPEN_SOURCE_CREDITS, (section: CreditSection) => {
-              this.Para(`【${t(section.title)}】`)
+              this.Para(t('[') + t(section.title) + t(']'))
               ForEach(section.items, (item: string) => {
                 this.Para('· ' + t(item))
               }, (item: string) => item)

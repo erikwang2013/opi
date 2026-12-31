@@ -8,9 +8,9 @@ package xyz.erik.opi.keyboard
  * 排第一；默认仍进 Emoji）。
  */
 internal enum class EmojiSubTab(val label: String) {
-    Pet("自有"),
+    Pet("Own"),
     Emoji("Emoji"),
-    Kaomoji("颜文字"),
+    Kaomoji("Kaomoji"),
 }
 
 /**

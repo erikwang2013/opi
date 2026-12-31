@@ -205,7 +205,7 @@ internal fun ensureModelManifest(engine: SpeechEngine, root: Path) {
     val manifest = engine.dir(root).resolve("manifest.json")
     if (Files.isRegularFile(manifest)) return
     runCatching { writeTextAtomically(manifest, manifestJson(engine.model().files)) }
-        .onFailure { println("[opi-speech] 补写 ${engine.title} manifest 失败：${it.message}") }
+        .onFailure { println("[opi-speech] Failed to write ${engine.title} manifest: ${it.message}") }
 }
 
 /** 模型目录里那份 manifest（格式逐字对齐 `ModelManifest::from_json`）。 */
@@ -439,10 +439,10 @@ internal object SpeechModels {
                 throw e
             } catch (t: Throwable) {
                 if (gen == generation) runCatching { Files.deleteIfExists(part) }
-                errors += "${t.message ?: t.javaClass.simpleName}（$url）"
+                errors += "${t.message ?: t.javaClass.simpleName} ($url)"
             }
         }
-        error(errors.joinToString("；"))
+        error(errors.joinToString("; "))
     }
 
     /** 官方源在前，镜像兜底（国内网络；两者内容同一份 SHA-256）。 */

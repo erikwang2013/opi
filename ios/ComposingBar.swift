@@ -73,7 +73,7 @@ final class ComposingBar: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     /// 显示串（已由引擎分词）。空串 = 无组合输入：清空文字并撤掉底色带，
     /// 但**槽位高度保留**（见文件头注）。9 键无匹时文本为空——绝不把数字键串

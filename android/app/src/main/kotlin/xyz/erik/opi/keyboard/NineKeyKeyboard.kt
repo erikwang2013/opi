@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.keyboard
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -83,7 +84,7 @@ internal val nineKeyRows: List<List<NineKey>> = listOf(
     // 缓冲插音节边界（`xi|an` 这类强制分词，见 `scheme.rs::matches_segmented`）。
     // ⚠️ **缓冲空时由宿主拦住**（ImeScreen 的 onSegment 守卫）—— 空缓冲的 `'` 在
     // 引擎里是引号，不是分词符（`engine_punct.rs`）。
-    listOf(NineKey("分词", SEGMENT_KEY), NineKey("2", "2", "abc"), NineKey("3", "3", "def")),
+    listOf(NineKey("Split", SEGMENT_KEY), NineKey("2", "2", "abc"), NineKey("3", "3", "def")),
     listOf(NineKey("4", "4", "ghi"), NineKey("5", "5", "jkl"), NineKey("6", "6", "mno")),
     listOf(NineKey("7", "7", "pqrs"), NineKey("8", "8", "tuv"), NineKey("9", "9", "wxyz")),
 )
@@ -123,7 +124,7 @@ fun NineKeyKeyboard(
     pinnedReading: String = "",
     /** 读数列的滚动复位键（传缓冲：缓冲一变整列回顶部，别停在旧位置）。 */
     scrollKey: String = "",
-    modeLabel: String = "中",
+    modeLabel: String = "CN",
     big: Boolean = false,
     /** 左列末尾「自定义」标点的当前值（空 = 未选，按钮面「自定义」）。 */
     customPunct: String = "",
@@ -192,13 +193,13 @@ fun NineKeyKeyboard(
                                         k.label,
                                         modifier = Modifier.fillMaxWidth().height(cell),
                                         onTap = { onKey(k.key) },
-                                        description = nineKeyStripSpoken(k),
+                                        description = UiLang.t(nineKeyStripSpoken(k)),
                                         fontSize = stripFont,
                                     )
                                 }
                                 // 自定义格：未选 = 点它开选择器；已选 = 点它发送、长按换。
                                 item {
-                                    val face = customPunct.ifEmpty { "自定义" }
+                                    val face = customPunct.ifEmpty { "Custom" }
                                     KeyButton(
                                         face,
                                         modifier = Modifier.fillMaxWidth().height(cell),
@@ -208,9 +209,10 @@ fun NineKeyKeyboard(
                                         },
                                         onLongPress = { pickerOpen = true },
                                         description = if (customPunct.isEmpty()) {
-                                            "自定义符号，点按选择"
+                                            UiLang.t("Custom symbol, tap to choose")
                                         } else {
-                                            "自定义符号 $customPunct，点按输入，长按更换"
+                                            UiLang.t("Custom symbol ") + customPunct +
+                                                UiLang.t(", tap to insert, long press to change")
                                         },
                                         fontSize = if (customPunct.isEmpty()) stripFont else letterSize,
                                     )
@@ -234,7 +236,7 @@ fun NineKeyKeyboard(
                                     onTap = {
                                         if (k.key == SEGMENT_KEY) onSegment() else onKey(k.key)
                                     },
-                                    description = nineKeySpoken(k),
+                                    description = localizedNineKeySpoken(k),
                                     fontSize = letterSize,
                                     alternatives = alts,
                                     defaultAlternative = alts.lastIndex,
@@ -256,7 +258,7 @@ fun NineKeyKeyboard(
                         fontSize = keyFont,
                     )
                     KeyButton(
-                        "重输",
+                        "Reset",
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                         onTap = onRetype,
                         fontSize = keyFont,
@@ -267,31 +269,31 @@ fun NineKeyKeyboard(
                         "0",
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                         onTap = { onKey("0") },
-                        description = "数字 0",
+                        description = UiLang.t("Number 0"),
                         fontSize = keyFont,
                     )
                 }
             }
             // 底行：[符][中/繁][123][空格(宽)][英][↵]。
             Row(modifier = Modifier.weight(1f).fillMaxSize()) {
-                KeyButton("符", modifier = Modifier.weight(0.9f), onTap = onSymbol, fontSize = keyFont)
+                KeyButton("Sym", modifier = Modifier.weight(0.9f), onTap = onSymbol, fontSize = keyFont)
                 KeyButton(
                     modeLabel,
                     modifier = Modifier.weight(0.9f),
                     onTap = onModeSwitch,
-                    description = "简繁切换",
+                    description = UiLang.t("Switch Simplified/Traditional"),
                     stateDescription = modeStateDescription(modeLabel),
                     fontSize = keyFont,
                 )
                 KeyButton("123", modifier = Modifier.weight(0.9f), onTap = onNumber, fontSize = keyFont)
                 KeyButton(
-                    "空格",
+                    "Space",
                     modifier = Modifier.weight(2.4f),
                     onTap = onSpace,
                     mic = true,
                     fontSize = keyFont,
                 )
-                KeyButton("英", modifier = Modifier.weight(0.9f), onTap = onEnglish, fontSize = keyFont)
+                KeyButton("EN", modifier = Modifier.weight(0.9f), onTap = onEnglish, fontSize = keyFont)
                 KeyButton("↵", modifier = Modifier.weight(0.9f), onTap = onEnter, fontSize = keyFont)
             }
         }
@@ -349,33 +351,41 @@ internal fun nineKeyAlternatives(
 
 /** 9 键键位的读屏名：「数字 2，字母 a b c」—— 只念数字会丢掉「这键打什么」。 */
 internal fun nineKeySpoken(k: NineKey): String = when {
-    k.hint.isNotEmpty() -> "数字 ${k.label}，字母 ${k.hint.toCharArray().joinToString(" ")}"
+    k.hint.isNotEmpty() -> "Number ${k.label}, letters ${k.hint.toCharArray().joinToString(" ")}"
     // 按**发送键**判，不按键面（多标点那代定的规矩，键面与语义不再一一对应）：
     // `,` = 逗号（主区域已无此键，留在这是给读屏一个稳定名字）；
     // `'` = 分词键（2026-10-15 起在主区域第一格，面「分词」）。
-    k.key == "," -> "逗号"
-    k.key == "'" -> "分词"
+    k.key == "," -> "Comma"
+    k.key == "'" -> "Split"
     else -> spokenKeyName(k.label)
+}
+
+private fun localizedNineKeySpoken(k: NineKey): String = when {
+    k.hint.isNotEmpty() -> UiLang.t("Number ") + k.label + UiLang.t(", letters ") +
+        k.hint.toCharArray().joinToString(" ")
+    k.key == "," -> UiLang.t("Comma")
+    k.key == "'" -> UiLang.t("Split")
+    else -> UiLang.t(spokenKeyName(k.label))
 }
 
 /** 左列标点格的读屏名（与主区域分开：同一个 `'` 在主区域是分词、在标点列是单引号）。 */
 internal fun nineKeyStripSpoken(k: NineKey): String = when (k.key) {
-    "," -> "逗号"
-    "." -> "句号"
-    "\\" -> "顿号"
-    "?" -> "问号"
-    "!" -> "感叹号"
-    ":" -> "冒号"
-    ";" -> "分号"
-    "(" -> "左括号"
-    ")" -> "右括号"
-    "[" -> "左方括号"
-    "]" -> "右方括号"
-    "<" -> "左书名号"
-    ">" -> "右书名号"
-    "\"" -> "双引号"
-    "'" -> "单引号"
-    "~" -> "波浪号"
+    "," -> "Comma"
+    "." -> "Period"
+    "\\" -> "Enumeration comma"
+    "?" -> "Question mark"
+    "!" -> "Exclamation mark"
+    ":" -> "Colon"
+    ";" -> "Semicolon"
+    "(" -> "Left parenthesis"
+    ")" -> "Right parenthesis"
+    "[" -> "Left square bracket"
+    "]" -> "Right square bracket"
+    "<" -> "Left book-title mark"
+    ">" -> "Right book-title mark"
+    "\"" -> "Double quote"
+    "'" -> "Single quote"
+    "~" -> "Tilde"
     else -> spokenKeyName(k.label)
 }
 
@@ -397,7 +407,7 @@ internal fun KeyBox(
             .clickable(onClick = onTap)
             .semantics {
                 role = Role.Button
-                contentDescription = description
+                contentDescription = UiLang.t(description)
             }
             .fillMaxSize(),
         contentAlignment = Alignment.Center,

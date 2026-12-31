@@ -60,7 +60,7 @@ internal fun CommonPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (Str
     ClearUserWordsRow(status)
     SettingRow(
         "Chinese punctuation",
-        "Auto-convert ，。、 and paired quotes (independent of the full-width switch)",
+        "Auto-convert Chinese punctuation and paired quotes (independent of the full-width switch)",
         s.chinesePunct,
     ) { apply(s.copy(chinesePunct = it)) }
     SectionTitle("Input")
@@ -81,7 +81,7 @@ internal fun CommonPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (Str
     }
     SettingRow(
         "Abbreviated pinyin",
-        "Initials: nh → 你好, zg → 中国",
+        "Initials: nh → hello, zg → China",
         s.jianpin,
     ) { apply(s.copy(jianpin = it)) }
     SettingRow("Smart association", "Suggest common continuations after a word; off by default. Config key Association", s.association) {
@@ -278,7 +278,7 @@ internal fun StatusBarPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (
     SectionTitle("Key size")
     Text(
         UiLang.t("Current ") + "${s.statusbar.scale}%" +
-            UiLang.t("。Uniformly scales all buttons on the bar (including en/pro, en26 keycaps) and their spacing; base 30dp (Windows multiplies by ") +
+            UiLang.t(". Uniformly scales all buttons on the bar (including en/pro, en26 keycaps) and their spacing; base 30dp (Windows multiplies by ") +
             "$WINDOWS_BAR_FACTOR" +
             UiLang.t(" compact factor); config key StatusBarScale.") +
             UiLang.t("The status bar is a separate process that polls every second; changes usually apply in 1–2 seconds without restarting."),

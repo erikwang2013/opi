@@ -117,7 +117,7 @@ export function prewarm(c: common.Context): void {
   ensure(c, false, (text: string) => {
     console.info(`[opi] ${text}`);
   }).catch((e: Error) => {
-    console.error(`[opi] 语音预热失败：${e.message}`);
+    console.error(`[opi] speech prewarm failed: ${e.message}`);
   });
 }
 

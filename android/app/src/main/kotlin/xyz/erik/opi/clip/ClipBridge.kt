@@ -271,7 +271,7 @@ internal class ClipBridge(
             is ClipEvent.TransferCompleted,
             is ClipEvent.TransferFailed,
             is ClipEvent.TransferCanceled -> callback.onTransfer(event)
-            is ClipEvent.SendFailed -> callback.onError("发送到一台已配对设备失败")
+            is ClipEvent.SendFailed -> callback.onError("Failed to send to a paired device")
             is ClipEvent.Error -> callback.onError(event.message)
             is ClipEvent.Unknown, null -> Unit // 新事件类型：老宿主忽略，不崩
         }
@@ -315,7 +315,7 @@ internal class ClipBridge(
     }
 
     private fun fail(message: String) {
-        callback.onError(message.ifEmpty { "剪贴板内核调用失败" })
+        callback.onError(message.ifEmpty { "Clipboard core call failed" })
     }
 
     private fun failFrom(error: Throwable) {

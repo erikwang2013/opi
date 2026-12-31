@@ -13,13 +13,13 @@ extension KeyboardViewController {
     func openTransferFromKeyboard() {
         guard let url = URL(string: "opi-transfer://transfer") else { return }
         guard let context = extensionContext else {
-            OpiClipboard.shared.showFlash("请打开小欧 App 使用跨设备传输")
+            OpiClipboard.shared.showFlash(OpiText.t("Open the Opi app to use cross-device transfer"))
             return
         }
         context.open(url) { [weak self] opened in
             guard !opened else { return }
             DispatchQueue.main.async {
-                self?.showTransferMessage("请打开小欧 App 使用跨设备传输")
+                self?.showTransferMessage(OpiText.t("Open the Opi app to use cross-device transfer"))
             }
         }
     }

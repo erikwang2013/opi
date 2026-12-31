@@ -286,7 +286,7 @@ export function lastChineseModeIndex(): number {
 
 /** 9/14/笔画底行的模式键：**只切简繁**（Android 2026-10-15 裁决），键面 = 点它会到哪。 */
 export function traditionalModeLabel(m: number): string {
-  return m === (OpiMode.Traditional as number) ? 'Medium' : '繁';
+  return m === (OpiMode.Traditional as number) ? 'CN' : 'Trad';
 }
 
 /**
@@ -315,12 +315,12 @@ function ensureTable(scheme: number): void {
   if (scheme === (OpiScheme.Stroke as number) && !strokeTableLoaded) {
     strokeTableLoaded = loadStroke(strokeTablePath);
     if (!strokeTableLoaded) {
-      console.warn('[opi] stroke.opid 未装载：笔画方案将查不出字（引擎未装载该表）');
+      console.warn('[opi] stroke.opid not loaded: stroke scheme will return no characters (table not loaded)');
     }
   } else if (scheme === (OpiScheme.Wubi as number) && !wubiTableLoaded) {
     wubiTableLoaded = loadWubi(wubiTablePath);
     if (!wubiTableLoaded) {
-      console.warn('[opi] wubi86.opid 未装载：五笔方案将查不出字（引擎未装载该表）');
+      console.warn('[opi] wubi86.opid not loaded: Wubi scheme will return no characters (table not loaded)');
     }
   }
 }

@@ -228,7 +228,7 @@ fun SettingsPanel(
                 for (name in SHUANGPIN_LAYOUTS_ANDROID) {
                     val selected = name == layout
                     Text(
-                        (if (selected) "✓ " else "　") + name,
+                        (if (selected) "✓ " else "  ") + name,
                         fontSize = 12.sp,
                         color = if (selected) p.accent else p.panelFg,
                         modifier = Modifier.fillMaxWidth()
@@ -314,7 +314,7 @@ private fun ToggleRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
                 uncheckedTrackColor = p.keyBg,
                 uncheckedBorderColor = p.barDimFg,
             ),
-            modifier = Modifier.semantics { contentDescription = label },
+            modifier = Modifier.semantics { contentDescription = UiLang.t(label) },
         )
     }
 }

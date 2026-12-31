@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.keyboard
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -39,7 +40,7 @@ fun QwertyKeyboard(
     onNumber: (() -> Unit)? = null,
     onSymbol: (() -> Unit)? = null,
     shiftState: ShiftState? = null,
-    modeLabel: String = "中",
+    modeLabel: String = "CN",
     /** 字母行上方加一行 0-9（英文 26 键；搜索叠盘等其它场景保持关闭）。 */
     showNumberRow: Boolean = false,
     /** 英文 26 键布局：底部 `!?#`+`123`、⌫ 放到第 3 行最右、中英键在句号后。 */
@@ -94,11 +95,11 @@ fun QwertyKeyboard(
                                 onLongPress = if (wubi) null else onShiftLongPress,
                                 highlighted = !wubi && shiftActive,
                                 fontSize = keyFont,
-                                description = if (wubi) "切换到拼音键盘" else null,
+                                description = if (wubi) "Switch to pinyin keyboard" else null,
                                 // SINGLE/LOCK 原本只靠蓝灰底区分：读屏读不到，色觉障碍也分不清
                                 stateDescription = if (wubi) null else when (shiftState) {
-                                    ShiftState.SINGLE -> "仅下一个字母大写"
-                                    ShiftState.LOCK -> "大写锁定"
+                                    ShiftState.SINGLE -> "Next letter uppercase"
+                                    ShiftState.LOCK -> "Caps lock"
                                     else -> null
                                 },
                             )
@@ -129,7 +130,7 @@ fun QwertyKeyboard(
                                     fontSize = keyFont,
                                     hint = qwertyKeyHint(ch, wubi, englishLayout, pinyinLayout),
                                     cornerHint = qwertyCornerHint(ch, wubi, pinyinLayout),
-                                    description = root?.let { "字母 ${ch.uppercase()}，字根 $it" },
+                                    description = root?.let { UiLang.t("Letters ") + ch.uppercase() + UiLang.t(", roots ") + it },
                                     alternatives = if (englishLayout || pinyinLayout) {
                                         qwertyAlternatives(ch, pinyinLayout)
                                     } else {
@@ -172,7 +173,7 @@ fun QwertyKeyboard(
                     )
                     ModeKey(modeLabel, onModeSwitch, keyFont)
                     KeyButton(
-                        "空格",
+                        "Space",
                         modifier = Modifier.weight(3f),
                         onTap = onSpace,
                         mic = micSpace,
@@ -213,20 +214,20 @@ internal fun qwertyBottomKeys(english: Boolean): List<QwertyBottomKey> =
             // 2026-10-25 用户裁决：英文 26 键底行「123」改回「pro」（普通/专业切换）。
             QwertyBottomKey("pro", 1f),
             QwertyBottomKey(",", 1f),
-            QwertyBottomKey("空格", 2.5f),
+            QwertyBottomKey("Space", 2.5f),
             QwertyBottomKey(".", 1f),
-            QwertyBottomKey("中", 1f),
-            QwertyBottomKey("换行", 1f),
+            QwertyBottomKey("CN", 1f),
+            QwertyBottomKey("Enter", 1f),
         )
     } else {
         listOf(
-            QwertyBottomKey("符", 1f),
+            QwertyBottomKey("Sym", 1f),
             QwertyBottomKey("123", 1f),
             QwertyBottomKey(",", 1f),
-            QwertyBottomKey("空格", 2.5f),
+            QwertyBottomKey("Space", 2.5f),
             QwertyBottomKey("。", 1f),
-            QwertyBottomKey("英", 1f),
-            QwertyBottomKey("换行", 1f),
+            QwertyBottomKey("EN", 1f),
+            QwertyBottomKey("Enter", 1f),
         )
     }
 
@@ -250,7 +251,7 @@ private fun RowScope.Qwerty26Bottom(
 ) {
     for (key in keys) {
         when {
-            key.label == "!?#" || key.label == "符" -> KeyButton(
+            key.label == "!?#" || key.label == "Sym" -> KeyButton(
                 key.label,
                 modifier = Modifier.weight(key.weight),
                 onTap = onSymbol,
@@ -261,7 +262,7 @@ private fun RowScope.Qwerty26Bottom(
                 modifier = Modifier.weight(key.weight),
                 onTap = onProToggle,
                 highlighted = proActive,
-                description = "英文专业模式",
+                description = "English Pro mode",
                 fontSize = keyFont,
             )
             key.label == "123" -> KeyButton(
@@ -270,25 +271,25 @@ private fun RowScope.Qwerty26Bottom(
                 onTap = onNumber,
                 fontSize = keyFont,
             )
-            key.label == "空格" -> KeyButton(
+            key.label == "Space" -> KeyButton(
                 spaceLabel,
                 modifier = Modifier.weight(key.weight),
                 onTap = onSpace,
                 // 五笔键面写方案名，动作仍是打空格：读屏按动作念。
-                description = if (spaceLabel == "空格") null else "空格",
+                description = if (spaceLabel == "Space") null else "Space",
                 mic = micSpace,
                 fontSize = keyFont,
             )
             // 2026-10-25：26 键底行模式键按**目标语言**写「中」/「英」，点一次即切
             // （不再走 中→繁→英 三态循环；繁体仍可从长按输入模式面板选）。
-            key.label == "中" || key.label == "英" -> ModeKey(
+            key.label == "CN" || key.label == "EN" -> ModeKey(
                 key.label,
                 onModeSwitch,
                 keyFont,
                 onModeLongPress,
                 label = key.label,
             )
-            key.label == "换行" -> KeyButton(
+            key.label == "Enter" -> KeyButton(
                 key.label,
                 modifier = Modifier.weight(key.weight),
                 onTap = onEnter,
@@ -321,9 +322,9 @@ private fun RowScope.ModeKey(
         // 键面字是**点它会切到哪**（2026-10-12 晚裁决，见 ime/ImeScreen.kt 的
         // modeKeyLabelOf）—— 读屏按同一语义念成「切到X」，别念成当前模式。
         stateDescription = when (modeLabel) {
-            "中" -> "切到中文"
-            "繁" -> "切到繁体"
-            "英" -> "切到英文"
+            "CN" -> "Switch to Chinese"
+            "Trad" -> "Switch to Traditional Chinese"
+            "EN" -> "Switch to English"
             else -> null
         },
         fontSize = keyFont,
@@ -395,8 +396,8 @@ internal fun qwertyAlternatives(ch: String, pinyin: Boolean): List<KeyAlternativ
 internal const val QWERTY_ALTERNATIVE_DEFAULT = 1
 
 /** 五笔 26 键的键面字（ads.jpg）：第三行最左「拼」、底行空格键「五笔」；其余态不变。 */
-internal fun qwertyLeadLabel(wubi: Boolean): String = if (wubi) "拼" else SHIFT_LABEL
-internal fun qwertySpaceLabel(wubi: Boolean): String = if (wubi) "五笔" else "空格"
+internal fun qwertyLeadLabel(wubi: Boolean): String = if (wubi) "Pin" else SHIFT_LABEL
+internal fun qwertySpaceLabel(wubi: Boolean): String = if (wubi) "Wubi" else "Space"
 
 private const val SHIFT_LABEL = "⇧"
 private const val ENTER_LABEL = "↵"

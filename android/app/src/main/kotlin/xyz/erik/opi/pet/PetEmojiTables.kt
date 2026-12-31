@@ -24,12 +24,12 @@ object PetEmojiTables {
         PetEmojiTable.parseMap(
             assets.open(path(PetEmojiTable.MAP_FILE)).bufferedReader().use { it.readText() },
         )
-    }.onFailure { Log.w(TAG, "pet-font/map.tsv 读取或解析失败", it) }.getOrNull()
+    }.onFailure { Log.w(TAG, "pet-font/map.tsv read or parse failed", it) }.getOrNull()
 
     /** `shortcodes.tsv` → 短码表；缺资产/坏数据返回 null。 */
     fun shortcodes(assets: AssetManager): List<PetEmojiTable.Shortcode>? = runCatching {
         PetEmojiTable.parseShortcodes(
             assets.open(path(PetEmojiTable.SHORTCODES_FILE)).bufferedReader().use { it.readText() },
         )
-    }.onFailure { Log.w(TAG, "pet-font/shortcodes.tsv 读取或解析失败", it) }.getOrNull()
+    }.onFailure { Log.w(TAG, "pet-font/shortcodes.tsv read or parse failed", it) }.getOrNull()
 }

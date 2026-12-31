@@ -77,7 +77,7 @@ internal object AsrEngineDownloader {
 
     private fun install(context: Context) {
         val remote = AsrEngine.remoteSpec().getOrElse {
-            throw IOException("无法获取语音引擎清单：${it.message ?: "网络不可用"}")
+            throw IOException("Cannot get speech engine manifest: ${it.message ?: "Network unavailable"}")
         }
         main.post { state = State.Running(0, remote.size) }
         val zip = File(context.cacheDir, "opi-asr-engine-${AsrEngine.abi()}.zip")
@@ -119,7 +119,7 @@ internal object AsrEngineDownloader {
             if (code !in 200..299) throw IOException("HTTP $code")
             val declared = conn.contentLength
             if (declared > 0 && declared.toLong() != expectedBytes) {
-                throw IOException("文件大小不符：服务器 $declared，应 $expectedBytes")
+                throw IOException("File size mismatch: server $declared, expected $expectedBytes")
             }
             val digest = MessageDigest.getInstance("SHA-256")
             var received = 0L
@@ -132,17 +132,17 @@ internal object AsrEngineDownloader {
                         digest.update(buf, 0, n)
                         output.write(buf, 0, n)
                         received += n
-                        if (received > expectedBytes) throw IOException("文件超长")
+                        if (received > expectedBytes) throw IOException("File too large")
                         publish(received, expectedBytes)
                     }
                 }
             }
             if (received != expectedBytes) {
-                throw IOException("文件大小不符：下载 $received，应 $expectedBytes")
+                throw IOException("File size mismatch: downloaded $received, expected $expectedBytes")
             }
             val got = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
             if (!got.equals(expectedSha256, ignoreCase = true)) {
-                throw IOException("SHA-256 校验失败")
+                throw IOException("SHA-256 verification failed")
             }
             if (!part.renameTo(dest)) {
                 dest.delete()
@@ -158,7 +158,7 @@ internal object AsrEngineDownloader {
     }
 
     private fun extract(context: Context, zip: File) {
-        val dest = AsrEngine.root(context) ?: throw IOException("当前设备 ABI 不支持语音引擎")
+        val dest = AsrEngine.root(context) ?: throw IOException("The speech engine is not supported on this device ABI")
         val tmp = File(dest.parentFile, dest.name + ".tmp")
         tmp.deleteRecursively()
         tmp.mkdirs()
@@ -171,14 +171,14 @@ internal object AsrEngineDownloader {
                 if (entry.isDirectory || name !in allowed || entry.name.contains("..")) continue
                 val out = File(tmp, name)
                 out.outputStream().buffered().use { zin.copyTo(it) }
-                if (out.length() <= 0L) throw IOException("语音引擎文件为空：$name")
+                if (out.length() <= 0L) throw IOException("Speech engine file is empty: $name")
                 AsrEngine.markExecutable(out)
                 found += name
             }
         }
         if (found != allowed) {
             tmp.deleteRecursively()
-            throw IOException("语音引擎包不完整：缺 ${(allowed - found).joinToString()}")
+            throw IOException("Speech engine package is incomplete; missing ${(allowed - found).joinToString()}")
         }
         dest.deleteRecursively()
         dest.parentFile?.mkdirs()

@@ -21,9 +21,9 @@ func opiTransferValidDeviceName(_ text: String) -> Bool {
 func opiTransferDeviceNameError(_ text: String) -> String? {
     let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
     if t.isEmpty { return nil }
-    if t.utf8.count > 64 { return "最多 64 字节（中文约 21 个字）" }
+    if t.utf8.count > 64 { return "Up to 64 bytes (about 21 Chinese characters)" }
     if !opiTransferValidDeviceName(t) {
-        return "只能使用中文、英文字母、数字、短横线（- －）和下划线（_ ＿），不能有空格或其他符号"
+        return "Use only Chinese characters, ASCII letters, digits, hyphens (-) and underscores (_); spaces and other symbols are not allowed"
     }
     return nil
 }

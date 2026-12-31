@@ -21,38 +21,38 @@ class KeyLabelTest {
 
     @Test
     fun glyphKeysGetReadableNames() {
-        assertEquals("大写", spokenKeyName("⇧"))
-        assertEquals("退格", spokenKeyName("⌫"))
-        assertEquals("回车", spokenKeyName("↵"))
-        assertEquals("空格", spokenKeyName("空格"))
-        assertEquals("切到中文", spokenKeyName("中"))
-        assertEquals("切到繁体", spokenKeyName("繁"))
-        assertEquals("切到英文", spokenKeyName("英"))
-        assertEquals("数字与符号", spokenKeyName("123"))
-        assertEquals("数字与符号", spokenKeyName("?123"))
-        assertEquals("字母", spokenKeyName("ABC"))
+        assertEquals("Shift", spokenKeyName("⇧"))
+        assertEquals("Backspace", spokenKeyName("⌫"))
+        assertEquals("Return", spokenKeyName("↵"))
+        assertEquals("Space", spokenKeyName("Space"))
+        assertEquals("Switch to Chinese", spokenKeyName("CN"))
+        assertEquals("Switch to Traditional Chinese", spokenKeyName("Trad"))
+        assertEquals("Switch to English", spokenKeyName("EN"))
+        assertEquals("Numbers & symbols", spokenKeyName("123"))
+        assertEquals("Numbers & symbols", spokenKeyName("?123"))
+        assertEquals("Letters", spokenKeyName("ABC"))
     }
 
     @Test
     fun letterKeysGetSuffix() {
-        assertEquals("a 键", spokenKeyName("a"))
-        assertEquals("m 键", spokenKeyName("m"))
+        assertEquals("a key", spokenKeyName("a"))
+        assertEquals("m key", spokenKeyName("m"))
     }
 
     @Test
     fun digitsAndPunctuationReadAsIs() {
         assertEquals("1", spokenKeyName("1"))
-        assertEquals("逗号", spokenKeyName(","))
-        assertEquals("句号", spokenKeyName("."))
+        assertEquals("Comma", spokenKeyName(","))
+        assertEquals("Period", spokenKeyName("."))
     }
 
     @Test
     fun composingAnnouncementCountsCandidates() {
-        assertEquals("拼音 nihao，5 个候选", composingAnnouncement("nihao", 5))
-        assertEquals("拼音 nihao，无候选", composingAnnouncement("nihao", 0))
+        assertEquals("Pinyin nihao, 5 candidates", composingAnnouncement("nihao", 5))
+        assertEquals("Pinyin nihao, No candidates", composingAnnouncement("nihao", 0))
         // 五笔态顶部预览：纯五笔显示主字根组合（念成「字根」），混输仍按码串念「编码」。
-        assertEquals("字根 人 金，3 个候选", composingAnnouncement("人 金", 3, label = "字根"))
-        assertEquals("编码 wqvb，3 个候选", composingAnnouncement("wqvb", 3, label = "编码"))
+        assertEquals("Roots 人 金, 3 candidates", composingAnnouncement("人 金", 3, label = "Roots"))
+        assertEquals("Code wqvb, 3 candidates", composingAnnouncement("wqvb", 3, label = "Code"))
     }
 
     /**
@@ -68,7 +68,7 @@ class KeyLabelTest {
         // 保号占位：9 键「不显示数字串」这条**没有**撤销，只是换了个出口 ——
         // 现在由 `composingText()`（ComposingBar 读它）保证，断言在 ComposingTest。
         // 选字后 buffer 清空而候选仍在：不能播成「拼音 ，3 个候选」
-        assertEquals("3 个候选", composingAnnouncement("", 3))
+        assertEquals("3 candidates", composingAnnouncement("", 3))
     }
 
     @Test
@@ -76,16 +76,16 @@ class KeyLabelTest {
         // 2026-10-12 晚用户裁决：「点击英文按钮切换到英文键盘，这时为何在英文键盘还显示
         // 英的按钮，点击了是中文键盘，按钮是中才对」——键面写字面目标（与 9 键底行
         // 「英文」键同一条语义）。逐条对齐 cycleMode() 的次序：中→繁、繁→英、英→回中文。
-        assertEquals("繁", modeKeyLabelOf(EngineMode.PINYIN, lastChineseIsTrad = false))
-        assertEquals("英", modeKeyLabelOf(EngineMode.TRADITIONAL, lastChineseIsTrad = false))
-        assertEquals("中", modeKeyLabelOf(EngineMode.ENGLISH, lastChineseIsTrad = false))
+        assertEquals("Trad", modeKeyLabelOf(EngineMode.PINYIN, lastChineseIsTrad = false))
+        assertEquals("EN", modeKeyLabelOf(EngineMode.TRADITIONAL, lastChineseIsTrad = false))
+        assertEquals("CN", modeKeyLabelOf(EngineMode.ENGLISH, lastChineseIsTrad = false))
         // 数字面板也走 cycleMode 的 else 档（回上次的中文方案）⇒ 键面是「中」不是「英」。
         // ⚠️ 我第一版把这条写成了「英」——是照抄旧语义（当前态一律非拼音按英文）写的，
         // 实现是对的、期望错了，跑出来红在这条（expected 英 but was 中）。
-        assertEquals("中", modeKeyLabelOf(EngineMode.NUMBER, lastChineseIsTrad = false))
+        assertEquals("CN", modeKeyLabelOf(EngineMode.NUMBER, lastChineseIsTrad = false))
         // 「英→回上次的中文方案」：上次是繁体就回繁体（键面同说实话）
-        assertEquals("繁", modeKeyLabelOf(EngineMode.ENGLISH, lastChineseIsTrad = true))
-        assertEquals("繁", modeKeyLabelOf(EngineMode.NUMBER, lastChineseIsTrad = true))
+        assertEquals("Trad", modeKeyLabelOf(EngineMode.ENGLISH, lastChineseIsTrad = true))
+        assertEquals("Trad", modeKeyLabelOf(EngineMode.NUMBER, lastChineseIsTrad = true))
     }
 
     @Test
@@ -94,11 +94,11 @@ class KeyLabelTest {
         // 笔画也归到这条：这三盘上这枚键**不循环进英文**（进英文走各自底行那枚独立的
         // [英文] 键），故键面只在中/繁之间表达目标。
         // 语义仍与 26 键同一条（写「点它会切到哪」），只是把「英」那条腿摘掉。
-        assertEquals("繁", jianFanModeKeyLabelOf(EngineMode.PINYIN))
-        assertEquals("中", jianFanModeKeyLabelOf(EngineMode.TRADITIONAL))
+        assertEquals("Trad", jianFanModeKeyLabelOf(EngineMode.PINYIN))
+        assertEquals("CN", jianFanModeKeyLabelOf(EngineMode.TRADITIONAL))
         // 这三盘按 inputMode 分发、拿不到英文/数字态；兜底给「繁」：不空、不炸
-        assertEquals("繁", jianFanModeKeyLabelOf(EngineMode.ENGLISH))
-        assertEquals("繁", jianFanModeKeyLabelOf(EngineMode.NUMBER))
+        assertEquals("Trad", jianFanModeKeyLabelOf(EngineMode.ENGLISH))
+        assertEquals("Trad", jianFanModeKeyLabelOf(EngineMode.NUMBER))
     }
 
     /**

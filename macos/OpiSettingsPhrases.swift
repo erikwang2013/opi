@@ -34,7 +34,7 @@ extension OpiSettingsWindow {
             ? "Chinese phrases match only on Chinese keyboards (Pinyin/9-key/14-key)"
             : "English phrases match only on English keyboards"
         note(OpiText.t("Custom phrases: after you type the full shortcut, the phrase is ranked first; changes on this page apply immediately.")
-             + OpiText.t(hint) + OpiText.t("; file: ") + kind.displayPath + OpiText.t("。"),
+             + OpiText.t(hint) + OpiText.t("; file: ") + kind.displayPath + OpiText.t("."),
              y: 34, height: 34)
         label("Custom phrases", y: 72, size: 14, bold: true)
         popup(["Chinese", "English"], x: 120, y: 67, w: 110,

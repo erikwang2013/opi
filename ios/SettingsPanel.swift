@@ -121,7 +121,7 @@ final class SettingsPanel: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     // MARK: - 数据入口
 

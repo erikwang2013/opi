@@ -30,10 +30,10 @@ internal fun pickImportFile(): Path? {
         SwingUtilities.invokeAndWait {
             val parent = KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow
             val fc = JFileChooser()
-            fc.dialogTitle = "选择短语文件"
+            fc.dialogTitle = UiLang.t("Choose phrase file")
             fc.isAcceptAllFileFilterUsed = true
             fc.fileFilter = FileNameExtensionFilter(
-                "短语文件 (*.json, *.tsv, *.csv, *.txt)",
+                UiLang.t("Phrase file (*.json, *.tsv, *.csv, *.txt)"),
                 "json", "tsv", "csv", "txt",
             )
             if (fc.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION) picked = fc.selectedFile
@@ -54,9 +54,9 @@ internal fun pickSaveFile(title: String, defaultName: String, ext: String): Path
         SwingUtilities.invokeAndWait {
             val parent = KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow
             val fc = JFileChooser()
-            fc.dialogTitle = title
+            fc.dialogTitle = UiLang.t(title)
             fc.selectedFile = java.io.File(defaultName)
-            fc.fileFilter = FileNameExtensionFilter("短语文件 (*.$ext)", ext)
+            fc.fileFilter = FileNameExtensionFilter(UiLang.t("Phrase file (*.$ext)"), ext)
             if (fc.showSaveDialog(parent) == JFileChooser.APPROVE_OPTION) picked = fc.selectedFile
         }
         picked?.toPath()?.let { p ->
@@ -73,6 +73,6 @@ internal fun pickSaveFile(title: String, defaultName: String, ext: String): Path
 
 /** 有界读（UTF-8，坏字节替换）：超限抛 IllegalArgumentException，由调用方如实显示。 */
 internal fun readImportText(p: Path): String {
-    require(Files.size(p) <= MAX_IMPORT_BYTES) { "文件超过 ${MAX_IMPORT_BYTES / 1024} KB" }
+    require(Files.size(p) <= MAX_IMPORT_BYTES) { UiLang.t("File exceeds ") + "${MAX_IMPORT_BYTES / 1024}" + UiLang.t(" KB") }
     return Files.newBufferedReader(p).use { it.readText() }
 }

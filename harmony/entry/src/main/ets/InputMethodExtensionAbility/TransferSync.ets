@@ -9,6 +9,7 @@
 // publish_text，内核只发给 trusted 会话；入站文件必须用户点「接收」才落盘。
 // 不记录文件内容/文本内容，路径只用于展示与打开文件夹。
 
+import * as I18n from './I18n';
 import { utf8ByteLen } from './TextLimits';
 import { Want } from '@kit.AbilityKit';
 import { fileIo, fileUri } from '@kit.CoreFileKit';
@@ -230,7 +231,7 @@ export async function sendPicked(kind: TransferKind, peerId: string): Promise<vo
     return;
   }
   staged.set(id, prepared.stageDir);
-  message = `正在发送 ${prepared.entries.length} 项到 ${peerName(peer.instanceId)}`;
+  message = I18n.t('Sending ') + `${prepared.entries.length}` + I18n.t(' items to ') + peerName(peer.instanceId);
 }
 
 /** 只和选中设备收发文本/剪贴板；空串 = 全部已配对设备。 */
@@ -267,7 +268,7 @@ export function sendText(text: string): void {
   } else if (code === 1) {
     message = 'Same content as last send; suppressed by loop prevention';
   } else {
-    message = `已发送 ${text.length} 字（仅已配对设备，内容不显示、不记录）`;
+    message = I18n.t('Sent ') + `${text.length}` + I18n.t(' characters (paired devices only; content not shown or logged)');
   }
 }
 
@@ -325,7 +326,7 @@ export function cancel(transferId: string): void {
 
 /** 尝试交给系统文件管理器；IME 扩展可能被限制拉起第三方应用，失败就显示路径。 */
 export function openFolder(dir: string): string {
-  const note: string = `已保存到：${dir}`;
+  const note: string = I18n.t('Saved to: ') + dir;
   if (ctx === null || dir.length === 0) {
     return note;
   }
@@ -336,10 +337,10 @@ export function openFolder(dir: string): string {
   };
   try {
     ctx.startAbility(want).catch((e: Error) => {
-      console.error(`[opi] 打开接收目录失败：${e.message}`);
+      console.error(`[opi] failed to open receive folder: ${e.message}`);
     });
   } catch (e) {
-    console.error('[opi] 打开接收目录调用失败');
+    console.error('[opi] open receive folder call failed');
   }
   return note;
 }
@@ -404,7 +405,7 @@ function upsertOffer(ev: TransferEvent): void {
     reason: '',
   });
   if (!ev.outgoing) {
-    message = `收到 ${peerName(ev.instanceId)} 的传输请求`;
+    message = I18n.t('Transfer request from %s').replace('%s', peerName(ev.instanceId));
   }
 }
 
@@ -491,6 +492,6 @@ export function progressText(t: ClipTransfer): string {
   const percent: number = total > 0
     ? Math.max(0, Math.min(100, Math.floor(t.transferredBytes * 100 / total))) : 0;
   const filePart: string = t.fileCount > 0
-    ? ` · 文件 ${Math.max(0, t.fileIndex) + 1}/${t.fileCount}` : '';
+    ? ' · ' + I18n.t('File ') + `${Math.max(0, t.fileIndex) + 1}/${t.fileCount}` : '';
   return `${percent}% · ${formatTransferBytes(t.transferredBytes)} / ${formatTransferBytes(total)}${filePart}`;
 }

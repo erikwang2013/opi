@@ -275,9 +275,13 @@ jobs:
 
           # Rust 工具链装进容器（官方 rustc 以 glibc 2.17 为基线，能在 debian:12 上跑）。
           # 用 stable 而不钉某个版本：产物兼容性由下面的守卫**实测**，不靠工具链自律。
-          curl --proto "=https" --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup.sh \
-            || { echo "::error::拉 rustup 失败"; exit 1; }
-          sh /tmp/rustup.sh -y --profile minimal --default-toolchain stable --no-modify-path \
+          curl --proto "=https" --tlsv1.2 -sSf \
+            https://static.rust-lang.org/rustup/archive/1.28.2/x86_64-unknown-linux-gnu/rustup-init \
+            -o /tmp/rustup-init || { echo "::error::拉 rustup-init 失败"; exit 1; }
+          echo "20a06e644b0d9bd2fbdbfd52d42540bdde820ea7df86e92e533c073da0cdd43c  /tmp/rustup-init" \
+            | sha256sum -c - || { echo "::error::rustup-init 摘要不符"; exit 1; }
+          chmod +x /tmp/rustup-init
+          /tmp/rustup-init -y --profile minimal --default-toolchain stable --no-modify-path \
             > /tmp/rustup.log 2>&1 || { tail -30 /tmp/rustup.log; exit 1; }
           export PATH="$HOME/.cargo/bin:$PATH"
           cargo --version

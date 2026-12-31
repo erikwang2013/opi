@@ -177,7 +177,7 @@ export struct QwertyPad {
         if (this.isWubi()) {
           // 五笔键面（ads.jpg）：⇧ 位换成「拼」，走输入模式状态机切拼音 26（非只改 UI）。
           FuncButton({
-            label: '拼', fontSize: this.keySize(), weight: 1,
+            label: 'Pin', fontSize: this.keySize(), weight: 1,
             onTap: () => {
               this.ctrl.selectInputMode(MODE_PINYIN26);
             }
@@ -223,7 +223,7 @@ export struct QwertyPad {
     Row() {
       // 英文 !?# / 中文 符：都进符号页；空格两侧的标点按参考图区分（. / 。）。
       FuncButton({
-        label: this.isEnglish() ? '!?#' : '符', fontSize: this.keySize(),
+        label: this.isEnglish() ? '!?#' : 'Sym', fontSize: this.keySize(),
         onTap: () => {
           this.ctrl.openSymbolPage();
         }
@@ -249,7 +249,7 @@ export struct QwertyPad {
       })
       FuncButton({
         // 五笔键面空格键显示「五笔」（ads.jpg）；动作仍是空格。
-        label: this.isWubi() ? 'Wubi' : '空格', fontSize: this.keySize(), weight: 2.5,
+        label: this.isWubi() ? 'Wubi' : 'Space', fontSize: this.keySize(), weight: 2.5,
         onTap: () => {
           this.ctrl.tapSpace();
         }
@@ -263,7 +263,7 @@ export struct QwertyPad {
       FuncButton({
         // 2026-10-25：键面 = 目标语言（中文面「英」、英文面「中」），一次点击直达；
         // 不再走 中→繁→英 三态循环（繁体仍可从输入模式面板选）。
-        label: this.isEnglish() ? 'Medium' : '英', fontSize: this.keySize(),
+        label: this.isEnglish() ? 'CN' : 'EN', fontSize: this.keySize(),
         onTap: () => {
           if (this.isEnglish()) {
             this.ctrl.selectInputMode(lastChineseModeIndex());
@@ -273,7 +273,7 @@ export struct QwertyPad {
         }
       })
       FuncButton({
-        label: '换行', fontSize: this.keySize(),
+        label: 'Enter', fontSize: this.keySize(),
         onTap: () => {
           this.ctrl.tapEnter();
         }
@@ -315,7 +315,7 @@ export struct QwertyPad {
           }
         })
         FuncButton({
-          label: '空格', fontSize: this.keySize(), weight: 5,
+          label: 'Space', fontSize: this.keySize(), weight: 5,
           onTap: () => {
             this.ctrl.tapSpace();
           }

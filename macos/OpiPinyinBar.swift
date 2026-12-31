@@ -92,7 +92,7 @@ final class OpiPinyinBar {
         l.textColor = .labelColor
         l.lineBreakMode = .byTruncatingTail
         l.drawsBackground = false
-        l.setAccessibilityLabel("输入拼音")
+        l.setAccessibilityLabel(OpiText.t("Enter pinyin"))
         container.addSubview(l)
 
         p.contentView = container

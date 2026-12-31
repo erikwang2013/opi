@@ -70,12 +70,12 @@ class PetStickerConfigTest {
             "文字标签必须作为最后回退（标签本身已带前缀）",
             commit.contains("[\${PetEmoji.label(mood)}]"),
         )
-        assertTrue("文字回退文案缺失", commit.contains("已用文字标签"))
+        assertTrue("文字回退文案缺失", commit.contains("text label inserted"))
         assertFalse("旧的 emoji 回退文案不得残留", commit.contains("近似 emoji"))
         assertTrue("剪贴板图片回退缺失", commit.contains("ClipboardManager"))
         assertTrue("剪贴板必须放 content URI", commit.contains("ClipData.newUri"))
         assertTrue("粘贴方读权限必须显式授予", commit.contains("grantUriPermission"))
-        assertTrue("已复制提示必须教用户长按粘贴", commit.contains("长按"))
+        assertTrue("已复制提示必须教用户长按粘贴", commit.contains("long-press"))
     }
 
     @Test

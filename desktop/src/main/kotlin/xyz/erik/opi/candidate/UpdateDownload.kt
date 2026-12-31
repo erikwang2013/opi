@@ -168,12 +168,12 @@ internal class UpdateDownloader(
         job?.cancel()
         conn?.disconnect()
         if (requireHttps && !pkg.url.startsWith("https://")) {
-            state = DownloadState.Failed(kind, version, "下载地址不是 HTTPS，已拒绝")
+            state = DownloadState.Failed(kind, version, "Download URL is not HTTPS; refused")
             return
         }
         val sha = pkg.sha256
         if (sha == null || !Regex("^[0-9a-fA-F]{64}$").matches(sha)) {
-            state = DownloadState.Failed(kind, version, "缺少有效 SHA-256，已拒绝下载")
+            state = DownloadState.Failed(kind, version, "Missing a valid SHA-256; download refused")
             return
         }
         state = DownloadState.Verifying(kind, version)
@@ -199,21 +199,21 @@ internal class UpdateDownloader(
 
     /** 打开下载好的文件（.deb/.exe/.zip 交给系统默认程序）；返回 null = 已交给系统。 */
     fun openFile(file: File): String? = runCatching {
-        if (!Desktop.isDesktopSupported()) return "系统不支持自动打开文件"
+        if (!Desktop.isDesktopSupported()) return "System does not support opening files automatically"
         Desktop.getDesktop().open(file)
         null
-    }.getOrElse { "打不开文件：${it.message ?: it.javaClass.simpleName}" }
+    }.getOrElse { "Cannot open file: ${it.message ?: it.javaClass.simpleName}" }
 
     /** 打开下载目录。 */
     fun openFolder(file: File): String? = runCatching {
-        if (!Desktop.isDesktopSupported()) return "系统不支持自动打开文件夹"
+        if (!Desktop.isDesktopSupported()) return "System does not support opening folders automatically"
         Desktop.getDesktop().open(file.parentFile ?: updatesDir())
         null
-    }.getOrElse { "打不开文件夹：${it.message ?: it.javaClass.simpleName}" }
+    }.getOrElse { "Cannot open folder: ${it.message ?: it.javaClass.simpleName}" }
 
     private suspend fun download(kind: UpdatePackageKind, pkg: UpdatePackage, version: String) =
         withContext(Dispatchers.IO) {
-            val wantSha = pkg.sha256 ?: error("缺少有效 SHA-256")
+            val wantSha = pkg.sha256 ?: error("Missing a valid SHA-256")
             val dir = targetDir.apply { mkdirs() }
             val target = File(dir, downloadFileName(pkg.url, version, kind))
             // 本地已有完整包（上次下完/用户手动放进来）：校验后直接用，不再走网络。
@@ -238,13 +238,13 @@ internal class UpdateDownloader(
                 state = DownloadState.Running(kind, version, 0, pkg.size)
                 conn = c
                 try {
-                    if (c.responseCode !in 200..299) error("服务器返回 HTTP ${c.responseCode}")
+                    if (c.responseCode !in 200..299) error("Server returned HTTP ${c.responseCode}")
                     // 跟随重定向后最终 URL 也必须是 HTTPS（防 https → http 降级）。
                     if (requireHttps && !c.url.protocol.equals("https", ignoreCase = true)) {
-                        error("下载被重定向到非 HTTPS，已拒绝")
+                        error("Download redirected to non-HTTPS, refused")
                     }
                     val total = pkg.size ?: c.contentLengthLong.takeIf { it > 0 }
-                    if (total != null && total > MAX_DOWNLOAD_BYTES) error("安装包超过 2 GiB")
+                    if (total != null && total > MAX_DOWNLOAD_BYTES) error("Package exceeds 2 GiB")
                     val digest = MessageDigest.getInstance("SHA-256")
                     var downloaded = 0L
                     var lastUi = 0L
@@ -258,7 +258,7 @@ internal class UpdateDownloader(
                                 output.write(buf, 0, n)
                                 digest.update(buf, 0, n)
                                 downloaded += n
-                                if (downloaded > MAX_DOWNLOAD_BYTES) error("安装包超过 2 GiB")
+                                if (downloaded > MAX_DOWNLOAD_BYTES) error("Package exceeds 2 GiB")
                                 val now = System.nanoTime()
                                 if (now - lastUi > 100_000_000L || downloaded == total) {
                                     state = DownloadState.Running(kind, version, downloaded, total)
@@ -269,11 +269,11 @@ internal class UpdateDownloader(
                     }
                     coroutineContext.ensureActive()
                     if (pkg.size != null && part.length() != pkg.size) {
-                        error("大小校验失败：期望 ${formatDownloadSize(pkg.size)}，实际 ${formatDownloadSize(part.length())}")
+                        error("Size check failed: expected ${formatDownloadSize(pkg.size)}, got ${formatDownloadSize(part.length())}")
                     }
                     state = DownloadState.Verifying(kind, version)
                     val actual = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xFF) }
-                    if (!wantSha.equals(actual, ignoreCase = true)) error("SHA-256 校验失败")
+                    if (!wantSha.equals(actual, ignoreCase = true)) error("SHA-256 verification failed")
                     coroutineContext.ensureActive()
                     try {
                         Files.move(

@@ -239,7 +239,7 @@ fun CustomPhraseScreen(onBack: () -> Unit, english: Boolean = false) {
                 title = { Text(if (english) "English custom phrases" else "Custom phrases") },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(OpiIcons.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(OpiIcons.ArrowBack, contentDescription = UiLang.t("Back")) }
                 },
             )
         },

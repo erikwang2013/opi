@@ -62,7 +62,7 @@ final class SkinPanel: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     func show(current: SkinOption, scene: SceneTheme?) {
         let previousSkin = currentSkin
@@ -235,7 +235,7 @@ final class SkinCard: UIControl {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     func setSelected(_ on: Bool, accent: UIColor, dim: UIColor, foreground: UIColor) {
         preview.layer.borderColor = (on ? accent : dim.withAlphaComponent(0.35)).cgColor
@@ -293,7 +293,7 @@ final class SceneSkinCard: UIControl {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     func setSelected(_ on: Bool, accent: UIColor, dim: UIColor, foreground: UIColor) {
         preview.layer.borderColor = (on ? accent : dim.withAlphaComponent(0.35)).cgColor

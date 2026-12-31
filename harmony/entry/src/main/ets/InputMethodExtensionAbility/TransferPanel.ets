@@ -311,7 +311,7 @@ export struct TransferPanel {
           }.margin({ top: 4 })
         }
       } else if (item.phase === TransferPhase.Failed) {
-        Text(`${t('Failed')}${item.reason.length > 0 ? '：' + item.reason : ''}`)
+        Text(`${t('Failed')}${item.reason.length > 0 ? t(': ') + t(item.reason) : ''}`)
           .fontSize(this.fs(10)).fontColor('#C62828').margin({ top: 3 })
           .maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
       } else {
@@ -358,7 +358,7 @@ export struct TransferPanel {
             this.PeerRow(peer)
           }, (peer: ClipPeer): string => peer.instanceId)
           if (this.selectedId.length > 0) {
-            this.Hint(`${t('Current target')}：${this.selectedName()}`)
+            this.Hint(t('Current target') + t(': ') + this.selectedName())
           }
           if (TransferSync.hasTrustedPeer() && this.selectedId.length === 0) {
             this.Hint(t('The paired device is offline; send again after it comes online.'))

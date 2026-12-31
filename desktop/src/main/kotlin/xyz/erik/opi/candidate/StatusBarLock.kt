@@ -99,7 +99,7 @@ internal fun statusBarRunning(): Boolean {
 internal fun spawnStatusBar(): String? {
     val exe = System.getProperty("jpackage.app-path")?.takeIf { it.isNotEmpty() }
         ?: ProcessHandle.current().info().command().orElse(null)
-        ?: return "找不到自身可执行文件，拉不起状态栏"
+        ?: return "Cannot find own executable; cannot start the status bar"
     return try {
         ProcessBuilder(exe, "--statusbar")
             .redirectOutput(ProcessBuilder.Redirect.DISCARD)
@@ -107,7 +107,7 @@ internal fun spawnStatusBar(): String? {
             .start()
         null
     } catch (e: Exception) {
-        "拉起状态栏失败：${e.message}"
+        "Failed to start status bar: ${e.message}"
     }
 }
 

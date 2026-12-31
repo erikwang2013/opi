@@ -60,7 +60,7 @@ internal object AsrModels {
     val senseVoice = AsrModelPack(
         id = SENSE_VOICE_ID,
         dir = "sensevoice",
-        title = "SenseVoice（中英文，推荐）",
+        title = "SenseVoice (Chinese/English, recommended)",
         files = listOf(
             AsrModelFile(
                 "model.int8.onnx",
@@ -86,7 +86,7 @@ internal object AsrModels {
     val whisper = AsrModelPack(
         id = WHISPER_ID,
         dir = "whisper-small.en",
-        title = "Whisper small.en（英文高精度）",
+        title = "Whisper small.en (high-accuracy English)",
         files = listOf(
             AsrModelFile(
                 "small.en-encoder.int8.onnx",

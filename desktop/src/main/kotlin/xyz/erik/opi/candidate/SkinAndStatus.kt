@@ -280,7 +280,8 @@ enum class StatusBarButton(val label: String, val hint: String) {
 }
 
 /** 按钮的悬停提示 = `label：hint`（唯一源是枚举；非空且含 label 由 StatusBarTooltipTest 钉住）。 */
-internal fun tooltipText(b: StatusBarButton): String = "${b.label}：${b.hint}"
+internal fun tooltipText(b: StatusBarButton): String =
+    UiLang.t(b.label) + UiLang.t(": ") + UiLang.t(b.hint)
 
 /**
  * 该按钮是否被设为常驻（用户开关）。MODE **恒常驻** —— 它没有自己的 ini 键
@@ -380,8 +381,8 @@ internal const val MODE_DEFAULT = "pinyin"
  */
 internal fun modeFace(mode: String): String = when (mode) {
     "en26" -> "en"
-    "wubi" -> "五"
-    else -> "拼" // pinyin（默认档）+ 任何认不得的值
+    "wubi" -> "Wu"
+    else -> "Pin" // pinyin（默认档）+ 任何认不得的值
 }
 
 /**
@@ -436,10 +437,10 @@ internal fun iconText(b: StatusBarButton, st: ImeState): String = when (b) {
 }
 
 /** 简繁按钮面的字 = **当前输出**（转繁开着写「繁」）；用户裁决②：随真实状态翻转。 */
-internal fun tradIcon(st: ImeState): String = if (st.trad) "繁" else "简"
+internal fun tradIcon(st: ImeState): String = if (st.trad) "Trad" else "Simp"
 
 /** 中英按钮面的字 = 当前模式（zh/en）。 */
-internal fun langIcon(st: ImeState): String = if (st.zh) "中" else "英"
+internal fun langIcon(st: ImeState): String = if (st.zh) "CN" else "EN"
 
 /**
  * 标点按钮面的字 = **当前标点态**（2026-10-10 中午订正：双态）。

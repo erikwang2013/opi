@@ -45,9 +45,9 @@ class NineKeyLayoutTest {
         // 主区域第一格 = 分词键，发送 engine-core 的**音节边界分隔符** `'`
         // （`scheme.rs::matches_segmented`，`64'26` = ni|an），**不是标点**。
         val seg = nineKeyRows.first().first()
-        assertEquals("键面", "分词", seg.label)  // JUnit4：消息在最前
+        assertEquals("键面", "Split", seg.label)  // JUnit4：消息在最前
         assertEquals("发送键（协议）", "'", seg.key)
-        assertEquals("读屏名", "分词", nineKeySpoken(seg))
+        assertEquals("读屏名", "Split", nineKeySpoken(seg))
     }
 
     /** 2026-10-24：主区域 3×3 右上角徽标 1..9（按格序）；发送值仍是 T9 的 2..9。 */
@@ -102,12 +102,12 @@ class NineKeyLayoutTest {
 
     @Test
     fun spokenNamesCoverDigitsAndSymbols() {
-        assertEquals("数字 2，字母 a b c", nineKeySpoken(NineKey("2", "2", "abc")))
+        assertEquals("Number 2, letters a b c", nineKeySpoken(NineKey("2", "2", "abc")))
         // 逗号只剩左列那枚（主区域是分词键了）
-        assertEquals("逗号", nineKeySpoken(NineKey("，", ",")))
-        assertEquals("分词", nineKeySpoken(NineKey("分词", SEGMENT_KEY)))
-        assertEquals("符号", spokenKeyName("符"))
-        assertEquals("生僻字键盘", spokenKeyName("生僻字"))
+        assertEquals("Comma", nineKeySpoken(NineKey("，", ",")))
+        assertEquals("Split", nineKeySpoken(NineKey("分词", SEGMENT_KEY)))
+        assertEquals("Symbols", spokenKeyName("Sym"))
+        assertEquals("Rare character keyboard", spokenKeyName("Rare"))
     }
 
     @Test
@@ -131,10 +131,10 @@ class NineKeyLayoutTest {
     /** 左列标点的读屏名（同一个 `'` 在主区域是分词、在这一列是单引号）。 */
     @Test
     fun stripSpokenNamesFollowThePunctuationNotTheMainGrid() {
-        assertEquals("逗号", nineKeyStripSpoken(NineKey("，", ",")))
-        assertEquals("顿号", nineKeyStripSpoken(NineKey("、", "\\")))
-        assertEquals("双引号", nineKeyStripSpoken(NineKey("“", "\"")))
-        assertEquals("单引号", nineKeyStripSpoken(NineKey("‘", "'")))
-        assertEquals("波浪号", nineKeyStripSpoken(NineKey("～", "~")))
+        assertEquals("Comma", nineKeyStripSpoken(NineKey("，", ",")))
+        assertEquals("Enumeration comma", nineKeyStripSpoken(NineKey("、", "\\")))
+        assertEquals("Double quote", nineKeyStripSpoken(NineKey("“", "\"")))
+        assertEquals("Single quote", nineKeyStripSpoken(NineKey("‘", "'")))
+        assertEquals("Tilde", nineKeyStripSpoken(NineKey("～", "~")))
     }
 }

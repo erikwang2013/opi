@@ -230,7 +230,7 @@ internal class ClipService {
         val f = ffi
         val h = handle
         if (f == null || h == null) {
-            ui = ui.copy(lastError = "剪贴板内核未启动")
+            ui = ui.copy(lastError = "Clipboard engine is not running")
             publishSnapshot()
             return
         }
@@ -274,7 +274,7 @@ internal class ClipService {
         try {
             Files.createDirectories(clipDataDir())
         } catch (t: Throwable) {
-            ui = ui.copy(lastError = "无法创建数据目录：${t.javaClass.simpleName}")
+            ui = ui.copy(lastError = "Cannot create data folder: ${t.javaClass.simpleName}")
             publishSnapshot()
             return
         }
@@ -308,7 +308,7 @@ internal class ClipService {
         coreLanPrefix = lan?.prefix
         adapter = createClipboardAdapter(windows, mode)
         if (adapter == null) {
-            ui = ui.copy(lastError = "剪贴板适配器不可用（当前桌面环境不支持）")
+            ui = ui.copy(lastError = "Clipboard adapter unavailable (not supported by this desktop environment)")
         } else {
             ui = ui.copy(lastError = null)
         }
@@ -378,7 +378,7 @@ internal class ClipService {
         val f = ffi
         val h = handle
         if (f == null || h == null) {
-            ui = ui.copy(lastError = "剪贴板内核未启动，未发送")
+            ui = ui.copy(lastError = "Clipboard core is not running; not sent")
             publishSnapshot()
             return
         }
@@ -412,7 +412,7 @@ internal class ClipService {
             ui = next
             val written = adapter?.write(event.text) ?: false
             if (!written) {
-                ui = ui.copy(lastError = "收到远端内容，但写入本机剪贴板失败")
+                ui = ui.copy(lastError = "Remote content received, but writing to the local clipboard failed")
             }
         } else if (event is ClipEvent.Transfer) {
             transfers.apply(event.event)

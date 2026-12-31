@@ -169,7 +169,7 @@ fun StatusBarApp(symbolCommit: (String) -> String?) {
             // EDT 就停摆 —— 用户报的「切换输入法状态栏卡死」正是这条（2026-10-13 jstack
             // 实抓 EDT 停在 ProcessImpl.waitFor ← Actions.runCapture ← readImeState）。
             // 循环仍是单条协程顺序执行：不可重入、次序（设置→状态）与超时值都不变。
-            val read = statusBarGuard("状态栏轮询") {
+            val read = statusBarGuard("status bar poll") {
                 withContext(Dispatchers.IO) { loadSettingsCached() to readImeStateOrNull(statePollTimeoutMs(imeState.im, isWindows())) }
             }
             if (read == null) {
@@ -177,7 +177,7 @@ fun StatusBarApp(symbolCommit: (String) -> String?) {
                 withTimeoutOrNull(200) { stateEvents.receive() }
                 continue
             }
-            val (next, st) = read
+            val (next, st) = read.also { UiLang.init(it.first.uiLanguage) }
             if (next != s) s = next // 变了才写状态：否则每秒一次无谓重组
             // 读失败（null）：先保留上一次状态（一次管道抖动不把用户正要点的按钮变没），
             // 但连续 3 拍都读不到就回到中性 —— 否则宿主退出后条会永远停在旧状态。
@@ -233,7 +233,7 @@ fun StatusBarApp(symbolCommit: (String) -> String?) {
     // 按钮增删（设置窗里拨的开关）与统一缩放（StatusBarScale）→ 条跟着变。位置**不动**：
     // 拖过就保住用户放的地方。设置窗可能是另一进程 ⇒ 这里等 1s 轮询把新值送来。
     LaunchedEffect(buttons.size, s.statusbar.scale, canOverflow) {
-        statusBarGuard("状态栏尺寸") {
+        statusBarGuard("status bar size") {
             windowState.size = DpSize(windowWidth, windowHeight)
             windowState.position = clampWindowPosition(
                 windowState.position,
@@ -300,7 +300,7 @@ fun StatusBarApp(symbolCommit: (String) -> String?) {
             // 画到条上（把空串写进 mode 的话面会退成默认「拼」，等于谎报切成了拼音）。
             StatusBarButton.MODE -> {
                 val next = cycleMode()
-                if (next.isEmpty()) report("模式切换失败：输入法无应答或应答不认得") else mode = next
+                if (next.isEmpty()) report(UiLang.t("Mode switch failed: the input method did not respond or returned an unknown reply")) else mode = next
             }
             // 英文专业键（2026-10-19 用户裁决）：只控制英文是否查单词库，且只在英文
             // 输入法下有效。现场重读 state（不拿 1s 轮询的旧值）—— 刚切中/英就点它
@@ -308,7 +308,7 @@ fun StatusBarApp(symbolCommit: (String) -> String?) {
             // 而不是把 err:5「未知动作」原样弹给用户。
             StatusBarButton.ENPRO -> {
                 val st = readImeStateOrNull()
-                if (st == null) report("输入法无应答，请稍后重试")
+                if (st == null) report(UiLang.t("The input method did not respond; please retry later"))
                 else {
                     val why = enproBlockReason(st)
                     if (why != null) report(why) else report(runStatusAction(b))
@@ -346,7 +346,7 @@ fun StatusBarApp(symbolCommit: (String) -> String?) {
         // Compose 的 Snapshot 状态跨线程可写，重组合照旧排到 UI 线程。
         scope.launch {
             actionLock.withLock {
-                statusBarGuard("状态栏动作 ${b.name}") {
+                statusBarGuard("status bar action ${b.name}") {
                     withContext(Dispatchers.IO) {
                         // 补读失败（null）**不覆盖**已有状态：动作刚返回时 broker 可能还忙/超时，
                         // 把 im 清空会让 Windows 下整条立即隐藏（用户报「点按钮条就没了」）。
@@ -380,7 +380,7 @@ fun StatusBarApp(symbolCommit: (String) -> String?) {
         resizable = false,
         // 不抢焦点：点状态栏不该把用户正在打字的窗口的焦点夺走（与候选窗同一条理由）。
         focusable = false,
-        title = "小欧输入法 状态栏",
+        title = UiLang.t("opi Status Bar"),
         // 任务栏/窗口列表图标 = 小欧（与设置页那只同一套形状，见 PetIcon.kt）。
         icon = OpiPetWindowIcon,
     ) {
@@ -402,9 +402,9 @@ fun StatusBarApp(symbolCommit: (String) -> String?) {
                     barHeight = barHeightPx,
                     corner = if (windows) BAR_CORNER_DP * d else 0f,
                 )
-                statusBarGuard("状态栏窗口裁剪") {
+                statusBarGuard("status bar window shape") {
                     runCatching { window.shape = area }
-                        .onFailure { println("[opi-statusbar] 窗口裁剪不可用：${it.message}") }
+                        .onFailure { println("[opi-statusbar] window shaping unavailable: ${it.message}") }
                     // 视觉形状是条+岛；X11 输入形状单独收成条本体 —— 条外装饰不吃点击。
                     SkipTaskbar.applyInputShape(
                         window,
@@ -466,7 +466,7 @@ fun StatusBarApp(symbolCommit: (String) -> String?) {
                         // 提示期间**替掉**按钮列（而不是盖在上面）：否则按钮还在下面接着点击，
                         // 用户会在「看不见的按钮」上点出错愕的结果。4s 后自动让开。
                         Box(Modifier.fillMaxSize().padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-                            Text(notice!!, fontSize = 11.sp, color = palette.accent, maxLines = 2)
+                            Text(UiLang.t(notice!!), fontSize = 11.sp, color = palette.accent, maxLines = 2)
                         }
                     }
                 }
@@ -479,7 +479,7 @@ fun StatusBarApp(symbolCommit: (String) -> String?) {
             onCloseRequest = { settingsOpen = false },
             // 与 `--settings` 模式同一个尺寸（800×560，2026-10-12 左导航布局起）
             state = rememberWindowState(width = 800.dp, height = 560.dp),
-            title = "小欧输入法 设置",
+            title = UiLang.t("opi Settings"),
             icon = OpiPetWindowIcon,
         ) {
             CompositionLocalProvider(LocalSettingsWindow provides window) { SettingsWindow() } // 与 `--settings` 模式同一个主体（那份自带落盘 + 通知）

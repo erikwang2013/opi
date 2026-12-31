@@ -79,7 +79,7 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
     if (engineRunning != null) {
         Text(
             UiLang.t("Downloading ") + "${engineRunning.received * 100 / engineRunning.total.coerceAtLeast(1)}%" +
-                "（${engineRunning.received / 1_048_576} / ${engineRunning.total / 1_048_576} MB）",
+                " " + UiLang.t("(") + "${engineRunning.received / 1_048_576} / ${engineRunning.total / 1_048_576} MB" + UiLang.t(")"),
             fontSize = 12.sp, color = Ink,
         )
         Box(Modifier.fillMaxWidth().height(6.dp).background(Hairline)) {
@@ -102,7 +102,7 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
     ) {
         TextButton(onClick = { SpeechEnginePack.download() }) {
             Text(
-                UiLang.t("Download speech engine (about ") + "${SpeechEnginePack.approxMb()}" + UiLang.t(" MB）"),
+                UiLang.t("Download speech engine (about ") + "${SpeechEnginePack.approxMb()}" + UiLang.t(" MB)"),
                 color = Teal,
             )
         }
@@ -161,7 +161,7 @@ private fun ModelCard(model: SpeechModel, userRoot: java.nio.file.Path, report: 
         if (mine && running) {
             Text(
                 UiLang.t(state.message) + "  ${(state.fraction * 100).roundToInt()}%" +
-                    "（${state.done / 1_048_576} / ${state.total / 1_048_576} MB）",
+                    " " + UiLang.t("(") + "${state.done / 1_048_576} / ${state.total / 1_048_576} MB" + UiLang.t(")"),
                 fontSize = 12.sp, color = Ink,
             )
             Box(Modifier.fillMaxWidth().height(6.dp).background(Hairline)) {
@@ -177,7 +177,7 @@ private fun ModelCard(model: SpeechModel, userRoot: java.nio.file.Path, report: 
                     SpeechModels.start(model.engine, userRoot)
                     report(
                         UiLang.t("Starting download ") + model.engine.title +
-                            UiLang.t(" (about ") + "${model.engine.approxMb()}" + UiLang.t(" MB）"),
+                            UiLang.t(" (about ") + "${model.engine.approxMb()}" + UiLang.t(" MB)"),
                     )
                 },
             ) {

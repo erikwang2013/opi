@@ -9,6 +9,7 @@
 // 翻页 = 左右滑动（Android HorizontalPager 同款；ArkUI Swiper）。页头只有标题/提示/
 // 关闭，没有返回箭头（Android SymbolPage 的紧凑头）。
 
+import { t } from './I18n';
 import { KeyboardController } from './KeyboardController';
 import { OpiMode } from './OpiEngine';
 import { Palette, paletteFor, scenePanelBg, sceneKeyBg } from './Palette';
@@ -60,7 +61,7 @@ export struct SymbolPage {
       return;
     }
     const cats = symbolCategories();
-    const i = cats.findIndex((c: SymbolCategory) => c.label === '英文');
+    const i = cats.findIndex((c: SymbolCategory) => t(c.label) === t('English'));
     if (i >= 0) {
       this.selected = i;
       this.page = 0;
@@ -134,23 +135,23 @@ export struct SymbolPage {
   private hint(): string {
     const cat: SymbolCategory | null = this.current();
     if (cat === null) {
-      return 'No category data';
+      return t('No category data');
     }
-    return `${cat.index}.${cat.label}  ${this.page + 1}/${this.pageCount()}`;
+    return `${cat.index}.${t(cat.label)}  ${this.page + 1}/${this.pageCount()}`;
   }
 
   build() {
     Column() {
       // Android 的紧凑头：标题 + 提示 + 关闭（没有返回箭头那一行）。
       Row() {
-        Text('Symbols')
+        Text(t('Symbols'))
           .fontSize(15).fontWeight(FontWeight.Bold).fontColor(this.pal().panelFg)
           .padding({ left: 14 })
         Text(this.hint())
           .fontSize(11).fontColor(this.pal().dimFg).layoutWeight(1)
           .padding({ left: 10 }).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
         SymbolGlyph($r('sys.symbol.xmark'))
-          .fontSize(20).fontColor([this.pal().toolbarFg]).accessibilityText('关闭符号页')
+          .fontSize(20).fontColor([this.pal().toolbarFg]).accessibilityText(t('Close symbols page'))
           .padding({ left: 8, right: 12, top: 4, bottom: 4 })
           .onClick(() => {
             this.ctrl.closePanel();
@@ -158,7 +159,7 @@ export struct SymbolPage {
       }.width('100%').height(42).backgroundColor(this.pal().toolbarBg)
 
       if (this.current() === null) {
-        Text('没有类目数据（symbol_categories.tsv 未随包）')
+        Text(t('No category data (symbol_categories.tsv not bundled)'))
           .fontSize(14).fontColor(this.pal().dimFg).layoutWeight(1)
       } else {
         // 左右滑动翻页（Android HorizontalPager）；换类目回第 1 页。
@@ -210,7 +211,7 @@ export struct SymbolPage {
       Scroll() {
         Row() {
           ForEach(this.categories(), (c: SymbolCategory, i: number) => {
-            Text(`${c.index}.${c.label}`)
+            Text(`${c.index}.${t(c.label)}`)
               .fontSize(13)
               .fontColor(i === this.selected ? this.pal().accent : this.pal().panelFg)
               .fontWeight(i === this.selected ? FontWeight.Bold : FontWeight.Normal)
@@ -263,12 +264,14 @@ export struct RarePanel {
 
   private title(): string {
     if (this.radical === 0) {
-      return '生僻字 · 选部首';
+      return t('Rare characters · Choose radical');
     }
     if (this.strokes === 0) {
-      return `生僻字 · ${radicalGlyph(this.radical)}（部首 ${this.radical}）· 选笔画数`;
+      return t('Rare characters · ') + radicalGlyph(this.radical) +
+        t(' (radical ') + `${this.radical}` + t(') · Choose stroke count');
     }
-    return `生僻字 · 部首 ${this.radical} · ${this.strokes} 画`;
+    return t('Rare characters · Radical ') + `${this.radical}` + t(' · ') +
+      `${this.strokes} ` + t('strokes');
   }
 
   private back(): void {
@@ -301,7 +304,7 @@ export struct RarePanel {
       Row() {
         // Android：只在有上一级（部首/笔画）时出现返回；根部只有「收起」。
         if (this.radical !== 0) {
-          Text('‹ 返回')
+          Text(t('‹ Back'))
             .fontSize(14).fontColor(this.pal().accent).padding({ left: 12, right: 8 })
             .onClick(() => {
               this.back();
@@ -311,7 +314,7 @@ export struct RarePanel {
           .fontSize(14).fontColor(this.pal().panelFg).layoutWeight(1).maxLines(1)
           .padding({ left: 12 })
           .textOverflow({ overflow: TextOverflow.Ellipsis })
-        Text('Collapse')
+        Text(t('Hide'))
           .fontSize(13).fontColor(this.pal().accent).padding({ left: 8, right: 12 })
           .onClick(() => {
             this.ctrl.closePanel();
@@ -319,7 +322,7 @@ export struct RarePanel {
       }.width('100%').height(42).backgroundColor(this.pal().toolbarBg)
 
       if (!this.hasData()) {
-        Text('生僻字索引未随包（rare_index.tsv）⇒ 暂无可选内容')
+        Text(t('Rare-character index not bundled (rare_index.tsv) — nothing to select'))
           .fontSize(14).fontColor(this.pal().dimFg).layoutWeight(1)
       } else if (this.radical === 0) {
         Scroll() {
@@ -346,12 +349,12 @@ export struct RarePanel {
         }.layoutWeight(1).width('100%')
       } else if (this.strokes === 0) {
         if (this.strokeCounts().length === 0) {
-          Text('该部首没有索引数据').fontSize(14).fontColor(this.pal().dimFg).layoutWeight(1)
+          Text(t('No index data for this radical')).fontSize(14).fontColor(this.pal().dimFg).layoutWeight(1)
         } else {
           Scroll() {
             Row() {
               ForEach(this.strokeCounts(), (s: number) => {
-                Text(`${s} 画`)
+                Text(`${s} ` + t('strokes'))
                   .fontSize(16).fontColor(this.pal().keyFg)
                   .backgroundColor(sceneKeyBg(this.pal().keyBg)).borderRadius(8)
                   .padding({ left: 16, right: 16, top: 10, bottom: 10 })

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 // 设置/关于页翻译表（从 I18n.ets 拆出守 500 行门禁；同步 shared/i18n/en-zh.tsv）。
-export const I18N_TABLE_B: string = `⇧ Space   Full width ⇄ half width\t⇧ Space   全角 ⇄ 半角
+export const I18N_TABLE_B: string = `
+⇧ Space   Full width ⇄ half width\t⇧ Space   全角 ⇄ 半角
 ⌃ ⇧ F      Simplified ⇄ Traditional\t⌃ ⇧ F      简体 ⇄ 繁体
 ⌃ ⇧ Z      Open symbols panel\t⌃ ⇧ Z      打开符号面板
 Virtual keyboard\t虚拟键盘
@@ -333,7 +334,7 @@ Clipboard engine is not ready; try again shortly\t剪贴板内核未就绪，请
 Cross-device clipboard is off; not sent\t跨设备剪贴板未开启，未发送
 User words are stored in this app's container; import/export is not supported.\t用户词保存在本机应用容器内；不支持导入/导出。
 Transfer\t传输
-中文\t中文
+Chinese\t中文
 Failed to prepare the built-in voice model; retry or reinstall the full package\t内置语音模型准备失败，请重试或重新安装完整包
 Voice engine initialisation failed\t语音引擎初始化失败
 Voice engine initialisation failed: \t语音引擎初始化失败：

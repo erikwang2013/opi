@@ -88,9 +88,9 @@ internal class AudioCapture(
             return null
         }
         return if (failures.isEmpty()) {
-            "麦克风不可用：系统没有可录音的输入设备（需要 16/44.1/48 kHz、16 bit）"
+            "Microphone unavailable: no input device can record (16/44.1/48 kHz, 16-bit required)"
         } else {
-            "麦克风不可用（可能被其他程序占用）：${failures.joinToString("；")}"
+            "Microphone unavailable (possibly in use by another app): ${failures.joinToString("; ")}"
         }
     }
 
@@ -138,7 +138,7 @@ internal class AudioCapture(
                 l.read(buf, 0, buf.size)
             } catch (t: Throwable) {
                 if (running && generation == gen) {
-                    onError("录音读取失败：${t.message ?: t.javaClass.simpleName}")
+                    onError("Failed to read recording: ${t.message ?: t.javaClass.simpleName}")
                 }
                 return
             }

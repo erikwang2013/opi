@@ -219,6 +219,7 @@ if swiftc -parse-as-library -emit-executable ios/*.swift shared/apple/OpiClipRun
   appex="$build/OpiKeyboard.appex"
   mkdir -p "$appex"
   cp shared/i18n/en-zh.tsv "$appex/en-zh.tsv"
+  cp -R ios/en.lproj "$appex/en.lproj"
   mv "$build/.appex-bin" "$appex/$FMWK"
   cp "$kb" "$appex/Info.plist"
   rm -f "$build/appex-link.log"
@@ -240,6 +241,7 @@ app="$build/$HOST_APP.app"
 hostbin="$app/$HOST_APP"
 mkdir -p "$app/PlugIns"
 cp shared/i18n/en-zh.tsv "$app/en-zh.tsv"
+cp -R ios/en.lproj "$app/en.lproj"
 cp -R "$appex" "$app/PlugIns/OpiKeyboard.appex"
 # 词库放进**扩展**的 bundle（扩展里 Bundle.main 指向 appex，不是宿主 App）。
 # 取已入库的 Android 部署副本：CI checkout 里一定有；data/generated/luna.opid 被 gitignore。
@@ -353,7 +355,9 @@ ipa_list="$(unzip -l "$ipa")"
 for member in \
   "Payload/Opi.app/Opi" \
   "Payload/Opi.app/en-zh.tsv" \
+  "Payload/Opi.app/en.lproj/InfoPlist.strings" \
   "Payload/Opi.app/PlugIns/OpiKeyboard.appex/en-zh.tsv" \
+  "Payload/Opi.app/PlugIns/OpiKeyboard.appex/en.lproj/InfoPlist.strings" \
   "Payload/Opi.app/PlugIns/OpiKeyboard.appex/OPIKeyboard" \
   "Payload/Opi.app/PlugIns/OpiKeyboard.appex/luna.opid" \
   "Payload/Opi.app/PlugIns/OpiKeyboard.appex/trad.opid" \

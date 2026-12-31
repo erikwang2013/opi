@@ -126,6 +126,7 @@ internal class CandidateModel {
 fun main(args: Array<String>) {
     // Windows 默认计时器粒度会把 2ms 轮询合并成 ~15.6ms；IME 响应要压到 10ms 内。
     beginHighResolutionTimers()
+    UiLang.init(loadSettings().uiLanguage)
     // 随包词库首启种子（2026-10-16 康熙；2026-11-08 高频）：任何模式启动都种一次
     // （标记门控；用户删过的不复活 —— 见 Dicts.kt 的 seedBundledDict）。放在
     // main 而不是设置窗：候选窗/状态栏进程不打开设置也应能用到高频词库。
@@ -138,7 +139,7 @@ fun main(args: Array<String>) {
     // `opi-v2` 管道时会一直重试而不是退出，现场表现为多个 opi.exe 常驻。
     val candidate = isWindows() && "--statusbar" !in args && "--settings" !in args
     if (candidate && !acquireCandidateLock()) {
-        println("[opi] 已有一个候选窗在跑，本实例退出")
+        println("[opi] another candidate window is already running; exiting")
         exitProcess(0)
     }
     runApp(args)
@@ -161,7 +162,7 @@ private fun runApp(args: Array<String>) = application {
         // 重复的实例在这里安静退出 —— 否则会在桌面上叠出第二条、第三条。
         if (!acquireStatusBarLock()) {
             logStatusBarEvent("duplicate statusbar instance, exiting")
-            println("[opi-statusbar] 已有一个状态栏在跑，本实例退出")
+            println("[opi-statusbar] another status bar is already running; exiting")
             // 硬退出，**不能**只 return@application：Compose/AWT 的事件线程会把 JVM
             // 吊住（实测：只 return 时进程活着、没窗口，pgrep 里多一具）
             exitProcess(0)
@@ -176,7 +177,7 @@ private fun runApp(args: Array<String>) = application {
         Window(
             onCloseRequest = ::exitApplication,
             state = rememberWindowState(width = 800.dp, height = 560.dp),
-            title = "opi Settings",
+            title = UiLang.t("opi Settings"),
             icon = OpiPetWindowIcon, // 窗口/任务栏图标 = 小欧（PetIcon.kt）
         ) {
             CompositionLocalProvider(LocalSettingsWindow provides window) {
@@ -273,7 +274,7 @@ private fun runApp(args: Array<String>) = application {
             alwaysOnTop = true,
             resizable = false,
             focusable = false,
-            title = "小欧输入法 候选窗",
+            title = UiLang.t("opi Candidate Window"),
             icon = OpiPetWindowIcon, // 窗口/任务栏图标 = 小欧（PetIcon.kt）
         ) {
             // 皮肤在 Window 内容里 provide 一次：候选面板与状态栏读同一份角色表

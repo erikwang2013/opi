@@ -181,9 +181,9 @@ internal fun loadClipFfi(
         }
     }
     return FfiLoad.Unavailable(
-        "加载 opi_ffi 动态库失败（剪贴板内核不可用）。已尝试：\n" +
-            errors.joinToString("\n") +
-            "\n修复：安装包应把库放在应用目录；开发时先 " +
-            "cargo build --release -p opi_ffi，或用 OPI_FFI_LIB 指给产物。",
+        UiLang.t("Cannot load opi_ffi dynamic library (clipboard core unavailable). Tried:") +
+            "\n" + errors.joinToString("\n") + "\n" +
+            UiLang.t("Fix: the installer should place libraries in the app directory; for development run ") +
+            UiLang.t("cargo build --release -p opi_ffi, or point OPI_FFI_LIB at the artifact."),
     )
 }

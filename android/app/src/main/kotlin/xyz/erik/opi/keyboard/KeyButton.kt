@@ -27,6 +27,7 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import xyz.erik.opi.asr.LocalAsrMic
 import androidx.compose.ui.unit.sp
+import xyz.erik.opi.i18n.UiLang
 import xyz.erik.opi.ime.sceneTextStyle
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
@@ -63,7 +65,7 @@ internal fun keyClickAllowed(repeatFired: Boolean, altPressFired: Boolean): Bool
     !repeatFired && !altPressFired
 
 /** 话筒空格键的读屏名：动作是「空格」，长按才是语音。 */
-internal const val MIC_SPACE_DESCRIPTION = "空格，长按语音输入"
+internal const val MIC_SPACE_DESCRIPTION = "Space — hold to record voice input"
 
 /**
  * 通用键：圆角灰底，支持长按与高亮（⇧ 激活态用）。
@@ -109,6 +111,7 @@ fun KeyButton(
     cornerHint: String? = null,
 ) {
     val palette = LocalKeyboardPalette.current
+    UiLang.ensure(LocalContext.current)
     val fg = if (highlighted) palette.keyHighlightFg else palette.keyFg
     val press = remember { RepeatPressState() }
     val latestOnTap = rememberUpdatedState(onTap)
@@ -249,12 +252,12 @@ fun KeyButton(
             .semantics {
                 role = Role.Button
                 contentDescription = if (micEntry != null) {
-                    MIC_SPACE_DESCRIPTION
+                    UiLang.t(MIC_SPACE_DESCRIPTION)
                 } else {
-                    description ?: spokenKeyName(label)
+                    description?.let { UiLang.t(it) } ?: localizedKeyName(label)
                 }
                 // 参数与接收者同名，必须 this. 限定
-                if (stateDescription != null) this.stateDescription = stateDescription
+                if (stateDescription != null) this.stateDescription = UiLang.t(stateDescription)
                 // pinyin 模式 ⇧ 是死键（onTap/onLongPress/备选皆 null）：别让读屏用户对着它双击
                 if (onTap == null && onLongPress == null && onAlternative == null && !hasAlternatives) {
                     disabled()
@@ -305,7 +308,7 @@ fun KeyButton(
             // Ellipsis：窄屏单手/320dp 下「生僻字」「英文」这类多字键不再被硬裁成半个字
             // （读者仍能看出是哪个键；完整读屏名走 contentDescription）。
             Text(
-                label,
+                UiLang.t(label),
                 fontSize = fontSize,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -343,9 +346,9 @@ private suspend fun AwaitPointerEventScope.awaitReleaseOrCancel(id: PointerId) {
  * 还是「可切换项」—— QwertyKeyboard 与 9/14/笔画三个键盘共用这一处，别各写一份。
  */
 internal fun modeStateDescription(modeLabel: String): String? = when (modeLabel) {
-    "中" -> "中文"
-    "繁" -> "繁体"
-    "英" -> "英文"
+    "CN" -> "Chinese"
+    "Trad" -> "Traditional Chinese"
+    "EN" -> "English"
     else -> null
 }
 
@@ -354,21 +357,30 @@ internal fun modeStateDescription(modeLabel: String): String? = when (modeLabel)
  * 读屏会照着 Unicode 名念出 ⇧「向上白箭头」、⌫「向左擦除」、↵「向左下箭头」，
  * 故在 KeyButton 一处映射，qwerty / 数字面板 / 符号面板头部全部受益。
  */
+private fun localizedKeyName(label: String): String {
+    if (UiLang.english && label.length == 1 &&
+        (label[0] in 'a'..'z' || label[0] in 'A'..'Z')
+    ) {
+        return "$label key"
+    }
+    return UiLang.t(spokenKeyName(label))
+}
+
 internal fun spokenKeyName(label: String): String = when (label) {
-    "⇧" -> "大写"
-    "⌫" -> "退格"
-    "↵", "换行" -> "回车"
-    "空格" -> "空格"
-    "!?#" -> "符号"
-    "中" -> "切到中文"
-    "英" -> "切到英文"
-    "繁" -> "切到繁体"
-    "中英" -> "中英切换"
-    "123", "?123" -> "数字与符号"
-    "ABC" -> "字母"
-    "符" -> "符号" // 9/14 键与笔画键盘的符号入口键
-    "," , "，" -> "逗号"
-    "." -> "句号"
-    "生僻字" -> "生僻字键盘"
-    else -> if (label.length == 1 && label[0].isLetter()) "$label 键" else label
+    "⇧" -> "Shift"
+    "⌫" -> "Backspace"
+    "↵", "Enter" -> "Return"
+    "Space" -> "Space"
+    "!?#" -> "Symbols"
+    "CN" -> "Switch to Chinese"
+    "EN" -> "Switch to English"
+    "Trad" -> "Switch to Traditional Chinese"
+    "Lang" -> "Toggle Chinese/English"
+    "123", "?123" -> "Numbers & symbols"
+    "ABC" -> "Letters"
+    "Sym" -> "Symbols" // 9/14 键与笔画键盘的符号入口键
+    "," , "，" -> "Comma"
+    "." -> "Period"
+    "Rare" -> "Rare character keyboard"
+    else -> if (label.length == 1 && label[0].isLetter()) "$label key" else label
 }

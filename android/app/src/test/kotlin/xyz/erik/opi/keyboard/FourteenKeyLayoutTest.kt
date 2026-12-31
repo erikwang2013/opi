@@ -79,7 +79,7 @@ class FourteenKeyLayoutTest {
     @Test
     fun bottomRowMatchesReferenceOrderAndWideSpace() {
         assertEquals(
-            listOf("符", "123", ",", "空格", "。", "英", "换行"),
+            listOf("Sym", "123", ",", "Space", "。", "EN", "Enter"),
             fourteenBottomKeys.map { it.label },
         )
         assertEquals(

@@ -22,45 +22,27 @@ use std::time::{Duration, Instant};
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(3);
 const IO_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_NAME_BYTES: usize = 128;
-/// 自动配对前等待发现表补齐对端（多台设备先后上线时，发起方比接收方先看到自己）。
-const AUTO_DISCOVERY_WAIT: Duration = Duration::from_secs(6);
 
 struct PairOutcome {
     trusted: bool,
     reason: Option<String>,
 }
 
-/// 自动配对只允许：本端开启 auto_connect、对端在发现表中、静态公钥指纹一致，
-/// 且对端通告 CAP_AUTO_PAIR。其余情况一律回落手动 SAS 确认。
-///
-/// 发起方刚发现新设备就立刻连 TCP，而接收方可能还没收到对方下一轮 beacon
-/// （多设备先后上线时常见）：先等最多 [`AUTO_DISCOVERY_WAIT`] 让发现表补齐该对端，
-/// 再按「发现表能力位 + 指纹」裁决；已信任设备直接按信任表指纹裁决。
+/// 自动确认只允许：本端开启 auto_connect，且对端已在信任表中、未撤销、
+/// 静态公钥指纹与信任表一致。未知设备一律走手动 6 位 SAS 确认，避免局域网
+/// 信标冒充 TOFU。
 fn auto_ok(inner: &Arc<NodeInner>, peer: InstanceId, remote_static: &[u8]) -> bool {
     if !inner.config.auto_connect {
         return false;
     }
     let fingerprint = crypto::fingerprint(remote_static);
-    let deadline = Instant::now() + AUTO_DISCOVERY_WAIT;
-    loop {
-        {
-            let core = inner.lock();
-            if core.trust.is_revoked(peer) {
-                return false;
-            }
-            if let Some(trusted) = core.trust.get(peer) {
-                return trusted.fingerprint == fingerprint;
-            }
-            if let Some(discovered) = core.discovered.get(&peer) {
-                return discovered.capabilities & crate::types::CAP_AUTO_PAIR != 0
-                    && discovered.fingerprint == fingerprint;
-            }
-        }
-        if inner.is_stopped() || Instant::now() >= deadline {
-            return false;
-        }
-        std::thread::sleep(Duration::from_millis(20));
+    let core = inner.lock();
+    if core.trust.is_revoked(peer) {
+        return false;
     }
+    core.trust
+        .get(peer)
+        .is_some_and(|trusted| trusted.fingerprint == fingerprint)
 }
 
 pub(crate) fn run_initiator(inner: Arc<NodeInner>, peer: InstanceId, addr: SocketAddr) {
@@ -398,8 +380,8 @@ fn prompt(
     allow_auto: bool,
     source: IpAddr,
 ) -> Result<bool, ClipError> {
-    // 只有显式开启 auto_connect 且对端已在发现表、指纹一致并通告 CAP_AUTO_PAIR
-    // 时才跳过 SAS 确认；否则一律走手动 6 位 SAS 确认。
+    // 只有显式开启 auto_connect 且对端已在信任表、指纹一致时才跳过 SAS 确认；
+    // 未知设备一律走手动 6 位 SAS 确认。
     if allow_auto {
         return Ok(true);
     }

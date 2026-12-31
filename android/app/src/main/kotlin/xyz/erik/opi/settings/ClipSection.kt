@@ -226,7 +226,7 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
     if (enabled || transfer) {
         ListItem(
             headlineContent = { Text("Nearby devices") },
-            supportingContent = { Text("Auto-connect by default: same-version Opi devices pair and connect automatically when discovered; multiple devices can connect at once") },
+            supportingContent = { Text("Auto-connect paired devices: paired devices reconnect automatically; new devices require a 6-digit code confirmation") },
         )
         if (ClipRuntime.peers.isEmpty()) {
             ListItem(
@@ -291,7 +291,7 @@ internal fun ClipSection(prefs: ImePreferences, toast: (String) -> Unit) {
             supportingContent = {
                 Text(
                     UiLang.t("· Off by default; when enabled it syncs plain text and files only within the same LAN.") + "\n" +
-                        UiLang.t("· New versions auto-pair by default (TOFU): discovery connects automatically and multiple devices can be online at once; older versions still verify a 6-digit code.") + "\n" +
+                        UiLang.t("· Paired devices reconnect automatically; new devices require both sides to confirm the same 6-digit code. Auto-trusting unknown LAN devices is disabled.") + "\n" +
                         UiLang.t("· Remote content is written only to the local clipboard and never pasted automatically; clipboard content is not logged, and the state file stores only devices and switches."),
                 )
             },

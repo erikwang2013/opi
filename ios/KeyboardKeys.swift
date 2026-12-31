@@ -305,11 +305,11 @@ final class KeyButton: UIButton {
         // 无障碍（2026-10-28）：符号键的键面字 VoiceOver 读不出来（"⌫"/"⇧"/"🌐"）。
         accessibilityLabel = Self.spokenLabel(spec)
         if spec.longPressRepeatsBackspace {
-            accessibilityHint = "长按连续删除"
+            accessibilityHint = OpiText.t("Long-press for continuous delete")
         } else if spec.keyval == OpiKey.shift {
-            accessibilityHint = "长按锁定大写"
+            accessibilityHint = OpiText.t("Long-press to lock Shift")
         } else if case .some(.cycleMode) = spec.function {
-            accessibilityHint = "长按切换系统输入法" // 🌐 长按 = nextInputMode（InputModes）
+            accessibilityHint = OpiText.t("Long-press to switch system keyboard") // 🌐 长按 = nextInputMode（InputModes）
         }
     }
 
@@ -318,42 +318,42 @@ final class KeyButton: UIButton {
     /// 两行键（笔画 "一\n横"）读第二行的名字；单行键沿用键面字。
     private static func spokenLabel(_ spec: KeySpec) -> String {
         switch spec.function {
-        case .some(.cycleMode): return "切换输入模式"
-        case .some(.showLetters): return "字母"
-        case .some(.showNumbers): return "数字"
-        case .some(.showSymbols): return "符号"
-        case .some(.showEmoji): return "表情"
-        case .some(.retype): return "重输"
-        case .some(.nextInputMode): return "切换系统输入法"
-        case .some(.closeKeyboard): return "收起键盘"
-        case .some(.showModes): return "输入模式"
-        case .some(.showSettings): return "设置"
-        case .some(.showAbout): return "关于"
-        case .some(.showSkin): return "皮肤"
-        case .some(.showKeyboardModes): return "键盘模式"
-        case .some(.showRare): return "生僻字"
-        case .some(.showTiledCandidates): return "展开候选"
-        case .some(.hideTiledCandidates): return "返回"
-        case .some(.tiledBackspace), .some(.tiledBackspaceRepeat): return "删除"
-        case .some(.tiledSpace): return "空格"
-        case .some(.toggleChineseEnglish): return "切换中英文"
-        case .some(.toggleTraditional): return "切换简繁"
-        case .some(.selectInputMode(let mode)): return "切换到\(mode.label)"
-        case .some(.segment): return "分词"
-        case .some(.showPunctuationPicker): return "常用符号"
-        case .some(.pinReading(_)): return "读音"
+        case .some(.cycleMode): return OpiText.t("Switch input mode")
+        case .some(.showLetters): return OpiText.t("Letters")
+        case .some(.showNumbers): return OpiText.t("Numbers")
+        case .some(.showSymbols): return OpiText.t("Symbols")
+        case .some(.showEmoji): return OpiText.t("Emoji")
+        case .some(.retype): return OpiText.t("Reset")
+        case .some(.nextInputMode): return OpiText.t("Switch system keyboard")
+        case .some(.closeKeyboard): return OpiText.t("Hide keyboard")
+        case .some(.showModes): return OpiText.t("Input mode")
+        case .some(.showSettings): return OpiText.t("Settings")
+        case .some(.showAbout): return OpiText.t("About")
+        case .some(.showSkin): return OpiText.t("Skin")
+        case .some(.showKeyboardModes): return OpiText.t("Keyboard modes")
+        case .some(.showRare): return OpiText.t("Rare characters")
+        case .some(.showTiledCandidates): return OpiText.t("Expand candidates")
+        case .some(.hideTiledCandidates): return OpiText.t("Back")
+        case .some(.tiledBackspace), .some(.tiledBackspaceRepeat): return OpiText.t("Delete")
+        case .some(.tiledSpace): return OpiText.t("Space")
+        case .some(.toggleChineseEnglish): return OpiText.t("Toggle Chinese/English")
+        case .some(.toggleTraditional): return OpiText.t("Toggle Simplified/Traditional")
+        case .some(.selectInputMode(let mode)): return OpiText.t("Switch to ") + mode.label
+        case .some(.segment): return OpiText.t("Split")
+        case .some(.showPunctuationPicker): return OpiText.t("Common symbols")
+        case .some(.pinReading(_)): return OpiText.t("Reading")
         default: break // 其余功能键不在 KeyButton 键面上（面板控件各自设 label）
         }
-        if spec.keyval == OpiKey.backspace { return "删除" }
-        if spec.keyval == OpiKey.shift { return "大写" }
-        if spec.keyval == OpiKey.space { return "空格" }
-        if spec.keyval == OpiKey.ret { return "回车" }
+        if spec.keyval == OpiKey.backspace { return OpiText.t("Delete") }
+        if spec.keyval == OpiKey.shift { return OpiText.t("Shift") }
+        if spec.keyval == OpiKey.space { return OpiText.t("Space") }
+        if spec.keyval == OpiKey.ret { return OpiText.t("Return") }
         let lines = spec.label.components(separatedBy: "\n")
-        return lines.count > 1 ? lines[lines.count - 1] : spec.label
+        return OpiText.t(lines.count > 1 ? lines[lines.count - 1] : spec.label)
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     /// 换肤 + 长辈字号（重建键位后由 `KeyboardLayout.applyKeyTheme` 逐键调）。
     func applyTheme(_ p: KeyboardPalette, fontScale: CGFloat) {
@@ -385,7 +385,7 @@ final class KeyButton: UIButton {
                 if i > 0 { title.append(NSAttributedString(string: "\n")) }
                 let scale = spec.lineScales.indices.contains(i) ? spec.lineScales[i] : 1
                 title.append(NSAttributedString(
-                    string: line,
+                    string: OpiText.t(line),
                     attributes: [
                         .font: UIFont.systemFont(ofSize: base * scale),
                         .foregroundColor: color,
@@ -396,7 +396,7 @@ final class KeyButton: UIButton {
         } else {
             // 先清 attributed：换肤/改字号后普通 title 才会生效。
             setAttributedTitle(nil, for: .normal)
-            setTitle(spec.label, for: .normal)
+            setTitle(OpiText.t(spec.label), for: .normal)
             setTitleColor(color, for: .normal)
             titleLabel?.font = .systemFont(ofSize: base)
             titleLabel?.adjustsFontSizeToFitWidth = true

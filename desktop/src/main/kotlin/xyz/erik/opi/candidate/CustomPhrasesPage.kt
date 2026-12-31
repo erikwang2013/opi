@@ -105,7 +105,7 @@ internal fun CustomPhrasesPage(english: Boolean = false, status: (String) -> Uni
                 state = next
                 page = CustomPhraseCodec.clampPage(page, next.phrases.size)
                 val live = withContext(Dispatchers.IO) { reloadImeSettings() }
-                status(listOfNotNull(done, saveStatusMessage(live)).joinToString("；"))
+                status(listOfNotNull(done, saveStatusMessage(live)).joinToString(UiLang.t("; ")))
             }
         }
     }

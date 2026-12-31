@@ -391,7 +391,7 @@ final class OpiClipService {
         if t.isEmpty { return nil }
         if t.utf8.count > 64 { return OpiText.t("Up to 64 bytes (about 21 Chinese characters)") }
         if !validDeviceName(t) {
-            return OpiText.t("Use only Chinese characters, ASCII letters, digits, hyphens (- －) and underscores (_ ＿); spaces and other symbols are not allowed")
+            return OpiText.t("Use only Chinese characters, ASCII letters, digits, hyphens (-) and underscores (_); spaces and other symbols are not allowed")
         }
         return nil
     }

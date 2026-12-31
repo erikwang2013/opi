@@ -4,6 +4,7 @@
 // 笔画键面（Android StrokeKeyboard 的镜像）。从 KeyPanels.ets 拆出，
 // 让两个面板文件都留在 500 行以内。键表是协议：h/s/p/n/z = 横竖撇捺折。
 
+import { t } from './I18n';
 import { KeyboardController } from './KeyboardController';
 import { MODE_ENGLISH26, traditionalModeLabel } from './InputModes';
 import { OpiMode } from './OpiEngine';
@@ -34,12 +35,12 @@ export struct KeyBox {
   build() {
     Column() {
       if (this.sub.length === 0) {
-        Text(this.label)
+        Text(t(this.label))
           .fontSize(this.fontOf(this.label.length > 1 ? this.mainSize - 6 : this.mainSize))
           .fontColor(this.pal().keyFg)
       } else {
         Text(this.sub).fontSize(this.fontOf(this.mainSize)).fontColor(this.pal().keyFg)
-        Text(this.label).fontSize(this.fontOf(this.subSize)).fontColor(this.pal().dimFg)
+        Text(t(this.label)).fontSize(this.fontOf(this.subSize)).fontColor(this.pal().dimFg)
       }
     }
     .justifyContent(FlexAlign.Center)
@@ -64,11 +65,11 @@ class StrokeKey {
 }
 
 const STROKE_KEYS: StrokeKey[] = [
-  new StrokeKey('一', 'h', '横'),
-  new StrokeKey('丨', 's', '竖'),
-  new StrokeKey('丿', 'p', '撇'),
-  new StrokeKey('丶', 'n', '捺'),
-  new StrokeKey('乙', 'z', '折'),
+  new StrokeKey('一', 'h', 'Heng'),
+  new StrokeKey('丨', 's', 'Shu'),
+  new StrokeKey('丿', 'p', 'Pie'),
+  new StrokeKey('丶', 'n', 'Na'),
+  new StrokeKey('乙', 'z', 'Zhe'),
 ];
 
 @Component
@@ -86,7 +87,7 @@ export struct StrokeKeyPanel {
       Row() {
         ForEach(STROKE_KEYS, (k: StrokeKey) => {
           KeyBox({
-            label: k.label, sub: k.name, mainSize: 26, subSize: 12,
+            label: k.name, sub: k.label, mainSize: 26, subSize: 12,
             onTap: () => {
               this.ctrl.tapChar(k.key);
             }
@@ -96,7 +97,7 @@ export struct StrokeKeyPanel {
 
       Row() {
         FuncButton({
-          label: '符', fontSize: this.keyFont(),
+          label: 'Sym', fontSize: this.keyFont(),
           onTap: () => {
             this.ctrl.openSymbolPage();
           }
@@ -108,19 +109,19 @@ export struct StrokeKeyPanel {
           }
         })
         FuncButton({
-          label: '英文', fontSize: this.keyFont(),
+          label: 'English', fontSize: this.keyFont(),
           onTap: () => {
             this.ctrl.selectInputMode(MODE_ENGLISH26);
           }
         })
         FuncButton({
-          label: '生僻字', fontSize: this.keyFont(), weight: 1.4,
+          label: 'Rare', fontSize: this.keyFont(), weight: 1.4,
           onTap: () => {
             this.ctrl.openRare();
           }
         })
         FuncButton({
-          label: '空格', fontSize: this.keyFont(), weight: 2,
+          label: 'Space', fontSize: this.keyFont(), weight: 2,
           onTap: () => {
             this.ctrl.tapSpace();
           }

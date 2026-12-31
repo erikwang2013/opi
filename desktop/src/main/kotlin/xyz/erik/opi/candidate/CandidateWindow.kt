@@ -225,7 +225,7 @@ internal fun rememberCandidateBarSize(model: CandidateModel, fontScale: Float = 
             ITEM_PAD_H + textW("${i + 1}.", CandidateFont.Index) +
                 INDEX_TEXT_GAP + textW(text, CandidateFont.Candidate)
         }
-        val empty = EMPTY_PET + EMPTY_PET_GAP + textW("无匹配", CandidateFont.Empty)
+        val empty = EMPTY_PET + EMPTY_PET_GAP + textW(UiLang.t("No match"), CandidateFont.Empty)
         val arrow = textW("‹", CandidateFont.Arrow).coerceAtLeast(textW("›", CandidateFont.Arrow))
         val page = 2 * (arrow + PAGE_BTN_PAD_H * 2) + PAGE_BTN_GAP * 2 +
             textW("${model.page}/${model.pageCount}", CandidateFont.Page)
@@ -233,7 +233,7 @@ internal fun rememberCandidateBarSize(model: CandidateModel, fontScale: Float = 
             // 与布局同一条上限：拼音行超出 360dp 就省略，窗宽不再跟着涨
             buffer = textW(model.buffer, CandidateFont.Buffer, FontWeight.Bold)
                 .coerceAtMost(BAR_BUFFER_MAX_WIDTH),
-            mode = textW(modeLabel(model.mode), CandidateFont.Mode),
+            mode = textW(UiLang.t(modeLabel(model.mode)), CandidateFont.Mode),
             items = items,
             emptyContent = empty,
             page = page,
@@ -290,8 +290,8 @@ internal const val MAX_FONT_SCALE = 1.5f
  * ClassicUiFont.kt）；本函数只喂小欧自绘候选窗。
  */
 internal fun candidateFontScale(name: String): Float = when (name) {
-    "小" -> 10f / 12f
-    "大" -> 14f / 12f
+    CLASSIC_UI_FONT_NAMES[0] -> 10f / 12f
+    CLASSIC_UI_FONT_NAMES[2] -> 14f / 12f
     else -> 1f
 }
 
@@ -375,7 +375,7 @@ internal fun CandidatePanel(
                 modifier = Modifier.widthIn(max = BAR_BUFFER_MAX_WIDTH.dp),
             )
             Spacer(Modifier.width(BAR_GAP_BUFFER.dp))
-            Text(modeLabel(model.mode), fontSize = fontFor(CandidateFont.Mode), color = dim, maxLines = 1)
+            Text(UiLang.t(modeLabel(model.mode)), fontSize = fontFor(CandidateFont.Mode), color = dim, maxLines = 1)
         }
         // 第二行 = 候选 + 翻页控件。
         Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
@@ -388,7 +388,7 @@ internal fun CandidatePanel(
                         size = EMPTY_PET.dp,
                     )
                     Spacer(Modifier.width(EMPTY_PET_GAP.dp))
-                    Text("无匹配", fontSize = fontFor(CandidateFont.Empty), color = dim)
+                    Text(UiLang.t("No match"), fontSize = fontFor(CandidateFont.Empty), color = dim)
                 }
             } else {
                 // 候选一行排开；超出窗宽时**横向滚动**（滚轮/触控板），候选一个不少。
@@ -481,8 +481,8 @@ private fun PageButton(text: String, enabled: Boolean, size: TextUnit, onClick: 
  * `internal` 而非 `private`：让 WireContractTest 钉住上面这条跨轨约定。
  */
 internal fun modeLabel(mode: String): String = when (mode) {
-    "english" -> "英文"
-    "number" -> "数字"
-    "symbol" -> "符号"
-    else -> "拼音"
+    "english" -> "English"
+    "number" -> "Numbers"
+    "symbol" -> "Symbols"
+    else -> "Pinyin"
 }

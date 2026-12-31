@@ -9,6 +9,7 @@ import {
   PET_STICKER_FORMS, PetStickerForm, stickerBase64, stickerGifBase64, stickerGifDataUri,
 } from './PetStickerImages';
 import { copyStickerToClipboard } from './PetStickerClipboard';
+import { t } from './I18n';
 
 /** 手机宽度下的列数；宽屏按 120vp/列加到最多 6 列（手机 4 列不变）。 */
 const PER_ROW: number = 4;
@@ -41,13 +42,13 @@ export struct StickerGrid {
                 Image(stickerGifDataUri(f.sticker))
                   .width(SIZE).height(SIZE)
                   .objectFit(ImageFit.Contain)
-                Text(f.label).fontSize(10).fontColor(this.pal().panelFg).margin({ top: 2 })
+                Text(t(f.label)).fontSize(10).fontColor(this.pal().panelFg).margin({ top: 2 })
               }
               .layoutWeight(1).height(78).justifyContent(FlexAlign.Center)
               .onClick(() => {
                 // PNG/PixelMap 优先（宿主最认）；PNG 缺失时 Clipboard helper 才用 GIF。
                 copyStickerToClipboard(
-                  stickerGifBase64(f.sticker), stickerBase64(f.sticker), f.label
+                  stickerGifBase64(f.sticker), stickerBase64(f.sticker), t(f.label)
                 );
               })
             }, (f: PetStickerForm, col: number) => `${col}-${f.sticker}`)

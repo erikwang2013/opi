@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 // 设置/关于页翻译表（从 I18n.ets 拆出守 500 行门禁；同步 shared/i18n/en-zh.tsv）。
-export const I18N_TABLE_D: string = `HarmonyOS: ArkTS, ArkUI, HarmonyOS SDK\tHarmonyOS：ArkTS、ArkUI、HarmonyOS SDK
+export const I18N_TABLE_D: string = `
+HarmonyOS: ArkTS, ArkUI, HarmonyOS SDK\tHarmonyOS：ArkTS、ArkUI、HarmonyOS SDK
 Windows: Text Services Framework (TSF), IMM32, Win32\tWindows：Text Services Framework（TSF）、IMM32、Win32
 Desktop: Compose for Desktop, Skiko, JNA\t桌面：Compose for Desktop、Skiko、JNA
 Emoji and kaomoji\t表情与颜文字
@@ -125,10 +126,10 @@ Share plain text between paired devices on the same LAN; off by default\t同一�
 Transfer entry shown before the toolbar gear · files/folders/media/text/clipboard\t工具条齿轮前已显示传输入口 · 文件/文件夹/媒体/文本/剪贴板
 Off by default; when enabled a transfer entry appears in the keyboard toolbar, sharing paired devices with the clipboard\t默认关闭；开启后键盘工具条出现传输入口，与剪贴板共用已配对设备
 Restore default\t恢复默认
-Auto-connect by default: same-version Opi devices pair and connect automatically when discovered; multiple devices can connect at once\t默认自动连接：发现到同版本 opi 设备后自动配对并建立会话，多台设备可同时连接
+Auto-connect paired devices: paired devices reconnect automatically; new devices require a 6-digit code confirmation\t已配对设备自动连接：已配对设备会自动重连；新设备仍需核对 6 位确认码
 Pair manually\t手动配对
 · Off by default; when enabled it syncs plain text and files only within the same LAN.\t· 默认关闭；开启后只在同一局域网同步纯文本/文件。
-· New versions auto-pair by default (TOFU): discovery connects automatically and multiple devices can be online at once; older versions still verify a 6-digit code.\t· 新版本默认自动配对（TOFU）：发现即连接，多台设备可同时在线；旧版仍走 6 位数字核对。
+· Paired devices reconnect automatically; new devices require both sides to confirm the same 6-digit code. Auto-trusting unknown LAN devices is disabled.\t· 已配对设备自动重连；新设备需两端核对同一组 6 位确认码。不会自动信任未知的局域网设备。
 · Remote content is written only to the local clipboard and never pasted automatically; clipboard content is not logged, and the state file stores only devices and switches.\t· 远端内容只写入本机剪贴板，不自动粘贴；不记录剪贴板内容，状态文件只存设备与开关。
 Different numbers may indicate a man-in-the-middle attack; be sure to reject.\t数字不一致说明可能存在中间人，务必拒绝。
 Cannot open target file\t打不开目标文件

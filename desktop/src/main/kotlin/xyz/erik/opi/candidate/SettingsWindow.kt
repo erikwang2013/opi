@@ -174,7 +174,7 @@ fun SettingsWindow() {
             if (settingsPath() == desktopSettingsPath()) {
                 UiLang.t("Config file: ") + settingsPath()
             } else {
-                UiLang.t("Config file: ") + desktopSettingsPath() + UiLang.t("；fcitx5：") + settingsPath()
+                UiLang.t("Config file: ") + desktopSettingsPath() + UiLang.t("; fcitx5: ") + settingsPath()
             },
         )
     }
@@ -197,7 +197,7 @@ fun SettingsWindow() {
     LaunchedEffect(Unit) {
         // 拉条进程 = fork/exec（还带一次锁文件探测）：挪到 IO，规矩与状态栏那边一致
         // —— 别在组合线程上碰进程与文件（2026-10-13 EDT 取证轮）。
-        statusBarGuard("设置窗拉起状态栏") {
+        statusBarGuard("settings window start status bar") {
             withContext(Dispatchers.IO) { ensureStatusBarRunning(s.statusbar) }?.let { status = it }
         }
         // 内置词库首启种子已挪到 `main()`（2026-11-08）：候选窗/状态栏进程不打开
@@ -269,7 +269,7 @@ fun SettingsWindow() {
                 } catch (t: Throwable) {
                     // 磁盘满/权限/子进程异常：设置窗继续活着，状态行说人话，栈进崩溃日志。
                     // 未落盘的乐观值必须回滚 —— 状态栏只读 settings.ini，留着 UI 会与真实行为分叉。
-                    logStatusBarCrash("设置保存", t)
+                    logStatusBarCrash("settings save", t)
                     s = withContext(Dispatchers.IO) {
                         runCatching { loadSettings() }.getOrDefault(s)
                     }
@@ -370,7 +370,7 @@ private fun UpdateBanner(latest: String, onOpenAbout: () -> Unit, onDismiss: () 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            UiLang.t("New version available v") + latest + UiLang.t(" (current v") + OPI_VERSION + "）",
+            UiLang.t("New version available v") + latest + UiLang.t(" (current v") + OPI_VERSION + ")",
             fontSize = 12.sp, color = Ink,
         )
         Spacer(Modifier.weight(1f))

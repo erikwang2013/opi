@@ -30,15 +30,14 @@ pub struct ClipConfig {
     /// 不传则按 /24 处理（家宽最常见）。
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub advertise_prefix: Option<u8>,
-    /// 发现到同一局域网的 opi 设备后自动配对并建立会话（默认开，TOFU）。
-    /// 仅当对端在发现里通告 `CAP_AUTO_PAIR` 且静态公钥指纹与发现记录一致时
-    /// 才跳过 6 位 SAS 确认；其余情况一律回落手动确认。
+    /// 允许对已信任设备（信任表存在且静态公钥指纹一致）自动完成重配握手（默认关）。
+    /// 未知设备配对始终要求两端核对 6 位 SAS；开启本项也不会自动信任未配对设备。
     #[serde(default = "default_auto_connect")]
     pub auto_connect: bool,
 }
 
 fn default_auto_connect() -> bool {
-    true
+    false
 }
 
 fn default_discovery_port() -> u16 {
@@ -54,7 +53,7 @@ impl ClipConfig {
             device_name: String::from("Opi"),
             advertise_ipv4: None,
             advertise_prefix: None,
-            auto_connect: true,
+            auto_connect: false,
         }
     }
 
@@ -181,7 +180,7 @@ mod tests {
             device_name: "书房".into(),
             advertise_ipv4: None,
             advertise_prefix: None,
-            auto_connect: true,
+            auto_connect: false,
         };
         config.save(&path).unwrap();
         assert_eq!(ClipConfig::load(&path).unwrap(), config);
@@ -219,10 +218,10 @@ mod tests {
     }
 
     #[test]
-    fn auto_connect_defaults_on() {
-        assert!(ClipConfig::new("/tmp/x").auto_connect);
+    fn auto_connect_defaults_off() {
+        assert!(!ClipConfig::new("/tmp/x").auto_connect);
         let parsed: ClipConfig = serde_json::from_str(r#"{"data_dir":"/tmp/x"}"#).unwrap();
-        assert!(parsed.auto_connect, "同版本默认自动配对（TOFU）");
+        assert!(!parsed.auto_connect, "默认不自动信任新设备");
     }
 
     #[test]

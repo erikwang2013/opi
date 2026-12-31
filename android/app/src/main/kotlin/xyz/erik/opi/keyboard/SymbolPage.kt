@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.keyboard
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -67,7 +68,7 @@ fun SymbolPage(
             if (initialCategory.isEmpty()) {
                 0
             } else {
-                categories.indexOfFirst { it.label == initialCategory }.coerceAtLeast(0)
+                categories.indexOfFirst { UiLang.t(it.label) == UiLang.t(initialCategory) }.coerceAtLeast(0)
             }
         )
     }
@@ -77,12 +78,12 @@ fun SymbolPage(
             modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("符号", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = p.panelFg)
+            Text(UiLang.t("Symbols"), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = p.panelFg)
             Spacer(Modifier.width(10.dp))
             // 提示占弹性空间（原 Spacer 的位置）：320dp + 系统大字号时先省略提示，
             // 右侧关闭键不被挤出；常规字号下文字仍从左侧起排、观感不变。
             Text(
-                "点符号上屏；左右滑动翻页",
+                UiLang.t("Tap a symbol to insert; swipe left or right to flip pages"),
                 modifier = Modifier.weight(1f),
                 fontSize = 11.sp,
                 color = p.barDimFg,
@@ -90,7 +91,7 @@ fun SymbolPage(
                 overflow = TextOverflow.Ellipsis,
             )
             IconButton(onClick = onClose) {
-                Icon(OpiIcons.Close, contentDescription = "关闭符号页", tint = p.toolbarFg)
+                Icon(OpiIcons.Close, contentDescription = UiLang.t("Close symbols page"), tint = p.toolbarFg)
             }
         }
         Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
@@ -100,7 +101,7 @@ fun SymbolPage(
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("没有类目数据", fontSize = 14.sp, color = p.barDimFg)
+                    Text(UiLang.t("No category data"), fontSize = 14.sp, color = p.barDimFg)
                 }
             } else {
                 val pages =
@@ -127,13 +128,14 @@ fun SymbolPage(
             for ((i, c) in categories.withIndex()) {
                 val on = i == selected
                 Text(
-                    "${c.index}.${c.label}",
+                    "${c.index}.${UiLang.t(c.label)}",
                     modifier = Modifier
                         .clickable { selected = i }
                         .semantics {
                             role = Role.RadioButton
-                            contentDescription =
-                                "符号类目 ${c.index}.${c.label}${if (on) "，已选中" else ""}"
+                            contentDescription = UiLang.t("Symbol category ") +
+                                "${c.index}.${UiLang.t(c.label)}" +
+                                (if (on) UiLang.t(", selected") else "")
                         }
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     fontSize = 13.sp,
@@ -162,7 +164,7 @@ private fun SymbolGridPage(all: List<String>, page: Int, onPick: (String) -> Uni
                     val s = cells[i]
                     KeyBox(
                         modifier = Modifier.weight(1f),
-                        description = "符号 $s",
+                        description = "Symbol $s",
                         onTap = { onPick(s) },
                     ) {
                         Text(

@@ -89,7 +89,7 @@ class SymbolSearchTest {
             val v = searchResult(0, bad)
             assertTrue("载荷 `$bad` 该判失败，实得 ${v::class.simpleName}", v is SymbolSearch.Failed)
             // 原始输出要带进原因里（用户/开发者才有线索）。
-            assertTrue("原因里该带原始输出：${(v as SymbolSearch.Failed).why}", v.why.contains("看不懂"))
+            assertTrue("原因里该带原始输出：${(v as SymbolSearch.Failed).why}", v.why.contains("not understood"))
         }
     }
 
@@ -97,7 +97,7 @@ class SymbolSearchTest {
     fun `searchResult carries the exit code and the original reason line`() {
         val f = searchResult(4, "opi-ctl: 符号搜索入口未接线（引擎侧未落地），本次查询无效")
             as SymbolSearch.Failed
-        assertTrue("退出码要报出来：${f.why}", f.why.contains("退出码 4"))
+        assertTrue("退出码要报出来：${f.why}", f.why.contains("exited with code 4"))
         assertTrue("原因行要原样带出来：${f.why}", f.why.contains("未接线"))
         // 空关键词那条（2）走同一条路 —— 它在线协议里也可能从服务端回来（客户端本地也拦一次）。
         assertTrue(searchResult(2, "err:2:搜索关键字为空") is SymbolSearch.Failed)

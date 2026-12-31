@@ -73,7 +73,7 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
     SectionTitle("Local device name")
     Text(
         UiLang.t("Nearby devices see this name: ") + (status?.deviceName ?: "…") +
-            UiLang.t(" (Chinese, English letters, digits, - － _ ＿)"),
+            UiLang.t(" (Chinese, English letters, digits, - _)"),
         fontSize = 12.sp, color = Muted,
     )
     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -227,7 +227,12 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
         else -> {
             val localIp = remember { localLanAddress() }
             val addr = st.advertiseIp?.let { "${it}/${st.advertisePrefix ?: "-"}" }
-                ?: localIp?.let { "${it.ip}/${it.prefix}（${it.iface}）" } ?: "Not found"
+                ?: localIp?.let {
+                    UiLang.t("%s/%s (%s)")
+                        .replaceFirst("%s", it.ip)
+                        .replaceFirst("%s", it.prefix.toString())
+                        .replaceFirst("%s", it.iface)
+                } ?: "Not found"
             Text(
                 UiLang.t("This device: ") + "${st.deviceName} · " +
                     UiLang.t(if (running) "Running" else if (st.enabled) "Starting" else "Stopped") +
@@ -338,7 +343,7 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
 
     SectionTitle("Security & network")
     Text("· Off by default; when enabled it communicates only on the LAN (LAN discovery + encrypted sessions).", fontSize = 12.sp, color = Muted)
-    Text("· New versions auto-pair by default (TOFU): discovery connects automatically and multiple devices can be online at once; older versions still verify a 6-digit code. Files are sent only to paired devices; remote content is written only to the clipboard and never pasted automatically.", fontSize = 12.sp, color = Muted)
+    Text("· Paired devices reconnect automatically; new devices require both sides to confirm the same 6-digit code. Auto-trusting unknown LAN devices is disabled. Files are sent only to paired devices; remote content is written only to the clipboard and never pasted automatically.", fontSize = 12.sp, color = Muted)
     Text("· Received files are saved to Downloads/opi by default; choose a folder or enter an absolute path under “Receive folder”; clipboard content is never recorded and the state file stores only devices and switches.", fontSize = 12.sp, color = Muted)
     if (isWindows()) {
         Text(

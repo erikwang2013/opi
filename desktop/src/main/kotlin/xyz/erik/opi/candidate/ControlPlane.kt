@@ -100,7 +100,7 @@ internal fun controlNoClientStateLabel(): String =
 
 /** TSF 未连接时 broker 已记下清除请求，给调用方的文案（设置窗原样接在「已清本地缓存；」后）。 */
 internal const val CLEAR_QUEUED_MESSAGE =
-    "已记录清除请求：已打开的应用重新聚焦后清除内存（更新前已打开的应用需重开）"
+    "Clear request recorded: open apps clear memory the next time they regain focus (apps opened before the update must be reopened)"
 
 // ---------- 纯协议（Linux 可单测） ----------
 
@@ -167,14 +167,14 @@ internal sealed interface ControlDispatch {
  * （信任边界见文件头），服务端必须自己判。
  */
 internal fun controlDispatch(line: String): ControlDispatch {
-    val obj = parseLine(line) ?: return ControlDispatch.Reject(controlErrorLabel("请求不是 JSON 对象"))
+    val obj = parseLine(line) ?: return ControlDispatch.Reject(controlErrorLabel("Control request is not a JSON object"))
     return when (val op = (obj["op"] as? JVal.JStr)?.v) {
         "state" -> ControlDispatch.Forward(STATE_OP_FIELDS, STATE_TIMEOUT_MS)
         "action" -> {
             val action = (obj["action"] as? JVal.JStr)?.v
-                ?: return ControlDispatch.Reject(controlErrorLabel("缺 action"))
+                ?: return ControlDispatch.Reject(controlErrorLabel("Missing action"))
             if (action !in CONTROL_ACTIONS) {
-                return ControlDispatch.Reject(controlErrorLabel("未知动作：$action"))
+                return ControlDispatch.Reject(controlErrorLabel("Unknown action: $action"))
             }
             ControlDispatch.Forward(
                 "\"action\":${jsonString(action)},\"op\":\"action\"",
@@ -184,26 +184,26 @@ internal fun controlDispatch(line: String): ControlDispatch {
         }
         "search" -> {
             val query = (obj["query"] as? JVal.JStr)?.v
-                ?: return ControlDispatch.Reject(controlErrorLabel("缺 query"))
+                ?: return ControlDispatch.Reject(controlErrorLabel("Missing query"))
             // TSF 侧上限是 **UTF-8 字节** 256（ctl.rs 的 MAX_QUERY）。按字符判会让
             // 100 个汉字（300 字节）通过 broker、被 TSF 静默丢弃 → 只能等超时。
             if (query.isEmpty() || query.toByteArray(Charsets.UTF_8).size > 256) {
-                return ControlDispatch.Reject(controlErrorLabel("搜索词为空或过长"))
+                return ControlDispatch.Reject(controlErrorLabel("Search query is empty or too long"))
             }
             ControlDispatch.Forward("\"op\":\"search\",\"query\":${jsonString(query)}", ACTION_TIMEOUT_MS)
         }
         "commit" -> {
             val text = (obj["text"] as? JVal.JStr)?.v
-                ?: return ControlDispatch.Reject(controlErrorLabel("缺 text"))
+                ?: return ControlDispatch.Reject(controlErrorLabel("Missing text"))
             // Rust 侧按 **UTF-8 字节**上限 4096；这里按字符 1024（最坏 4 字节/字符）。
             if (text.isEmpty() || text.length > 1024) {
-                return ControlDispatch.Reject(controlErrorLabel("文本为空或过长"))
+                return ControlDispatch.Reject(controlErrorLabel("Text is empty or too long"))
             }
             ControlDispatch.Forward("\"op\":\"commit\",\"text\":${jsonString(text)}", ACTION_TIMEOUT_MS)
         }
         // 无参数：路径由 TSF 按 LOCALAPPDATA 现推（请求方给不了别的路径）。
         "reload" -> ControlDispatch.Forward("\"op\":\"reload\"", ACTION_TIMEOUT_MS)
-        else -> ControlDispatch.Reject(controlErrorLabel("未知控制操作：$op"))
+        else -> ControlDispatch.Reject(controlErrorLabel("Unknown control operation: $op"))
     }
 }
 
@@ -217,6 +217,7 @@ internal fun controlDispatch(line: String): ControlDispatch {
  * 只在 Windows 上调用（调用方先判 [isWindows]）。
  */
 internal fun controlCall(request: String, timeoutMs: Long = ACTION_TIMEOUT_MS + 1000): String? {
+    val token = readControlToken() ?: return null
     val deadline = System.nanoTime() + timeoutMs * 1_000_000L
     var pipe: WinNT.HANDLE? = null
     while (true) {
@@ -234,7 +235,7 @@ internal fun controlCall(request: String, timeoutMs: Long = ACTION_TIMEOUT_MS + 
     // 循环只有「赋了非空句柄后 break」与「return null」两种出口 ⇒ 这里必非空。
     val h = pipe
     return try {
-        val bytes = (request + "\n").toByteArray(Charsets.UTF_8)
+        val bytes = (withControlToken(request, token) + "\n").toByteArray(Charsets.UTF_8)
         var off = 0
         while (off < bytes.size) {
             val written = IntByReference()
@@ -268,8 +269,8 @@ internal fun controlImeState(): ImeState? {
 /** 动作。返回 null = 成功；非 null = 给用户看的原因。 */
 internal fun controlAction(action: String, timeoutMs: Long = ACTION_TIMEOUT_MS): String? {
     val reply = parseControlReply(controlCall(controlActionRequest(action), timeoutMs + 1000))
-        ?: return "连不上输入法（候选窗进程未运行，或 TSF 未连接）"
-    return if (reply.ok) null else reply.error ?: "输入法拒绝了该动作"
+        ?: return "Cannot reach the input method (candidate window not running, or TSF not connected)"
+    return if (reply.ok) null else reply.error ?: "The input method rejected the action"
 }
 
 /**
@@ -281,11 +282,11 @@ internal data class ClearEngineResult(val ok: Boolean, val queued: Boolean, val 
 
 internal fun controlClearUserWords(timeoutMs: Long = ACTION_TIMEOUT_MS): ClearEngineResult {
     val reply = parseControlReply(controlCall(controlActionRequest("clearuserwords"), timeoutMs + 1000))
-        ?: return ClearEngineResult(false, false, "连不上输入法（候选窗进程未运行）")
+        ?: return ClearEngineResult(false, false, "Cannot reach the input method (candidate window not running)")
     return when {
         reply.ok -> ClearEngineResult(true, false, null)
         reply.queued -> ClearEngineResult(false, true, reply.error ?: CLEAR_QUEUED_MESSAGE)
-        else -> ClearEngineResult(false, false, reply.error ?: "输入法拒绝了该动作")
+        else -> ClearEngineResult(false, false, reply.error ?: "The input method rejected the action")
     }
 }
 
@@ -294,16 +295,16 @@ internal fun controlCommit(text: String): String? = controlActionReply(controlCo
 
 private fun controlActionReply(request: String): String? {
     val reply = parseControlReply(controlCall(request))
-        ?: return "连不上输入法（候选窗进程未运行，或 TSF 未连接）"
-    return if (reply.ok) null else reply.error ?: "输入法拒绝了该请求"
+        ?: return "Cannot reach the input method (candidate window not running, or TSF not connected)"
+    return if (reply.ok) null else reply.error ?: "The input method rejected the request"
 }
 
 /** 符号搜索。坏载荷必须是 Failed，不能降级成空命中。 */
 internal fun controlSearch(query: String): SymbolSearch {
     val reply = parseControlReply(controlCall(controlSearchRequest(query)))
-        ?: return SymbolSearch.Failed("连不上输入法（候选窗进程未运行，或 TSF 未连接）")
-    if (!reply.ok) return SymbolSearch.Failed(reply.error ?: "输入法拒绝了搜索请求")
-    val texts = reply.texts ?: return SymbolSearch.Failed("搜索应答缺 texts")
+        ?: return SymbolSearch.Failed("Cannot reach the input method (candidate window not running, or TSF not connected)")
+    if (!reply.ok) return SymbolSearch.Failed(reply.error ?: "The input method rejected the search request")
+    val texts = reply.texts ?: return SymbolSearch.Failed("Search response is missing texts")
     return SymbolSearch.Hits(texts)
 }
 
@@ -328,6 +329,8 @@ internal fun controlReload(): Boolean =
  * 专用线程 ⇒ 不阻塞候选窗 UI，也不阻塞候选管道的读线程。
  */
 internal class ControlServer(private val pipes: PipeServer) {
+    private val token = ensureControlToken()
+
     fun start() {
         thread(isDaemon = true, name = "opi-control") { serveLoop() }
     }
@@ -360,11 +363,13 @@ internal class ControlServer(private val pipes: PipeServer) {
         }
     }
 
-    private fun handle(line: String): String =
-        when (val d = controlDispatch(line)) {
+    private fun handle(line: String): String {
+        if (!controlTokenMatches(line, token)) return controlErrorLabel("Unauthorized control request")
+        return when (val d = controlDispatch(line)) {
             is ControlDispatch.Forward -> forward(d)
             is ControlDispatch.Reject -> d.reply
         }
+    }
 
     /**
      * TSF 没连上时，clearuserwords 不能丢：记成待发，由下一次连接补发（见 PipeServer）。
@@ -386,7 +391,7 @@ internal class ControlServer(private val pipes: PipeServer) {
             // 有客户端但应答超时仍走失败，状态栏保留上一次状态（不闪）。
             noClient && d.opFields == STATE_OP_FIELDS -> controlNoClientStateLabel()
             queued -> controlQueuedLabel(CLEAR_QUEUED_MESSAGE)
-            else -> controlErrorLabel("输入法未连接或应答超时")
+            else -> controlErrorLabel("Input method not connected or reply timed out")
         }
     }
 

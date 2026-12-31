@@ -77,7 +77,7 @@ final class AboutPanel: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     func applyTheme(_ p: KeyboardPalette) {
         backgroundColor = p.panelBg
@@ -145,7 +145,7 @@ final class AboutPanel: UIView {
             creditsStack.addArrangedSubview(head)
             for item in section.items {
                 let label = UILabel()
-                label.text = OpiText.t("· " + item)
+                label.text = "· " + OpiText.t(item)
                 label.font = .systemFont(ofSize: 12)
                 label.numberOfLines = 0
                 paragraphLabels.append(label)

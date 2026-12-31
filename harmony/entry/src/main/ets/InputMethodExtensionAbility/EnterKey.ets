@@ -22,6 +22,6 @@ export function sendEnterToEditor(client: inputMethodEngine.InputClient | null):
     // 编辑器属性不可用：保持 UNSPECIFIED，宿主按默认回车处理
   }
   client.sendKeyFunction(action).then((_ok: boolean): void => {}, (_e: BusinessError): void => {
-    console.error('[opi] sendKeyFunction 失败');
+    console.error('[opi] sendKeyFunction failed');
   });
 }

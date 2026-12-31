@@ -11,8 +11,11 @@ import org.junit.Test
 
 class StatusBarTooltipTest {
 
+    private fun setupEnglish() { UiLang.init("en") }
+
     @Test
     fun `every button has a non-empty hover tooltip containing its label`() {
+        setupEnglish()
         // 新增按钮漏写 hint 时，这条会在它身上红。
         for (b in StatusBarButton.entries) {
             val t = tooltipText(b)

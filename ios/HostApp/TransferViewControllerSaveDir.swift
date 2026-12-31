@@ -9,16 +9,16 @@ extension TransferViewController {
     func addSaveDirCard() {
         let field = UITextField()
         field.text = opiTransferSaveSubdir()
-        field.placeholder = "Documents/opi 下的子目录，留空用默认"
+        field.placeholder = HostText.t("Subfolder under Documents/opi; leave empty for the default")
         field.borderStyle = .roundedRect
         field.autocapitalizationType = .none
         field.autocorrectionType = .no
         field.clearButtonMode = .whileEditing
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        let save = makeSmallButton("保存目录") { [weak self, weak field] in
+        let save = makeSmallButton(HostText.t("Save folder")) { [weak self, weak field] in
             guard let self, let field else { return }
             if let error = opiTransferSetSaveSubdir(field.text ?? "") {
-                self.alert(error)
+                self.alert(HostText.t(error))
             } else {
                 self.reload()
             }
@@ -27,12 +27,12 @@ extension TransferViewController {
         auto.isOn = opiTransferAutoAccept()
         auto.addTarget(self, action: #selector(autoAcceptChanged(_:)), for: .valueChanged)
         addCard([
-            makeLabel("接收目录", style: .headline),
+            makeLabel(HostText.t("Receive folder"), style: .headline),
             makeRow([field, save], equal: false),
-            makeNote("接收文件落在 Documents/opi/<子目录>/<传输 ID 前 8 位>；留空用 Documents/opi。"
-                     + "iOS 沙盒不允许任意绝对路径。"),
-            makeRow([makeLabel("默认接收", style: .body), auto], equal: false),
-            makeNote("开启后已配对设备发来的传输会直接接收并保存到上面的接收目录，不再弹窗确认。"),
+            makeNote(HostText.t("Received files go to Documents/opi/<subfolder>/<first 8 chars of transfer ID>; leave empty for Documents/opi.")
+                     + HostText.t("The iOS sandbox does not allow arbitrary absolute paths.")),
+            makeRow([makeLabel(HostText.t("Default receive"), style: .body), auto], equal: false),
+            makeNote(HostText.t("When on, transfers from paired devices are accepted and saved to the receive folder above without asking.")),
         ])
     }
 

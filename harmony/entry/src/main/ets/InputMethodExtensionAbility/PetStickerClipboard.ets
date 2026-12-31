@@ -20,6 +20,7 @@
 // 单独一个文件而不是塞进 KeyboardController：那边已顶到 500 行门禁，而且剪贴板
 // 与输入会话无关（与 iOS `PetStickerClipboard.swift` 同一分层）。
 
+import { t } from './I18n';
 import { promptAction } from '@kit.ArkUI';
 import { pasteboard, BusinessError } from '@kit.BasicServicesKit';
 import { image } from '@kit.ImageKit';
@@ -38,28 +39,28 @@ export function copyStickerToClipboard(
     return;
   }
   if (gifBase64.length === 0) {
-    toast(`贴纸缺失：${label}`);
+    toast(t('Sticker missing: ') + label);
     return;
   }
   try {
     const bytes: Uint8Array = new util.Base64Helper().decodeSync(gifBase64);
     const data: pasteboard.PasteData = pasteboard.createData('image/gif', bytes.buffer);
     pasteboard.getSystemPasteboard().setData(data).then(() => {
-      toast(`已复制${label}贴纸，去粘贴`);
+      toast(t('Copied ') + label + t(' sticker; paste it now'));
     }).catch((err: BusinessError) => {
-      console.error(`[opi] GIF 剪贴板失败：${err.code}`);
-      toast('复制失败：剪贴板不可用');
+      console.error(`[opi] GIF clipboard failed: ${err.code}`);
+      toast(t('Copy failed: clipboard unavailable'));
     });
   } catch (e) {
-    console.error(`[opi] GIF 数据无效：${e}`);
-    toast('贴纸数据损坏');
+    console.error(`[opi] invalid GIF data: ${e}`);
+    toast(t('Sticker data corrupted'));
   }
 }
 
 /** PNG → PixelMap → 剪贴板（GIF 不支持时的回退）。 */
 function copyStickerPng(pngBase64: string, label: string): void {
   if (pngBase64.length === 0) {
-    toast(`贴纸缺失：${label}`);
+    toast(t('Sticker missing: ') + label);
     return;
   }
   try {
@@ -68,18 +69,18 @@ function copyStickerPng(pngBase64: string, label: string): void {
       const data: pasteboard.PasteData =
         pasteboard.createData(pasteboard.MIMETYPE_PIXELMAP, pixel);
       pasteboard.getSystemPasteboard().setData(data).then(() => {
-        toast(`已复制${label}贴纸，去粘贴`);
+        toast(t('Copied ') + label + t(' sticker; paste it now'));
       }).catch((err: BusinessError) => {
-        console.error(`[opi] 贴纸写入剪贴板失败：${err.code}`);
-        toast('复制失败：剪贴板不可用');
+        console.error(`[opi] failed to write sticker to clipboard: ${err.code}`);
+        toast(t('Copy failed: clipboard unavailable'));
       });
     }).catch((err: BusinessError) => {
       // 解码失败 = 内嵌 base64 与 PNG 不符（生成脚本出错），不是用户操作问题。
-      console.error(`[opi] 贴纸解码失败：${err.code}`);
-      toast('贴纸数据损坏');
+      console.error(`[opi] sticker decode failed: ${err.code}`);
+      toast(t('Sticker data corrupted'));
     });
   } catch (e) {
-    console.error(`[opi] PNG 数据无效：${e}`);
-    toast('贴纸数据损坏');
+    console.error(`[opi] invalid PNG data: ${e}`);
+    toast(t('Sticker data corrupted'));
   }
 }

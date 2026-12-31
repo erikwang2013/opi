@@ -73,7 +73,7 @@ final class UserWordsSection: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     /// 面板每次打开时复位：不留着上一次「确认清除」的待确认态。
     func reset() {

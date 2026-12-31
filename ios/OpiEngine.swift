@@ -103,7 +103,7 @@ struct OpiSymbolBlock: Decodable {
     var abiId: Int16? {
         let narrowed = Int16(exactly: id)
         if narrowed == nil {
-            NSLog("[OPI] 符号块 id %d 超出 C ABI 的 int16_t，该块不可查询", id)
+            NSLog("[OPI] symbol block id %d exceeds C ABI int16_t; block cannot be queried", id)
         }
         return narrowed
     }
@@ -265,7 +265,7 @@ final class OpiEngine {
     func mode() -> OpiMode {
         let raw = opi_mode()
         guard let m = OpiMode(rawValue: raw) else {
-            NSLog("[OPI] 未知模式编码 %d —— 两端模式表已漂移，按拼音处理", raw)
+            NSLog("[OPI] unknown mode code %d — mode tables drifted; treating as pinyin", raw)
             return .pinyin
         }
         return m
@@ -292,7 +292,7 @@ final class OpiEngine {
     func shiftState() -> OpiShiftState {
         let raw = opi_shift_state()
         guard let s = OpiShiftState(rawValue: raw) else {
-            NSLog("[OPI] 未知 ⇧ 三态编码 %d —— 两端状态表已漂移，按 OFF 处理", raw)
+            NSLog("[OPI] unknown Shift state code %d — state tables drifted; treating as OFF", raw)
             return .off
         }
         return s
@@ -363,7 +363,7 @@ final class OpiEngine {
               let list = try? JSONDecoder().decode([OpiSymbolBlock].self, from: data)
         else {
             // Rust 侧恒返回合法 JSON；走到这里说明两端契约漂了，别说成「没有符号」。
-            if !raw.isEmpty { NSLog("[OPI] symbol_blocks JSON 解码失败：%@", raw) }
+            if !raw.isEmpty { NSLog("[OPI] failed to decode symbol_blocks JSON: %@", raw) }
             return []
         }
         return list
@@ -418,7 +418,7 @@ final class OpiEngine {
         guard let data = raw.data(using: .utf8),
               let list = try? JSONDecoder().decode([OpiEmojiGroup].self, from: data)
         else {
-            if !raw.isEmpty { NSLog("[OPI] emoji_groups JSON 解码失败：%@", raw) }
+            if !raw.isEmpty { NSLog("[OPI] failed to decode emoji_groups JSON: %@", raw) }
             return []
         }
         return list

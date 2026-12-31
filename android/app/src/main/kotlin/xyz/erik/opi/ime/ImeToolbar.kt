@@ -172,10 +172,10 @@ private fun ChineseHiddenButton(onClick: () -> Unit) {
             .clip(RoundedCornerShape(6.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 7.dp, vertical = 5.dp)
-            .semantics { contentDescription = "Switch to Chinese" },
+            .semantics { contentDescription = UiLang.t("Switch to Chinese") },
         contentAlignment = Alignment.Center,
     ) {
-        Text("中", fontSize = 13.sp, color = p.toolbarFg.copy(alpha = 0.35f))
+        Text(UiLang.t("CN"), fontSize = 13.sp, color = p.toolbarFg.copy(alpha = 0.35f))
     }
 }
 
@@ -200,7 +200,7 @@ private fun ToolbarIcon(
     ) {
         Icon(
             icon,
-            contentDescription = description,
+            contentDescription = UiLang.t(description),
             tint = LocalKeyboardPalette.current.toolbarFg,
         )
     }
@@ -256,7 +256,7 @@ private fun PanelChip(
             .clickable(onClick = onClick)
             .semantics {
                 this.role = role
-                contentDescription = description
+                contentDescription = UiLang.t(description)
             }
             .padding(horizontal = 14.dp, vertical = 9.dp),
     ) {

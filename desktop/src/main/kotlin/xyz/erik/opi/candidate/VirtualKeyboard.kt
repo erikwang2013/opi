@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,13 +69,13 @@ private fun letter(c: Char) = VkKey(c.toString(), c.toString(), c.uppercaseChar(
 private fun digit(c: Char) = VkKey(c.toString(), c.toString(), c.code)
 
 /** 空格（X11 keysym 名 `space`；Windows VK_SPACE = 0x20）。 */
-val VK_SPACE = VkKey("空格", "space", 0x20)
+val VK_SPACE = VkKey("Space", "space", 0x20)
 
 /** 回车（X11 `Return`；Windows VK_RETURN = 0x0D）。 */
-val VK_ENTER = VkKey("回车", "Return", 0x0D)
+val VK_ENTER = VkKey("Return", "Return", 0x0D)
 
 /** 退格（X11 `BackSpace`；Windows VK_BACK = 0x08）。 */
-val VK_BACKSPACE = VkKey("退格", "BackSpace", 0x08)
+val VK_BACKSPACE = VkKey("Backspace", "BackSpace", 0x08)
 
 /** 字母区四行（数字行 + 三行 qwerty）。底行（空格/回车/退格）单独放 [VK_BOTTOM]。 */
 val VK_ROWS: List<List<VkKey>> = listOf(
@@ -105,7 +104,7 @@ data class VkBottomKey(val key: VkKey, override val weight: Int) : VkBottomItem 
 data class VkBottomAction(override val label: String, override val weight: Int) : VkBottomItem
 
 /** 「符」：动作键，开符号大全（平台分派在 StatusBarApp 的 openSymbols 单点）。 */
-val VK_SYMBOL: VkBottomAction = VkBottomAction("符", 1)
+val VK_SYMBOL: VkBottomAction = VkBottomAction("Sym", 1)
 
 /** 底行：符（1 格）/ [VK_SPACE]（5 格）/[VK_ENTER]（2 格）/[VK_BACKSPACE]（2 格）—— 合计 10 格。 */
 val VK_BOTTOM: List<VkBottomItem> = listOf(
@@ -180,11 +179,11 @@ fun VirtualKeyboardWindow(theme: SceneTheme?, onClose: () -> Unit, onSymbols: ()
         alwaysOnTop = true,
         resizable = false,
         focusable = false, // 承重：见文件头 ⚠️
-        title = "小欧输入法 虚拟键盘",
+        title = UiLang.t("opi Virtual Keyboard"),
         icon = OpiPetWindowIcon, // 窗口/任务栏图标 = 小欧（PetIcon.kt）
     ) {
         // 不进任务栏（同状态栏，用户没点名、属同族顺手）：X11 属性直写，见 SkipTaskbar.kt。
-        LaunchedEffect(window) { statusBarGuard("虚拟键盘 SkipTaskbar") { SkipTaskbar.apply(window) } }
+        LaunchedEffect(window) { statusBarGuard("virtual keyboard SkipTaskbar") { SkipTaskbar.apply(window) } }
         // 键盘显示时顺带预热语音引擎（同一状态栏进程；已装载即返回，失败静默）。
         LaunchedEffect(Unit) { SpeechHost.warm() }
         Column(
@@ -245,7 +244,7 @@ private fun VkKeyButton(label: String, modifier: Modifier, scene: Boolean, onCli
             .fillMaxSize()
             .background(bg)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .semantics { contentDescription = "虚拟键盘 $label" },
+            .semantics { contentDescription = UiLang.t("Virtual keyboard ") + UiLang.t(label) },
         contentAlignment = Alignment.Center,
     ) {
         Text(

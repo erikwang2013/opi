@@ -14,6 +14,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import xyz.erik.opi.R
+import xyz.erik.opi.i18n.UiLang
 import xyz.erik.opi.settings.ImePreferences
 import xyz.erik.opi.settings.SettingsActivity
 
@@ -36,6 +37,7 @@ class ClipSyncService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        UiLang.ensure(this)
         running = true
         createChannel()
         startInForeground()
@@ -76,11 +78,11 @@ class ClipSyncService : Service() {
             Notification.Builder(this)
         }
         @Suppress("DEPRECATION")
-        val stopAction = Notification.Action.Builder(0, "Stop", stopIntent).build()
+        val stopAction = Notification.Action.Builder(0, UiLang.t("Stop"), stopIntent).build()
         val notification = builder
             .setSmallIcon(R.drawable.ic_clip_notification)
-            .setContentTitle("Cross-device clipboard")
-            .setContentText("LAN clipboard sharing running")
+            .setContentTitle(UiLang.t("Cross-device clipboard"))
+            .setContentText(UiLang.t("LAN clipboard sharing running"))
             .setOngoing(true)
             .setShowWhen(false)
             .setContentIntent(openSettingsIntent())
@@ -121,10 +123,10 @@ class ClipSyncService : Service() {
         manager.createNotificationChannel(
             NotificationChannel(
                 CHANNEL_ID,
-                "Cross-device clipboard",
+                UiLang.t("Cross-device clipboard"),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
-                description = "Plain-text clipboard sharing between paired devices on the LAN"
+                description = UiLang.t("Plain-text clipboard sharing between paired devices on the LAN")
                 setShowBadge(false)
             },
         )

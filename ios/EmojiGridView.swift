@@ -61,7 +61,7 @@ final class EmojiGridView: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     /// 「自有」子页：4 列网格，格子里是**真实小欧 PNG**（`PetStickerImages` 内嵌）。
     /// 点击只发 `onSticker`（面板负责复制图片），不经过 `onPick`、不上屏。
@@ -72,7 +72,7 @@ final class EmojiGridView: UIView {
         self.rowHeight = rowHeight
         reset()
         guard !forms.isEmpty else {
-            addEmpty("（贴纸未内嵌）")
+            addEmpty(OpiText.t("(Stickers not bundled)"))
             return
         }
         for start in stride(from: 0, to: forms.count, by: columns) {
@@ -94,7 +94,7 @@ final class EmojiGridView: UIView {
     /// 文案由面板决定（本层不猜）。缺省值保持旧行为。
     func showEmoji(
         _ emojis: [String], columns: Int, rowHeight: CGFloat = EmojiGridView.rowHeight,
-        empty: String = "（表情库未就绪）"
+        empty: String = OpiText.t("(Emoji library not ready)")
     ) {
         self.rowHeight = rowHeight
         reset()
@@ -200,7 +200,7 @@ private final class StickerCell: UIButton {
         // 12 张图都内嵌在 `PetStickerGifs` / `PetStickerImages`；缺失时只露标签
         //（不静默画成 emoji 字形）。
         let caption = UILabel()
-        caption.text = form.label
+        caption.text = OpiText.t(form.label)
         caption.font = .systemFont(ofSize: 9)
         caption.textColor = .secondaryLabel
         caption.textAlignment = .center
@@ -219,12 +219,12 @@ private final class StickerCell: UIButton {
             stack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor),
             stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
         ])
-        accessibilityLabel = "\(form.label)，复制图片到剪贴板"
+        accessibilityLabel = OpiText.t(form.label) + OpiText.t(", copy image to clipboard")
         addTarget(self, action: #selector(tapped), for: .touchUpInside)
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     @objc private func tapped() { onTap() }
 }

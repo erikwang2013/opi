@@ -25,7 +25,7 @@ final class VoiceViewController: UIViewController {
     let statusLabel = UILabel()
     let detailLabel = UILabel()
     let micButton = UIButton(type: .system)
-    let languageControl = UISegmentedControl(items: ["自动", "中文", "English"])
+    let languageControl = UISegmentedControl(items: [HostText.t("Auto"), HostText.t("Chinese"), "English"])
     let resultView = UITextView()
 
     private var recording = false
@@ -41,7 +41,7 @@ final class VoiceViewController: UIViewController {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic UI") }
     deinit {
         NotificationCenter.default.removeObserver(self)
         finishTimeout?.cancel()
@@ -49,7 +49,7 @@ final class VoiceViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "语音输入"
+        title = HostText.t("Voice input")
         view.backgroundColor = .systemGroupedBackground
         buildScroll()
         buildContent()
@@ -60,8 +60,8 @@ final class VoiceViewController: UIViewController {
             self, selector: #selector(appBackgrounded),
             name: UIApplication.didEnterBackgroundNotification, object: nil
         )
-        statusLabel.text = "系统本地语音识别"
-        detailLabel.text = "识别在本机完成；音频只在内存中处理，不落盘、不上传。"
+        statusLabel.text = HostText.t("System on-device speech recognition")
+        detailLabel.text = HostText.t("Recognition runs on-device; audio is processed in memory only, never written to disk or uploaded.")
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -74,7 +74,7 @@ final class VoiceViewController: UIViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        abortSession(message: "录音已取消")
+        abortSession(message: HostText.t("Recording canceled"))
     }
 
     // MARK: - 权限与录音
@@ -92,21 +92,21 @@ final class VoiceViewController: UIViewController {
         starting = true
         micButton.isEnabled = false
         service.preferredLanguage = selectedLanguage
-        statusLabel.text = "正在请求语音识别权限…"
-        detailLabel.text = "首次使用会请求语音识别与麦克风权限。"
+        statusLabel.text = HostText.t("Requesting speech recognition permission…")
+        detailLabel.text = HostText.t("First use requests speech recognition and microphone permissions.")
         OpiSpeechEngine.requestSpeechAuthorization { [weak self] status in
             guard let self, self.starting else { return }
             switch status {
             case .authorized:
                 self.requestMicrophone()
             case .denied:
-                self.failStart("没有语音识别权限：请在系统设置 → 小欧输入法 中允许「语音识别」。")
+                self.failStart(HostText.t("No speech recognition permission: allow Speech Recognition for Opi Input Method in Settings."))
             case .restricted:
-                self.failStart("系统限制了语音识别（家长控制或设备策略）。")
+                self.failStart(HostText.t("Speech recognition is restricted by Screen Time or a device policy."))
             case .notDetermined:
-                self.failStart("语音识别权限未授予，请重试。")
+                self.failStart(HostText.t("Speech recognition permission was not granted; please retry."))
             @unknown default:
-                self.failStart("语音识别权限状态未知。")
+                self.failStart(HostText.t("Speech recognition permission status is unknown."))
             }
         }
     }
@@ -118,7 +118,7 @@ final class VoiceViewController: UIViewController {
         case .granted:
             startAudio()
         case .denied:
-            failStart("没有麦克风权限：请在系统设置 → 小欧输入法 中允许麦克风。")
+            failStart(HostText.t("No microphone permission: allow Microphone for Opi Input Method in Settings."))
         case .undetermined:
             session.requestRecordPermission { [weak self] granted in
                 DispatchQueue.main.async {
@@ -127,7 +127,7 @@ final class VoiceViewController: UIViewController {
                         self.startAudio()
                     } else {
                         self.failStart(
-                            "没有麦克风权限：请在系统设置 → 小欧输入法 中允许麦克风。"
+                            HostText.t("No microphone permission: allow Microphone for Opi Input Method in Settings.")
                         )
                     }
                 }
@@ -138,8 +138,8 @@ final class VoiceViewController: UIViewController {
     }
 
     private func startAudio() {
-        statusLabel.text = "正在开始…"
-        detailLabel.text = "请稍候。"
+        statusLabel.text = HostText.t("Starting…")
+        detailLabel.text = HostText.t("Please wait.")
         // start 在主线程同步回调；guard 防页面在权限/启动之间被关闭后误开录音。
         service.engine.start(language: selectedLanguage) { [weak self] error in
             guard let self, self.starting else { return }
@@ -152,9 +152,9 @@ final class VoiceViewController: UIViewController {
             self.recording = true
             self.awaitingFinal = false
             self.resultView.text = ""
-            self.micButton.setTitle("停止并识别", for: .normal)
-            self.statusLabel.text = "正在聆听…"
-            self.detailLabel.text = "说完点「停止并识别」。"
+            self.micButton.setTitle(HostText.t("Stop & Recognize"), for: .normal)
+            self.statusLabel.text = HostText.t("Listening…")
+            self.detailLabel.text = HostText.t("Tap “Stop & Recognize” when finished.")
         }
     }
 
@@ -163,8 +163,8 @@ final class VoiceViewController: UIViewController {
         recording = false
         awaitingFinal = true
         service.engine.stop()
-        statusLabel.text = "正在识别…"
-        detailLabel.text = "请稍候。"
+        statusLabel.text = HostText.t("Transcribing…")
+        detailLabel.text = HostText.t("Please wait.")
         micButton.isEnabled = false
         scheduleFinishTimeout()
     }
@@ -173,7 +173,7 @@ final class VoiceViewController: UIViewController {
         finishTimeout?.cancel()
         let work = DispatchWorkItem { [weak self] in
             guard let self, self.awaitingFinal else { return }
-            self.showError("识别超时，请重试。")
+            self.showError(HostText.t("Recognition timed out; please retry."))
         }
         finishTimeout = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 45, execute: work)
@@ -182,9 +182,9 @@ final class VoiceViewController: UIViewController {
     private func failStart(_ message: String) {
         starting = false
         micButton.isEnabled = true
-        micButton.setTitle("重试录音", for: .normal)
-        statusLabel.text = "语音识别不可用"
-        detailLabel.text = message
+        micButton.setTitle(HostText.t("Retry recording"), for: .normal)
+        statusLabel.text = HostText.t("Speech recognition unavailable")
+        detailLabel.text = HostText.t(message)
     }
 
     // MARK: - 事件
@@ -208,17 +208,17 @@ final class VoiceViewController: UIViewController {
         finishTimeout?.cancel()
         finishTimeout = nil
         micButton.isEnabled = true
-        micButton.setTitle("重新录音", for: .normal)
+        micButton.setTitle(HostText.t("Record again"), for: .normal)
         guard !text.isEmpty else {
-            statusLabel.text = "没有识别到语音"
-            detailLabel.text = "请靠近麦克风、放慢语速后重试。"
+            statusLabel.text = HostText.t("No speech detected")
+            detailLabel.text = HostText.t("Move closer to the microphone and speak more slowly, then retry.")
             return
         }
         resultView.text = text
         VoiceResultChannel.store(text)
-        statusLabel.text = "已回填到键盘"
-        detailLabel.text = "回到输入界面，键盘出现时会自动插入。"
-            + "若没有插入，可在这里长按复制。"
+        statusLabel.text = HostText.t("Inserted into the keyboard")
+        detailLabel.text = HostText.t("Return to the input screen; the keyboard inserts it automatically when shown.")
+            + HostText.t("If it was not inserted, long-press here to copy.")
     }
 
     private func showError(_ message: String) {
@@ -229,13 +229,13 @@ final class VoiceViewController: UIViewController {
         finishTimeout = nil
         service.engine.cancel()
         micButton.isEnabled = true
-        micButton.setTitle("重试录音", for: .normal)
-        statusLabel.text = "语音识别失败"
-        detailLabel.text = message
+        micButton.setTitle(HostText.t("Retry recording"), for: .normal)
+        statusLabel.text = HostText.t("Speech recognition failed")
+        detailLabel.text = HostText.t(message)
     }
 
     @objc private func appBackgrounded() {
-        abortSession(message: "录音已取消")
+        abortSession(message: HostText.t("Recording canceled"))
     }
 
     private func abortSession(message: String) {
@@ -247,9 +247,9 @@ final class VoiceViewController: UIViewController {
         finishTimeout = nil
         service.engine.cancel()
         micButton.isEnabled = true
-        micButton.setTitle("重新录音", for: .normal)
+        micButton.setTitle(HostText.t("Record again"), for: .normal)
         statusLabel.text = message
-        detailLabel.text = "需要时再点一次「重新录音」。"
+        detailLabel.text = HostText.t("Tap “Record again” when needed.")
     }
 
     // MARK: - 语言
@@ -273,7 +273,7 @@ final class VoiceViewController: UIViewController {
     @objc private func languageChanged() {
         service.preferredLanguage = selectedLanguage
         if sessionActive || starting {
-            detailLabel.text = "语言已切换；下一次录音会按所选语言识别。"
+            detailLabel.text = HostText.t("Language switched; the next recording uses the selected language.")
         }
     }
 }

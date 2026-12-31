@@ -189,7 +189,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 navigationIcon = {
                     // 从 IME 工具条进来时任务栈里没有上一页，返回箭头统一 finish（回桌面/输入处）
                     IconButton(onClick = { (context as? Activity)?.finish() }) {
-                        Icon(OpiIcons.ArrowBack, contentDescription = "Back")
+                        Icon(OpiIcons.ArrowBack, contentDescription = UiLang.t("Back"))
                     }
                 },
             )
@@ -281,7 +281,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 for (name in FUZZY_PAIRS_ANDROID) {
                     val (a, b) = name.split('/')
                     ListItem(
-                        headlineContent = { Text("　$a ↔ $b") },
+                        headlineContent = { Text(" $a ↔ $b") },
                         trailingContent = {
                             Switch(
                                 checked = name in pairSet,
@@ -310,7 +310,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 HorizontalDivider()
                 ListItem(
                     headlineContent = { Text("Abbreviated pinyin") },
-                    supportingContent = { Text("Initials: nh → 你好, zg → 中国") },
+                    supportingContent = { Text("Initials: nh → hello, zg → China") },
                     trailingContent = {
                         Switch(
                             checked = jianpin,

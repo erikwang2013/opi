@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 // 设置/关于页翻译表（从 I18n.ets 拆出守 500 行门禁；同步 shared/i18n/en-zh.tsv）。
-export const I18N_TABLE_C: string = `Text sent\t已发送文本
+export const I18N_TABLE_C: string = `
+Text sent\t已发送文本
 Transfer submitted\t已提交传输
 Receive ← \t接收 ← 
 Unknown device\t未知设备
@@ -82,7 +83,7 @@ Probe sent; an online peer will appear under Nearby devices\t已发送探测；�
 Probe command was not delivered to the host\t探测命令未送达宿主
 Turn the switch off and release the listener. Paired devices keep their trust and work again when you turn it back on.\t关闭开关并释放监听。已配对设备仍保留信任，重新开启后可直接使用。
 · Off by default; when enabled it communicates only on the LAN (LAN discovery + encrypted sessions).\t· 默认关闭；开启后只在局域网内通信（局域网发现 + 加密会话）。
-· New versions auto-pair by default (TOFU): discovery connects automatically and multiple devices can be online at once; older versions still verify a 6-digit code. Files are sent only to paired devices; remote content is written only to the clipboard and never pasted automatically.\t· 新版本默认自动配对（TOFU）：发现即连接，多台设备可同时在线；旧版仍走 6 位数字核对。文件只发给已配对设备，远端内容只写剪贴板，不自动粘贴。
+· Paired devices reconnect automatically; new devices require both sides to confirm the same 6-digit code. Auto-trusting unknown LAN devices is disabled. Files are sent only to paired devices; remote content is written only to the clipboard and never pasted automatically.\t· 已配对设备自动重连；新设备需两端核对同一组 6 位确认码。不会自动信任未知的局域网设备。文件只发给已配对设备，远端内容只写剪贴板，不自动粘贴。
 · Received files are saved to Downloads/opi by default; choose a folder or enter an absolute path under “Receive folder”; clipboard content is never recorded and the state file stores only devices and switches.\t· 接收文件默认保存到 Downloads/opi，可在「接收目录」里选目录或手填绝对路径；不记录剪贴板内容，状态文件只存设备与开关。
 · The Windows installer adds a program-scoped inbound firewall rule for opi.exe covering all network types (LAN discovery and encrypted sessions).\t· Windows 安装器会为 opi.exe 添加覆盖全部网络类型的程序入站规则（局域网发现与加密会话）。
 With \t与 

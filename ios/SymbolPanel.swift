@@ -50,7 +50,7 @@ final class SymbolPanel: UIView {
     /// 「同一台机器上符号过得了、表情过不了」这种不一致没有任何报错。
     static let probeFont = UIFont.systemFont(ofSize: 17)
 
-    private let header = KeyboardPanelHeader(title: "符号", hint: "点符号上屏")
+    private let header = KeyboardPanelHeader(title: OpiText.t("Symbols"), hint: OpiText.t("Tap a symbol to insert"))
     private let scroll = UIScrollView()
     private let stack = UIStackView()
 
@@ -88,7 +88,7 @@ final class SymbolPanel: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     /// 与其他面板一致：深色皮肤下让表头也读得清。
     func applyTheme(_ p: KeyboardPalette) {
@@ -158,7 +158,7 @@ final class SymbolPanel: UIView {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         // 空输入 = 引擎没就绪（2026-10-21 核对：common 块在 symbols.tsv 里非空）。
         guard !symbols.isEmpty else {
-            stack.addArrangedSubview(BarButton(title: "（符号库未就绪）") {})
+            stack.addArrangedSubview(BarButton(title: OpiText.t("(Symbol library not ready)")) {})
             return
         }
         // 渲染前过一道字形可用性（见 canRender 的头注）。**全被过滤时退回不过滤**：

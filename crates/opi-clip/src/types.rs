@@ -38,7 +38,7 @@ pub(crate) const CAP_TEXT: u8 = 1 << 0;
 pub(crate) const CAP_PAIRING: u8 = 1 << 1;
 /// 支持文件/文件夹传输（`TransferOffer` 一族 Wire 消息）。
 pub(crate) const CAP_TRANSFER: u8 = 1 << 2;
-/// 对方愿意在发现后自动配对（TOFU）；不置位的老客户端仍走手动 SAS。
+/// 本端允许对已信任设备（指纹一致）自动完成重配握手；未知设备仍需手动 SAS。
 pub(crate) const CAP_AUTO_PAIR: u8 = 1 << 3;
 /// 探测报文：请求收到者立刻单播回一个普通 beacon。只在广播/组播被丢时用。
 pub(crate) const CAP_PROBE: u8 = 1 << 7;

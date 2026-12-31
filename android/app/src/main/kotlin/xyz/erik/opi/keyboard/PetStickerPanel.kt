@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.keyboard
 
+import xyz.erik.opi.i18n.UiLang
 import android.content.res.AssetManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -94,7 +95,7 @@ internal fun PetStickerPanel(onPick: (PetMood) -> Unit) {
     }
     if (forms.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("没有小欧表情数据", fontSize = 14.sp, color = LocalKeyboardPalette.current.barDimFg)
+            Text(UiLang.t("No Opi sticker data"), fontSize = 14.sp, color = LocalKeyboardPalette.current.barDimFg)
         }
         return
     }
@@ -112,7 +113,7 @@ internal fun PetStickerPanel(onPick: (PetMood) -> Unit) {
                     .semantics {
                         // 标签本身已带「小欧·」前缀（map.tsv / PetEmojiMap），别再加一次。
                         val label = labels[form.mood.name] ?: form.label
-                        contentDescription = "$label，插入图片表情"
+                        contentDescription = UiLang.t(label) + UiLang.t(", insert image sticker")
                     },
                 contentAlignment = Alignment.Center,
             ) {

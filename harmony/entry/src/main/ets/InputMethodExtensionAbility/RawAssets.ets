@@ -19,7 +19,7 @@ export function bindResourceManager(manager: resourceManager.ResourceManager): v
 /** 读 rawfile 文本；缺失/解码失败返回空串（面板据此显示「没有数据」，不崩）。 */
 export function readRawText(name: string): string {
   if (rm === null) {
-    console.error(`[opi] rawfile/${name} 读取失败：ResourceManager 未绑定`);
+    console.error(`[opi] rawfile/${name} read failed: ResourceManager not bound`);
     return '';
   }
   try {
@@ -29,7 +29,7 @@ export function readRawText(name: string): string {
     }
     return util.TextDecoder.create('utf-8').decodeToString(bytes);
   } catch (e) {
-    console.error(`[opi] rawfile/${name} 读取失败：${e}`);
+    console.error(`[opi] rawfile/${name} read failed: ${e}`);
     return '';
   }
 }

@@ -79,7 +79,7 @@ class TransferActivity : Activity() {
         }
     }
 
-    @Deprecated("IME 宿主用 transparent Activity 承接 SAF 结果，无需 Activity Result API")
+    @Deprecated("IME host handles SAF results in a transparent Activity; no Activity Result API needed")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != REQUEST_PICK) return

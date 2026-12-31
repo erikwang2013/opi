@@ -80,7 +80,7 @@ class PetStickerPageTest {
             paste = { pasteCalls++; null },
         )
 
-        assertEquals(StickerCopyResult("小欧表情已粘贴", true), result)
+        assertEquals(StickerCopyResult("Sticker pasted", true), result)
         assertEquals("剪贴板写好后应注入一次粘贴", 1, pasteCalls)
         assertSame("剪贴板应拿到同一张图", image, copied.single().first)
         assertSame("剪贴板应拿到 GIF 字节", gif, copied.single().second)
@@ -96,8 +96,8 @@ class PetStickerPageTest {
             paste = { "连不上 X 显示" },
         )
         assertFalse("注入失败不能报成功", result.ok)
-        assertTrue("应说明已复制：${result.notice}", result.notice.contains("已复制"))
-        assertTrue("应让用户手动粘贴：${result.notice}", result.notice.contains("手动"))
+        assertTrue("应说明已复制：${result.notice}", result.notice.contains("copied"))
+        assertTrue("应让用户手动粘贴：${result.notice}", result.notice.contains("manually"))
         assertTrue("应带注入失败原因：${result.notice}", result.notice.contains("连不上 X 显示"))
     }
 
@@ -133,7 +133,7 @@ class PetStickerPageTest {
 
         val missing = copyPetSticker(form, ImageClipboard { _, _ -> true }, load = { null })
         assertFalse(missing.ok)
-        assertTrue("缺图提示应报路径", missing.notice.contains("缺失"))
+        assertTrue("缺图提示应报路径", missing.notice.contains("missing"))
 
         val unavailable = copyPetSticker(
             form,
@@ -141,7 +141,7 @@ class PetStickerPageTest {
             load = { BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB) },
         )
         assertFalse(unavailable.ok)
-        assertTrue("剪贴板不可用应说剪贴板", unavailable.notice.contains("剪贴板"))
+        assertTrue("剪贴板不可用应说剪贴板", unavailable.notice.contains("clipboard unavailable"))
     }
 
     /** GIF 缺失只降级 PNG，不应让整次复制失败。 */

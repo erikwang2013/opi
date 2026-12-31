@@ -42,16 +42,16 @@ internal fun openSavedFolder(context: Context, dir: String): String {
         val uri = DocumentsContract.buildDocumentUri(EXTERNAL_STORAGE_AUTHORITY, documentId)
         if (openDirectory(context, uri)) return ""
         if (openDownloads(context)) return ""
-        return "已保存到：$dir"
+        return "Saved to: $dir"
     }
     val file = File(dir)
-    if (!file.isDirectory) return "目录不存在（可能已被系统清理）：$dir"
+    if (!file.isDirectory) return "Folder does not exist (it may have been cleaned up): $dir"
     val uri = runCatching {
         FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
-    }.getOrNull() ?: return "已保存到：$dir"
+    }.getOrNull() ?: return "Saved to: $dir"
     if (openDirectory(context, uri)) return ""
     if (openDownloads(context)) return ""
-    return "已保存到：$dir"
+    return "Saved to: $dir"
 }
 
 private fun openDirectory(context: Context, uri: android.net.Uri): Boolean = try {

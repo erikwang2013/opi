@@ -43,35 +43,35 @@ enum OpiBarButton: Int, CaseIterable {
 
     var label: String {
         switch self {
-        case .logo: return "logo"
-        case .lang: return "中英文切换"
-        case .punct: return "中英标点"
-        case .trad: return "简繁转换"
-        case .enpro: return "英文专业"
-        case .mode: return "模式"
-        case .fullwidth: return "全半角"
-        case .vk: return "软键盘"
-        case .mic: return "语音输入"
-        case .symbols: return "符号大全"
-        case .transfer: return "跨设备传输"
-        case .settings: return "设置"
+        case .logo: return OpiText.t("logo")
+        case .lang: return OpiText.t("Chinese/English switch")
+        case .punct: return OpiText.t("Chinese/English punctuation")
+        case .trad: return OpiText.t("Simplified/Traditional toggle")
+        case .enpro: return OpiText.t("English Pro")
+        case .mode: return OpiText.t("Mode")
+        case .fullwidth: return OpiText.t("Full/Half width")
+        case .vk: return OpiText.t("On-screen keyboard")
+        case .mic: return OpiText.t("Voice input")
+        case .symbols: return OpiText.t("Symbols")
+        case .transfer: return OpiText.t("Cross-device transfer")
+        case .settings: return OpiText.t("Settings")
         }
     }
 
     var hint: String {
         switch self {
-        case .logo: return "品牌标识兼皮肤切换；单击换下一款皮肤"
-        case .lang: return "中文 ⇄ 英文（与 ⌃' 同判）"
-        case .punct: return "中文标点（。，）⇄ 英文标点（.,）"
-        case .trad: return "简体 ⇄ 繁体（与 ⌃⇧F 同判）"
-        case .enpro: return "英文普通 ⇄ 专业（macOS 没有 englishpro 控制面，已禁用）"
-        case .mode: return "拼音 → 五笔 → 英文26键 循环"
-        case .fullwidth: return "全角 ⇄ 半角"
-        case .vk: return "显示/隐藏自绘虚拟键盘"
-        case .mic: return "单击开始/停止录音；Option 单击取消。首次使用会下载模型（本地识别）"
-        case .symbols: return "打开符号与表情面板"
-        case .transfer: return "打开跨设备传输页（收发文件/文本）"
-        case .settings: return "打开 OPI 设置"
+        case .logo: return OpiText.t("Logo and skin switch; click to cycle to the next skin")
+        case .lang: return OpiText.t("Chinese ⇄ English (same as ⌃')")
+        case .punct: return OpiText.t("Chinese punctuation ⇄ ASCII punctuation")
+        case .trad: return OpiText.t("Simplified ⇄ Traditional (same as ⌃⇧F)")
+        case .enpro: return OpiText.t("English normal ⇄ Pro (no englishpro control on macOS; disabled)")
+        case .mode: return OpiText.t("Pinyin → Wubi → English 26-key cycle")
+        case .fullwidth: return OpiText.t("Full-width ⇄ Half-width")
+        case .vk: return OpiText.t("Show/hide the custom virtual keyboard")
+        case .mic: return OpiText.t("Click to start/stop recording; Option-click to cancel. First use downloads the model (on-device recognition)")
+        case .symbols: return OpiText.t("Open the symbols and emoji panel")
+        case .transfer: return OpiText.t("Open the cross-device transfer page (send/receive files and text)")
+        case .settings: return OpiText.t("Open OPI settings")
         }
     }
 
@@ -232,7 +232,7 @@ final class OpiStatusBar: NSObject {
             b.target = self
             b.action = #selector(buttonClicked(_:))
             b.highlightWhenOn = (button == .vk)
-            b.toolTip = "\(button.label)：\(button.hint)"
+            b.toolTip = button.label + OpiText.t(": ") + button.hint
             b.baseFontSize = 14 * m.scale
             b.normalColor = palette.fg
             b.apply(palette)
@@ -243,10 +243,10 @@ final class OpiStatusBar: NSObject {
                     b.imagePosition = .imageOnly
                     b.imageScaling = .scaleProportionallyUpOrDown
                 } else {
-                    b.setThemedTitle("欧", color: palette.accent,
+                    b.setThemedTitle(OpiText.t("O"), color: palette.accent,
                                      size: 15 * m.scale, bold: true)
                 }
-                b.toolTip = "小欧：单击换下一款皮肤"
+                b.toolTip = OpiText.t("Opi: click to switch to the next skin")
                 logoButton = b
             }
             root.addSubview(b)
@@ -275,7 +275,7 @@ final class OpiStatusBar: NSObject {
         let p = OpiStatusPanel(contentRect: NSRect(x: 0, y: 0, width: width, height: height),
                                styleMask: [.borderless, .nonactivatingPanel],
                                backing: .buffered, defer: false)
-        p.title = "小欧输入法 状态栏"
+        p.title = OpiText.t("opi Status Bar")
         p.isOpaque = false
         p.backgroundColor = .clear
         p.hasShadow = true
@@ -353,15 +353,15 @@ final class OpiStatusBar: NSObject {
                 useText(b)
                 let title: String
                 switch kind {
-                case .lang: title = mode == .english ? "英" : "中"
-                case .trad: title = mode == .traditional ? "繁" : "简"
+                case .lang: title = mode == .english ? "EN" : "CN"
+                case .trad: title = mode == .traditional ? "Trad" : "Simp"
                 case .mode:
-                    title = engine.schemeCode() == OpiScheme.wubi.rawValue ? "五" : "拼"
+                    title = engine.schemeCode() == OpiScheme.wubi.rawValue ? "Wu" : "Pin"
                 case .symbols: title = "Ω"
-                case .transfer: title = "传"
+                case .transfer: title = "⇄"
                 default: title = ""
                 }
-                b.setThemedTitle(title, color: palette.fg,
+                b.setThemedTitle(OpiText.t(title), color: palette.fg,
                                  size: (kind == .lang || kind == .trad || kind == .mode)
                                     ? 14 * scale : 16 * scale,
                                  bold: kind == .mode)
@@ -410,7 +410,7 @@ final class OpiStatusBar: NSObject {
 
     /// 失败必须看得见（Linux 的 notice 行同义）。4 秒后回到按钮列。
     func showNotice(_ text: String) {
-        noticeText = text
+        noticeText = OpiText.t(text)
         noticeTimer?.invalidate()
         noticeTimer = Timer.scheduledTimer(withTimeInterval: 4, repeats: false) { [weak self] _ in
             self?.noticeText = nil
@@ -443,7 +443,7 @@ final class OpiStatusBar: NSObject {
                                   engine.currentScheme())
             OpiClientHub.shared.refreshState()
         case .enpro:
-            showNotice("英文专业（englishpro）在 macOS 没有控制面 —— 本键已禁用")
+            showNotice("English Pro (englishpro) has no control surface on macOS — this button is disabled")
             return
         case .mode:
             cycleMode()
@@ -483,7 +483,7 @@ final class OpiStatusBar: NSObject {
             return
         }
         guard engine.isSchemeAvailable(.wubi) else {
-            showNotice("五笔码表未装载 —— 模式停在拼音；请把 wubi86.opid 放进词库目录")
+            showNotice("Wubi table not loaded — mode stays on Pinyin; put wubi86.opid in the dictionary folder")
             return
         }
         OpiClientHub.shared.commitPendingBeforeModeSwitch()

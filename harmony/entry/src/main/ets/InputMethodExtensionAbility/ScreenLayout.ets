@@ -48,7 +48,7 @@ export function currentMetrics(): ScreenMetrics {
     m.height = d.height;
     m.density = d.densityPixels > 0 ? d.densityPixels : 1;
   } catch (e) {
-    console.error(`[opi] 读取显示尺寸失败：${e}`);
+    console.error(`[opi] failed to read display metrics: ${e}`);
   }
   return m;
 }
@@ -83,7 +83,7 @@ export function watchDisplay(cb: (displayId: number) => void): void {
   try {
     display.on('change', cb);
   } catch (e) {
-    console.error(`[opi] 订阅显示变化失败：${e}`);
+    console.error(`[opi] failed to subscribe display changes: ${e}`);
   }
 }
 
@@ -91,6 +91,6 @@ export function unwatchDisplay(cb: (displayId: number) => void): void {
   try {
     display.off('change', cb);
   } catch (e) {
-    console.error(`[opi] 退订显示变化失败：${e}`);
+    console.error(`[opi] failed to unsubscribe display changes: ${e}`);
   }
 }

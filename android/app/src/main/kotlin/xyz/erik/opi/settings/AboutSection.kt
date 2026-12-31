@@ -143,7 +143,7 @@ internal fun AboutSection(toast: (String) -> Unit) {
                     OPEN_SOURCE_CREDITS.forEach { section ->
                         Text(section.title, style = MaterialTheme.typography.titleSmall)
                         section.items.forEach { item ->
-                            Text("· $item", style = MaterialTheme.typography.bodySmall)
+                            Text("· " + UiLang.t(item), style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }

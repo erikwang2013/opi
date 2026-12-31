@@ -64,7 +64,7 @@ extension TransferViewController {
 
     func installRoutingToggle(in views: inout [UIView]) {
         let title = UILabel()
-        title.text = "只和选中设备收发文本/剪贴板"
+        title.text = HostText.t("Send/receive text/clipboard with selected device only")
         title.font = .preferredFont(forTextStyle: .subheadline)
         title.numberOfLines = 0
         title.setContentHuggingPriority(.defaultLow, for: .horizontal)

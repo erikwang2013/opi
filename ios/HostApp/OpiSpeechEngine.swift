@@ -47,19 +47,19 @@ final class OpiSpeechEngine {
     /// 成功返回 nil；失败返回给用户看的文案。回调在主线程同步或异步调用。
     func start(language: String, completion: @escaping (String?) -> Void) {
         guard !isActive else {
-            completion("正在识别，请稍候")
+            completion(HostText.t("Recognizing, please wait"))
             return
         }
         guard SFSpeechRecognizer.authorizationStatus() == .authorized else {
-            completion("没有语音识别权限")
+            completion(HostText.t("No speech recognition permission"))
             return
         }
         guard let recognizer = Self.recognizer(for: language) else {
-            completion("系统不支持所选语言的语音识别")
+            completion(HostText.t("Speech recognition is not supported for the selected language"))
             return
         }
         guard recognizer.supportsOnDeviceRecognition else {
-            completion("此设备或语言暂不支持本地语音识别；请在系统设置中下载听写语言后重试。")
+            completion(HostText.t("On-device speech recognition is not supported on this device or language; download dictation languages in Settings and retry."))
             return
         }
         let session = AVAudioSession.sharedInstance()
@@ -67,14 +67,14 @@ final class OpiSpeechEngine {
             try session.setCategory(.record, mode: .measurement, options: [])
             try session.setActive(true)
         } catch {
-            completion("无法启用麦克风：\(error.localizedDescription)")
+            completion(HostText.t("Cannot enable microphone: \(error.localizedDescription)"))
             return
         }
         let input = audio.inputNode
         let format = input.inputFormat(forBus: 0)
         guard format.sampleRate > 0 else {
             stopAudio()
-            completion("麦克风不可用")
+            completion(HostText.t("Microphone unavailable"))
             return
         }
         let request = SFSpeechAudioBufferRecognitionRequest()
@@ -96,7 +96,7 @@ final class OpiSpeechEngine {
             try audio.start()
         } catch {
             cancel()
-            completion("无法打开麦克风：\(error.localizedDescription)")
+            completion(HostText.t("Cannot open microphone: \(error.localizedDescription)"))
             return
         }
         completion(nil)

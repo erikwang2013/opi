@@ -122,6 +122,6 @@ extension KeyboardViewController {
 
     /// 简繁键的键面字（Android `jianFanModeKeyLabelOf` 逐字同）。
     static func jianFanModeKeyLabel(of mode: OpiMode) -> String {
-        mode == .traditional ? "中" : "繁"
+        mode == .traditional ? "CN" : "Trad"
     }
 }

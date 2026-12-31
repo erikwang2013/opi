@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -92,14 +91,14 @@ internal fun SymbolSearchField(
     ) {
         // 空时才画的占位符（不是后置文本 —— 它不该被当成能删的字符）。
         if (query.isEmpty()) {
-            Text("搜索符号/表情（拼音或英文）", fontSize = 12.sp, color = Color(0xFF8A8F98), maxLines = 1)
+            Text(UiLang.t("Search symbols/emoji (pinyin or English)"), fontSize = 12.sp, color = Color(0xFF8A8F98), maxLines = 1)
         }
         // Swing 输入框：Compose BasicTextField 在本机收不到输入法组字（同设置窗）。
         ImeSwingPanel(
             value = query,
             onValueChange = onQuery,
             modifier = Modifier.fillMaxWidth()
-                .semantics { contentDescription = "搜索符号或表情" },
+                .semantics { contentDescription = UiLang.t("Search symbols or emoji") },
             height = 24.dp,
             fontSize = 12,
             caretColor = SymAccent,
@@ -118,7 +117,7 @@ internal fun SearchResultPane(
     onPick: (String) -> Unit,
 ) {
     when (view) {
-        SearchView.Pending -> StatusLine("搜索中…", SymDim, modifier)
+        SearchView.Pending -> StatusLine("Searching…", SymDim, modifier)
         is SearchView.Failed -> StatusLine(view.why, SymErr, modifier)
         SearchView.None -> StatusLine(emptyText, SymDim, modifier)
         is SearchView.Hits -> HitGrid(view.texts, emoji, modifier, onPick)

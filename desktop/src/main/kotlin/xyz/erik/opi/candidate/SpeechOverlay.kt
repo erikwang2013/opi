@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.Text
 import androidx.compose.material.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -71,10 +70,10 @@ internal fun SpeechOverlay(
         resizable = false,
         // 录音时用户正在别的窗口打字：浮层只显示状态，绝不抢焦点。
         focusable = false,
-        title = "小欧输入法 语音输入",
+        title = UiLang.t("opi Voice Input"),
     ) {
         LaunchedEffect(window, screen) {
-            statusBarGuard("语音浮层 SkipTaskbar") { SkipTaskbar.apply(window) }
+            statusBarGuard("speech overlay SkipTaskbar") { SkipTaskbar.apply(window) }
             // 多显示器：放到鼠标所在屏幕底部，而不是永远主屏。
             // 80 会让浮层压住底部状态栏（用户看不到话筒/其他按钮）；抬到条上方留出空隙。
             window.setLocation(
@@ -91,10 +90,10 @@ internal fun SpeechOverlay(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("语音输入", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.fg)
+                Text("Voice input", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.fg)
                 Spacer(Modifier.width(8.dp))
                 Text(
-                    if (ui.engine == SpeechEngine.WHISPER) "Whisper 英文高精度" else "SenseVoice 本地识别",
+                    if (ui.engine == SpeechEngine.WHISPER) "Whisper high-accuracy English" else "SenseVoice on-device recognition",
                     fontSize = 11.sp, color = palette.accent,
                 )
                 Spacer(Modifier.weight(1f))
@@ -104,15 +103,15 @@ internal fun SpeechOverlay(
             }
             when (ui.phase) {
                 SpeechPhase.PREPARING -> Text(
-                    (ui.text.ifEmpty { "正在加载模型…首次加载可能需要几十秒（之后复用）" }) +
-                        "（已 ${loadingSeconds} 秒）",
+                    UiLang.t(ui.text.ifEmpty { "Loading model… first load may take tens of seconds (reused afterwards)" }) +
+                        UiLang.t(" (elapsed ") + "${loadingSeconds}" + UiLang.t(" s)"),
                     fontSize = 13.sp, color = palette.fg,
                 )
                 SpeechPhase.RECORDING -> {
                     // 识别正文只进光标处的输入框（移动端同款）；浮层只显示状态，
                     // 否则用户会以为识别结果停在弹框里。
                     Text(
-                        "正在录音…已上屏 ${ui.segments} 段；每 3 秒自动上屏一段，点「停止」结束",
+                        "Recording… ${ui.segments} segments committed; auto-commits every 3 s, tap “Stop” to finish",
                         fontSize = 13.sp, color = palette.fg,
                     )
                     Box(
@@ -128,10 +127,10 @@ internal fun SpeechOverlay(
                         Text(ui.error, fontSize = 12.sp, color = palette.accent)
                     }
                 }
-                SpeechPhase.RECOGNIZING -> Text("正在识别…", fontSize = 13.sp, color = palette.fg)
+                SpeechPhase.RECOGNIZING -> Text("Transcribing…", fontSize = 13.sp, color = palette.fg)
                 // 识别正文只进光标，浮层不再复述（否则用户会以为结果停在弹框里）。
                 SpeechPhase.DONE -> Text(
-                    if (ui.error.isEmpty()) "已输出到光标，可关闭" else "识别结束",
+                    if (ui.error.isEmpty()) "Inserted at cursor; you can close" else "Recognition finished",
                     fontSize = 13.sp, color = palette.fg,
                 )
                 SpeechPhase.ERROR -> Text(ui.error, fontSize = 13.sp, color = palette.accent)
@@ -146,19 +145,19 @@ internal fun SpeechOverlay(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (ui.phase == SpeechPhase.ERROR) {
-                    TextButton(onClick = onOpenSettings) { Text("打开设置", color = palette.accent) }
+                    TextButton(onClick = onOpenSettings) { Text("Open settings", color = palette.accent) }
                 }
                 when (ui.phase) {
                     SpeechPhase.RECORDING -> {
                         TextButton(onClick = { SpeechHost.stop() }) {
-                            Text("停止", color = palette.accent)
+                            Text("Stop", color = palette.accent)
                         }
-                        TextButton(onClick = { SpeechHost.cancel() }) { Text("取消", color = palette.accent) }
+                        TextButton(onClick = { SpeechHost.cancel() }) { Text("Cancel", color = palette.accent) }
                     }
                     SpeechPhase.PREPARING, SpeechPhase.RECOGNIZING ->
-                        TextButton(onClick = { SpeechHost.cancel() }) { Text("取消", color = palette.accent) }
+                        TextButton(onClick = { SpeechHost.cancel() }) { Text("Cancel", color = palette.accent) }
                     SpeechPhase.DONE, SpeechPhase.ERROR ->
-                        TextButton(onClick = { SpeechHost.dismiss() }) { Text("关闭", color = palette.accent) }
+                        TextButton(onClick = { SpeechHost.dismiss() }) { Text("Close", color = palette.accent) }
                     SpeechPhase.IDLE -> {}
                 }
             }

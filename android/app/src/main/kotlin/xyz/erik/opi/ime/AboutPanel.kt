@@ -99,8 +99,8 @@ fun AboutPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
             }
             if (creditsOpen) {
                 OPEN_SOURCE_CREDITS.forEach { section ->
-                    Para("【${section.title}】")
-                    section.items.forEach { Para("· $it") }
+                    Para(UiLang.t("[") + UiLang.t(section.title) + UiLang.t("]"))
+                    section.items.forEach { Para("· " + UiLang.t(it)) }
                 }
             }
         }

@@ -126,7 +126,7 @@ private fun copyStickerAwt(image: BufferedImage, gif: ByteArray?): Boolean {
     } catch (e: java.awt.HeadlessException) {
         false
     } catch (e: Exception) {
-        logStatusBarCrash("复制表情到剪贴板", e)
+        logStatusBarCrash("copy sticker to clipboard", e)
         false
     }
 }
@@ -136,7 +136,7 @@ internal fun loadPetSticker(file: String): BufferedImage? =
     try {
         PetStickerAssets::class.java.getResourceAsStream("/pet/$file")?.use { ImageIO.read(it) }
     } catch (e: Exception) {
-        logStatusBarCrash("读取表情图片 $file", e)
+        logStatusBarCrash("read sticker image $file", e)
         null
     }
 
@@ -145,7 +145,7 @@ internal fun loadPetStickerGif(file: String): ByteArray? =
     try {
         PetStickerAssets::class.java.getResourceAsStream("/pet-gif/$file")?.use { it.readBytes() }
     } catch (e: Exception) {
-        logStatusBarCrash("读取表情 GIF $file", e)
+        logStatusBarCrash("read sticker GIF $file", e)
         null
     }
 
@@ -169,21 +169,21 @@ internal fun copyPetSticker(
 ): StickerCopyResult {
     return try {
         val file = PetStickerAssets.stickerFile(form.mood)
-        val image = load(file) ?: return StickerCopyResult("小欧表情图片缺失（/pet/$file）", false)
+        val image = load(file) ?: return StickerCopyResult("Sticker image missing (/pet/$file)", false)
         val gif = loadGif(PetStickerAssets.gifFile(form.mood))
         if (!clipboard.copy(image, gif)) {
-            return StickerCopyResult("复制失败：系统剪贴板不可用", false)
+            return StickerCopyResult("Copy failed: system clipboard unavailable", false)
         }
         val pasteFailure = paste()
         if (pasteFailure == null) {
-            StickerCopyResult("小欧表情已粘贴", true)
+            StickerCopyResult("Sticker pasted", true)
         } else {
-            StickerCopyResult("小欧表情已复制，请手动 Ctrl+V 粘贴：$pasteFailure", false)
+            StickerCopyResult("Sticker copied; press Ctrl+V to paste manually: $pasteFailure", false)
         }
     } catch (e: Exception) {
         // 注入的剪贴板/资源读取抛了未预期异常：页面给一句话，栈进崩溃日志。
-        logStatusBarCrash("自有表情复制", e)
-        StickerCopyResult("复制失败：${e.javaClass.simpleName}（详见状态栏崩溃日志）", false)
+        logStatusBarCrash("own sticker copy", e)
+        StickerCopyResult("Copy failed: ${e.javaClass.simpleName} (see status-bar crash log)", false)
     }
 }
 
@@ -200,7 +200,8 @@ internal fun petStickerSearch(query: String): List<PetEmojiMap.Form> {
         ?.toSet()
         .orEmpty()
     return PetEmojiMap.forms.filter {
-        it.label.contains(q, ignoreCase = true) ||
+        UiLang.t(it.label).contains(q, ignoreCase = true) ||
+            it.label.contains(q, ignoreCase = true) ||
             PetStickerAssets.stickerFile(it.mood) in byShortcode
     }
 }
@@ -213,7 +214,7 @@ internal fun PetStickerPage(
     onCopy: (PetEmojiMap.Form) -> Unit,
 ) {
     if (forms.isEmpty()) {
-        CenteredHint("没有匹配的表情", modifier)
+        CenteredHint("No matching emoji", modifier)
         return
     }
     // 12 张透明底小图，窗打开时解一次；解码失败的那格留占位文字（不整页崩）。
@@ -221,14 +222,14 @@ internal fun PetStickerPage(
         forms.associate { form ->
             form.mood to runCatching {
                 loadPetSticker(PetStickerAssets.stickerFile(form.mood))?.toComposeImageBitmap()
-            }.onFailure { logStatusBarCrash("表情图片解码 ${form.mood}", it) }.getOrNull()
+            }.onFailure { logStatusBarCrash("sticker image decode ${form.mood}", it) }.getOrNull()
         }
     }
     // GIF 帧同样只解一次；坏图/缺图 → null，那格退回 PNG + 相位动效。
     // 12 个 GIF 约 120 帧（ImageIO 首开实测 0.1–0.6s）⇒ 放后台解，先显示 PNG 兜底。
     var gifs: Map<PetMood, GifFrames?> by remember(forms) { mutableStateOf(emptyMap()) }
     LaunchedEffect(forms) {
-        gifs = statusBarGuard("表情 GIF 解码") {
+        gifs = statusBarGuard("sticker GIF decode") {
             withContext(Dispatchers.Default) {
                 forms.associate { form ->
                     form.mood to loadPetStickerGif(PetStickerAssets.gifFile(form.mood))?.let(::decodeGifFrames)
@@ -285,7 +286,7 @@ private fun PetStickerCell(
             .background(if (hovered) SymHover else Color.Transparent)
             .clickable(interactionSource = interaction, indication = null) { onCopy(form) }
             // 标签本身已带「小欧·」前缀，读屏别再加一次。
-            .semantics { contentDescription = "$label，插入图片表情" },
+            .semantics { contentDescription = UiLang.t(label) + UiLang.t(", insert image sticker") },
         contentAlignment = Alignment.Center,
     ) {
         if (gifFrame != null) {

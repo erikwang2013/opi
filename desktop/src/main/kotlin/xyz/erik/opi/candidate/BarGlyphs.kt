@@ -237,7 +237,7 @@ internal fun buttonSlots(b: StatusBarButton, st: ImeState, mode: String): List<G
     StatusBarButton.PUNCT -> punctSlots(st)
     StatusBarButton.ENPRO -> enproSlots()
     StatusBarButton.MODE -> modeSlots(mode)
-    else -> listOf(GlyphSlot(iconText(b, st)))
+    else -> listOf(GlyphSlot(UiLang.t(iconText(b, st))))
 }
 
 /**
@@ -284,9 +284,9 @@ internal fun enproSlots(): List<GlyphSlot> = listOf(keycapMainSlot("en"), keycap
 internal fun modeSlots(mode: String): List<GlyphSlot> = buildList {
     val corner = modeCorner(mode)
     if (corner == null) {
-        add(GlyphSlot(modeFace(mode), left = 0f, top = 0f, right = 1f, bottom = 1f))
+        add(GlyphSlot(UiLang.t(modeFace(mode)), left = 0f, top = 0f, right = 1f, bottom = 1f))
     } else {
-        add(keycapMainSlot(modeFace(mode)))
+        add(keycapMainSlot(UiLang.t(modeFace(mode))))
         add(keycapCornerSlot(corner))
     }
 }

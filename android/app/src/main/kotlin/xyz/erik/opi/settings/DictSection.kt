@@ -87,7 +87,7 @@ internal fun DictSection(prefs: ImePreferences, toast: (String) -> Unit) {
             },
             supportingContent = {
                 Text(
-                    UiLang.t("Maybe not valid TSV: ") + report.failed.joinToString("、") +
+                    UiLang.t("Maybe not valid TSV: ") + report.failed.joinToString(", ") +
                         "For re-importing the same name file, it can overwrite",
                 )
             },

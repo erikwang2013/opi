@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.keyboard
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -95,13 +96,13 @@ internal data class FourteenBottomKey(
 
 /** 底行 2026-10-24 版式：符 | 123 | , | 空格（宽）| 。| 中英 | 换行。 */
 internal val fourteenBottomKeys = listOf(
-    FourteenBottomKey("符", FourteenBottomAction.Symbol, 1.3f),
+    FourteenBottomKey("Sym", FourteenBottomAction.Symbol, 1.3f),
     FourteenBottomKey("123", FourteenBottomAction.Number, 1.3f),
     FourteenBottomKey(",", FourteenBottomAction.Comma, 1.0f),
-    FourteenBottomKey("空格", FourteenBottomAction.Space, 2.7f),
+    FourteenBottomKey("Space", FourteenBottomAction.Space, 2.7f),
     FourteenBottomKey("。", FourteenBottomAction.Period, 1.0f),
-    FourteenBottomKey("英", FourteenBottomAction.Mode, 1.3f),
-    FourteenBottomKey("换行", FourteenBottomAction.Enter, 1.3f),
+    FourteenBottomKey("EN", FourteenBottomAction.Mode, 1.3f),
+    FourteenBottomKey("Enter", FourteenBottomAction.Enter, 1.3f),
 )
 
 /**
@@ -131,7 +132,7 @@ private fun RowScope.FourteenPairKey(
         modifier = Modifier.weight(weight),
         // ⇧ 激活时发大写（引擎把拼音大写折成小写；协议值不变）。
         onTap = { onKey(if (shiftActive) k.key.uppercase() else k.key) },
-        description = "字母 ${k.label.toCharArray().joinToString(" ")}",
+        description = UiLang.t("Letters ") + k.label.toCharArray().joinToString(" "),
         fontSize = pairSize,
         alternatives = alts,
         defaultAlternative = if (alts.isEmpty()) 0 else FOURTEEN_DEFAULT_ALT_INDEX,
@@ -195,8 +196,8 @@ fun FourteenKeyKeyboard(
                     onLongPress = onShiftLongPress,
                     highlighted = shiftActive,
                     stateDescription = when (shiftState) {
-                        ShiftState.SINGLE -> "仅下一个字母大写"
-                        ShiftState.LOCK -> "大写锁定"
+                        ShiftState.SINGLE -> "Next letter uppercase"
+                        ShiftState.LOCK -> "Caps lock"
                         else -> null
                     },
                     fontSize = keyFont,
@@ -243,7 +244,7 @@ fun FourteenKeyKeyboard(
                             m,
                             onTap = onModeSwitch,
                             onLongPress = onModeLongPress,
-                            description = "中英切换",
+                            description = "Toggle Chinese/English",
                             fontSize = bottomFont,
                         )
                         FourteenBottomAction.Enter ->

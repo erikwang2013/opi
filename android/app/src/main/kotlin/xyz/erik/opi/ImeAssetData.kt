@@ -21,7 +21,7 @@ internal fun loadSymbolCategories(assets: AssetManager): List<SymbolCategories.C
         assets.open("symbol_categories.tsv").bufferedReader()
             .use { SymbolCategories.parse(it.readText()) }
     } catch (e: Exception) {
-        Log.w(TAG, "symbol_categories.tsv 读取失败，符号页将为空: $e")
+        Log.w(TAG, "symbol_categories.tsv read failed; symbols page will be empty: $e")
         emptyList()
     }
 
@@ -30,6 +30,6 @@ internal fun loadKaomojiCategories(assets: AssetManager): List<KaomojiCategories
         assets.open("kaomoji.tsv").bufferedReader()
             .use { KaomojiCategories.parse(it.readText()) }
     } catch (e: Exception) {
-        Log.w(TAG, "kaomoji.tsv 读取失败，颜文字页将为空: $e")
+        Log.w(TAG, "kaomoji.tsv read failed; kaomoji page will be empty: $e")
         emptyList()
     }

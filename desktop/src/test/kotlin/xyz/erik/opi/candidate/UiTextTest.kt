@@ -12,7 +12,7 @@ class UiTextTest {
         UiLang.init("en")
         assertEquals("Settings", UiLang.t("Settings"))
         assertEquals("Settings", UiLang.t("设置"))
-        assertEquals("中文", UiLang.t("中文"))
+        assertEquals("Chinese", UiLang.t("中文"))
     }
 
     @Test

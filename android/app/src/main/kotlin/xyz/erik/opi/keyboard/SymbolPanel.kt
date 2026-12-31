@@ -3,6 +3,7 @@
 
 package xyz.erik.opi.keyboard
 
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -147,7 +148,7 @@ private fun SymbolTabsPage(
                     singleLine = true,
                     textStyle = TextStyle(fontSize = 14.sp),
                     placeholder = {
-                        Text("搜索（拼音/英文）", fontSize = 14.sp, color = p.barDimFg)
+                        Text(UiLang.t("Search (pinyin/English)"), fontSize = 14.sp, color = p.barDimFg)
                     },
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = p.panelBg,
@@ -170,7 +171,7 @@ private fun SymbolTabsPage(
                         .selectable(selected = t == tab, role = Role.Tab, onClick = { tab = t }),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(if (t == SymbolPageTab.Common) "常用" else "全部", fontSize = 14.sp)
+                    Text(UiLang.t(if (t == SymbolPageTab.Common) "Common" else "All"), fontSize = 14.sp)
                 }
             }
         }
@@ -211,7 +212,7 @@ internal fun NoMatchRow() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         OpiPet(mood = PetMood.PUZZLED, size = 30.dp)
         Text(
-            "无匹配",
+            UiLang.t("No match"),
             modifier = Modifier.padding(start = 8.dp),
             fontSize = 13.sp,
             color = p.barDimFg,

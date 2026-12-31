@@ -7,6 +7,7 @@
 // 弹层只负责画：手指的按下/拖动/抬起仍由键自己的 onTouch 收，所以 bindPopup
 // 必须 focusable=false（抢焦点会中断原手势）。
 
+import { t } from './I18n';
 import { KeyboardController } from './KeyboardController';
 import { OpiShift } from './OpiEngine';
 import { Palette, paletteFor, sceneKeyBg } from './Palette';
@@ -152,7 +153,7 @@ export struct PopupKey {
     // 横向一行（2026-10-25 用户订正：竖向太难操作）。
     Row() {
       ForEach(this.choices, (choice: PopupChoice, index: number) => {
-        Text(choice.label)
+        Text(t(choice.label))
           .fontSize(this.choiceSize(choice))
           .fontColor(index === this.selected ? this.pal().highlightFg : this.pal().keyFg)
           .backgroundColor(index === this.selected ? this.pal().highlightBg : this.pal().keyBg)
@@ -184,7 +185,7 @@ export struct PopupKey {
           .maxLines(1)
           .height(this.hintSize + 2)
       }
-      Text(this.label)
+      Text(t(this.label))
         .fontSize(this.mainSize)
         .fontColor(this.pal().keyFg)
         .maxLines(1)
@@ -235,7 +236,7 @@ export struct FuncButton {
   }
 
   build() {
-    Button(this.label)
+    Button(t(this.label))
       .fontSize(this.fontSize)
       .fontColor(this.active ? this.pal().highlightFg : this.pal().keyFg)
       .backgroundColor(this.active ? this.pal().highlightBg : this.pal().keyBg)

@@ -472,9 +472,9 @@ private fun KeyboardArea(
  * 布局本身表达（英文态就是 26 键盘），与 9 键底行「英文」键同一条语义。
  */
 internal fun modeKeyLabelOf(mode: EngineMode, lastChineseIsTrad: Boolean): String = when (mode) {
-    EngineMode.PINYIN -> "繁"
-    EngineMode.TRADITIONAL -> "英"
-    else -> if (lastChineseIsTrad) "繁" else "中"
+    EngineMode.PINYIN -> "Trad"
+    EngineMode.TRADITIONAL -> "EN"
+    else -> if (lastChineseIsTrad) "Trad" else "CN"
 }
 
 /**
@@ -488,4 +488,4 @@ internal fun modeKeyLabelOf(mode: EngineMode, lastChineseIsTrad: Boolean): Strin
  * 纯函数，单测钉住（`KeyLabelTest`）。
  */
 internal fun jianFanModeKeyLabelOf(mode: EngineMode): String =
-    if (mode == EngineMode.TRADITIONAL) "中" else "繁"
+    if (mode == EngineMode.TRADITIONAL) "CN" else "Trad"

@@ -120,12 +120,12 @@ internal object AsrEngine {
      * 的下载宁可不让下。
      */
     fun remoteSpec(): Result<RemoteEngine> = runCatching {
-        val key = componentKey() ?: error("当前设备 ABI 不支持语音引擎")
+        val key = componentKey() ?: error("The speech engine is not supported on this device ABI")
         val text = httpGet(OPI_VERSION_URL, 8_000)
-        val pkg = parseComponentJson(text, key) ?: error("组件清单缺少 $key")
-        val sha = pkg.sha256 ?: error("组件清单缺少 SHA-256")
-        val size = pkg.size ?: error("组件清单缺少文件大小")
-        val name = spec()?.zipName ?: error("当前设备 ABI 不支持语音引擎")
+        val pkg = parseComponentJson(text, key) ?: error("Component list is missing $key")
+        val sha = pkg.sha256 ?: error("Component list is missing SHA-256")
+        val size = pkg.size ?: error("Component list is missing file size")
+        val name = spec()?.zipName ?: error("The speech engine is not supported on this device ABI")
         val fallback = "https://github.com/erikwang2013/opi/releases/download/" +
             "v${BuildConfig.VERSION_NAME}/$name"
         RemoteEngine(pkg.url, fallback, size, sha)

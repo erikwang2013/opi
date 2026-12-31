@@ -23,7 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import xyz.erik.opi.candidate.composingAnnouncement
+import xyz.erik.opi.candidate.localizedComposingAnnouncement
 import xyz.erik.opi.engine.EngineController
 import xyz.erik.opi.engine.InputScheme
 import xyz.erik.opi.engine.composingText
@@ -109,13 +109,13 @@ fun ComposingBar(controller: EngineController, modifier: Modifier = Modifier) {
             Text(
                 shown,
                 modifier = Modifier.semantics {
-                    contentDescription = composingAnnouncement(
+                    contentDescription = localizedComposingAnnouncement(
                         shown,
                         controller.candidates.size,
                         label = when {
-                            !wubi -> "拼音"
-                            controller.wubiStyle == 0 -> "字根"
-                            else -> "编码"
+                            !wubi -> "Pinyin"
+                            controller.wubiStyle == 0 -> "Roots"
+                            else -> "Code"
                         },
                     )
                     liveRegion = LiveRegionMode.Polite

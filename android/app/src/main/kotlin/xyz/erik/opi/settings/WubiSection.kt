@@ -68,29 +68,29 @@ internal fun WubiSection(prefs: ImePreferences, toast: (String) -> Unit) {
         },
     )
     ListItem(
-        headlineContent = { Text("　Input style") },
+        headlineContent = { Text("Input style") },
         supportingContent = { Text("Pure Wubi only returns table candidates; Wubi+Pinyin puts table and pinyin candidates in one list") },
         trailingContent = { TextButton(onClick = { pending = "style" }) { Text(style) } },
     )
     ListItem(
-        headlineContent = { Text("　Mixed input entry") },
+        headlineContent = { Text("Mixed input entry") },
         supportingContent = { Text("Only applies to Wubi+Pinyin: with Z key entry, z-code words cannot be typed (as-is)") },
         trailingContent = { TextButton(onClick = { pending = "entry" }) { Text(mixedEntry) } },
     )
     ListItem(
-        headlineContent = { Text("　Candidate count") },
+        headlineContent = { Text("Candidate count") },
         supportingContent = { Text("Maximum candidates shown in the Wubi list") },
         trailingContent = { TextButton(onClick = { pending = "limit" }) { Text("$limit") } },
     )
     ListItem(
-        headlineContent = { Text("　Enter key (when buffer is not empty)") },
+        headlineContent = { Text("Enter key (when buffer is not empty)") },
         supportingContent = {
             Text("This version only stores the setting: desktop (fcitx5 / Windows) already follows it; Android Enter handling awaits wiring (until then Enter keeps existing behavior: select first candidate)")
         },
         trailingContent = { TextButton(onClick = { pending = "return" }) { Text(returnStyle) } },
     )
     ListItem(
-        headlineContent = { Text("　Auto-commit unique 4-code") },
+        headlineContent = { Text("Auto-commit unique 4-code") },
         supportingContent = { Text("Auto-commit when four codes are complete and there is only one candidate (multiple words with the same code are not auto-committed)") },
         trailingContent = {
             Switch(
@@ -166,7 +166,7 @@ internal fun WubiSection(prefs: ImePreferences, toast: (String) -> Unit) {
     // 五笔的「词库」入口复用词库一节（五笔码表随包分发、属于系统库那一档；
     // 用户导入 tsv 走上面的「词库」节）—— 这里只留一句指引，不再摆第二个列表。
     ListItem(
-        headlineContent = { Text("　Wubi dictionaries") },
+        headlineContent = { Text("Wubi dictionaries") },
         supportingContent = {
             Text(
                 "The Wubi tables (86/98) ship with the installer as system dictionaries; import custom dictionaries via the Dictionaries section above" +
@@ -176,7 +176,7 @@ internal fun WubiSection(prefs: ImePreferences, toast: (String) -> Unit) {
     )
     // 五笔态键面显示每键字根，输入预览显示字根组合（无需开关，这里只留一句指引）。
     Text(
-        "The Wubi keycap shows the roots for each key; the top preview shows the main-root combination while typing (e.g. wq → 人 金).",
+        "The Wubi keycap shows the roots for each key; the top preview shows the main-root combination while typing (e.g. wq → Ren Jin).",
         style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.padding(horizontal = 16.dp),
     )

@@ -129,11 +129,11 @@ internal fun TransferPickerWindow(
 ) {
     DialogWindow(
         onCloseRequest = onCancel,
-        title = when (mode) {
+        title = UiLang.t(when (mode) {
             TransferPickerMode.FILES -> "Choose file"
             TransferPickerMode.MEDIA -> "Choose photos / videos"
             TransferPickerMode.FOLDER -> "Choose folder"
-        },
+        }),
         state = rememberDialogState(width = 800.dp, height = 580.dp),
         icon = OpiPetWindowIcon,
         resizable = false,

@@ -162,7 +162,7 @@ fun loadEmojiData(): EmojiData.Data {
 
 /** 表情页的三个子页（2026-10-18 用户裁决：自有是独立顶级分类）。 */
 enum class EmojiSubTab(val label: String) {
-    Own("自有"),
+    Own("Own"),
     Emoji("Emoji"),
     Kaomoji("Kaomoji"),
 }
@@ -206,7 +206,7 @@ internal fun EmojiPane(
 private fun EmojiBrowse(data: EmojiData.Data, modifier: Modifier, onPick: (String) -> Unit) {
     if (data.entries.isEmpty()) {
         // 表情表被摘空 / 资源缺失：分页器不能拿 0 页数（未定义用法）。
-        CenteredHint("没有表情数据", modifier)
+        CenteredHint("No emoji data", modifier)
         return
     }
     // 字形过滤在后台落地时 `entries` 从 0 变成全量（见 SymbolWindow 的 deferredFilter）：
@@ -222,7 +222,7 @@ private fun EmojiBrowse(data: EmojiData.Data, modifier: Modifier, onPick: (Strin
         }
         Column(modifier.fillMaxHeight()) {
             if (pager == null) {
-                CenteredHint("该分类暂无可用表情", Modifier.weight(1f).fillMaxWidth())
+                CenteredHint("No emoji available in this category", Modifier.weight(1f).fillMaxWidth())
             } else {
                 HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
                     SymbolGridPage(slice, page, emoji = true, onPick = onPick)
@@ -242,7 +242,7 @@ private fun KaomojiBrowse(
 ) {
     val all = remember(categories) { KaomojiData.flatten(categories) }
     if (all.isEmpty()) {
-        CenteredHint("没有颜文字数据", modifier)
+        CenteredHint("No kaomoji data", modifier)
         return
     }
     val groups = remember(categories) {
@@ -257,7 +257,7 @@ private fun KaomojiBrowse(
         }
         Column(modifier.fillMaxHeight()) {
             if (pager == null) {
-                CenteredHint("该分类暂无可用颜文字", Modifier.weight(1f).fillMaxWidth())
+                CenteredHint("No kaomoji available in this category", Modifier.weight(1f).fillMaxWidth())
             } else {
                 HorizontalPager(state = pager, modifier = Modifier.weight(1f).fillMaxWidth()) { page ->
                     SymbolGridPage(
@@ -303,8 +303,9 @@ private fun CategoryBar(groups: List<EmojiData.Group>, selected: Int, onSelect: 
                     .background(if (on) SymHover else Color.Transparent)
                     .clickable { onSelect(i) }
                     .semantics {
-                        contentDescription =
-                            "分类 ${g.label}（${g.count} 个）${if (on) "，当前" else ""}"
+                        contentDescription = UiLang.t(
+                            "Category ${g.label} (${g.count} items)${if (on) ", current" else ""}",
+                        )
                     }
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 fontSize = 12.sp,
@@ -325,7 +326,7 @@ internal fun EmojiStripEntry(selected: Boolean, onClick: () -> Unit) {
         modifier = Modifier.fillMaxWidth()
             .background(if (selected) SymHover else SymStrip)
             .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .semantics { contentDescription = "表情页${if (selected) "，已选中" else ""}" }
+            .semantics { contentDescription = UiLang.t(if (selected) "Emoji page, selected" else "Emoji page") }
             .padding(horizontal = 10.dp, vertical = 9.dp),
         fontSize = 14.sp,
         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
@@ -344,7 +345,7 @@ internal fun CloseButton(onClose: () -> Unit) {
             .size(26.dp)
             .background(if (hovered) SymHover else Color.Transparent)
             .clickable(interactionSource = interaction, indication = null, onClick = onClose)
-            .semantics { contentDescription = "关闭符号页" },
+            .semantics { contentDescription = UiLang.t("Close symbols page") },
         contentAlignment = Alignment.Center,
     ) {
         Text("✕", fontSize = 13.sp, color = SymFg)
@@ -375,11 +376,11 @@ internal fun EmojiTopBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            "← 返回",
+            "← Back",
             modifier = Modifier
                 .clip(RoundedCornerShape(6.dp))
                 .clickable(onClick = onBack)
-                .semantics { contentDescription = "返回符号页" }
+                .semantics { contentDescription = UiLang.t("Back to symbols page") }
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             fontSize = 13.sp,
             color = SymFg,
@@ -401,7 +402,7 @@ internal fun EmojiTopBar(
                         .background(if (on) SymHover else Color.Transparent)
                         .clickable { onSub(t) }
                         .semantics {
-                            contentDescription = t.label + if (on) ", selected" else ""
+                            contentDescription = UiLang.t(t.label) + if (on) UiLang.t(", selected") else ""
                         }
                         .padding(horizontal = 14.dp, vertical = 5.dp),
                     fontSize = 14.sp,
@@ -439,7 +440,7 @@ internal fun KaomojiSearchPane(
             .distinct()
     }
     if (hits.isEmpty()) {
-        CenteredHint("没有匹配的颜文字", modifier)
+        CenteredHint("No matching kaomoji", modifier)
         return
     }
     val pages = (hits.size + KAOMOJI_PAGE_SIZE - 1) / KAOMOJI_PAGE_SIZE

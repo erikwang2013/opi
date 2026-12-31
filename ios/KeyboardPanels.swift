@@ -57,7 +57,7 @@ final class KeyboardPanelHeader: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     func applyTheme(_ p: KeyboardPalette) {
         backButton.setTitleColor(p.accent, for: .normal)
@@ -82,7 +82,7 @@ final class KeyboardModePanel: UIView {
     var onUpdate: ((KeyboardModes) -> Void)?
     var onClose: (() -> Void)?
 
-    private let header = KeyboardPanelHeader(title: "键盘模式", hint: "可连开多个；再点一下关")
+    private let header = KeyboardPanelHeader(title: OpiText.t("Keyboard modes"), hint: OpiText.t("Multiple modes can be on; tap again to turn off"))
     private let scroll = UIScrollView()
     private let chips = UIStackView()
     private var traditional = false
@@ -120,7 +120,7 @@ final class KeyboardModePanel: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     func show(traditional: Bool, modes: KeyboardModes) {
         self.traditional = traditional
@@ -142,7 +142,7 @@ final class KeyboardModePanel: UIView {
     private func rebuildChips() {
         chips.arrangedSubviews.forEach { $0.removeFromSuperview() }
         // 繁体：引擎模式（与中/繁键同一条路）。点它**只切简繁**。
-        addRow([chip("繁体模式", selected: traditional, enabled: true) { [weak self] in
+        addRow([chip(OpiText.t("Traditional mode"), selected: traditional, enabled: true) { [weak self] in
             self?.onToggleTraditional?()
         }])
         // 单手：三选一。
@@ -155,23 +155,23 @@ final class KeyboardModePanel: UIView {
         })
         // 悬浮/游戏：iOS 扩展没有改键盘窗口的 API ⇒ 可见的禁用项 + 说明，不伪造支持。
         addRow([
-            chip("悬浮模式（不可用）", selected: false, enabled: false) {},
-            chip("游戏模式（不可用）", selected: false, enabled: false) {},
+            chip(OpiText.t("Floating mode (unavailable)"), selected: false, enabled: false) {},
+            chip(OpiText.t("Game mode (unavailable)"), selected: false, enabled: false) {},
         ])
         addRow([
-            chip("暗光模式", selected: modes.dark, enabled: true) { [weak self] in
+            chip(OpiText.t("Dark mode"), selected: modes.dark, enabled: true) { [weak self] in
                 guard var m = self?.modes else { return }
                 m.dark.toggle()
                 self?.onUpdate?(m)
             },
-            chip("长辈模式", selected: modes.elder, enabled: true) { [weak self] in
+            chip(OpiText.t("Elder mode"), selected: modes.elder, enabled: true) { [weak self] in
                 guard var m = self?.modes else { return }
                 m.elder.toggle()
                 self?.onUpdate?(m)
             },
         ])
         let note = UILabel()
-        note.text = "iOS 键盘扩展不能控制键盘窗口，悬浮/游戏不可用。"
+        note.text = OpiText.t("iOS keyboard extensions cannot control the keyboard window; floating and game modes are unavailable.")
         note.font = .systemFont(ofSize: 11)
         note.textColor = palette.barDimFg
         note.numberOfLines = 0
@@ -213,9 +213,9 @@ final class KeyboardModePanel: UIView {
 
     private func oneHandLabel(_ hand: KeyboardModes.OneHand) -> String {
         switch hand {
-        case .off: return "单手：关"
-        case .left: return "单手：左"
-        case .right: return "单手：右"
+        case .off: return OpiText.t("One-handed: off")
+        case .left: return OpiText.t("One-handed: left")
+        case .right: return OpiText.t("One-handed: right")
         }
     }
 }

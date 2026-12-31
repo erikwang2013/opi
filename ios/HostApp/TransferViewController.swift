@@ -123,7 +123,7 @@ final class TransferViewController: UIViewController, UIDocumentPickerDelegate {
         addCard([
             makeLabel("Device name", style: .headline),
             makeRow([field, save], equal: false),
-            makeNote("Nearby devices see this name; Chinese, English letters, digits, - － _ ＿; renaming restarts transfer automatically."),
+            makeNote("Nearby devices see this name; Chinese, English letters, digits, - _; renaming restarts transfer automatically."),
         ])
     }
     private func addDeviceCard() {

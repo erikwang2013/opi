@@ -207,7 +207,7 @@ export function transferLimitError(entries: TransferEntry[]): string {
     return 'No files to send';
   }
   if (entries.length > MAX_TRANSFER_FILES) {
-    return `条目超过 ${MAX_TRANSFER_FILES} 个（当前 ${entries.length} 个），请减少文件`;
+    return `Too many entries (${MAX_TRANSFER_FILES}, currently ${entries.length}); remove some files`;
   }
   const encoder: util.TextEncoder = new util.TextEncoder();
   const seen: Set<string> = new Set<string>();
@@ -215,15 +215,15 @@ export function transferLimitError(entries: TransferEntry[]): string {
   for (let i = 0; i < entries.length; i++) {
     const entry: TransferEntry = entries[i];
     if (encoder.encodeInto(entry.relativePath).length > MAX_TRANSFER_PATH_BYTES) {
-      return `路径过长（超过 ${MAX_TRANSFER_PATH_BYTES} 字节）：${entry.relativePath.substring(0, 48)}…`;
+      return `Path too long (over ${MAX_TRANSFER_PATH_BYTES} bytes): ${entry.relativePath.substring(0, 48)}…`;
     }
     if (seen.has(entry.relativePath)) {
-      return `存在重名路径：${entry.relativePath}`;
+      return `Duplicate path: ${entry.relativePath}`;
     }
     seen.add(entry.relativePath);
     if (!entry.isDir) {
       if (entry.size > MAX_TRANSFER_FILE_BYTES) {
-        return `单个文件超过 2 GiB：${entry.relativePath}`;
+        return `Single file exceeds 2 GiB: ${entry.relativePath}`;
       }
       total += entry.size;
       if (total > MAX_TRANSFER_TOTAL_BYTES) {

@@ -287,8 +287,8 @@ internal fun pickTsvFile(): Path? {
         SwingUtilities.invokeAndWait {
             val parent = java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow
             val fc = JFileChooser()
-            fc.dialogTitle = "Choose a dictionary file (*.tsv)"
-            fc.fileFilter = FileNameExtensionFilter("Opi dictionaries (*.tsv)", "tsv")
+            fc.dialogTitle = UiLang.t("Choose a dictionary file (*.tsv)")
+            fc.fileFilter = FileNameExtensionFilter(UiLang.t("Opi dictionaries (*.tsv)"), "tsv")
             if (fc.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION) picked = fc.selectedFile
         }
         picked?.toPath()

@@ -138,7 +138,7 @@ final class ClipboardSettingsSection: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     deinit {
         if let observer { NotificationCenter.default.removeObserver(observer) }

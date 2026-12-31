@@ -13,6 +13,7 @@
 // 读音出口 2026-10-24 已桥接，但目前只接在 9 键左列；平铺视图沿用旧的 5 格
 // **标点列**（走引擎中文标点表）—— 功能可用、但不是读音钉选。
 
+import { t } from './I18n';
 import { KeyboardController } from './KeyboardController';
 import { NINE_STRIP, NineKey } from './KeyPanels';
 import { Palette, paletteFor, scenePanelBg, sceneKeyBg } from './Palette';
@@ -194,14 +195,14 @@ export struct CandidateTiled {
 
       // 右列：返回 / ⌫ / 重输 / 空格（Android CandidateTiledView 同款）。
       Column() {
-        this.SideKey('Back', () => {
+        this.SideKey(t('Back'), () => {
           this.ctrl.collapseTiled();
         })
         this.BackspaceSideKey()
-        this.SideKey('重输', () => {
+        this.SideKey(t('Reset'), () => {
           this.ctrl.retype();
         })
-        this.SideKey('空格', () => {
+        this.SideKey(t('Space'), () => {
           this.ctrl.tapSpace();
         })
       }.layoutWeight(1).height('100%').padding({ left: 2, right: 4 })

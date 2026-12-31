@@ -732,7 +732,7 @@ Clipboard engine is not ready; try again shortly	剪贴板内核未就绪，请�
 Cross-device clipboard is off; not sent	跨设备剪贴板未开启，未发送
 User words are stored in this app's container; import/export is not supported.	用户词保存在本机应用容器内；不支持导入/导出。
 Transfer	传输
-中文	中文
+Chinese	中文
 Failed to prepare the built-in voice model; retry or reinstall the full package	内置语音模型准备失败，请重试或重新安装完整包
 Voice engine initialisation failed	语音引擎初始化失败
 Voice engine initialisation failed: 	语音引擎初始化失败：
@@ -881,7 +881,7 @@ Probe sent; an online peer will appear under Nearby devices	已发送探测；�
 Probe command was not delivered to the host	探测命令未送达宿主
 Turn the switch off and release the listener. Paired devices keep their trust and work again when you turn it back on.	关闭开关并释放监听。已配对设备仍保留信任，重新开启后可直接使用。
 · Off by default; when enabled it communicates only on the LAN (LAN discovery + encrypted sessions).	· 默认关闭；开启后只在局域网内通信（局域网发现 + 加密会话）。
-· New versions auto-pair by default (TOFU): discovery connects automatically and multiple devices can be online at once; older versions still verify a 6-digit code. Files are sent only to paired devices; remote content is written only to the clipboard and never pasted automatically.	· 新版本默认自动配对（TOFU）：发现即连接，多台设备可同时在线；旧版仍走 6 位数字核对。文件只发给已配对设备，远端内容只写剪贴板，不自动粘贴。
+· Paired devices reconnect automatically; new devices require both sides to confirm the same 6-digit code. Auto-trusting unknown LAN devices is disabled. Files are sent only to paired devices; remote content is written only to the clipboard and never pasted automatically.	· 已配对设备自动重连；新设备需两端核对同一组 6 位确认码。不会自动信任未知的局域网设备。文件只发给已配对设备，远端内容只写剪贴板，不自动粘贴。
 · Received files are saved to Downloads/opi by default; choose a folder or enter an absolute path under “Receive folder”; clipboard content is never recorded and the state file stores only devices and switches.	· 接收文件默认保存到 Downloads/opi，可在「接收目录」里选目录或手填绝对路径；不记录剪贴板内容，状态文件只存设备与开关。
 · The Windows installer adds a program-scoped inbound firewall rule for opi.exe covering all network types (LAN discovery and encrypted sessions).	· Windows 安装器会为 opi.exe 添加覆盖全部网络类型的程序入站规则（局域网发现与加密会话）。
 With 	与 
@@ -1324,10 +1324,10 @@ Share plain text between paired devices on the same LAN; off by default	同一�
 Transfer entry shown before the toolbar gear · files/folders/media/text/clipboard	工具条齿轮前已显示传输入口 · 文件/文件夹/媒体/文本/剪贴板
 Off by default; when enabled a transfer entry appears in the keyboard toolbar, sharing paired devices with the clipboard	默认关闭；开启后键盘工具条出现传输入口，与剪贴板共用已配对设备
 Restore default	恢复默认
-Auto-connect by default: same-version Opi devices pair and connect automatically when discovered; multiple devices can connect at once	默认自动连接：发现到同版本 opi 设备后自动配对并建立会话，多台设备可同时连接
+Auto-connect paired devices: paired devices reconnect automatically; new devices require a 6-digit code confirmation	已配对设备自动连接：已配对设备会自动重连；新设备仍需核对 6 位确认码
 Pair manually	手动配对
 · Off by default; when enabled it syncs plain text and files only within the same LAN.	· 默认关闭；开启后只在同一局域网同步纯文本/文件。
-· New versions auto-pair by default (TOFU): discovery connects automatically and multiple devices can be online at once; older versions still verify a 6-digit code.	· 新版本默认自动配对（TOFU）：发现即连接，多台设备可同时在线；旧版仍走 6 位数字核对。
+· Paired devices reconnect automatically; new devices require both sides to confirm the same 6-digit code. Auto-trusting unknown LAN devices is disabled.	· 已配对设备自动重连；新设备需两端核对同一组 6 位确认码。不会自动信任未知的局域网设备。
 · Remote content is written only to the local clipboard and never pasted automatically; clipboard content is not logged, and the state file stores only devices and switches.	· 远端内容只写入本机剪贴板，不自动粘贴；不记录剪贴板内容，状态文件只存设备与开关。
 Different numbers may indicate a man-in-the-middle attack; be sure to reject.	数字不一致说明可能存在中间人，务必拒绝。
 Cannot open target file	打不开目标文件
@@ -1745,3 +1745,660 @@ Letters commit directly	字母直接上屏
 Expand candidates	展开候选
 No items selected	没有选择任何项目
 Setting sun	落日
+Space	空格
+Enter	换行
+Return	回车
+Sym	符
+CN	中
+EN	英
+Trad	繁
+Simp	简
+Pin	拼
+Reset	重输
+Rare	生僻字
+Split	分词
+Custom	自定义
+Lang	中英
+Numbers	数字
+Letters	字母
+Pinyin	拼音
+Switch to Traditional Chinese	切到繁体
+Switch to English	切到英文
+Toggle Chinese/English	中英切换
+Numbers & symbols	数字与符号
+Backspace	退格
+Shift	大写
+Switch to pinyin keyboard	切换到拼音键盘
+Next letter uppercase	仅下一个字母大写
+Caps lock	大写锁定
+Switch Simplified/Traditional	简繁切换
+Space — hold to record voice input	空格，长按语音输入
+Rare character keyboard	生僻字键盘
+Comma	逗号
+Period	句号
+Enumeration comma	顿号
+Question mark	问号
+Exclamation mark	感叹号
+Colon	冒号
+Semicolon	分号
+Left parenthesis	左括号
+Right parenthesis	右括号
+Left square bracket	左方括号
+Right square bracket	右方括号
+Left book-title mark	左书名号
+Right book-title mark	右书名号
+Double quote	双引号
+Single quote	单引号
+Tilde	波浪号
+Letters 	字母 
+Number 	数字 
+, letters 	，字母 
+Number 0	数字 0
+, roots 	，字根 
+Custom symbol, tap to choose	自定义符号，点按选择
+Custom symbol 	自定义符号 
+, tap to insert, long press to change	，点按输入，长按更换
+Horizontal	横
+Vertical	竖
+Left-falling	撇
+Right-falling	捺
+Turning	折
+ (	（
+ key)	 键）
+Remove user word	删除自造词
+No candidates	无候选
+candidates	个候选
+Roots	字根
+Code	编码
+Search (pinyin/English)	搜索（拼音/英文）
+Search	搜索
+Back to emoji	返回表情
+Close emoji panel	关闭表情页
+No emoji available in this category	该分类暂无可用表情
+No kaomoji data	没有颜文字数据
+No kaomoji in this category	该分类暂无颜文字
+Category 	分类 
+Own	自有
+Happy	开心
+Sad	难过
+Angry	生气
+Surprised	惊讶
+Shy	害羞
+Smileys	笑脸
+People	人物
+Animals	动物
+Plants	植物
+Food	食物
+Travel	旅行
+Activities	活动
+Objects	物品
+Tap a symbol to insert; swipe left or right to flip pages	点符号上屏；左右滑动翻页
+Close symbols page	关闭符号页
+Symbol category 	符号类目 
+Internet	网络
+Marks	角标
+Numbering	序号
+Phonetic	音标
+Hiragana	平假
+Katakana	片假
+Arrows	箭头
+Special	特殊
+Bopomofo	注音
+Vertical forms	竖标
+Radicals	部首
+Cyrillic	俄文
+Greek	希文
+Latin	拉丁
+Box drawing	制表
+Taiwanese phonetic	土音
+Tibetan	藏文
+No Opi sticker data	没有小欧表情数据
+, insert image sticker	，插入图片表情
+Choose custom symbol	选择自定义符号
+No symbols available	暂无可用符号
+Rare characters · Choose radical	生僻字 · 选部首
+Rare characters · 	生僻字 · 
+ (radical 	（部首 
+) · Choose stroke count	）· 选笔画数
+Rare characters · Radical 	生僻字 · 部首 
+ · 	 · 
+strokes	画
+‹ Back	‹ 返回
+Hide	收起
+No index data for this radical	该部首没有索引数据
+Rare character %s	生僻字 %s
+Radical %s	部首 %s
+All	全部
+Pure Wubi	纯五笔
+Clear input	清空
+Commit original text	上屏原文
+Ziranma	自然码
+Zhineng ABC	智能ABC
+Pinyin Jiajia	拼音加加
+Microphone permission is required for voice input	需要麦克风权限才能语音输入
+The speech engine is not supported on this device ABI	当前设备 ABI 不支持语音引擎
+Preparing on-device speech model…	正在准备本地语音模型…
+Speech engine downloaded but failed to load: %s	语音引擎已下载但加载失败：%s
+Speech engine not downloaded (model is ready). Open Settings → Speech to download the engine, then retry.	语音引擎未下载（语音模型已就绪）。打开「设置 → 语音」下载语音引擎后重试。
+Speech engine not downloaded yet. Open Settings → Speech to download the engine and model, then retry.	语音引擎尚未下载。打开「设置 → 语音」下载语音引擎与模型后重试。
+Failed to initialize speech model	语音模型初始化失败
+Model failed to load (%s)	模型加载失败（%s）
+Microphone read failed (%s)	麦克风读取失败（%s）
+Audio processing cannot keep up; shorten the recording	音频处理跟不上，请缩短录音
+Recognition timed out; please retry	识别超时，请重试
+No speech detected; please retry	没有识别到语音，请重试
+Event read failed (%s)	事件读取失败（%s）
+Failed to parse event	事件解析失败
+Microphone unavailable	麦克风不可用
+Failed to initialize microphone	麦克风初始化失败
+Speech recognition failed (%s)	语音识别失败（%s）
+Component list is missing %s	组件清单缺少 %s
+Cannot get speech engine manifest: %s	无法获取语音引擎清单：%s
+File size mismatch: server %s, expected %s	文件大小不符：服务器 %s，应 %s
+File too large	文件超长
+File size mismatch: downloaded %s, expected %s	文件大小不符：下载 %s，应 %s
+Speech engine file is empty: %s	语音引擎文件为空：%s
+Speech engine package is incomplete; missing %s	语音引擎包不完整：缺 %s
+Download failed (tried %s mirrors): %s	下载失败（已尝试 %s 个源）：%s
+SenseVoice (Chinese/English, recommended)	SenseVoice（中英文，推荐）
+Whisper small.en (high-accuracy English)	Whisper small.en（英文高精度）
+Preparing on-device model…	正在准备本地模型…
+Listening	正在聆听
+Transcribing…	正在识别…
+Speech model not downloaded	语音模型未下载
+Voice input not ready	语音输入未就绪
+Microphone permission needed	需要麦克风权限
+Voice input failed	语音输入失败
+First use loads about 228 MB of on-device model	首次使用需加载约 228 MB 本地模型
+Commits a segment every 3 seconds; tap “Stop” to finish, Cancel discards	每 3 秒自动上屏一段；点“停止”结束，取消不会上屏
+On-device offline recognition, please wait	本地离线识别，请稍候
+Download in Settings (recommended on Wi-Fi, private folder, SHA-256 verified)	前往设置下载（建议 Wi-Fi，私有目录，校验 SHA-256）
+Please retry	请重试
+Microphone permission granted; long-press Space again	麦克风权限已授予，请再次长按空格
+Microphone permission not granted; voice input unavailable	未授予麦克风权限，无法语音输入
+Grant permission	去授权
+Got it	知道了
+Download now	去下载
+Invalid file name (%s)	文件名不能用（%s）
+Cannot create dictionary folder	建不了词库目录
+Cannot move old dictionary file (%s)	旧词库文件挪不动（%s）
+Dictionary file exceeds limit (%s MiB)	词库文件达到上限（%s MiB）
+Cannot read selected file (%s)	无法读取所选文件（%s）
+Cannot read copied dictionary (%s)	无法读取已拷贝的词库（%s）
+Dictionary entries exceed limit (%s)	词库条目达到上限（%s 条）
+Too many imported dictionaries enabled (%s)	同时启用的导入词库达到上限（%s 个）
+Imported dictionary entries exceed limit (%s)	导入词库总条目达到上限（%s 条）
+Engine unavailable (%s)	引擎不可用（%s）
+Not a valid dictionary TSV (rejected by engine; limit may be reached)	不是有效的词库 tsv（引擎拒收；也可能达到上限）
+Selected file	所选文件
+Cannot read %s (%s)	无法读取%s（%s）
+Not a valid user-word JSON	不是有效的用户词表 JSON
+Reason unknown	原因未知
+Clipboard core call failed	剪贴板内核调用失败
+Saved to: %s	已保存到：%s
+Folder does not exist (it may have been cleaned up): %s	目录不存在（可能已被系统清理）：%s
+Opi sticker unavailable	小欧表情暂不可用
+Current app does not support images; text label inserted	当前应用不支持插入图片，已用文字标签
+Sticker image copied; long-press the text field and choose Paste	表情图片已复制，请在输入框长按选择「粘贴」
+opi · Emoji	小欧·表情
+Failed to read symbol_categories.tsv; symbols page will be empty: %s	symbol_categories.tsv 读取失败，符号页将为空: %s
+Failed to read kaomoji.tsv; kaomoji page will be empty: %s	kaomoji.tsv 读取失败，颜文字页将为空: %s
+Action	动作
+Wu	五
+: 	：
+Virtual keyboard 	虚拟键盘 
+opi Status Bar	小欧输入法 状态栏
+opi Virtual Keyboard	小欧输入法 虚拟键盘
+opi Voice Input	小欧输入法 语音输入
+No speech engine component available on this platform	当前平台没有可用的语音引擎组件
+Loading model…	正在加载模型…
+Failed to create recognizer: %s	创建识别器失败：%s
+Old/unknown	旧版/未知
+The IME component in the target app is v%s; speech requires v%s. Sign out or restart Windows, or fully exit and reopen the app you are typing in, then retry.	目标程序里的输入法组件是 v%s，语音需要 v%s。请注销或重启 Windows，或把正在输入的程序完全退出再打开后重试。
+Opening microphone…	正在打开麦克风…
+Failed to finish recording: %s	结束录音失败：%s
+Recognition timed out (60 s): shorten the recording or check the model	识别超时（60 秒）：请缩短录音或检查模型
+Event buffer too small (%s B): recognizer and desktop binding versions do not match	事件缓冲不足（%s B）：识别器与桌面绑定版本不一致
+Failed to read recognition event (%s): %s	读取识别事件失败（%s）：%s
+Commit channel error: %s	上屏通道异常：%s
+Commit failed: %s	上屏失败：%s
+Recognizer internal error	识别器内部错误
+(no speech detected)	（未识别到语音）
+Commit failed: %s (will retry once when the overlay closes)	上屏失败：%s（关闭浮层时会再试一次）
+Failed to write audio (%s): %s	音频写入失败（%s）：%s
+Model failed to load: %s	模型加载失败：%s
+Speech input is off: open Settings → Speech to enable it	语音输入已关闭：打开 设置 → 语音 打开总开关
+Failed to start recognition: %s	启动识别失败：%s
+Speech engine not downloaded (about %s MB): open Settings → Speech to download the engine first, then the model	语音引擎未下载（约 %s MB）：打开 设置 → 语音 先下载语音引擎，再下载模型
+Model %s not downloaded (about %s MB): open Settings → Speech to download	未下载 %s 模型（约 %s MB）：打开 设置 → 语音 下载
+Preparing bundled model… %s%	正在准备内置模型… %s%
+Internal speech error: %s	语音内部错误：%s
+Whisper high-accuracy English	Whisper 英文高精度
+SenseVoice on-device recognition	SenseVoice 本地识别
+Loading model… first load may take tens of seconds (reused afterwards)	正在加载模型…首次加载可能需要几十秒（之后复用）
+(elapsed %s s)	（已 %s 秒）
+Recording… %s segments committed; auto-commits every 3 s, tap “Stop” to finish	正在录音…已上屏 %s 段；每 3 秒自动上屏一段，点「停止」结束
+Inserted at cursor; you can close	已输出到光标，可关闭
+Recognition finished	识别结束
+Open settings	打开设置
+Microphone unavailable: no input device can record (16/44.1/48 kHz, 16-bit required)	麦克风不可用：系统没有可录音的输入设备（需要 16/44.1/48 kHz、16 bit）
+Microphone unavailable (possibly in use by another app): %s	麦克风不可用（可能被其他程序占用）：%s
+Failed to read recording: %s	录音读取失败：%s
+Cannot create data folder: %s	无法创建数据目录：%s
+Remote content received, but writing to the local clipboard failed	收到远端内容，但写入本机剪贴板失败
+Clipboard adapter unavailable (not supported by this desktop environment)	剪贴板适配器不可用（当前桌面环境不支持）
+Control request is not a JSON object	请求不是 JSON 对象
+Missing action	缺 action
+Unknown action: %s	未知动作：%s
+Missing query	缺 query
+Search query is empty or too long	搜索词为空或过长
+Missing text	缺 text
+Text is empty or too long	文本为空或过长
+Unknown control operation: %s	未知控制操作：%s
+Cannot reach the input method (candidate window not running, or TSF not connected)	连不上输入法（候选窗进程未运行，或 TSF 未连接）
+Cannot reach the input method (candidate window not running)	连不上输入法（候选窗进程未运行）
+The input method rejected the action	输入法拒绝了该动作
+The input method rejected the request	输入法拒绝了该请求
+The input method rejected the search request	输入法拒绝了搜索请求
+Search response is missing texts	搜索应答缺 texts
+Input method not connected or reply timed out	输入法未连接或应答超时
+Unauthorized control request	未授权控制请求
+Clear request recorded: open apps clear memory the next time they regain focus (apps opened before the update must be reopened)	已记录清除请求：已打开的应用重新聚焦后清除内存（更新前已打开的应用需重开）
+%s should be [shortcut, phrase]	%s应为 [字母, 短语]
+%s format is invalid	%s格式不对
+%s shortcut and phrase must both be strings	%s字母和短语都必须是字符串
+%s shortcut cannot be empty	%s字母不能为空
+%s shortcut must contain English letters only	%s字母只能是英文字母
+%s shortcut is too long (maximum %s)	%s字母过长（上限 %s 个）
+%s phrase cannot be empty	%s短语不能为空
+Shortcuts limit reached (maximum %s)	短语达到上限（最多 %s 条）
+Entry %s: %s	第 %s 条：%s
+Line %s: %s	第 %s 行：%s
+Unexpected trailing content (at %s)	多余内容（位置 %s）
+Nesting too deep (maximum %s levels)	嵌套过深（上限 %s 层）
+Key must be a string (at %s)	键必须是字符串（位置 %s）
+Missing colon (at %s)	缺少冒号（位置 %s）
+Missing comma or } (at %s)	缺少逗号或 }（位置 %s）
+Missing comma or ] (at %s)	缺少逗号或 ]（位置 %s）
+Unclosed string	字符串未闭合
+Incomplete \u escape	\u 转义不完整
+Invalid \u escape: %s	\u 转义非法：%s
+Unknown escape \%s	未知转义 \%s
+Invalid number: %s	非法数字：%s
+Invalid value (at %s)	非法值（位置 %s）
+%s exited with code %s%s	「%s」退出码 %s%s
+「%s」timed out (no response for %ss)	「%s」超时（无响应 %ss）
+Cannot run %s: %s	跑不了「%s」：%s
+opi-ctl search exited with code %s%s	「opi-ctl search」退出码 %s%s
+opi-ctl search reply not understood (not a JSON string array): %s	「opi-ctl search」应答看不懂（不是 JSON 文本数组）：%s
+opi-ctl search timed out (no response for %ss)	「opi-ctl search」超时（无响应 %ss）
+Cannot run 「opi-ctl」: %s	跑不了「opi-ctl」：%s
+%s; direct injection also failed: %s	%s；直注也失败：%s
+Key injection may not reach the target window in a Wayland session	Wayland 会话下按键注入可能到不了目标窗口
+Cannot connect to X display: native Wayland injection is not supported in this build (use X11/XWayland)	连不上 X 显示：本版不支持 Wayland 原生注入（X11/XWayland 下可用）
+X11 injection library missing: %s	系统缺 X11 注入库：%s
+Current keyboard layout has no such key (%s)	当前键盘布局没有这个键（%s）
+System rejected key injection (SendInput returned %s)	系统拒绝了按键注入（SendInput 返回 %s）
+Text injection is supported on Windows only	仅 Windows 支持文字注入
+System rejected text injection (SendInput returned %s/%s)	系统拒绝了文字注入（SendInput 返回 %s/%s）
+System does not support opening files automatically	系统不支持自动打开文件
+Cannot open file: %s	打不开文件：%s
+System does not support opening folders automatically	系统不支持自动打开文件夹
+Cannot open folder: %s	打不开文件夹：%s
+Missing a valid SHA-256	缺少有效 SHA-256
+cargo build --release -p opi-asr, or point OPI_ASR_LIB at the artifact.	cargo build --release -p opi-asr，或用 OPI_ASR_LIB 指给产物。
+%s: file does not exist	%s: 文件不存在
+%s depends on %s	%s 依赖 %s
+cargo build --release -p opi_ffi, or point OPI_FFI_LIB at the artifact.	cargo build --release -p opi_ffi，或用 OPI_FFI_LIB 指给产物。
+Cannot find own executable; cannot start the status bar	找不到自身可执行文件，拉不起状态栏
+Failed to start status bar: %s	拉起状态栏失败：%s
+Media key injection rejected (%s/2)	媒体键注入被拒绝（%s/2）
+Media key injection failed: %s	媒体键注入失败：%s
+Accepting a transfer requires a save folder	接受传输需要保存目录
+GIF has no usable frames	GIF 没有可用的帧
+Frame and delay counts do not match	帧与 delay 数量不一致
+No emoji data	没有表情数据
+No kaomoji available in this category	该分类暂无可用颜文字
+← Back	← 返回
+No matching kaomoji	没有匹配的颜文字
+Reading sticker image %s	读取表情图片 %s
+Reading sticker GIF %s	读取表情 GIF %s
+Sticker image missing (/pet/%s)	小欧表情图片缺失（/pet/%s）
+Copy failed: system clipboard unavailable	复制失败：系统剪贴板不可用
+Sticker pasted	小欧表情已粘贴
+Sticker copied; press Ctrl+V to paste manually: %s	小欧表情已复制，请手动 Ctrl+V 粘贴：%s
+Copy failed: %s (see status-bar crash log)	复制失败：%s（详见状态栏崩溃日志）
+Search symbols/emoji (pinyin or English)	搜索符号/表情（拼音或英文）
+Search symbols or emoji	搜索符号或表情
+Searching…	搜索中…
+Emoji page%s	表情页%s
+Back to symbols page	返回符号页
+Symbol category %s.%s%s	符号类目 %s.%s%s
+Category %s (%s items)%s	分类 %s（%s 个）%s
+The Wubi tables ship with the installer in two versions: 86 (old) and 98 (new).	五笔码表随安装包分发，两套并存：86（老版本）与 98（新版本）。
+The same key sequence maps to different characters in each version; pick the one you use. Config key WubiPlan	同一串键在两边对应的字不同，选哪套用哪套。配置键名 WubiPlan
+Pure Wubi: candidates come only from the Wubi table. Wubi + Pinyin (mixed): Wubi and Pinyin candidates share one row, and ambiguous key sequences are scored together. Config key WubiStyle	纯五笔：候选只来自五笔码表。五笔拼音（混输）：码表候选与拼音候选并在一栏，两边都像的键串按同一套分数排。配置键名 WubiStyle
+Applies only when style = “Wubi + Pinyin”: Direct letters = query both sides for the letter sequence; z key = treat the part starting with z as Pinyin (trade-off: with mixed + z-key, z codes cannot be typed). Config key WubiMixedEntry	只在输入风格 =「五笔拼音」时管用：直接字母 = 字母串两边都查；z 键 = z 开头那段按拼音解（代价：混输 + z 键档下 z 码打不出来）。配置键名 WubiMixedEntry
+Auto-commit when four codes are unique	四码唯一自动上屏
+When four codes are entered and only one candidate exists, commit it automatically (duplicate codes stay for you to choose); config key WubiAutoCommit	打满四码且候选只有一个时自动上屏（同码多词不自动，留给你选）；配置键名 WubiAutoCommit
+Return key (when buffer is not empty); config key WubiReturn	回车键（缓冲非空时）；配置键名 WubiReturn
+This version only stores the setting: return behavior takes effect once each client wires it up (until then Enter keeps existing behavior).	本版只存这个设置：回车行为要等各端路由接上它才生效（接线前回车仍是各端既有行为）。
+Number of candidates (max Wubi candidates shown in the row); config key WubiCandidateLimit	候选个数（五笔候选一栏最多显示几个）；配置键名 WubiCandidateLimit
+The input method reloads immediately after saving (Windows = control-plane reload; Linux = addon reload); if it is not running, changes apply on next start. Tables ship with the installer (the two files in data/generated/).	设置保存后输入法立即重读（Windows = 控制面 reload；Linux = 重载 addon）；输入法没在跑时下次启动生效。码表随安装包分发（data/generated/ 的两张）。
+On Windows, open apps clear memory the next time they regain focus; apps opened before the update must be reopened.	Windows 上已打开的应用会在下次切回时清除内存；更新前已打开的应用需重开
+All learned user words and the local cache will be cleared. This cannot be undone.	将清空输入法学习到的用户词和本地缓存，且不可恢复。
+On Windows, open apps clear learned memory the next time they regain focus;	Windows 上已打开的应用会在下次切回时清除内存中的学习记录；
+apps opened before the update must be reopened to clear it. Continue?	更新前已打开的应用需重开后才会清除。确定吗？
+User-word cache deletion failed (%s): %s	用户词缓存删不掉（%s）：%s
+Failed to write clear marker (%s): %s	清除标记写不进（%s）：%s
+Cleared all user words: local cache and learning memory	已清空用户词：本地缓存与学习记忆
+Cleared learning memory; %s	已清空学习记忆；%s
+Cleared local cache; learning memory not cleared (%s)	已清本地缓存；学习记忆未清除（%s）
+User words not cleared: %s; %s	用户词未清除：%s；%s
+Local cache cleared	已清本地缓存
+%s; open apps clear memory the next time they regain focus (apps opened before the update must be reopened)	%s；已打开的应用下次切回时清除内存（更新前已打开的应用需重开）
+Open apps must be closed and reopened (failed to write clear marker: %s)	已打开的应用需关闭重开（清除标记写入失败：%s）
+Cleared all user words: local cache and current app's learning memory; %s	已清空用户词：本地缓存与当前应用的学习记忆；%s
+Cleared current app's learning memory; %s; %s	已清空当前应用的学习记忆；%s；%s
+Cleared local cache; current app clears on next connection; %s	已清本地缓存；当前应用下次连接时清除；%s
+Clear request recorded; %s; %s	已记录清除请求；%s；%s
+Cleared local cache; learning memory not cleared (%s); %s	已清本地缓存；学习记忆未清除（%s）；%s
+User words not cleared: %s; %s; %s	用户词未清除：%s；%s；%s
+Cannot load opi_asr dynamic library (speech recognition unavailable). Tried:	加载 opi_asr 动态库失败（语音识别不可用）。已尝试：
+Fix: the installer should place libraries in the app directory; for development run 	修复：安装包应把库放在应用目录；开发时先 
+Cannot load opi_ffi dynamic library (clipboard core unavailable). Tried:	加载 opi_ffi 动态库失败（剪贴板内核不可用）。已尝试：
+%s/%s (%s)	%s/%s（%s）
+; 	；
+MB)	MB）
+%s (%s)	%s（%s）
+Clipboard core exception: %s: %s	剪贴板内核异常：%s：%s
+Clipboard core exception: %s	剪贴板内核异常：%s
+Failed to open file: %s	打不开文件：%s
+Failed to open folder: %s	打不开文件夹：%s
+Long-press for continuous delete	长按连续删除
+Long-press to lock Shift	长按锁定大写
+Long-press to switch system keyboard	长按切换系统输入法
+Switch input mode	切换输入模式
+Switch system keyboard	切换系统输入法
+Keyboard modes	键盘模式
+Rare characters	生僻字
+Toggle Simplified/Traditional	切换简繁
+Common symbols	常用符号
+Reading	读音
+Shift to 	切换到 
+Pinyin big 9-key	拼音大9键
+Heng	横
+Shu	竖
+Pie	撇
+Na	捺
+Zhe	折
+Tap a symbol to set the custom key at the end of the left column	点一个符号，设到左列末尾的自定义键
+Multiple modes can be on; tap again to turn off	可连开多个；再点一下关
+Floating mode (unavailable)	悬浮模式（不可用）
+Game mode (unavailable)	游戏模式（不可用）
+iOS keyboard extensions cannot control the keyboard window; floating and game modes are unavailable.	iOS 键盘扩展不能控制键盘窗口，悬浮/游戏不可用。
+One-handed: off	单手：关
+One-handed: left	单手：左
+One-handed: right	单手：右
+Back to keyboard	回键盘
+No characters with this stroke count	该笔画数下没有字
+(Rare-character index not bundled · see ios/README.md)	（生僻字索引未打包 · 见 ios/README.md）
+Tap a symbol to insert	点符号上屏
+(Symbol library not ready)	（符号库未就绪）
+Tap to switch immediately	选中即换
+(Emoji library not ready)	（表情库未就绪）
+Sticker missing: 	贴纸缺失：
+Copied; paste it now	已复制，去粘贴
+(Stickers not bundled)	（贴纸未内嵌）
+, copy image to clipboard	，复制图片到剪贴板
+Text exceeds the 256 KiB limit; not sent	文本超过 256 KiB 上限，未发送
+Pairing incomplete (rejected or timed out)	配对未完成（对端拒绝或超时）
+Pairing incomplete	配对未完成
+📋 Clipboard received · Insert	📋 收到剪贴板 · 插入
+Insert received clipboard text	插入收到的剪贴板内容
+Dismiss this clipboard content	忽略这条剪贴板内容
+Pairing requested by %s	%s 请求配对
+Pair with %s	与 %s 配对
+Pairing code: 	确认码：
+Confirm that the other device shows the same 6-digit code, then decide whether to trust it.	请确认另一台设备显示相同的 6 位数字，再决定是否信任。
+Copied %s sticker; paste it now	已复制%s贴纸，去粘贴
+Open the Opi app to use cross-device transfer	请打开小欧 App 使用跨设备传输
+Open the Opi app to use voice input	请打开小欧 App 使用语音
+Voice result inserted	已插入语音识别结果
+No voice result found; retry or copy the text in the Opi app	未找到语音结果；请在小欧 App 中重试或复制文本
+Voice results need Full Access to insert; copy the text in the Opi app	语音结果需完全访问才能回填；请在小欧 App 中复制
+System on-device speech recognition	系统本地语音识别
+Recognition runs on-device; audio is processed in memory only, never written to disk or uploaded.	识别在本机完成；音频只在内存中处理，不落盘、不上传。
+Recording canceled	录音已取消
+Requesting speech recognition permission…	正在请求语音识别权限…
+First use requests speech recognition and microphone permissions.	首次使用会请求语音识别与麦克风权限。
+No speech recognition permission: allow Speech Recognition for Opi Input Method in Settings.	没有语音识别权限：请在系统设置 → 小欧输入法 中允许「语音识别」。
+Speech recognition is restricted by Screen Time or a device policy.	系统限制了语音识别（家长控制或设备策略）。
+Speech recognition permission was not granted; please retry.	语音识别权限未授予，请重试。
+Speech recognition permission status is unknown.	语音识别权限状态未知。
+No microphone permission: allow Microphone for Opi Input Method in Settings.	没有麦克风权限：请在系统设置 → 小欧输入法 中允许麦克风。
+Starting…	正在开始…
+Please wait.	请稍候。
+Stop & Recognize	停止并识别
+Listening…	正在聆听…
+Tap “Stop & Recognize” when finished.	说完点「停止并识别」。
+Recognition timed out; please retry.	识别超时，请重试。
+Speech recognition unavailable	语音识别不可用
+Retry recording	重试录音
+Record again	重新录音
+No speech detected	没有识别到语音
+Move closer to the microphone and speak more slowly, then retry.	请靠近麦克风、放慢语速后重试。
+Inserted into the keyboard	已回填到键盘
+Return to the input screen; the keyboard inserts it automatically when shown.	回到输入界面，键盘出现时会自动插入。
+If it was not inserted, long-press here to copy.	若没有插入，可在这里长按复制。
+Tap “Record again” when needed.	需要时再点一次「重新录音」。
+Language switched; the next recording uses the selected language.	语言已切换；下一次录音会按所选语言识别。
+Speak in the Opi app; recognition results are filled back into the keyboard.	在小欧 App 里说话，识别结果回填到键盘。
+Recognition language	识别语言
+Start recording	开始录音
+Recognition result	识别结果
+Recognition runs entirely on-device; audio is never written to disk or uploaded.	识别完全在本机完成，录音不落盘、不上传。
+Return to the input screen and the keyboard inserts it when shown; if not, long-press here to copy.	回到输入界面后，键盘出现时会自动插入；若没有插入，可在这里长按复制。
+Recognizing, please wait	正在识别，请稍候
+No speech recognition permission	没有语音识别权限
+Speech recognition is not supported for the selected language	系统不支持所选语言的语音识别
+On-device speech recognition is not supported on this device or language; download dictation languages in Settings and retry.	此设备或语言暂不支持本地语音识别；请在系统设置中下载听写语言后重试。
+Cannot enable microphone: %s	无法启用麦克风：%s
+Cannot open microphone: %s	无法打开麦克风：%s
+Subfolder under Documents/opi; leave empty for the default	Documents/opi 下的子目录，留空用默认
+Received files go to Documents/opi/<subfolder>/<first 8 chars of transfer ID>; leave empty for Documents/opi.	接收文件落在 Documents/opi/<子目录>/<传输 ID 前 8 位>；留空用 Documents/opi。
+The iOS sandbox does not allow arbitrary absolute paths.	iOS 沙盒不允许任意绝对路径。
+Default receive	默认接收
+When on, transfers from paired devices are accepted and saved to the receive folder above without asking.	开启后已配对设备发来的传输会直接接收并保存到上面的接收目录，不再弹窗确认。
+Pairing succeeded	配对成功
+The Opi input method (opi) source code is open source under the MIT license; dictionary data and visual assets are licensed separately.	小欧输入法（opi）源代码以 MIT 许可开源；词库数据与视觉资产按各自许可分发。
+The Rust language, standard library and Cargo toolchain (The Rust Project and contributors)	Rust 语言、标准库与 Cargo 工具链（Rust 项目及其贡献者）
+proptest / hound (testing and audio reading; development only)	proptest / hound（测试与音频读取，开发期）
+rime-ice (Wusong Pinyin), rime-essay, rime-luna-pinyin, rime-pinyin-simp, rime-terra-pinyin, rime-stroke, rime-wubi, rime-cangjie	rime-ice（雾凇拼音）、rime-essay、rime-luna-pinyin、rime-pinyin-simp、rime-terra-pinyin、rime-stroke、rime-wubi、rime-cangjie
+Google Books Ngram Frequency (English association word source)	Google Books Ngram Frequency（英文联想词源）
+Hundred Family Surnames (public domain) and manually curated project tables	百家姓（公有领域）与项目人工整理表
+and contributors; see data/raw/LICENSES.md for per-source details and licenses	及相关贡献者；逐条来源与许可见 data/raw/LICENSES.md
+Chinese/English switch	中英文切换
+Logo and skin switch; click to cycle to the next skin	品牌标识兼皮肤切换；单击换下一款皮肤
+Show/hide the custom virtual keyboard	显示/隐藏自绘虚拟键盘
+Click to start/stop recording; Option-click to cancel. First use downloads the model (on-device recognition)	单击开始/停止录音；Option 单击取消。首次使用会下载模型（本地识别）
+Open the cross-device transfer page (send/receive files and text)	打开跨设备传输页（收发文件/文本）
+English Pro (englishpro) has no control surface on macOS — this button is disabled	英文专业（englishpro）在 macOS 没有控制面 —— 本键已禁用
+Wubi table not loaded — mode stays on Pinyin; put wubi86.opid in the dictionary folder	五笔码表未装载 —— 模式停在拼音；请把 wubi86.opid 放进词库目录
+O	欧
+⇄	传
+Opi: click to switch to the next skin	小欧：单击换下一款皮肤
+English mode	英文模式
+Full Pinyin	全拼
+Double Pinyin	双拼
+ dictionary not loaded	词典未装载
+Enable (off by default)	启用（默认关）
+: pairing code 	：确认码 
+Clipboard settings…	剪贴板设置…
+Symbols panel…  ⌃⇧Z	符号面板…  ⌃⇧Z
+Emoji & stickers…	表情与贴纸…
+Status bar settings…	状态栏设置…
+Emoji & stickers	表情与贴纸
+Search emoji / kaomoji / stickers	搜索表情 / 颜文字 / 贴纸
+(Nothing in this category)	（这一类没有内容）
+(No matches)	（没有匹配项）
+Sticker asset missing; copy failed	贴纸资源缺失，复制失败
+Sticker	贴纸
+Tap a symbol to insert · panel stays open	点符号上屏 · 面板保持打开
+(No symbols in this category)	（这一类没有可显示的符号）
+(No matching symbols)	（没有匹配的符号）
+Search symbols	搜索符号
+Page 	第 
+Symbol block %s	符号块 %s
+Stickers	贴纸
+Voice input unavailable: 	语音输入不可用：
+; click to retry	；单击重试
+Voice input: click to download the model and enable (about 	语音输入：单击下载模型并启用（约 
+ MB, on-device)	 MB，本地识别）
+Voice input: click to start recording	语音输入：单击开始录音
+Downloading speech model 	正在下载语音模型 
+: click to cancel	：单击取消
+%：单击取消	%：单击取消
+Loading speech model, please wait	正在加载语音模型，请稍候
+Recording: click to stop, Option-click to cancel	正在录音：单击停止，Option 单击取消
+Transcribing: click to cancel	正在识别：单击取消
+Voice input error: 	语音输入出错：
+Speech model loading, please wait	语音模型加载中，请稍候
+Speech model ready; click the microphone to start	语音模型已就绪，点击麦克风开始
+Failed to download speech model: %s	语音模型下载失败：%s
+Failed to generate speech configuration	语音配置生成失败
+Failed to load speech model: %s	语音模型加载失败：%s
+Speech engine not ready	语音引擎未就绪
+Failed to start speech engine (%s)	语音引擎启动失败（%s）
+Failed to start microphone: %s	麦克风启动失败：%s
+No microphone input available	没有可用的麦克风输入
+Cannot convert microphone audio to 16 kHz mono	无法把麦克风音频转换为 16 kHz 单声道
+Speech recognition timed out	语音识别超时
+Speech recognition failed: %s	语音识别失败：%s
+Microphone permission denied: System Settings → Privacy & Security → Microphone	麦克风权限被拒绝：系统设置 → 隐私与安全性 → 麦克风
+Microphone permission is off: System Settings → Privacy & Security → Microphone	麦克风权限未开启：系统设置 → 隐私与安全性 → 麦克风
+Cannot obtain microphone permission	无法获取麦克风权限
+Opi virtual keyboard	小欧虚拟键盘
+Close virtual keyboard	关闭虚拟键盘
+Input %s	输入 %s
+Backspace (with an empty buffer, only deletes the input buffer, never host text)	退格（空缓冲时只能删输入缓冲，不能删宿主文本）
+Segment: insert syllable boundary ' (requires pinyin first)	分词：插入音节边界 '（需先有拼音）
+Reset: clear the current composition	重输：清空当前组合
+English 26-key layout	英文 26 键
+Number pad	数字键盘
+Input buffer is empty — macOS/IMK cannot delete characters in the host document	输入缓冲已空 —— macOS/IMK 不能删除宿主文档里的字符
+Enter was not handled by the engine	回车未被引擎处理
+Buffer is empty: the segment key needs pinyin first	缓冲为空：分词键要先有拼音
+Engine did not handle this key	引擎未处理该键
+Stroke dictionary not loaded — keys enter the buffer but produce no candidates	笔画词典未装载 —— 按键会进缓冲，但没有候选
+[	【
+]	】
+No speech content detected	没有识别到语音内容
+Emoji library not ready	表情库未就绪
+No category data (symbol_categories.tsv not bundled)	没有类目数据（symbol_categories.tsv 未随包）
+Rare-character index not bundled (rare_index.tsv) — nothing to select	生僻字索引未随包（rare_index.tsv）⇒ 暂无可选内容
+Copied 	已复制
+ sticker; paste it now	贴纸，去粘贴
+Copy failed: clipboard unavailable	复制失败：剪贴板不可用
+Sticker data corrupted	贴纸数据损坏
+ items to 	 项到 
+ characters (paired devices only; content not shown or logged)	 字（仅已配对设备，内容不显示、不记录）
+Saved to: 	已保存到：
+Transfer request from %s	收到 %s 的传输请求
+Incomplete write: %s/%s	写入不完整：%s/%s
+；fcitx5：	; fcitx5: 
+Candidate readings 	候选拼音 
+ etc.	等
+Item 	第 
+ reading 	 项拼音 
+, selected, tap to cancel	，已选中，点击取消
+, tap to show only this reading	，点击只看这一读音
+Switch to 	切换到 
+Symbol block 	符号块 
+Copied “	已复制「
+” (PNG + GIF) — press ⌘V to paste	」（PNG + GIF）—— 按 ⌘V 粘贴
+logo	LOGO
+%d items	%d 项
+Cannot load privacy policy	无法加载隐私政策
+Traditional Chinese	繁体
+Simplified Chinese	简体
+Category %s (%s items), current	分类 %s（%s 个），当前
+Symbol category %s.%s, selected	符号类目 %s.%s，已选中
+Emoji page, selected	表情页，已选中
+Emoji page	表情页
+Opi sticker	小欧表情
+Symbol %s	符号 %s
+%s key	%s 键
+Bundled model %s size mismatch: got %s, expected %s	内置模型 %s 大小不符：%s，应 %s
+Initials: nh → hello, zg → China	声母缩写：nh → 你好、zg → 中国
+The Wubi keycap shows the roots for each key; the top preview shows the main-root combination while typing (e.g. wq → Ren Jin).	五笔键面显示每键字根；键入时顶部预览按主字根组合显示（如 wq → 人 金）。
+Auto-commit a unique four-code candidate	四码唯一自动上屏
+Entry %s: format is invalid	第 %s 条：格式不对
+Entry %s: should be [shortcut, phrase]	第 %s 条：应为 [字母, 短语]
+Entry %s: shortcut and phrase must both be strings	第 %s 条：字母和短语都必须是字符串
+Entry %s: shortcut cannot be empty	第 %s 条：字母不能为空
+Entry %s: shortcut must contain English letters only	第 %s 条：字母只能是英文字母
+Entry %s: shortcut is too long (maximum %s)	第 %s 条：字母过长（上限 %s 个）
+Entry %s: phrase cannot be empty	第 %s 条：短语不能为空
+shortcut cannot be empty	字母不能为空
+shortcut must contain English letters only	字母只能是英文字母
+shortcut is too long (maximum %s)	字母过长（上限 %s 个）
+ (Chinese, English letters, digits, - _)	（中文、英文字母、数字、- _）
+Use only Chinese characters, ASCII letters, digits, hyphens (-) and underscores (_); spaces and other symbols are not allowed	只能使用中文、英文字母、数字、短横线（-）和下划线（_），不能有空格或其他符号
+Mode switch failed: the input method did not respond or returned an unknown reply	模式切换失败：输入法无应答或应答不认得
+The input method did not respond; please retry later	输入法无应答，请稍后重试
+English Pro key is unavailable; restart the input method and retry	英文专业键暂不可用：请重启输入法后重试
+English Pro key works only in English mode	英文专业键只在英文输入法下有效
+JSON format error: %s	JSON 格式错误：%s
+Unsupported file version: %s	不支持的文件版本：%s
+Disk write failed: %s	写盘失败：%s
+Auto-convert Chinese punctuation and paired quotes (independent of the full-width switch)	中文标点与成对引号的自动转换（与全角开关相互独立）
+. Uniformly scales all buttons on the bar (including en/pro, en26 keycaps) and their spacing; base 30dp (Windows multiplies by 	. 统一调整条上所有按钮（含 en/pro、en26 键帽）及其间距，基准 30dp（Windows 另乘 
+Choose phrase file	选择短语文件
+Phrase file (*.json, *.tsv, *.csv, *.txt)	短语文件 (*.json, *.tsv, *.csv, *.txt)
+Phrase file (*.%s)	短语文件 (*.%s)
+File exceeds %s KB	文件超过 %s KB
+opi Candidate Window	小欧输入法 候选窗
+opi Tooltip	小欧输入法 提示
+Speech engine creation failed: %s	语音引擎创建失败：%s
+Enter pinyin	输入拼音
+Dictionary not loaded	词库未装载
+Nearby devices see this name; Chinese, English letters, digits, - _; renaming restarts transfer automatically.	附近设备看到的名字：中文、英文字母、数字、- _；改名后自动重启传输。
+Chinese punctuation (full-width marks)	中文标点（。，；：“”……）
+Chinese punctuation ⇄ ASCII punctuation	中文标点（。，）⇄ 英文标点（.,）
+Chinese characters, ASCII letters, digits, - - _ _; renaming restarts transfer automatically	中文、英文字母、数字、- - _ _；改名后自动重启传输
+Size mismatch (expected %s bytes)	大小不符（应为 %s 字节）
+Download %s failed: %s	下载 %s 失败：%s
+Paired with %s	已与 %s 配对
+Pairing with %s incomplete%s	与 %s 的配对未完成%s
+Too many entries (%s, currently %s); remove some files	条目超过 %s 个（当前 %s 个），请减少文件
+Path too long (over %s bytes): %s…	路径过长（超过 %s 字节）：%s…
+Duplicate path: %s	存在重名路径：%s
+Single file exceeds 2 GiB: %s	单个文件超过 2 GiB：%s
+(	（
+ (elapsed 	（已 
+ s)	 秒）
+ KB	 KB
+Size check failed: expected %s, got %s	大小校验失败：期望 %s，实际 %s
+Server returned HTTP %s	服务器返回 HTTP %s
+Download redirected to non-HTTPS, refused	下载被重定向到非 HTTPS，已拒绝
+Package exceeds 2 GiB	安装包超过 2 GiB
+Full package is missing a bundled model resource: %s	完整包缺内置模型资源：%s
+Bundled model size mismatch: %s	内置模型大小不符：%s
+Dictionary package size mismatch: %s, expected %s	词库包大小不符：%s，应 %s
+Dictionary package is missing files: %s	词库包缺文件：%s
+Failed to prepare bundled model: %s	准备内置模型失败：%s
+Clipboard core is not running; not sent	剪贴板内核未启动，未发送
+Transfer core is not running; not sent	传输内核未启动，未发送
+Opi · Smile	小欧·笑
+Opi · Joy	小欧·欢乐
+Opi · Sad	小欧·沮丧
+Opi · Cry	小欧·哭
+Opi · Scream	小欧·惊恐
+Opi · Angry	小欧·愤怒
+Opi · Plead	小欧·撒娇
+Opi · Wink	小欧·卖萌
+Opi · Pray	小欧·讨好
+Opi · Hammer	小欧·敲打
+Opi · Facepalm	小欧·捂脸
+Opi · Tongue out	小欧·吐舌头

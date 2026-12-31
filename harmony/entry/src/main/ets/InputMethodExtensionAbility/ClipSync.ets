@@ -6,6 +6,7 @@
 // setInterval + pollEvent(handle, 0)，绝不在 UI 线程传 timeout > 0。
 // 安全：不记录内容、不自动粘贴、不自动打开链接；身份/信任文件在 ctx.filesDir/clip。
 
+import { t } from './I18n';
 import { utf8ByteLen } from './TextLimits';
 import { common } from '@kit.AbilityKit';
 import opiime from 'libopiime.so';
@@ -380,8 +381,9 @@ function handleEvent(json: string): void {
     const reason: string = typeof event.reason === 'string' ? event.reason : '';
     const name: string = peerName(id);
     lastPairing = event.trusted === true
-      ? `已与 ${name} 配对`
-      : `与 ${name} 的配对未完成${reason.length > 0 ? `：${reason}` : ''}`;
+      ? t('Paired with %s').replace('%s', name)
+      : t('Pairing with %s incomplete%s').replace('%s', name)
+        .replace('%s', reason.length > 0 ? t(': ') + reason : '');
     return;
   }
   if (type === 'clipboard_received') {

@@ -68,11 +68,11 @@ internal fun ensureBundledModels(
             )
         }
         return if (modelReady(engine, root)) ModelPrep.Ready
-        else ModelPrep.Failed("内置模型不完整：请重新安装完整包，或在设置 → 语音下载模型")
+        else ModelPrep.Failed("Built-in model is incomplete: reinstall the Full package, or download models under Settings → Speech")
     } catch (_: PrepCancelled) {
         return ModelPrep.Cancelled
     } catch (t: Throwable) {
-        return ModelPrep.Failed("准备内置模型失败：${t.message ?: t.javaClass.simpleName}")
+        return ModelPrep.Failed("Failed to prepare bundled model: ${t.message ?: t.javaClass.simpleName}")
     }
 }
 
@@ -86,7 +86,7 @@ private fun copyResource(
     isCancelled: () -> Boolean,
 ): Long {
     val input = SpeechModels::class.java.getResourceAsStream(path)
-        ?: error("完整包缺内置模型资源：$path")
+        ?: error("Full package is missing a bundled model resource: $path")
     input.use { ins ->
         val part = target.resolveSibling(target.fileName.toString() + ".part")
         try {
@@ -103,7 +103,7 @@ private fun copyResource(
                 }
             }
             if (expected >= 0 && Files.size(part) != expected) {
-                error("内置模型大小不符：$path")
+                error("Bundled model size mismatch: $path")
             }
             Files.move(part, target, StandardCopyOption.REPLACE_EXISTING)
             return baseDone + Files.size(target)

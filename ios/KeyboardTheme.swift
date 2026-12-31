@@ -252,9 +252,9 @@ struct KeyboardModes: Equatable {
 let SHUANGPIN_LAYOUT_NAMES = ["自然码", "微软", "小鹤", "智能ABC", "紫光", "拼音加加"]
 
 /// 五笔旋钮的名字表（顺序 = 引擎枚举序 = `opi_set_wubi_*` 的 Int 值）。
-let WUBI_STYLE_NAMES = ["纯五笔", "五笔拼音"]
-let WUBI_MIXED_ENTRY_NAMES = ["直接字母", "z键"]
-let WUBI_RETURN_NAMES = ["清空", "上屏原文"]
+let WUBI_STYLE_NAMES = ["Pure Wubi", "Wubi + Pinyin"]
+let WUBI_MIXED_ENTRY_NAMES = ["Direct letters", "z key"]
+let WUBI_RETURN_NAMES = ["Clear input", "Commit original text"]
 /// 候选个数档位（下限 3 是产品档位，上限 = 引擎上限；缺省 5）。
 let WUBI_CANDIDATE_LIMITS = Array(3...9)
 let WUBI_CANDIDATE_LIMIT_DEFAULT = 5
@@ -422,9 +422,9 @@ extension KeyboardViewController {
     /// ⚠️ internal：`KeyboardHardware.swift` 的热键路径要调它。
     static func modeKeyLabel(of mode: OpiMode) -> String {
         switch mode {
-        case .pinyin: return "繁"
-        case .traditional: return "英"
-        default: return "中"
+        case .pinyin: return "Trad"
+        case .traditional: return "EN"
+        default: return "CN"
         }
     }
 }

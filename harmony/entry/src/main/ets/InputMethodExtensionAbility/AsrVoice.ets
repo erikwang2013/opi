@@ -122,7 +122,7 @@ async function micGranted(c: common.Context): Promise<boolean> {
     return result.authResults.length > 0 && result.authResults[0] === 0;
   } catch (e) {
     // IME 扩展不保证能拉起运行时权限弹窗：调用失败按未授权处理，让用户去系统设置。
-    console.error(`[opi] 麦克风权限请求失败：${e}`);
+    console.error(`[opi] microphone permission request failed: ${e}`);
     return false;
   }
 }
@@ -364,7 +364,7 @@ export function start(): void {
   setPhase(VoicePhase.Preparing, t('Preparing local voice model…'));
   runningSession = runSession(c, gen);
   runningSession.catch((e: Error) => {
-    console.error(`[opi] 语音会话异常：${e.message}`);
+    console.error(`[opi] speech session error: ${e.message}`);
   });
 }
 
@@ -376,7 +376,7 @@ export function stop(): void {
   request = Request.Stop;
   setPhase(VoicePhase.Finishing, t('Recognising…'));
   closeCapture().catch((e: Error) => {
-    console.error(`[opi] 关闭麦克风失败：${e.message}`);
+    console.error(`[opi] failed to close microphone: ${e.message}`);
   });
 }
 
@@ -389,7 +389,7 @@ export function cancel(): void {
     AsrNative.cancel(h);
   }
   closeCapture().catch((e: Error) => {
-    console.error(`[opi] 关闭麦克风失败：${e.message}`);
+    console.error(`[opi] failed to close microphone: ${e.message}`);
   });
   if (phase !== VoicePhase.Disabled) {
     setPhase(enabled ? VoicePhase.Ready : VoicePhase.Disabled, '');
@@ -455,7 +455,7 @@ export function downloadModel(): void {
   const c = ctx;
   if (c !== null && enabled) {
     AsrModels.download(c).catch((e: Error) => {
-      console.error(`[opi] 模型下载异常：${e.message}`);
+      console.error(`[opi] model download error: ${e.message}`);
     });
   }
 }

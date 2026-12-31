@@ -49,11 +49,11 @@ export const OPEN_SOURCE_CREDITS: CreditSection[] = [
   {
     title: 'Platforms and frameworks',
     items: [
-      'Android：Kotlin、Jetpack Compose、AndroidX',
-      'Apple：Swift、UIKit、InputMethodKit、AppKit',
-      'HarmonyOS：ArkTS、ArkUI、HarmonyOS SDK',
-      'Linux：fcitx5',
-      'Windows：Text Services Framework（TSF）、IMM32、Win32',
+      'Android: Kotlin, Jetpack Compose, AndroidX',
+      'Apple: Swift, UIKit, InputMethodKit, AppKit',
+      'HarmonyOS: ArkTS, ArkUI, HarmonyOS SDK',
+      'Linux: fcitx5',
+      'Windows: Text Services Framework (TSF), IMM32, Win32',
       'Desktop: Compose for Desktop, Skiko, JNA',
     ],
   },
@@ -61,7 +61,7 @@ export const OPEN_SOURCE_CREDITS: CreditSection[] = [
     title: 'Emoji and kaomoji',
     items: [
       'OpenMoji (CC BY-SA 4.0, OpenMoji Project and contributors)',
-      'rime_kaomoji_dict（MIT，Copyright (c) 2023 aoguai）',
+      'rime_kaomoji_dict (MIT, Copyright (c) 2023 aoguai)',
       'Unicode emoji data (Unicode Consortium)',
     ],
   },

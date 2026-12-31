@@ -41,11 +41,11 @@ extension VoiceViewController {
 
     func buildContent() {
         addCard(views: [
-            makeLabel("语音输入", style: .largeTitle, bold: true),
-            makeLabel("在小欧 App 里说话，识别结果回填到键盘。", style: .body, bold: false),
+            makeLabel(HostText.t("Voice input"), style: .largeTitle, bold: true),
+            makeLabel(HostText.t("Speak in the Opi app; recognition results are filled back into the keyboard."), style: .body, bold: false),
         ])
 
-        let languageTitle = makeLabel("识别语言", style: .headline, bold: true)
+        let languageTitle = makeLabel(HostText.t("Recognition language"), style: .headline, bold: true)
         addCard(views: [languageTitle, languageControl])
 
         statusLabel.numberOfLines = 0
@@ -55,7 +55,7 @@ extension VoiceViewController {
         detailLabel.textColor = .secondaryLabel
         addCard(views: [statusLabel, detailLabel])
 
-        micButton.setTitle("开始录音", for: .normal)
+        micButton.setTitle(HostText.t("Start recording"), for: .normal)
         micButton.titleLabel?.font = .preferredFont(forTextStyle: .headline)
         micButton.setTitleColor(.white, for: .normal)
         micButton.backgroundColor = .systemBlue
@@ -64,7 +64,7 @@ extension VoiceViewController {
         micButton.addTarget(self, action: #selector(toggleRecording), for: .touchUpInside)
         stack.addArrangedSubview(micButton)
 
-        let resultTitle = makeLabel("识别结果", style: .headline, bold: true)
+        let resultTitle = makeLabel(HostText.t("Recognition result"), style: .headline, bold: true)
         resultView.isEditable = false
         resultView.isSelectable = true
         resultView.font = .preferredFont(forTextStyle: .body)
@@ -75,8 +75,8 @@ extension VoiceViewController {
         addCard(views: [resultTitle, resultView])
 
         addNote(
-            "识别完全在本机完成，录音不落盘、不上传。"
-                + "回到输入界面后，键盘出现时会自动插入；若没有插入，可在这里长按复制。"
+            HostText.t("Recognition runs entirely on-device; audio is never written to disk or uploaded.")
+                + HostText.t("Return to the input screen and the keyboard inserts it when shown; if not, long-press here to copy.")
         )
     }
 

@@ -77,7 +77,7 @@ final class KeyPopup: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 浮层全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic overlay") }
 
     /// 选中第 index 项（夹到两端）。高亮 = 强调色 + 粗体。
     func setSelected(_ index: Int) {
@@ -103,7 +103,7 @@ final class PunctuationPicker: UIView {
     var onClose: (() -> Void)?
 
     private let header = KeyboardPanelHeader(
-        title: "常用符号", hint: "点一个符号，设到左列末尾的自定义键"
+        title: OpiText.t("Common symbols"), hint: OpiText.t("Tap a symbol to set the custom key at the end of the left column")
     )
     private let scroll = UIScrollView()
     private let grid = UIStackView()
@@ -146,7 +146,7 @@ final class PunctuationPicker: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 选择器全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic picker") }
 
     /// 换一批符号（同一个列表不重建）。
     func show(_ list: [String]) {

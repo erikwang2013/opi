@@ -110,38 +110,38 @@ enum OpiMenu {
         menu.autoenablesItems = false
         let bar = OpiBarSettings.load()
 
-        menu.addItem(item("英文模式", target: target, tag: .toggleEnglish,
+        menu.addItem(item(OpiText.t("English mode"), target: target, tag: .toggleEnglish,
                           on: engine.mode() == .english))
-        menu.addItem(item("Traditional mode", target: target, tag: .toggleTraditional,
+        menu.addItem(item(OpiText.t("Traditional mode"), target: target, tag: .toggleTraditional,
                           on: engine.mode() == .traditional))
         menu.addItem(.separator())
-        menu.addItem(item("中文标点", target: target, tag: .toggleChinesePunct,
+        menu.addItem(item(OpiText.t("Chinese punctuation"), target: target, tag: .toggleChinesePunct,
                           on: engine.chinesePunctEnabled()))
-        menu.addItem(item("全角字符", target: target, tag: .toggleFullwidth,
+        menu.addItem(item(OpiText.t("Full-width characters"), target: target, tag: .toggleFullwidth,
                           on: engine.fullwidthState()))
-        menu.addItem(item("软键盘", target: target, tag: .toggleVirtualKeyboard,
+        menu.addItem(item(OpiText.t("On-screen keyboard"), target: target, tag: .toggleVirtualKeyboard,
                           on: OpiKeyboardPanel.shared.isVisible))
-        menu.addItem(item("显示状态栏", target: target, tag: .toggleStatusBar,
+        menu.addItem(item(OpiText.t("Show status bar"), target: target, tag: .toggleStatusBar,
                           on: !bar.hidden))
 
         // MODE：六种方案与引擎 `Scheme::code` 同序；笔画/五笔没装码表时禁用并注明。
-        let scheme = NSMenuItem(title: "输入方案", action: nil, keyEquivalent: "")
-        let sub = NSMenu(title: "输入方案")
+        let scheme = NSMenuItem(title: OpiText.t("Input scheme"), action: nil, keyEquivalent: "")
+        let sub = NSMenu(title: OpiText.t("Input scheme"))
         sub.autoenablesItems = false
         let current = engine.schemeCode()
         let choices: [(String, OpiMenuTag, OpiScheme)] = [
-            ("全拼", .schemeFull, .full),
-            ("双拼", .schemeShuangpin, .shuangpin),
-            ("拼音9键", .schemeNine, .nine),
-            ("拼音14键", .schemeFourteen, .fourteen),
-            ("笔画", .schemeStroke, .stroke),
-            ("五笔", .schemeWubi, .wubi),
+            ("Full Pinyin", .schemeFull, .full),
+            ("Double Pinyin", .schemeShuangpin, .shuangpin),
+            ("Pinyin 9-key", .schemeNine, .nine),
+            ("Pinyin 14-key", .schemeFourteen, .fourteen),
+            ("Stroke", .schemeStroke, .stroke),
+            ("Wubi", .schemeWubi, .wubi),
         ]
         for (title, tag, value) in choices {
             let ok = engine.isSchemeAvailable(value)
-            let it = item(title, target: target, tag: tag, on: current == value.rawValue,
+            let it = item(OpiText.t(title), target: target, tag: tag, on: current == value.rawValue,
                           enabled: ok)
-            if !ok { it.toolTip = "\(value.title)词典未装载" }
+            if !ok { it.toolTip = OpiText.t(value.title) + OpiText.t(" dictionary not loaded") }
             sub.addItem(it)
         }
         scheme.submenu = sub
@@ -164,45 +164,45 @@ enum OpiMenu {
         // 跨设备剪贴板（默认关）：开关、待确认 SAS、对端概览、来源提示与一键停止。
         // 每次打开菜单现读快照（OpiClipService 内部加锁），不做缓存。
         let clip = OpiClipService.shared
-        let clipMenu = NSMenu(title: "跨设备剪贴板")
+        let clipMenu = NSMenu(title: OpiText.t("Cross-device clipboard"))
         clipMenu.autoenablesItems = false
-        clipMenu.addItem(item("启用（默认关）", target: target, tag: .toggleClipboard,
+        clipMenu.addItem(item(OpiText.t("Enable (off by default)"), target: target, tag: .toggleClipboard,
                               on: clip.isEnabled))
         if let source = clip.lastSourceText {
-            clipMenu.addItem(infoItem("最近来源：\(source)"))
+            clipMenu.addItem(infoItem(OpiText.t("Last source: ") + source))
         }
         for (index, pending) in clip.pendingPairings.enumerated() {
             clipMenu.addItem(.separator())
-            let who = pending.name.isEmpty ? "未命名设备" : pending.name
-            clipMenu.addItem(infoItem("\(who)：确认码 \(pending.sas)"))
-            clipMenu.addItem(item("信任", target: target,
+            let who = pending.name.isEmpty ? OpiText.t("Unnamed device") : pending.name
+            clipMenu.addItem(infoItem(who + OpiText.t(": pairing code ") + pending.sas))
+            clipMenu.addItem(item(OpiText.t("Trust"), target: target,
                                   tag: OpiMenuTag.clipPairBase.rawValue + index * 2 + 1))
-            clipMenu.addItem(item("拒绝", target: target,
+            clipMenu.addItem(item(OpiText.t("Reject"), target: target,
                                   tag: OpiMenuTag.clipPairBase.rawValue + index * 2))
         }
         if !clip.peers.isEmpty {
             clipMenu.addItem(.separator())
             for peer in clip.peers.prefix(8) {
-                let name = peer.name.isEmpty ? "未命名设备" : peer.name
-                let trusted = peer.trusted ? "已信任" : "未配对"
-                let online = peer.connected ? "在线" : "离线"
+                let name = peer.name.isEmpty ? OpiText.t("Unnamed device") : peer.name
+                let trusted = peer.trusted ? OpiText.t("Trusted") : OpiText.t("Not paired")
+                let online = peer.connected ? OpiText.t("Online") : OpiText.t("Offline")
                 clipMenu.addItem(infoItem("\(name) · \(trusted) · \(online)"))
             }
         }
         clipMenu.addItem(.separator())
-        clipMenu.addItem(item("剪贴板设置…", target: target, tag: .clipboardSettings))
-        clipMenu.addItem(item("停止共享", target: target, tag: .stopClipboard,
+        clipMenu.addItem(item(OpiText.t("Clipboard settings…"), target: target, tag: .clipboardSettings))
+        clipMenu.addItem(item(OpiText.t("Stop sharing"), target: target, tag: .stopClipboard,
                               enabled: clip.isEnabled || clip.isRunning))
-        let clipRoot = NSMenuItem(title: "跨设备剪贴板", action: nil, keyEquivalent: "")
+        let clipRoot = NSMenuItem(title: OpiText.t("Cross-device clipboard"), action: nil, keyEquivalent: "")
         clipRoot.submenu = clipMenu
         menu.addItem(clipRoot)
 
         menu.addItem(.separator())
         // 快捷键只写在标题里，不设 keyEquivalent：IMK 的 handle(_:client:) 已经
         // 截获这些组合，菜单再注册一份会造成「菜单开着时按一次执行两次」。
-        menu.addItem(item("符号面板…  ⌃⇧Z", target: target, tag: .symbolPanel))
-        menu.addItem(item("表情与贴纸…", target: target, tag: .emojiPanel))
-        menu.addItem(item("状态栏设置…", target: target, tag: .statusBarSettings))
+        menu.addItem(item(OpiText.t("Symbols panel…  ⌃⇧Z"), target: target, tag: .symbolPanel))
+        menu.addItem(item(OpiText.t("Emoji & stickers…"), target: target, tag: .emojiPanel))
+        menu.addItem(item(OpiText.t("Status bar settings…"), target: target, tag: .statusBarSettings))
         menu.addItem(item(OpiText.t("Settings…"), target: target, tag: .settings))
         menu.addItem(.separator())
         let about = item(OpiText.t("About OPI"), target: target, tag: .about)

@@ -396,10 +396,10 @@ extension OpiSettingsWindow {
         cursor += 30
         if creditsExpanded {
             for section in OpiCredits.sections {
-                label("【\(section.title)】", y: cursor, size: 12, bold: true)
+                label(OpiText.t("[") + OpiText.t(section.title) + OpiText.t("]"), y: cursor, size: 12, bold: true)
                 cursor += 18
                 for item in section.items {
-                    let shown = "· " + item
+                    let shown = "· " + OpiText.t(item)
                     let height: CGFloat = shown.count > 55 ? 34 : 17
                     note(shown, y: cursor, size: 12, color: .labelColor, height: height)
                     cursor += height + 2

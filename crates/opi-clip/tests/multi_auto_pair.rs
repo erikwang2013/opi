@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
 
-//! 一对多自动配对：三台设备同时发现时，一台设备要与另外两台都完成自动配对、
-//! 建立会话并互相广播文本（覆盖同 IP 多实例并发配对，不再被 per-IP 3 秒限速串行化）。
+//! 一对多配对与在线：三台设备逐对手动核对 SAS 配对后，每台都与其余两台同时在线、
+//! 互相广播文本（覆盖同 IP 多实例并发配对，不再被 per-IP 3 秒限速串行化）。
 
 use opi_clip::{ClipConfig, ClipEvent, ClipNode};
 use std::fs;
@@ -61,17 +61,28 @@ fn wait_received(node: &ClipNode, text: &str) {
     }
 }
 
-#[test]
-fn three_devices_auto_pair_and_sync_mesh() {
-    if local_ipv4().is_none() {
-        return;
+fn wait_prompt(node: &ClipNode, peer_id: opi_clip::InstanceId) {
+    let deadline = Instant::now() + WAIT;
+    loop {
+        while let Some(event) = node.poll_event() {
+            if matches!(event, ClipEvent::PairingPrompt { instance_id, .. } if instance_id == peer_id)
+            {
+                return;
+            }
+        }
+        assert!(Instant::now() < deadline, "pairing prompt timed out");
+        thread::sleep(Duration::from_millis(20));
     }
-    let port = NEXT_PORT.fetch_add(1, Ordering::Relaxed);
-    let (a, dir_a) = start("multi-a", port);
-    let (b, dir_b) = start("multi-b", port);
+}
+
+fn pair_nodes(a: &ClipNode, b: &ClipNode) {
     let a_id = a.local_instance_id();
     let b_id = b.local_instance_id();
-    // 先让 a/b 自动配对成一台已在线设备，再接入第三台（一对多：新设备同时配对多台）。
+    a.pair(b_id).unwrap();
+    wait_prompt(a, b_id);
+    wait_prompt(b, a_id);
+    a.confirm_pairing(b_id, true).unwrap();
+    b.confirm_pairing(a_id, true).unwrap();
     wait_until(WAIT, || {
         a.peers()
             .iter()
@@ -80,42 +91,54 @@ fn three_devices_auto_pair_and_sync_mesh() {
                 .iter()
                 .any(|peer| peer.instance_id == a_id && peer.trusted && peer.connected)
     });
+}
+
+#[test]
+fn three_devices_pair_and_sync_mesh() {
+    if local_ipv4().is_none() {
+        return;
+    }
+    let port = NEXT_PORT.fetch_add(1, Ordering::Relaxed);
+    let (a, dir_a) = start("multi-a", port);
+    let (b, dir_b) = start("multi-b", port);
+    let a_id = a.local_instance_id();
+    let b_id = b.local_instance_id();
+    wait_until(WAIT, || {
+        a.peers().iter().any(|peer| peer.instance_id == b_id)
+            && b.peers().iter().any(|peer| peer.instance_id == a_id)
+    });
+    pair_nodes(&a, &b);
+    // 等过每 IP 3 秒的配对提示限速窗，再让同一 IP 上的下一台设备发起配对。
+    thread::sleep(Duration::from_millis(3100));
     let (c, dir_c) = start("multi-c", port);
     let c_id = c.local_instance_id();
-
-    // 每台设备都要与其余两台同时在线：一对多自动配对（不是只连上一台）。
     wait_until(WAIT, || {
-        let a_ok = a
-            .peers()
-            .iter()
-            .filter(|peer| {
-                peer.trusted
-                    && peer.connected
-                    && (peer.instance_id == b_id || peer.instance_id == c_id)
-            })
-            .count()
-            == 2;
-        let b_ok = b
-            .peers()
-            .iter()
-            .filter(|peer| {
-                peer.trusted
-                    && peer.connected
-                    && (peer.instance_id == a_id || peer.instance_id == c_id)
-            })
-            .count()
-            == 2;
-        let c_ok = c
-            .peers()
-            .iter()
-            .filter(|peer| {
-                peer.trusted
-                    && peer.connected
-                    && (peer.instance_id == a_id || peer.instance_id == b_id)
-            })
-            .count()
-            == 2;
-        a_ok && b_ok && c_ok
+        a.peers().iter().any(|peer| peer.instance_id == c_id)
+            && c.peers().iter().any(|peer| peer.instance_id == a_id)
+    });
+    pair_nodes(&a, &c);
+    thread::sleep(Duration::from_millis(3100));
+    wait_until(WAIT, || {
+        b.peers().iter().any(|peer| peer.instance_id == c_id)
+            && c.peers().iter().any(|peer| peer.instance_id == b_id)
+    });
+    pair_nodes(&b, &c);
+
+    // 每台设备都要与其余两台同时在线（一对多：不是只连上一台）。
+    wait_until(WAIT, || {
+        let count_for = |node: &ClipNode, x: opi_clip::InstanceId, y: opi_clip::InstanceId| {
+            node.peers()
+                .iter()
+                .filter(|peer| {
+                    peer.trusted
+                        && peer.connected
+                        && (peer.instance_id == x || peer.instance_id == y)
+                })
+                .count()
+        };
+        count_for(&a, b_id, c_id) == 2
+            && count_for(&b, a_id, c_id) == 2
+            && count_for(&c, a_id, b_id) == 2
     });
 
     // 一台发布文本，另外两台都要收到（广播给全部已配对会话）。

@@ -10,6 +10,7 @@
 // 底行口径（2026-10-15 Android 裁决）：9/笔画的中/繁键**只切简繁**，进英文走
 // 独立的 [英] 键；[符] 打开符号页（不是表情页）。14 键底行 2026-10-25 起是「英」。
 
+import { t } from './I18n';
 import { KeyboardController } from './KeyboardController';
 import { lastChineseModeIndex, MODE_ENGLISH26, traditionalModeLabel } from './InputModes';
 import { OpiMode, OpiShift } from './OpiEngine';
@@ -46,7 +47,7 @@ export const NINE_STRIP: NineKey[] = [
  * 其余键发送 `2..9`。label 是数字协议值，hint 是键面字母。
  */
 const NINE_ROWS: NineKey[][] = [
-  [new NineKey('分词', '\''), new NineKey('2', '2', 'abc'), new NineKey('3', '3', 'def')],
+  [new NineKey('Split', '\''), new NineKey('2', '2', 'abc'), new NineKey('3', '3', 'def')],
   [new NineKey('4', '4', 'ghi'), new NineKey('5', '5', 'jkl'), new NineKey('6', '6', 'mno')],
   [new NineKey('7', '7', 'pqrs'), new NineKey('8', '8', 'tuv'), new NineKey('9', '9', 'wxyz')],
 ];
@@ -185,7 +186,7 @@ export struct NineKeyPanel {
         }, (k: NineKey) => k.key)
         // 末尾自定义格：未选 = 点按开选择器；已选 = 点按输入、长按更换。
         Row() {
-          Button(this.custom.length > 0 ? this.custom : '自定义')
+          Button(this.custom.length > 0 ? this.custom : t('Custom'))
             .fontSize(this.custom.length > 0 ? this.stripSize() : 14)
             .fontColor(this.pal().keyFg).backgroundColor(sceneKeyBg(this.pal().keyBg))
             .borderRadius(6).layoutWeight(1).height('100%').margin({ left: 2, right: 2 })
@@ -258,7 +259,7 @@ export struct NineKeyPanel {
           Column() {
             BackspaceButton({ fontSize: this.keyFont(), weight: 1 })
             FuncButton({
-              label: '重输', fontSize: this.keyFont(),
+              label: 'Reset', fontSize: this.keyFont(),
               onTap: () => {
                 this.ctrl.retype();
               }
@@ -276,7 +277,7 @@ export struct NineKeyPanel {
         // 符 / 中繁 / 123 / 空格(宽) / 英 / ↵。
         Row() {
           FuncButton({
-            label: '符', fontSize: this.keyFont(), weight: 0.9,
+            label: 'Sym', fontSize: this.keyFont(), weight: 0.9,
             onTap: () => {
               this.ctrl.openSymbolPage();
             }
@@ -294,13 +295,13 @@ export struct NineKeyPanel {
             }
           })
           FuncButton({
-            label: '空格', fontSize: this.keyFont(), weight: 2.4,
+            label: 'Space', fontSize: this.keyFont(), weight: 2.4,
             onTap: () => {
               this.ctrl.tapSpace();
             }
           })
           FuncButton({
-            label: '英', fontSize: this.keyFont(), weight: 0.9,
+            label: 'EN', fontSize: this.keyFont(), weight: 0.9,
             onTap: () => {
               this.ctrl.selectInputMode(MODE_ENGLISH26);
             }
@@ -420,7 +421,7 @@ export struct FourteenKeyPanel {
       // 符 | 123 | , | 空格（宽）| 。| 英 | 换行。
       Row() {
         FuncButton({
-          label: '符', fontSize: this.bottomFont(), weight: 1.3,
+          label: 'Sym', fontSize: this.bottomFont(), weight: 1.3,
           onTap: () => {
             this.ctrl.openSymbolPage();
           }
@@ -438,7 +439,7 @@ export struct FourteenKeyPanel {
           }
         })
         FuncButton({
-          label: '空格', fontSize: this.bottomFont(), weight: 2.7,
+          label: 'Space', fontSize: this.bottomFont(), weight: 2.7,
           onTap: () => {
             this.ctrl.tapSpace();
           }
@@ -451,13 +452,13 @@ export struct FourteenKeyPanel {
           }
         })
         FuncButton({
-          label: '英', fontSize: this.bottomFont(), weight: 1.3,
+          label: 'EN', fontSize: this.bottomFont(), weight: 1.3,
           onTap: () => {
             this.toggleChineseEnglish();
           }
         })
         FuncButton({
-          label: '换行', fontSize: this.bottomFont(), weight: 1.3,
+          label: 'Enter', fontSize: this.bottomFont(), weight: 1.3,
           onTap: () => {
             this.ctrl.tapEnter();
           }

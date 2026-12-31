@@ -45,15 +45,15 @@ internal fun OpiImeService.bootEngine(): Boolean {
             try {
                 assets.open("$name.tsv")
             } catch (e: IOException) {
-                Log.w(OpiImeService.TAG, "内置词库资产缺失 $name.tsv：$e")
+                Log.w(OpiImeService.TAG, "Bundled dictionary asset missing: $name.tsv: $e")
                 null
             }
         }
     }
-    if (seeded.isNotEmpty()) Log.i(OpiImeService.TAG, "已种下内置词库 ${seeded.joinToString("、")}")
+    if (seeded.isNotEmpty()) Log.i(OpiImeService.TAG, "Seeded bundled dictionaries: ${seeded.joinToString("、")}")
     val dictReport = dictStore.loadAll(DictStore.parseDisabled(prefs.disabledDicts))
     if (dictReport.failed.isNotEmpty()) {
-        Log.w(OpiImeService.TAG, "词库装载失败 ${dictReport.failed.size} 个：${dictReport.failed.joinToString("、")}")
+        Log.w(OpiImeService.TAG, "Dictionary load failed for ${dictReport.failed.size}: ${dictReport.failed.joinToString("、")}")
     }
     return dictionaryOk
 }

@@ -113,8 +113,8 @@ final class RarePanel: UIView {
     private var compact = false
 
     private let titleLabel = UILabel()
-    private let backButton = BarButton(title: "‹ 返回") {}
-    private let closeButton = BarButton(title: "回键盘") {}
+    private let backButton = BarButton(title: "‹ " + OpiText.t("Back")) {}
+    private let closeButton = BarButton(title: OpiText.t("Back to keyboard")) {}
     private let scroll = UIScrollView()
     private let stack = UIStackView()
 
@@ -170,7 +170,7 @@ final class RarePanel: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     /// 打开面板：首次调用读索引（1.1MB，见 `loadFromBundle`），状态回到第一级。
     /// 「每次打开都回部首页」是 Android 的行为（`remember` 随组合重建）——
@@ -218,10 +218,10 @@ final class RarePanel: UIView {
         backButton.isHidden = (radical == nil)
         switch (radical, strokes) {
         case (nil, _):
-            titleLabel.text = "生僻字 · 选部首"
+            titleLabel.text = OpiText.t("Rare characters · Choose radical")
             renderGrid((1...RareIndex.maxRadical).map { RareIndex.radicalGlyph($0) })
         case (let r?, nil):
-            titleLabel.text = "生僻字 · \(RareIndex.radicalGlyph(r))（部首 \(r)）· 选笔画数"
+            titleLabel.text = OpiText.t("Rare characters · ") + RareIndex.radicalGlyph(r) + OpiText.t(" (radical ") + "\(r)" + OpiText.t(") · Choose stroke count")
             let counts = RareIndex.strokeCounts(index, radical: r)
             if counts.isEmpty {
                 // 该部首在索引里没有字 —— 与「索引没打包」是两回事，分开说。
@@ -229,16 +229,16 @@ final class RarePanel: UIView {
                 // 部首下都会出现，所以另有第一级的提示行，见下。）
                 stack.addArrangedSubview(BarButton(title: emptyHint()) {})
             } else {
-                renderGrid(counts.map { "\($0) 画" }, tap: { [weak self] i in
+                renderGrid(counts.map { "\($0) " + OpiText.t("strokes") }, tap: { [weak self] i in
                     self?.strokes = counts[i]
                     self?.render()
                 })
             }
         case (let r?, let s?):
-            titleLabel.text = "生僻字 · 部首 \(r) · \(s) 画"
+            titleLabel.text = OpiText.t("Rare characters · Radical ") + "\(r)" + OpiText.t(" · ") + "\(s) " + OpiText.t("strokes")
             let chars = RareIndex.chars(index, radical: r, strokes: s)
             if chars.isEmpty {
-                stack.addArrangedSubview(BarButton(title: "该笔画数下没有字") {})
+                stack.addArrangedSubview(BarButton(title: OpiText.t("No characters with this stroke count")) {})
             } else {
                 renderGrid(chars, tap: { [weak self] i in self?.onCommit?(chars[i]) })
             }
@@ -247,7 +247,7 @@ final class RarePanel: UIView {
 
     /// 索引没打包时的**可见**提示（不留白 —— 空白与「这个部首没字」分不出来）。
     private func emptyHint() -> String {
-        index.isEmpty ? "（生僻字索引未打包 · 见 ios/README.md）" : "该部首没有索引数据"
+        index.isEmpty ? OpiText.t("(Rare-character index not bundled · see ios/README.md)") : OpiText.t("No index data for this radical")
     }
 
     /// 等宽网格（列数 = `perRow`），`tap` 给的是**下标**。

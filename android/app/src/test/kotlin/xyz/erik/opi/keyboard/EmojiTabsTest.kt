@@ -26,7 +26,7 @@ class EmojiTabsTest {
     fun tabsAreSelfFirstThenEmojiThenKaomoji() {
         // 顺序 = 顶栏顺序；自有排第一（用户裁决），默认子页仍是 Emoji（见 EmojiPanel）。
         assertEquals(
-            listOf("自有", "Emoji", "颜文字"),
+            listOf("Own", "Emoji", "Kaomoji"),
             EmojiSubTab.entries.map { it.label },
         )
     }

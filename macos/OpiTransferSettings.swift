@@ -38,7 +38,7 @@ extension OpiSettingsWindow {
         host?.addSubview(nameField)
         transferNameField = nameField
         button("Save name", x: 230, y: y, w: 100, action: #selector(transferDeviceNameSaved(_:)))
-        label(OpiText.t("Chinese characters, ASCII letters, digits, - － _ ＿; renaming restarts transfer automatically"),
+        label(OpiText.t("Chinese characters, ASCII letters, digits, - - _ _; renaming restarts transfer automatically"),
               x: 340, y: y + 2, size: 11, color: .secondaryLabelColor)
         y += 34
         let dirField = NSTextField(frame: NSRect(x: 0, y: y, width: 300, height: 24))

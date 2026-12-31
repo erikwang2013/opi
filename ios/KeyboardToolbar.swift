@@ -72,19 +72,19 @@ final class KeyboardToolbar: UIView {
         let emoji = makeIcon("face.smiling", fallback: "☺", label: "Emoji") { [weak self] in
             self?.onOpenEmoji?()
         }
-        let skin = makeIcon("paintpalette", fallback: "肤", label: "Skin") { [weak self] in
+        let skin = makeIcon("paintpalette", fallback: "S", label: "Skin") { [weak self] in
             self?.onOpenSkin?()
         }
-        let input = makeIcon("keyboard", fallback: "模", label: "输入模式") { [weak self] in
+        let input = makeIcon("keyboard", fallback: "M", label: "Input mode") { [weak self] in
             self?.onOpenInputMode?()
         }
-        let modes = makeIcon("slider.horizontal.3", fallback: "盘", label: "键盘模式") { [weak self] in
+        let modes = makeIcon("slider.horizontal.3", fallback: "K", label: "Keyboard modes") { [weak self] in
             self?.onOpenKeyboardMode?()
         }
         let voice = makeIcon("mic.fill", fallback: "🎤", label: "Voice input") { [weak self] in
             self?.onOpenVoice?()
         }
-        let clip = makeIcon("doc.on.clipboard", fallback: "📋", label: "发送剪贴板") { [weak self] in
+        let clip = makeIcon("doc.on.clipboard", fallback: "📋", label: "Send clipboard") { [weak self] in
             self?.onSendClipboard?()
         }
         let transfer = makeIcon(
@@ -102,15 +102,15 @@ final class KeyboardToolbar: UIView {
             self?.onOpenAbout?()
         }
         let close = makeIcon(
-            "keyboard.chevron.compact.down", fallback: "⌄", label: "收起键盘"
+            "keyboard.chevron.compact.down", fallback: "⌄", label: "Hide keyboard"
         ) { [weak self] in
             self?.onCloseKeyboard?()
         }
         iconButtons = [emoji, skin, input, modes, voice, clip, transfer, settings, about, close]
 
-        chineseButton.setTitle("中", for: .normal)
+        chineseButton.setTitle(OpiText.t("CN"), for: .normal)
         chineseButton.titleLabel?.font = .systemFont(ofSize: 13)
-        chineseButton.accessibilityLabel = "切换到中文"
+        chineseButton.accessibilityLabel = OpiText.t("Switch to Chinese")
         chineseButton.addTarget(self, action: #selector(tapChinese), for: .touchUpInside)
         chineseButton.isHidden = true
 
@@ -166,7 +166,7 @@ final class KeyboardToolbar: UIView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("not used: 布局全代码构建") }
+    required init?(coder: NSCoder) { fatalError("not used: programmatic layout") }
 
     deinit {
         petTimer?.invalidate()

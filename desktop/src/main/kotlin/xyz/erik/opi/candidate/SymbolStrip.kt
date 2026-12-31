@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -46,10 +45,10 @@ internal fun CategoryStrip(
         for ((i, c) in categories.withIndex()) {
             val on = i == selected
             Text(
-                "${c.index}.${c.label}",
+                "${c.index}.${UiLang.t(c.label)}",
                 modifier = Modifier.fillMaxWidth()
                     .clickable { onSelect(i) }
-                    .semantics { contentDescription = "符号类目 ${c.index}.${c.label}${if (on) "，已选中" else ""}" }
+                    .semantics { contentDescription = UiLang.t("Symbol category ${c.index}.${c.label}${if (on) ", selected" else ""}") }
                     .padding(horizontal = 10.dp, vertical = 9.dp),
                 fontSize = 14.sp,
                 fontWeight = if (on) FontWeight.Bold else FontWeight.Normal,

@@ -218,7 +218,7 @@ export struct TopBar {
         .layoutWeight(1)
       }
       if (this.learner === 0) {
-        Text('No matching word model').fontSize(12).fontColor(this.pal().accent).margin({ right: 12 })
+        Text(t('No matching word model')).fontSize(12).fontColor(this.pal().accent).margin({ right: 12 })
           .onClick(() => {
             this.ctrl.toggleLearner();
           })
@@ -232,9 +232,9 @@ export struct TopBar {
     Row() {
       // 英文无候选 = 模式条（Android CandidateBar 的同一分支）。
       if (this.mode === (OpiMode.English as number) && this.candidates.length === 0) {
-        Text('EN').fontSize(16).fontWeight(FontWeight.Bold).fontColor(this.pal().accent)
+        Text(t('EN')).fontSize(16).fontWeight(FontWeight.Bold).fontColor(this.pal().accent)
           .padding({ left: 12, right: 8 })
-        Text('Letters commit directly').fontSize(13).fontColor(this.pal().dimFg).layoutWeight(1)
+        Text(t('Letters commit directly')).fontSize(13).fontColor(this.pal().dimFg).layoutWeight(1)
       } else {
         Scroll(this.candidatesScroller) {
           Row() {
@@ -255,7 +255,7 @@ export struct TopBar {
                   mood: this.mood(), petSize: PET_SIZE_IN_BAR,
                   dark: this.dark === 1, forceLegend: false
                 })
-                Text('No match').fontSize(13).fontColor(this.pal().dimFg).margin({ left: 8 })
+                Text(t('No match')).fontSize(13).fontColor(this.pal().dimFg).margin({ left: 8 })
               }.padding({ left: 8 })
             }
           }
@@ -389,7 +389,7 @@ export struct TopBar {
     .width(this.iconSize()).height(this.iconSize())
     .justifyContent(FlexAlign.Center)
     .borderRadius(6)
-    .accessibilityText('Cross-device transfer')
+    .accessibilityText(t('Cross-device transfer'))
     .onClick(() => {
       this.ctrl.togglePanel(PanelView.Transfer);
     })
@@ -401,7 +401,7 @@ export struct TopBar {
       SymbolGlyph(icon)
         .fontSize(this.iconGlyph())
         .fontColor([this.pal().toolbarFg])
-        .accessibilityText(label)
+        .accessibilityText(t(label))
     }
     .width(this.iconSize()).height(this.iconSize())
     .justifyContent(FlexAlign.Center)
@@ -411,7 +411,7 @@ export struct TopBar {
 
   @Builder
   HiddenChinese() {
-    Text('Medium')
+    Text(t('CN'))
       .fontSize(13).fontColor(this.pal().dimFg).padding({ left: 7, right: 7 })
       .onClick(() => {
         this.ctrl.selectInputMode(lastChineseModeIndex());

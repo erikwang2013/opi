@@ -43,7 +43,7 @@ export class ClipboardAdapter {
     try {
       pasteboard.getSystemPasteboard().on('update', this.listener);
     } catch (e) {
-      console.error('[opi] 剪贴板监听注册失败');
+      console.error('[opi] clipboard listener registration failed');
       this.started = false;
     }
   }
@@ -58,7 +58,7 @@ export class ClipboardAdapter {
     try {
       pasteboard.getSystemPasteboard().off('update', this.listener);
     } catch (e) {
-      console.error('[opi] 剪贴板监听取消失败');
+      console.error('[opi] clipboard listener unregistration failed');
     }
   }
 
@@ -71,7 +71,7 @@ export class ClipboardAdapter {
       pasteboard.getSystemPasteboard().setDataSync(data);
       return true;
     } catch (e) {
-      console.error('[opi] 写入系统剪贴板失败');
+      console.error('[opi] failed to write system clipboard');
       return false;
     }
   }

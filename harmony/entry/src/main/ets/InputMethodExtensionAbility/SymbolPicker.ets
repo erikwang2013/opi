@@ -5,6 +5,7 @@
 // 常用符号网格，点一格 = 选中并关闭。画在键区之上（同层覆盖，不是系统 Dialog ——
 // IME 窗口里的 Dialog 要另起窗口，真机焦点/尺寸都不可控）。
 
+import { t } from './I18n';
 import { Palette, paletteFor, scenePanelBg, sceneKeyBg } from './Palette';
 import { symbolCategories } from './SymbolData';
 
@@ -67,7 +68,7 @@ export struct CustomSymbolPicker {
   build() {
     Column() {
       Row() {
-        Button('Back')
+        Button(t('Back'))
           .fontSize(this.elder === 1 ? 19 : 17)
           .fontColor(this.pal().keyFg).backgroundColor(sceneKeyBg(this.pal().keyBg))
           .borderRadius(6).layoutWeight(1).height('100%')
@@ -75,14 +76,14 @@ export struct CustomSymbolPicker {
           .onClick(() => {
             this.onClose();
           })
-        Text('选择自定义符号')
+        Text(t('Choose custom symbol'))
           .fontSize(this.elder === 1 ? 18 : 15).fontColor(this.pal().panelFg)
           .layoutWeight(4).padding({ left: 8 })
       }
       .width('100%').height(44)
 
       if (this.symbols.length === 0) {
-        Text('暂无可用符号').fontSize(15).fontColor(this.pal().dimFg).layoutWeight(1)
+        Text(t('No symbols available')).fontSize(15).fontColor(this.pal().dimFg).layoutWeight(1)
       } else {
         Scroll() {
           Column() {

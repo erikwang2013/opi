@@ -56,7 +56,7 @@ internal fun currentClipMode(
 
 /** 设备名只允许中文、英文字母、数字、短横线（- －）和下划线（_ ＿）（与内核同一口径）。 */
 internal fun allowedDeviceChar(c: Char): Boolean =
-    c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c in "-－_＿" ||
+    c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9' || c in "-\uFF0D_\uFF3F" ||
         c.code in 0x3400..0x4DBF || c.code in 0x4E00..0x9FFF ||
         c.code in 0xF900..0xFAFF || c.code in 0x20000..0x2FA1F
 
@@ -71,7 +71,7 @@ internal fun deviceNameError(text: String): String? {
         return "Up to 64 bytes (about 21 Chinese characters)"
     }
     if (!validDeviceName(t)) {
-        return "Use only Chinese characters, ASCII letters, digits, hyphens (- －) and underscores (_ ＿); spaces and other symbols are not allowed"
+        return "Use only Chinese characters, ASCII letters, digits, hyphens (-) and underscores (_); spaces and other symbols are not allowed"
     }
     return null
 }
