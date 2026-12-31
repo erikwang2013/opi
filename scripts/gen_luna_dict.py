@@ -135,7 +135,8 @@ LUNA_URL = (
 )
 LUNA_SHA256 = "75bcf6eb3ff62b129882ed89cc22b2d80a5347aa72bcfa2ccc839bac298e7314"
 # 固定容量/词组层基址（见 dict_spacing.py）：越界即报错；上调是一次性全表 freq 变化。
-LUNA_MAX_ENTRIES = 1_048_576
+# 2027-01-01 扩展层并入后约 140 万词组，原 2^20 越界 → 上调 2^21（相对序不变）。
+LUNA_MAX_ENTRIES = 2_097_152
 LUNA_PHRASE_BASE = 65_536
 
 # ---- 简体词组上游 pin（2026-09-27）----

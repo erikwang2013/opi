@@ -28,13 +28,13 @@
 重生成时请用合并前的基线（例如上一个 release 的 `android/app/src/main/assets/luna.opid`）。
 """
 import argparse
-import struct
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from hanzi_freq import gb2312_levels  # noqa: E402
+from merge_luna_kangxi import read_opid  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 KANGXI = REPO / "data/raw/kangxi.tsv"
@@ -56,26 +56,7 @@ def tsv_pairs(path: Path) -> set[tuple[str, str]]:
 
 
 def opid_pairs(path: Path) -> set[tuple[str, str]]:
-    data = path.read_bytes()
-    if data[:4] != b"OPID":
-        raise SystemExit(f"不是 OPID：{path}")
-    count = struct.unpack_from("<I", data, 7)[0]
-    table = 11
-    pinyin_total = 0
-    entries = []
-    for i in range(count):
-        off = table + i * 14
-        po, pl, wo, wl = struct.unpack_from("<IBIB", data, off)
-        pinyin_total = max(pinyin_total, po + pl)
-        entries.append((po, pl, wo, wl))
-    pinyin_at = table + count * 14
-    word_at = pinyin_at + pinyin_total
-    out = set()
-    for po, pl, wo, wl in entries:
-        py = data[pinyin_at + po : pinyin_at + po + pl].decode("utf-8")
-        w = data[word_at + wo : word_at + wo + wl].decode("utf-8")
-        out.add((w, py))
-    return out
+    return {(w, py) for w, py, _ in read_opid(path)}
 
 
 def main() -> int:

@@ -49,15 +49,33 @@ data class CustomPhraseState(
  * 宿主文件路径（**纯函数**：环境量都当参数传）。空串环境量等同未设置 —— 与
  * `dictsDirFor` / `settingsPathFor` / Rust `xdg_data_dir` 同口径。
  */
+/**
+ * Windows 安装目录下的用户数据目录 `<install>\data`（安装器创建并给用户写权限）。
+ * 2027-01-01 起自定义短语/学习词频/下载的语英引擎落这里，升级同一安装目录不删；
+ * 目录不存在（旧安装/开发态）→ 回退 `%LOCALAPPDATA%\opi`。
+ */
+internal fun installDataDirFor(windows: Boolean, appPath: String?): Path? {
+    if (!windows) return null
+    val exe = appPath?.takeIf { it.isNotEmpty() } ?: return null
+    val dir = runCatching { Paths.get(exe).parent }.getOrNull() ?: return null
+    val data = dir.resolve("data")
+    return data.takeIf { Files.isDirectory(it) }
+}
+
 private fun phrasesPathFor(
     fileName: String,
     windows: Boolean,
     xdgDataHome: String?,
     home: String?,
     localAppData: String?,
+    installDataDir: Path? = null,
 ): Path = if (windows) {
-    val base = localAppData?.takeIf { it.isNotEmpty() } ?: "."
-    Paths.get(base, "opi", fileName)
+    if (installDataDir != null) {
+        installDataDir.resolve(fileName)
+    } else {
+        val base = localAppData?.takeIf { it.isNotEmpty() } ?: "."
+        Paths.get(base, "opi", fileName)
+    }
 } else {
     val base = xdgDataHome?.takeIf { it.isNotEmpty() } ?: ((home ?: "") + "/.local/share")
     Paths.get(base, "opi", fileName)
@@ -68,7 +86,10 @@ fun customPhrasesPathFor(
     xdgDataHome: String?,
     home: String?,
     localAppData: String?,
-): Path = phrasesPathFor(CUSTOM_PHRASES_FILE_NAME, windows, xdgDataHome, home, localAppData)
+    installDataDir: Path? = null,
+): Path = phrasesPathFor(
+    CUSTOM_PHRASES_FILE_NAME, windows, xdgDataHome, home, localAppData, installDataDir,
+)
 
 /** 英文套路径（纯函数）：与中文套同一目录、不同文件。 */
 fun englishCustomPhrasesPathFor(
@@ -76,9 +97,21 @@ fun englishCustomPhrasesPathFor(
     xdgDataHome: String?,
     home: String?,
     localAppData: String?,
-): Path = phrasesPathFor(CUSTOM_PHRASES_EN_FILE_NAME, windows, xdgDataHome, home, localAppData)
+    installDataDir: Path? = null,
+): Path = phrasesPathFor(
+    CUSTOM_PHRASES_EN_FILE_NAME, windows, xdgDataHome, home, localAppData, installDataDir,
+)
 
 private fun hostPath(fileName: String): Path = phrasesPathFor(
+    fileName,
+    windows = isWindows(),
+    xdgDataHome = System.getenv("XDG_DATA_HOME"),
+    home = System.getenv("HOME"),
+    localAppData = System.getenv("LOCALAPPDATA"),
+    installDataDir = installDataDirFor(isWindows(), System.getProperty("jpackage.app-path")),
+)
+
+private fun legacyHostPath(fileName: String): Path = phrasesPathFor(
     fileName,
     windows = isWindows(),
     xdgDataHome = System.getenv("XDG_DATA_HOME"),
@@ -98,20 +131,27 @@ fun englishCustomPhrasesPath(): Path = hostPath(CUSTOM_PHRASES_EN_FILE_NAME)
  * 同一姿态）。
  */
 fun loadCustomPhrases(path: Path = customPhrasesPath()): CustomPhraseState {
+    // 升级迁移：新位置（安装目录 data）没有文件时读旧 %LOCALAPPDATA%\opi 那份；
+    // 下次保存会原子写到新位置，之后就走新文件。
+    val legacy = if (path == customPhrasesPath() || path == englishCustomPhrasesPath()) {
+        val name = path.fileName.toString()
+        legacyHostPath(name).takeIf { it != path && Files.isRegularFile(it) }
+    } else null
+    val source = if (Files.isRegularFile(path) || legacy == null) path else legacy
     val text = try {
-        if (Files.size(path) > MAX_HOST_FILE_BYTES) {
-            backupUnreadable(path)
+        if (Files.size(source) > MAX_HOST_FILE_BYTES) {
+            backupUnreadable(source)
             return CustomPhraseState()
         }
-        Files.newBufferedReader(path).use { it.readText() }
+        Files.newBufferedReader(source).use { it.readText() }
     } catch (_: Exception) {
-        if (Files.exists(path)) backupUnreadable(path)
+        if (Files.exists(source)) backupUnreadable(source)
         return CustomPhraseState()
     }
     return when (val d = CustomPhraseCodec.decode(text)) {
         is CustomPhraseDecode.Ok -> CustomPhraseState(d.enabled ?: false, d.phrases)
         is CustomPhraseDecode.Invalid -> {
-            backupUnreadable(path)
+            backupUnreadable(source)
             CustomPhraseState()
         }
     }

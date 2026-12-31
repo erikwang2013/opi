@@ -65,7 +65,7 @@ def main() -> int:
 
     # 编译（与音频词库同一条 CLI：opi-tools compile <输入> <输出>）。
     for step, args in (
-        ("compile", ["compile", str(RAW), str(OUT)]),
+        ("compile", ["compile", "--packed", str(RAW), str(OUT)]),
         ("verify", ["verify", str(OUT)]),
     ):
         proc = subprocess.run(

@@ -184,7 +184,7 @@ internal class SpeechHostImpl {
                     fail(
                         if (SpeechEnginePack.supported()) {
                             "Speech engine not downloaded (about ${SpeechEnginePack.approxMb()} MB): " +
-                                "open Settings → Speech to download the engine first, then the model"
+                                "open Settings → Speech to download the engine, then the model"
                         } else {
                             "No speech engine component available on this platform"
                         },

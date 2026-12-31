@@ -74,6 +74,20 @@ class CollectRowsTest(unittest.TestCase):
         pairs = [tuple(line.split("\t")[:2]) for line in lines]
         self.assertEqual(len(pairs), len(set(pairs)), "root+suffix 不得重复")
 
+    def test_rank_is_occurrence_count_and_min_count_filters_noise(self):
+        rows = g.collect_rows(
+            roots=["今天"],
+            words={},
+            phrases=["今天下午茶", "今天下午茶", "今天下午茶", "今天回家"],
+            cap=4,
+            min_count=2,
+        )
+        self.assertEqual(
+            [(r.suffix, r.rank) for r in rows],
+            [("下午", 3), ("下午茶", 3)],
+            "rank 取出现次数；只出现一次的噪声后缀按 min_count 过滤",
+        )
+
 
 class ReadOpidTest(unittest.TestCase):
     def test_reads_entries_and_ignores_tail(self):

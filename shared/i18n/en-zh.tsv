@@ -2402,3 +2402,12 @@ Opi · Pray	小欧·讨好
 Opi · Hammer	小欧·敲打
 Opi · Facepalm	小欧·捂脸
 Opi · Tongue out	小欧·吐舌头
+Speech engine not installed	未安装语音引擎
+Download the speech engine (about 	是否下载语音引擎（约 
+ MB) to use offline voice input? Choose Not now to skip; you can still download it later in Settings → Speech.	 MB）以使用离线语音输入？选择「暂不」将跳过，之后仍可在设置 → 语音里下载。
+Not now	暂不
+Downloading speech engine…	正在下载语音引擎…
+Download the speech engine first (about 	请先下载语音引擎（约 
+ MB), then the models.	 MB），再下载模型。
+The speech engine and models are not bundled in any package; download them here with SHA-256 verification. The Full package bundles the two models (extracted on first use), while Normal/Basic packages download models here. SenseVoice is about 	语音引擎与模型均不随安装包内置；在此下载并做 SHA-256 校验。完整包内置两套模型（首次使用解压），普通/基础包在设置里下载模型。SenseVoice 约 
+Long-press Space to record; recognition runs entirely on-device. The speech engine is not bundled and can be downloaded below; the Full package bundles models, while Normal/Basic packages download models below.	长按空格录音，识别完全在本地进行。语音引擎不随包内置，可在下方下载；完整包内置模型，普通/基础包在下方下载模型。

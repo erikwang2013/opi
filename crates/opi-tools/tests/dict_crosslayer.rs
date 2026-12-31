@@ -17,7 +17,7 @@
 //! 因为本文件同时需要 `CARGO_BIN_EXE_opi-tools`（只有本包自己的二进制才有）。
 
 use engine_data::format::serialize;
-use engine_data::serialize_with_extras;
+use engine_data::serialize_compact;
 use opi_ffi::cabi::{
     OpiString, opi_buffer, opi_candidates, opi_clear, opi_ffi_free_string, opi_input_key, opi_load,
     opi_load_trad, opi_set_learner, opi_switch_mode,
@@ -412,11 +412,11 @@ fn committed_dictionaries_match_their_sources() {
         "trad_hanzi.tsv 末尾没有换行 —— `cat` 拼接会把两行粘起来（配方见 CONTRIBUTING.md）"
     );
     let merged = format!("{hanzi}{phrases}{modern}{kangxi}");
-    // 2026-10-27 起 trad.opid 带词排序索引与语义小表：重编必须用同一份 assoc 表，
-    // 才能锁住「入库字节 = 源 + 已生成的小表」。
+    // 2026-10-27 起 trad.opid 带词排序索引与语义小表；2027-01-01 起用 v2 紧凑格式：
+    // 重编必须用同一份 assoc 表，才能锁住「入库字节 = 源 + 已生成的小表」。
     let assoc =
         parse_assoc(&std::fs::read_to_string(TRAD_ASSOC).expect("读 trad.assoc.tsv")).unwrap();
-    let rebuilt = serialize_with_extras(&compile(parse_dict(&merged)), true, &assoc);
+    let rebuilt = serialize_compact(&compile(parse_dict(&merged)), true, &assoc);
     let committed = std::fs::read(OPID_TRAD).expect("读 trad.opid");
     assert!(
         committed.len() > 1_000_000,
@@ -426,7 +426,7 @@ fn committed_dictionaries_match_their_sources() {
     assert_eq!(
         rebuilt, committed,
         "trad.opid 与四份 raw TSV 现编结果不一致：改了源就重跑 \
-         scripts/gen_assoc_table.py，再用 `opi-tools compile --word-index --assoc \
+         scripts/gen_assoc_table.py，再用 `opi-tools compile --compact --word-index --assoc \
          data/generated/trad.assoc.tsv` 重编（配方见 CONTRIBUTING），并同步 \
          android/app/src/main/assets/trad.opid"
     );

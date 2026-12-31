@@ -11,6 +11,9 @@ impl MmapDictionary {
         if prefix.is_empty() || self.count == 0 {
             return Vec::new();
         }
+        if self.compact.is_some() {
+            return self.compact_words_with_prefix(prefix);
+        }
         let Some(index_start) = self.word_index_start else {
             return Vec::new();
         };

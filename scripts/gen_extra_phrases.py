@@ -26,9 +26,9 @@ phrase-pinyin-data（汉典抓取 + CEDICT）。
 ## 关键设计（改之前先读）
 
 - **层序 = 优先级**：品牌 → 新词 → base → ext → essay → 成语 → 术语 → 歇后语 →
-  姓氏 → 流行语 → 地名/机构；整段
-  由 gen_luna_dict 追加在**既有单字层与既有 simp 词组之后** ⇒ 既有排序门禁（13 个
-  首位钉 / ranking_quality 三档 / m2 硬位置）零位移。
+  姓氏 → 流行语 → 地名/机构 → 村镇地名 → 自然地名 → 景区名胜 → 神话传说 →
+  影视游戏人名；整段由 gen_luna_dict 追加在**既有单字层与既有 simp 词组之后** ⇒
+  既有排序门禁（13 个首位钉 / ranking_quality 三档 / m2 硬位置）零位移。
 - **层内排序**（只影响同拼音键内先后）：base = 权重>1 先、再 -权重,len,word（权重=1
   的 6.2 万条沉底）；ext = len,word；essay = freq>0 先、再 -freq,len,word；成语/歇后语
   = len,word；术语 = -DF,word；人工表 = 文件序。**不做跨源词频校准**：候选竞争只在
@@ -37,8 +37,7 @@ phrase-pinyin-data（汉典抓取 + CEDICT）。
   内建自测拿 base/ext 真拼音剥掉重注比对（下限 ACCURACY_MIN）+ 打印错字榜。
 - **繁简：丢弃不转换**（繁→简非单射是先例）；判据 = OpenCC TSCharacters（剔除自靶行）
   ∪ 旧 Unihan 判据，见 `is_trad` —— 单用 Unihan 会漏 線/喫/遊 一整类（实测 essay 层
-  7,644 条）。**去重两段**：① 被注音层的词若已在有拼音层出现（word 层面）⇒ 整条抑制
-  （猜的键只会多一份可能错的）；② 其余按 (pinyin, word) 层序优先去重；同词不同拼音都保留。
+  7,644 条）。**去重两段**：① 被注音层的词若已在有拼音层出现（word 层面）⇒ 整条抑制（猜的键只会多一份可能错的）；② 其余按 (pinyin, word) 层序优先去重；同词不同拼音都保留。
 - **音节校验读单源**：解析 pinyin.rs 的 SYLLABLES（断言 410）做全切分，不复制音节表
   （跨语言镜像常量会静默漂，本仓已知反模式）。word 允许非 CJK 标点（`·`/`-`/`——`），
   拼音键只由 CJK 字生成；字面过滤 = 无 ASCII/空白 + CJK 字数 ≥2。
@@ -69,7 +68,8 @@ from gen_trad_dict import write_atomic
 from hanzi_freq import (gb2312_levels, is_cjk, load_khanyupinlu, load_kmandarin,
                         load_variants, normalize, trad_only, unihan_member)
 from manual_tables import parse_slang, parse_surnames, prep_curated
-from place_sources import load_terms as load_place_terms
+from place_sources import (EXTRA_TERMS, EXTRA_TERMS_MAX_LEN,
+                           load_terms as load_place_terms, parse_extra_terms)
 
 ROOT = Path(__file__).resolve().parent.parent
 EXTRA_TSV = ROOT / "data" / "raw" / "extra_phrases.tsv"
@@ -171,10 +171,8 @@ def chars_ok(word: str) -> bool:
     return cjk_n(word) >= 2
 
 
-# ---- 各源解析：已拆到 extra_sources.py（本文件贴 500 行门禁；理由见该文件头）----
+# ---- 各源解析已拆到 extra_sources.py；注音见下 ----
 
-
-# ---- 注音（无拼音源）----
 
 def make_annotator(kph: dict, km: dict, syls: set, overrides: dict):
     """→ note(word) -> (key, conf)；key=None 时 conf ∈ {miss, sylbad}。
@@ -427,6 +425,12 @@ def main() -> None:
     lanes.append(("地名", "curated", prep_curated(
         load_place_terms(syls, is_trad, key_ok, cnt["地名"]), 24, syls, is_trad, False,
         key_ok, cnt["地名"])))
+    for lane_name, fname, tier in EXTRA_TERMS:
+        cnt[lane_name] = Counter()
+        path = ROOT / "data" / "raw" / fname
+        lanes.append((lane_name, "curated", prep_curated(
+            parse_extra_terms(path, tier), EXTRA_TERMS_MAX_LEN, syls, is_trad, False,
+            key_ok, cnt[lane_name])))
 
     # 有拼音层（manual/ice）：其 word 集合 → 抑制被注音层（annot/thu）的同词条目
     primary = set()

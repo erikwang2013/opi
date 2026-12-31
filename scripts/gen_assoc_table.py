@@ -24,8 +24,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from merge_luna_kangxi import read_opid  # noqa: E402
 
-# 后缀以这些虚词开头时不成搭配（Spec §3.8 第 4 条）。
-PARTICLES = "的了呢吗啊啦吧得地"
+# 后缀以这些虚词开头时不成搭配（Spec §3.8 第 4 条；2027-01-01 补着/过/之等，
+# 减少「今天→着/过/之」这类虚词续接占位）。
+PARTICLES = "的了呢吗啊啦吧得地着过之其于而"
 
 
 @dataclass(frozen=True)
@@ -71,9 +72,18 @@ def select_roots(words: dict[str, int], phrases: list[str], roots: int) -> list[
 
 
 def collect_rows(
-    roots: list[str], words: dict[str, int], phrases: list[str], cap: int
+    roots: list[str],
+    words: dict[str, int],
+    phrases: list[str],
+    cap: int,
+    min_count: int = 1,
 ) -> list[Row]:
-    """每个根取紧随其后的 2/3/4 字后缀，按 Spec §3.8 第 4–6 条过滤并取前 `cap`。"""
+    """每个根取紧随其后的 2/3/4 字后缀，按 Spec §3.8 第 4–6 条过滤并取前 `cap`。
+
+    rank = 该后缀在短语语料里跟在根后的**出现次数**（2027-01-01 修：此前取
+    `words[root+suffix]`，而 root+suffix 已在上一步被跳过 ⇒ rank 恒为 0，排序
+    退化成任意序）。`min_count` 过滤只出现一次的噪声组合。
+    """
     root_set = set(roots)
     counts: dict[str, dict[str, int]] = {root: {} for root in root_set}
     for phrase in phrases:
@@ -97,15 +107,16 @@ def collect_rows(
     for root, suffixes in counts.items():
         ranked = sorted(
             suffixes,
-            key=lambda s: (
-                -words.get(root + s, 0),
-                -suffixes[s],
-                len(s),
-                s.encode("utf-8"),
-            ),
+            key=lambda s: (-suffixes[s], len(s), s.encode("utf-8")),
         )
-        for suffix in ranked[:cap]:
-            rows.append(Row(root, suffix, words.get(root + suffix, 0)))
+        picked = 0
+        for suffix in ranked:
+            if suffixes[suffix] < min_count:
+                break
+            rows.append(Row(root, suffix, suffixes[suffix]))
+            picked += 1
+            if picked >= cap:
+                break
     return rows
 
 
@@ -122,8 +133,9 @@ def main() -> int:
     ap.add_argument("--opid", type=Path, required=True)
     ap.add_argument("--phrases", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--roots", type=int, default=5000)
-    ap.add_argument("--cap", type=int, default=3)
+    ap.add_argument("--roots", type=int, default=8000)
+    ap.add_argument("--cap", type=int, default=4)
+    ap.add_argument("--min-count", type=int, default=2)
     args = ap.parse_args()
 
     words: dict[str, int] = {}
@@ -131,7 +143,7 @@ def main() -> int:
         words[word] = max(words.get(word, 0), freq)
     phrases, skipped = load_phrases(args.phrases)
     roots = select_roots(words, phrases, args.roots)
-    rows = collect_rows(roots, words, phrases, args.cap)
+    rows = collect_rows(roots, words, phrases, args.cap, args.min_count)
     lines = format_rows(rows)
     args.out.write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
     print(

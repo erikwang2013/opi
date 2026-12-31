@@ -50,9 +50,14 @@ internal fun userWordsFile(
     xdgDataHome: String?,
     home: String?,
     localAppData: String?,
+    installDataDir: Path? = null,
 ): Path = if (windows) {
-    val base = localAppData?.takeIf { it.isNotEmpty() } ?: "."
-    Paths.get(base, "opi", "opi_user_words.json")
+    if (installDataDir != null) {
+        installDataDir.resolve("opi_user_words.json")
+    } else {
+        val base = localAppData?.takeIf { it.isNotEmpty() } ?: "."
+        Paths.get(base, "opi", "opi_user_words.json")
+    }
 } else {
     val base = xdgDataHome?.takeIf { it.isNotEmpty() } ?: ((home ?: "") + "/.local/share")
     Paths.get(base, "opi", "opi_user_words.json")
@@ -60,6 +65,15 @@ internal fun userWordsFile(
 
 /** 真实环境下的缓存文件路径。 */
 internal fun userWordsPath(): Path = userWordsFile(
+    windows = isWindows(),
+    xdgDataHome = System.getenv("XDG_DATA_HOME"),
+    home = System.getenv("HOME"),
+    localAppData = System.getenv("LOCALAPPDATA"),
+    installDataDir = installDataDirFor(isWindows(), System.getProperty("jpackage.app-path")),
+)
+
+/** 旧版用户词路径（升级迁移时一并清理/保留判断）。 */
+internal fun legacyUserWordsPath(): Path = userWordsFile(
     windows = isWindows(),
     xdgDataHome = System.getenv("XDG_DATA_HOME"),
     home = System.getenv("HOME"),
@@ -108,7 +122,12 @@ internal fun writeClearGeneration(path: Path): String? = try {
  */
 fun clearUserWords(timeoutMs: Long = 3000): String {
     // 缓存先删：它是本进程能独立完成的那一半，不能因控制通道失败而留下。
-    val cacheWhyRaw = deleteUserWordsCache(userWordsPath())
+    // 同时删旧路径（升级前可能还在 %LOCALAPPDATA%\opi；保留会下次加载复活）。
+    val current = userWordsPath()
+    val legacy = legacyUserWordsPath()
+    val err1 = deleteUserWordsCache(current)
+    val err2 = if (legacy != current) deleteUserWordsCache(legacy) else null
+    val cacheWhyRaw = err1 ?: err2
     val cacheWhy = cacheWhyRaw?.let { UiLang.t(it) }
     val windows = isWindows()
     val genWhyRaw = if (windows) {

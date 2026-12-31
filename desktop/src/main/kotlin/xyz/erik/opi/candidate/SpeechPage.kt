@@ -71,7 +71,7 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
             SpeechEnginePack.bundled() -> "Bundled; no download needed."
             engineReady -> "Downloaded and ready to use."
             !SpeechEnginePack.supported() -> "No speech-engine component is available for this platform."
-            else -> UiLang.t("Normal/Basic packages need the speech engine first (about ") +
+            else -> UiLang.t("Download the speech engine first (about ") +
                 "${SpeechEnginePack.approxMb()}" + UiLang.t(" MB), then the models.")
         },
         fontSize = 12.sp, color = Muted,
@@ -110,7 +110,7 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
 
     SectionTitle("Offline models (download before first use)")
     Text(
-        UiLang.t("The three packages all include the speech engine; the Full package also bundles two models (extracted on first use), while Normal/Basic packages download models here with per-file SHA-256 verification. SenseVoice is about ") +
+        UiLang.t("The speech engine and models are not bundled in any package; download them here with SHA-256 verification. The Full package bundles the two models (extracted on first use), while Normal/Basic packages download models here. SenseVoice is about ") +
             "${SpeechEngine.SENSEVOICE.approxMb()}" + UiLang.t(" MB, Whisper is about ") +
             "${SpeechEngine.WHISPER.approxMb()}" + UiLang.t(" MB (both include VAD)."),
         fontSize = 12.sp, color = Muted,

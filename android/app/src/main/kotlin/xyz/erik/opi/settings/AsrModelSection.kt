@@ -53,11 +53,11 @@ internal fun AsrModelSection(prefs: ImePreferences) {
     ListItem(
         headlineContent = { Text("Offline voice input") },
         supportingContent = {
-            Text("Long-press Space to record; recognition runs entirely on-device. All three packages include the engine; the Full package bundles models, while Normal/Basic packages download models below.")
+            Text("Long-press Space to record; recognition runs entirely on-device. The speech engine is not bundled and can be downloaded below; the Full package bundles models, while Normal/Basic packages download models below.")
         },
     )
 
-    // 语音引擎（原生库）：三档都随包提供；只有模型按档位下载。
+    // 语音引擎（原生库）：不随包内置（2027-01-01），设置页按需下载。
     val engineState = AsrEngineDownloader.state
     val engineReady = AsrEngine.ready(context)
     val engineRunning = engineState as? AsrEngineDownloader.State.Running

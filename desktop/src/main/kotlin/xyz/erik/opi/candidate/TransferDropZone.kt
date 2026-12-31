@@ -32,6 +32,8 @@ import androidx.compose.ui.draganddrop.awtTransferable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -110,11 +112,17 @@ internal fun TransferDropZone(
             .clip(shape)
             .background(if (active) Teal.copy(alpha = 0.12f) else Color(0xFFFCFCFA))
             .drawBehind {
+                // 描边画在边界上会被 clip(shape) 裁掉外侧一半（原实现只剩 ~0.75dp，
+                // 高分屏/浅色下几乎看不见）。内缩半个线宽，整条虚线都在裁剪区内。
+                val stroke = if (active) 2.dp.toPx() else 1.6.dp.toPx()
+                val inset = stroke / 2f
                 drawRoundRect(
-                    color = if (active) Teal else Teal.copy(alpha = 0.45f),
-                    cornerRadius = CornerRadius(12.dp.toPx()),
+                    color = if (active) Teal else Teal.copy(alpha = 0.6f),
+                    topLeft = Offset(inset, inset),
+                    size = Size(size.width - stroke, size.height - stroke),
+                    cornerRadius = CornerRadius((12.dp.toPx() - inset).coerceAtLeast(0f)),
                     style = Stroke(
-                        width = if (active) 2.dp.toPx() else 1.5.dp.toPx(),
+                        width = stroke,
                         pathEffect = PathEffect.dashPathEffect(
                             floatArrayOf(10.dp.toPx(), 6.dp.toPx()),
                         ),

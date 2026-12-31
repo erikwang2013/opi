@@ -8,6 +8,8 @@
 use self::loader_lower_bound::lower_bound;
 use crate::format::{ENTRY_LEN, HEADER_LEN, Validated, validate};
 use crate::format_assoc::AssocView;
+use crate::format_compact::CompactLayout;
+use crate::format_packed::PackedLayout;
 use engine_core::Entry;
 use engine_core::bytes::byte_successor;
 use engine_core::dictionary::{Dictionary, scheme_entries_scan, scheme_find_scan};
@@ -16,6 +18,8 @@ use std::path::Path;
 
 #[path = "loader_assoc.rs"]
 mod loader_assoc;
+#[path = "loader_compact.rs"]
+mod loader_compact;
 #[path = "loader_lower_bound.rs"]
 mod loader_lower_bound;
 #[path = "loader_segmented.rs"]
@@ -42,6 +46,8 @@ pub struct MmapDictionary {
     max_freq: u32,
     word_index_start: Option<usize>,
     assoc: Option<AssocView>,
+    compact: Option<CompactLayout>,
+    packed: Option<PackedLayout>,
 }
 
 impl MmapDictionary {
@@ -54,6 +60,8 @@ impl MmapDictionary {
             max_freq: v.max_freq,
             word_index_start: v.word_index,
             assoc: v.assoc,
+            compact: v.compact,
+            packed: v.packed,
         }
     }
 
@@ -69,15 +77,24 @@ impl MmapDictionary {
     }
 
     fn pinyin_start(&self) -> usize {
+        if let Some(p) = &self.packed {
+            return p.pinyin_start;
+        }
         HEADER_LEN + self.count * ENTRY_LEN
     }
 
     fn word_start(&self) -> usize {
+        if let Some(p) = &self.packed {
+            return p.word_start;
+        }
         self.pinyin_start() + self.pinyin_total
     }
 
     /// 读第 i 条记录（validate 已校验，可安全 unwrap）。
     fn record(&self, data: &[u8], i: usize) -> (usize, usize, usize, usize, u32) {
+        if let Some(p) = &self.packed {
+            return p.record(data, i);
+        }
         let off = self.table_start() + i * ENTRY_LEN;
         let po = u32::from_le_bytes(data[off..off + 4].try_into().unwrap()) as usize;
         let pl = data[off + 4] as usize;
@@ -117,6 +134,9 @@ impl Dictionary for MmapDictionary {
     fn query_prefix_top(&self, prefix: &str, n: usize) -> Vec<Entry> {
         if prefix.is_empty() || self.count == 0 {
             return Vec::new();
+        }
+        if self.compact.is_some() {
+            return self.compact_query_prefix_top(prefix, n);
         }
         let data = self.data();
         let needle = prefix.as_bytes();
@@ -173,7 +193,13 @@ impl Dictionary for MmapDictionary {
         }
         // 2026-10-26：分词输入改为去引号区间枚举 + 边界过滤，不再全表扫描。
         if input.contains('\'') {
+            if self.compact.is_some() {
+                return self.compact_scheme_entries_segmented(input, scheme, pin, n);
+            }
             return self.scheme_entries_segmented(input, scheme, pin, n);
+        }
+        if self.compact.is_some() {
+            return self.compact_scheme_entries(input, scheme, pin, n);
         }
         let data = self.data();
         let ps = self.pinyin_start();
@@ -236,6 +262,9 @@ impl Dictionary for MmapDictionary {
         if input.is_empty() || input.contains('\'') {
             return scheme_find_scan(self, input, scheme, pin, pred);
         }
+        if self.compact.is_some() {
+            return self.compact_scheme_find(input, scheme, pin, pred);
+        }
         let data = self.data();
         let ps = self.pinyin_start();
         let word_start = self.word_start();
@@ -263,6 +292,10 @@ impl Dictionary for MmapDictionary {
     /// `Dictionary::visit_entries`）。表序扫描 —— blob 序即 pinyin 字节序，
     /// 零拷贝借用；按**行**回调而不先收集，省掉一次约 100k 条目的分配。
     fn visit_entries(&self, f: &mut dyn FnMut(&str, &str, u32)) {
+        if self.compact.is_some() {
+            self.compact_visit_entries(f);
+            return;
+        }
         let data = self.data();
         let word_start = self.word_start();
         let pinyin_start = self.pinyin_start();
@@ -280,6 +313,10 @@ impl Dictionary for MmapDictionary {
     /// 与 `visit_entries` 同一趟零拷贝读取，只是先用二分把区间收窄。
     fn visit_prefix(&self, prefix: &str, f: &mut dyn FnMut(&str, &str, u32)) {
         if prefix.is_empty() || self.count == 0 {
+            return;
+        }
+        if self.compact.is_some() {
+            self.compact_visit_prefix(prefix, f);
             return;
         }
         let data = self.data();
@@ -319,6 +356,9 @@ impl MmapDictionary {
         if pinyin.is_empty() || self.count == 0 {
             return Vec::new();
         }
+        if self.compact.is_some() {
+            return self.compact_scan(pinyin);
+        }
         let data = self.data();
         let (lo, hi) = self.range(data, pinyin.as_bytes());
         let mut out: Vec<Entry> = Vec::new();
@@ -339,6 +379,17 @@ impl MmapDictionary {
 
     /// 前缀 `needle` 的 `[lo, hi)` 条目区间（blob 序 = pinyin 字节序）。
     fn range(&self, data: &[u8], needle: &[u8]) -> (usize, usize) {
+        if self.compact.is_some() {
+            return self.compact_range(data, needle);
+        }
+        if self.packed.is_some() {
+            let lo = self.packed_lower_bound(data, needle);
+            let hi = match byte_successor(needle) {
+                Some(succ) => self.packed_lower_bound(data, &succ),
+                None => self.count,
+            };
+            return (lo, hi);
+        }
         let ts = self.table_start();
         let ps = self.pinyin_start();
         let lo = lower_bound(data, ts, ps, self.count, needle);
@@ -347,6 +398,22 @@ impl MmapDictionary {
             None => self.count,
         };
         (lo, hi)
+    }
+
+    fn packed_lower_bound(&self, data: &[u8], needle: &[u8]) -> usize {
+        let ps = self.pinyin_start();
+        let mut lo = 0usize;
+        let mut hi = self.count;
+        while lo < hi {
+            let mid = lo + (hi - lo) / 2;
+            let (po, pl, _, _, _) = self.record(data, mid);
+            if &data[ps + po..ps + po + pl] < needle {
+                lo = mid + 1;
+            } else {
+                hi = mid;
+            }
+        }
+        lo
     }
 
     /// 按键类输入命中的**全部拼音区间**（未物化）：表按字节序排 ⇒ 每位按键类的每个

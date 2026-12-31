@@ -32,6 +32,17 @@ export class PopupChoice {
 /** 弹层每格宽/高：手势按同一常数把**横向**拖动换算成「移了几格」（Android 44dp 同档）。 */
 const POPUP_ITEM_WIDTH: number = 44;
 const POPUP_ITEM_HEIGHT: number = 44;
+
+/** 条目多时（五笔整键字根最多 9 个）收窄格宽，保证一行不超出 360vp 屏。 */
+function popupItemWidth(count: number): number {
+  if (count > 8) {
+    return 36;
+  }
+  if (count > 6) {
+    return 40;
+  }
+  return POPUP_ITEM_WIDTH;
+}
 /** 上滑超过这个距离就开弹层（不再等长按超时）。 */
 const SWIPE_UP: number = 16;
 /** 长按开弹层（Android viewConfiguration.longPressTimeoutMillis 同档）。 */
@@ -121,7 +132,8 @@ export struct PopupKey {
         return;
       }
       // 首项在最左：向右拖 = 选更靠后的格；在开弹层那点的基础上算位移。
-      const steps: number = Math.round((this.lastX - this.baseX) / POPUP_ITEM_WIDTH);
+      const width: number = popupItemWidth(this.choices.length);
+      const steps: number = Math.round((this.lastX - this.baseX) / width);
       this.selected = Math.max(0, Math.min(this.defaultChoice + steps, this.choices.length - 1));
     } else if (event.type === TouchType.Up) {
       if (this.timer !== -1) {
@@ -157,7 +169,7 @@ export struct PopupKey {
           .fontSize(this.choiceSize(choice))
           .fontColor(index === this.selected ? this.pal().highlightFg : this.pal().keyFg)
           .backgroundColor(index === this.selected ? this.pal().highlightBg : this.pal().keyBg)
-          .width(POPUP_ITEM_WIDTH)
+          .width(popupItemWidth(this.choices.length))
           .height(POPUP_ITEM_HEIGHT)
           .textAlign(TextAlign.Center)
           .maxLines(1)

@@ -82,7 +82,30 @@ struct Stats {
 }
 
 /// 读取 `word\tpinyin\torder`，返回按桶分好的候选词条（文件序）。
+///
+/// 2027-01-01 起 `extra_phrases.tsv` 追加了村镇地名/自然地理/人名影视游戏等专名层
+/// （共 ~55 万条）。专名的同音歧义分布与普通文本不同（两字村名常与常用词同音），
+/// 混进等距抽样会把「普通文本准确率」基线换成随机专名测试 —— 这里排除五张专名表
+/// 里的词，保持本测试测的是通用词句输入。
 fn phrase_rows() -> Vec<(String, String)> {
+    let base = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/raw");
+    let mut proper = std::collections::HashSet::new();
+    for name in [
+        "village_terms.tsv",
+        "geo_terms.tsv",
+        "scenic_terms.tsv",
+        "legend_terms.tsv",
+        "name_terms.tsv",
+    ] {
+        let path = format!("{base}/{name}");
+        if let Ok(text) = std::fs::read_to_string(path) {
+            for line in text.lines() {
+                if let Some(word) = line.split('\t').next() {
+                    proper.insert(word.to_string());
+                }
+            }
+        }
+    }
     std::fs::read_to_string(EXTRA_PHRASES)
         .expect("读 extra_phrases.tsv")
         .lines()
@@ -90,6 +113,9 @@ fn phrase_rows() -> Vec<(String, String)> {
             let mut cols = line.split('\t');
             let word = cols.next()?;
             let pinyin = cols.next()?;
+            if proper.contains(word) {
+                return None;
+            }
             Some((word.to_string(), pinyin.to_string()))
         })
         .collect()

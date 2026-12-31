@@ -43,11 +43,13 @@ impl TsfSink for CandidateSink {
     /// 再允许读线程主动连候选窗（见 `CandidateClient::on_activate`）。
     fn on_activate(&self) {
         self.engine.check_clear_generation();
+        self.engine.load_default_user_words();
         self.client.on_activate();
     }
 
-    /// 提交：composition 结束 → 隐藏候选窗。
+    /// 提交：composition 结束 → 隐藏候选窗；学习结果异步/防抖落盘。
     fn on_commit(&self, _text: &str) {
+        self.engine.save_default_user_words(false);
         self.client.hide();
     }
 
@@ -78,6 +80,7 @@ impl TsfSink for CandidateSink {
 
     /// 宿主失活：断开管道，把单实例让给下一个应用（见 TsfSink::disconnect）。
     fn disconnect(&self) {
+        self.engine.save_default_user_words(true);
         self.client.disconnect();
     }
 

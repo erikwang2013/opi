@@ -115,6 +115,9 @@ impl IClassFactory_Impl for ClassFactory_Impl {
             let env = dict_path::env_dict_path();
             let dll_dir = dll_dir();
             let local_app_data = std::env::var_os("LOCALAPPDATA");
+            // 2027-01-01：用户数据（短语/学习词频/引擎）优先安装目录 data（跨升级保留），
+            // 否则回退旧的 %LOCALAPPDATA%\opi；进程内缓存一次。
+            dict_path::remember_data_root(local_app_data.as_deref(), dll_dir.as_deref());
             let loaded = dict_path::load_dict(
                 env.as_deref(),
                 dll_dir.as_deref(),

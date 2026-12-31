@@ -93,13 +93,33 @@ pub fn english_path_from_dicts_dir(dicts_dir: &Path) -> PathBuf {
 }
 
 /// 按导入词库目录读中文套宿主文件（三处生产调用方的统一入口）。
+/// 数据根优先安装目录 `data`（跨升级保留）；新位置缺失时回退旧版
+/// `%LOCALAPPDATA%\opi` 读取（自动沿用旧短语，下次保存写新位置）。
 pub fn load(dicts_dir: &Path) -> PhraseState {
-    load_file(&path_from_dicts_dir(dicts_dir))
+    let root = crate::dict_path::data_root_from_dicts(dicts_dir);
+    let path = root.join(FILE_NAME);
+    if path.is_file() {
+        return load_file(&path);
+    }
+    let legacy = path_from_dicts_dir(dicts_dir);
+    if legacy != path && legacy.is_file() {
+        return load_file(&legacy);
+    }
+    PhraseState::default()
 }
 
 /// 按导入词库目录读英文套宿主文件（与 [`load`] 同一失败语义）。
 pub fn load_english(dicts_dir: &Path) -> PhraseState {
-    load_file(&english_path_from_dicts_dir(dicts_dir))
+    let root = crate::dict_path::data_root_from_dicts(dicts_dir);
+    let path = root.join(EN_FILE_NAME);
+    if path.is_file() {
+        return load_file(&path);
+    }
+    let legacy = english_path_from_dicts_dir(dicts_dir);
+    if legacy != path && legacy.is_file() {
+        return load_file(&legacy);
+    }
+    PhraseState::default()
 }
 
 impl TsfLogic {

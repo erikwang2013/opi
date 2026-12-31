@@ -123,6 +123,11 @@ fun QwertyKeyboard(
                                 // **只改显示**：onKey 送出去的仍是原字符，大小写由 shift 语义
                                 // /引擎决定（KeyRouter.handleKey 的英文直传）。
                                 val root = if (wubi) wubiRootHint(ch) else null
+                                val alternatives = when {
+                                    wubi -> wubiRootAlternatives(ch)
+                                    englishLayout || pinyinLayout -> qwertyAlternatives(ch, pinyinLayout)
+                                    else -> emptyList()
+                                }
                                 KeyButton(
                                     if (pinyinLayout || shiftActive) ch.uppercase() else ch,
                                     modifier = Modifier.weight(1f),
@@ -131,12 +136,8 @@ fun QwertyKeyboard(
                                     hint = qwertyKeyHint(ch, wubi, englishLayout, pinyinLayout),
                                     cornerHint = qwertyCornerHint(ch, wubi, pinyinLayout),
                                     description = root?.let { UiLang.t("Letters ") + ch.uppercase() + UiLang.t(", roots ") + it },
-                                    alternatives = if (englishLayout || pinyinLayout) {
-                                        qwertyAlternatives(ch, pinyinLayout)
-                                    } else {
-                                        emptyList()
-                                    },
-                                    defaultAlternative = QWERTY_ALTERNATIVE_DEFAULT,
+                                    alternatives = alternatives,
+                                    defaultAlternative = if (wubi) 0 else QWERTY_ALTERNATIVE_DEFAULT,
                                     onAlternative = onAlternative ?: { onKey(it.value) },
                                 )
                             }
@@ -394,6 +395,10 @@ internal fun qwertyAlternatives(ch: String, pinyin: Boolean): List<KeyAlternativ
 
 /** 26 键弹层默认选中「符号」这一行。 */
 internal const val QWERTY_ALTERNATIVE_DEFAULT = 1
+
+/** 五笔态长按/上滑弹层：该键全部字根，选中即原样上屏（2027-01-01 用户要求）。 */
+internal fun wubiRootAlternatives(ch: String): List<KeyAlternative> =
+    wubiAllRoots(ch).map { KeyAlternative(it, it, direct = true) }
 
 /** 五笔 26 键的键面字（ads.jpg）：第三行最左「拼」、底行空格键「五笔」；其余态不变。 */
 internal fun qwertyLeadLabel(wubi: Boolean): String = if (wubi) "Pin" else SHIFT_LABEL

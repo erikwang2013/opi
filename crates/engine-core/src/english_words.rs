@@ -8,8 +8,10 @@
 //! 署名见 `data/raw/LICENSES.md` 与 `scripts/gen_en_dict.py`）。牛津词典（OUP）有版权、
 //! 本仓无授权，**不能**抄；换数据只需替换 TSV（本模块不认词源），逻辑不动。
 //!
-//! 表三列 `词形\t查询键\t词频`（与 `trad_chars.tsv` 同一条「产物已入库、include_str!
-//! 嵌入、运行期零 IO」先例）：
+//! 表三列 `词形\t查询键\t词频` 由 `gen_en_dict.py` 生成；2027-01-01 起运行期内嵌的是
+//! `scripts/gen_en_pack.py` 产出的 **ENPK 源片段组合包**（`data/raw/en_words.pack`，
+//! 约 125KB，原 TSV 236KB）：单字符/常见词缀为源 token，每条词形与查询键各是 token
+//! 下标序列，`include_bytes!` 嵌入、首次使用时解码进 `OnceLock`，运行期零 IO：
 //! - **第一列是规范词形**（`China` / `café` / `I` —— 专名与大写词形的 178 条在这里）；
 //! - 第二列是小写 ASCII 查询键（`china` / `cafe`）——匹配一律按它；
 //! - 第三列是缩放后的词频（生成器保证全表**严格递减**，故按它排序无并列）。
@@ -25,33 +27,87 @@ use crate::candidates::{Candidate, CandidateKind};
 use crate::learner::Learner;
 use std::sync::OnceLock;
 
-/// `词形\t查询键\t词频`（生成器写的，勿手改；许可与来源见 `data/raw/LICENSES.md`）。
-const TABLE: &str = include_str!("../../../data/raw/en_words.tsv");
+/// 压缩包 `词形/查询键` 源片段组合编码（`scripts/gen_en_pack.py` 生成；许可与来源见
+/// `data/raw/LICENSES.md` —— 与 `en_words.tsv` 同一 CC-BY 3.0 数据）。
+const PACK: &[u8] = include_bytes!("../../../data/raw/en_words.pack");
 
 struct Word {
     /// 规范词形（候选上屏的文本）。
-    text: &'static str,
+    text: String,
     /// 小写 ASCII 查询键（前缀匹配用）。
-    key: &'static str,
+    key: String,
     freq: u32,
+}
+
+fn u32_at(data: &[u8], pos: usize) -> u32 {
+    u32::from_le_bytes(data[pos..pos + 4].try_into().unwrap())
+}
+
+/// 解码 `ENPK` 源词库组合包（布局见 `scripts/gen_en_pack.py` 头注释）。
+fn decode_pack(data: &[u8]) -> Vec<Word> {
+    if data.len() < 20 || &data[0..4] != b"ENPK" {
+        return Vec::new();
+    }
+    let count = u32_at(data, 4) as usize;
+    let token_count = u32_at(data, 8) as usize;
+    let text_total = u32_at(data, 12) as usize;
+    let key_total = u32_at(data, 16) as usize;
+    let table = 20usize;
+    let text_start = table + token_count * 10;
+    let key_start = text_start + text_total;
+    let entries_start = key_start + key_total;
+    if entries_start > data.len() {
+        return Vec::new();
+    }
+    let mut tokens: Vec<(&str, &str)> = Vec::with_capacity(token_count);
+    for i in 0..token_count {
+        let rec = table + i * 10;
+        let to = u32_at(data, rec) as usize;
+        let ko = u32_at(data, rec + 4) as usize;
+        let tl = data[rec + 8] as usize;
+        let kl = data[rec + 9] as usize;
+        let text = std::str::from_utf8(&data[text_start + to..text_start + to + tl])
+            .expect("en pack token text UTF-8");
+        let key = std::str::from_utf8(&data[key_start + ko..key_start + ko + kl])
+            .expect("en pack token key UTF-8");
+        tokens.push((text, key));
+    }
+    let mut pos = entries_start;
+    let mut v = Vec::with_capacity(count);
+    for _ in 0..count {
+        let Some(&ntok) = data.get(pos) else {
+            return Vec::new();
+        };
+        let ntok = ntok as usize;
+        pos += 1;
+        let mut text = String::new();
+        let mut key = String::new();
+        for _ in 0..ntok {
+            if pos + 2 > data.len() {
+                return Vec::new();
+            }
+            let tid = u16::from_le_bytes(data[pos..pos + 2].try_into().unwrap()) as usize;
+            pos += 2;
+            let (t, k) = tokens.get(tid).expect("en pack token id");
+            text.push_str(t);
+            key.push_str(k);
+        }
+        if pos + 4 > data.len() {
+            return Vec::new();
+        }
+        let freq = u32_at(data, pos);
+        pos += 4;
+        v.push(Word { text, key, freq });
+    }
+    v
 }
 
 fn words() -> &'static [Word] {
     static WORDS: OnceLock<Vec<Word>> = OnceLock::new();
     WORDS.get_or_init(|| {
-        let mut v: Vec<Word> = TABLE
-            .lines()
-            .filter_map(|line| {
-                let mut cols = line.split('\t');
-                Some(Word {
-                    text: cols.next()?,
-                    key: cols.next()?,
-                    freq: cols.next()?.parse().ok()?,
-                })
-            })
-            .collect();
+        let mut v = decode_pack(PACK);
         // 生成器已按查询键升序；这里再排一次，改生成器也不会让二分查失效（同 trad_chars）。
-        v.sort_unstable_by(|a, b| a.key.cmp(b.key));
+        v.sort_unstable_by(|a, b| a.key.cmp(&b.key));
         v
     })
 }
@@ -70,11 +126,11 @@ pub(crate) fn candidates(buffer: &str, limit: usize, learner: &Learner) -> Vec<C
     }
     let prefix = buffer.to_ascii_lowercase();
     let all = words();
-    let start = all.partition_point(|w| w.key < prefix.as_str());
+    let start = all.partition_point(|w| w.key.as_str() < prefix.as_str());
     let mut hits: Vec<(&Word, u32, bool)> = all[start..]
         .iter()
         .take_while(|w| w.key.starts_with(&prefix))
-        .map(|w| (w, learned_freq(learner, w.text), w.key == prefix))
+        .map(|w| (w, learned_freq(learner, &w.text), w.key == prefix))
         .collect();
     // (整词, 学习次数, 静态词频) 的字典序降序 —— 整词最先，其次学过的词。
     hits.sort_unstable_by_key(|(w, learned, exact)| std::cmp::Reverse((*exact, *learned, w.freq)));
@@ -85,7 +141,7 @@ pub(crate) fn candidates(buffer: &str, limit: usize, learner: &Learner) -> Vec<C
         .is_some_and(|b| b.is_ascii_uppercase());
     hits.into_iter()
         .map(|(w, learned, exact)| {
-            let mut text = w.text.to_string();
+            let mut text = w.text.clone();
             // 只对**小写**规范词形做首字母大写：专名（China/I）本来就是规范写法。
             if capitalize
                 && text

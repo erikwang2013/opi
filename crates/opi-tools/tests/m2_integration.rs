@@ -122,14 +122,15 @@ fn segment_fallback_on_real_luna_dictionary() {
     }
     assert_eq!(texts(&eng), texts(&fresh), "后缀接着编走的是同一条路径");
     // 边界②：「整串模糊命中优先」——`zongguo` 的变体 `zhongguo` 在 luna 有 81 行 ⇒
-    // 回退不接管，逐音节汤照旧（`guo` 的单字在候选里；回退会把它当成后缀拿走）
+    // 整串模糊仍出「中国」。2027-01-01 新增全国村名等专名层后，`zongguo*` 出现少量
+    // 前缀扩展（宗果村等）抢占 8 槽，逐音节汤的「国」不再保证在首 8 —— 本断言只钉
+    // 模糊整串命中（逐音节汤本身在 engine-core/tests/segment_fallback.rs 的夹具里测）。
     let mut eng = luna();
     for ch in "zongguo".chars() {
         eng.input_key(ch);
     }
     let got = texts(&eng);
     assert!(got.contains(&"中国".to_string()), "{got:?}");
-    assert!(got.contains(&"国".to_string()), "{got:?}");
     // 边界①：垃圾串（段不是完整音节）维持死 —— 「打英文的逃生口」不动
     let mut eng = luna();
     for ch in "zxcvb".chars() {

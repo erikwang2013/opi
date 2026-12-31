@@ -18,7 +18,7 @@ import { OpiMode, OpiShift } from './OpiEngine';
 import { MODE_ENGLISH26, MODE_PINYIN26, MODE_WUBI, lastChineseModeIndex } from './InputModes';
 import * as KeyboardModes from './KeyboardModes';
 import { BackspaceButton, FuncButton, PopupChoice, PopupKey, ShiftButton } from './KeyPopup';
-import { wubiRootHint } from './WubiRoots';
+import { wubiAllRoots, wubiRootHint } from './WubiRoots';
 
 const ROW_1: string[] = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'];
 const ROW_2: string[] = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'];
@@ -106,8 +106,11 @@ export struct QwertyPad {
     return i < 0 ? '' : DIGITS.charAt(i);
   }
 
-  /** 备选：[大写, 符号(拼音 Q 行 = 数字), 小写]；默认中间项（五笔不把字根当输入）。 */
+  /** 备选：[大写, 符号(拼音 Q 行 = 数字), 小写]；五笔态 = 该键全部字根（直提上屏）。 */
   private choicesFor(ch: string, rowIndex: number): PopupChoice[] {
+    if (this.isWubi()) {
+      return wubiAllRoots(ch).map((root: string) => new PopupChoice(root, root, 0, true));
+    }
     const upper: string = ch.toUpperCase();
     let middle: string = this.symbolHint(ch);
     if (!this.isEnglish()) {
@@ -197,7 +200,7 @@ export struct QwertyPad {
           // 拼音首行在键盘最上沿：弹层朝下；其余朝上（26 键三行备选都放得下）。
           placementTop: this.isEnglish() || rowIndex > 0,
           choices: this.choicesFor(ch, rowIndex),
-          defaultChoice: 1,
+          defaultChoice: this.isWubi() ? 0 : 1,
           onTap: () => {
             this.ctrl.tapChar(ch);
           },

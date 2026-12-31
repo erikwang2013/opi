@@ -91,6 +91,34 @@ pub fn compile_file_with_extras(
     word_index: bool,
     assoc_rows: &[AssocRow],
 ) -> Result<(), String> {
+    compile_file_mode(report, input, output, word_index, assoc_rows, false, false)
+}
+
+/// 同 [`compile_file_with_extras`]，但写出 v2 紧凑（源词库 + 组合编码）格式。
+pub fn compile_file_compact(
+    report: Parsed,
+    input: &Path,
+    output: &Path,
+    word_index: bool,
+    assoc_rows: &[AssocRow],
+) -> Result<(), String> {
+    compile_file_mode(report, input, output, word_index, assoc_rows, true, false)
+}
+
+/// 同 [`compile_file_with_extras`]，但写出 v3 去偏移紧凑格式（非拼音码表用）。
+pub fn compile_file_packed(report: Parsed, input: &Path, output: &Path) -> Result<(), String> {
+    compile_file_mode(report, input, output, false, &[], false, true)
+}
+
+fn compile_file_mode(
+    report: Parsed,
+    input: &Path,
+    output: &Path,
+    word_index: bool,
+    assoc_rows: &[AssocRow],
+    compact: bool,
+    packed: bool,
+) -> Result<(), String> {
     if same_file(input, output) {
         return Err(format!(
             "拒绝编译：输入与输出是同一个文件（{}）—— 那会把源 TSV 覆盖成二进制、\
@@ -108,7 +136,14 @@ pub fn compile_file_with_extras(
             report.malformed.len()
         ));
     }
-    let bytes = serialize_with_extras(&compile(report.entries), word_index, assoc_rows);
+    let dict = compile(report.entries);
+    let bytes = if compact {
+        engine_data::serialize_compact(&dict, word_index, assoc_rows)
+    } else if packed {
+        engine_data::serialize_packed(&dict)
+    } else {
+        serialize_with_extras(&dict, word_index, assoc_rows)
+    };
     std::fs::write(output, &bytes).map_err(|e| format!("write {}: {e}", output.display()))?;
     Ok(())
 }

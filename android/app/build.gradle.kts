@@ -47,6 +47,18 @@ android {
     androidResources {
         noCompress += setOf("opid")
     }
+    // 语音引擎原生库也不进 APK（2027-01-01）：设置页/首启提示按需下载 zip，解压到
+    // files/asr/engine/<abi> 后加载；buildAsrNative 仍产出 zip 组件供下载。
+    packaging {
+        jniLibs {
+            excludes += setOf(
+                "**/libopi_asr_jni.so",
+                "**/libopi_asr.so",
+                "**/libsherpa-onnx-c-api.so",
+                "**/libonnxruntime.so",
+            )
+        }
+    }
 
 
     compileOptions {
@@ -60,11 +72,12 @@ android {
         targetSdk = 34
         // 与发布 tag 对齐（此前 9 个 tag 期间 versionCode 一直是 1、versionName 一直是
         // "1.0.0"：APK 既无法被识别，也无法覆盖安装升级）。
-        versionCode = 133
-        versionName = "1.31.22"
+        versionCode = 134
+        versionName = "1.31.23"
         buildConfigField("String", "PACKAGE_TIER", "\"$packageTier\"")
         buildConfigField("boolean", "ASR_MODELS_BUNDLED", "${packageTier == "full"}")
-        buildConfigField("boolean", "ASR_ENGINE_BUNDLED", "true")
+        // 2027-01-01：语音引擎不再随 APK 内置（三档都由设置页下载 / 首次启动提示下载）。
+        buildConfigField("boolean", "ASR_ENGINE_BUNDLED", "false")
         ndk {
             // 与 rust_builder cargokit targets 对齐（plugin.gradle 固定三 ABI）。
             // 完整包带 615MB 模型，只出 64 位：32 位设备本来没有 ASR 原生库。

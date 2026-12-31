@@ -19,7 +19,7 @@
 ; best-effort and can never roll back the install.
 ;
 ; Build (CI or local, on Windows; ISCC is the Inno Setup 6 compiler):
-;   ISCC.exe /DAppVersion=1.31.22 ^
+;   ISCC.exe /DAppVersion=1.31.23 ^
 ;            /DAppImageDir=C:\path\to\build\compose\binaries\main\app\opi ^
 ;            /DOutputDir=C:\path\to\dist scripts\windows\opi.iss
 ;
@@ -127,6 +127,11 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\runtime"
 
+[Dirs]
+; 2027-01-01：用户数据（自定义短语、学习词频、语音引擎）放安装目录 data；
+; 给 Users 修改权限，升级同目录不删，卸载时由下方提示决定保留/删除。
+Name: "{app}\data"; Permissions: users-modify
+
 [Files]
 ; 2026-11-01: app\opi_ffi.dll (LAN clipboard core) ships inside the jpackage app
 ; image and is installed by the recursesubdirs entry below.
@@ -156,10 +161,11 @@ Source: "{#AppImageDir}\app\opi_imm32.ime"; DestDir: "{sys}"; Flags: ignoreversi
 Type: files; Name: "{sys}\opi_imm32.ime"
 ; Remove everything under {app}, including files the uninstall log did not record
 ; (logs, stale jars). A locked tsf_opi.dll is moved out of {app} before this runs
-; (MoveLockedTsfDllOut); the directory is deleted now, without a reboot. If even
-; the rename fails, the DLL stays and deletion is scheduled for next boot (the
-; log says so). Never kill Explorer to unlock the DLL.
-Type: filesandordirs; Name: "{app}"
+; (MoveLockedTsfDllOut); the directory is deleted now, without a reboot. 2027-01-01:
+; {app}\data is user data (custom phrases / learned words / speech engine) and is
+; only removed when the user chooses not to keep user data (see Init prompt / [Code]).
+Type: filesandordirs; Name: "{app}\app"
+Type: filesandordirs; Name: "{app}\runtime"
 
 [Icons]
 Name: "{autoprograms}\opi settings"; Filename: "{app}\opi.exe"; Parameters: "--settings"; WorkingDir: "{app}"
@@ -244,12 +250,6 @@ begin
       Result := True;
       Exit;
     end;
-end;
-
-function InitializeUninstall(): Boolean;
-begin
-  DeleteUserData := CmdLineParamExists('/DELETEUSERDATA');
-  Result := True;
 end;
 
 // PendingFileRenameOperations 清理（含自定义目录识别）在 include 里：同为安装代码，
@@ -471,6 +471,10 @@ begin
     // full purge for scripted/clean-machine use.
     if DeleteUserData then
       PurgeUserData();
+    // 安装目录 data（自定义短语/学习词频/语音引擎）同样按用户选择处理：保留时不动，
+    // 选删除或 /DELETEUSERDATA 时一并清掉（[UninstallDelete] 不再递归删 {app}）。
+    if DeleteUserData then
+      DelTree(ExpandConstant('{app}\data'), True, True, True);
   end;
   if CurUninstallStep = usPostUninstall then
   begin
@@ -488,5 +492,8 @@ begin
     // trash empty). Silently does nothing while a locked DLL still lives there.
     if RemoveDir(ExpandConstant('{commonappdata}\opi')) then
       Log('opi: removed empty ProgramData\opi directory');
+    // 卸载后若 {app} 已空（用户选择不保留 data）就顺手删掉；data 保留时不删。
+    if RemoveDir(ExpandConstant('{app}')) then
+      Log('opi: removed empty app directory');
   end;
 end;

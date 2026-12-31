@@ -29,6 +29,21 @@ extension ModeKeyTables {
         "x": "纟弓匕幺", "c": "又巴马厶", "v": "女刀九臼", "b": "子耳了也", "n": "已己尸心", "m": "山由贝几",
     ]
 
+    /// 五笔 86 每键**全部字根**（长按选字根弹层用，2027-01-01；与 Android
+    /// `keyboard/WubiRoots.kt` 的 WUBI86_ALL_ROOTS 同步）。
+    static let wubiAllKeyRoots: [Character: String] = [
+        "q": "金钅勺儿夕犭勹鱼氏", "w": "人八亻癶", "e": "月彡乃用豕爫豸舟",
+        "r": "白手斤扌龵", "t": "禾竹攵彳丿夂",
+        "y": "言讠文方广亠丶", "u": "立辛六门疒丷丬", "i": "水氵小⺌兴",
+        "o": "火灬业米", "p": "之辶宀冖廴礻衤",
+        "a": "工戈艹匚七廾廿", "s": "木丁西朩", "d": "大犬三羊古石厂丆ナ",
+        "f": "土士二干十寸雨革", "g": "王五一戋龶",
+        "h": "目具上止卜虍皮", "j": "日曰早刂虫リ", "k": "口川卄",
+        "l": "田甲囗四车力皿",
+        "x": "纟弓匕幺母", "c": "又巴马厶", "v": "女刀九臼彐",
+        "b": "子耳了也阝卩凵", "n": "已己巳尸心忄羽乙", "m": "山由贝冂几",
+    ]
+
     /// 每键主字根（键面字根首字，输入预览用）。
     static let wubiMainRoots: [Character: String] =
         wubiKeyRoots.mapValues { String($0.prefix(1)) }
@@ -38,6 +53,15 @@ extension ModeKeyTables {
         let lower = String(key).lowercased()
         guard lower.count == 1, let ch = lower.first else { return nil }
         return wubiKeyRoots[ch]
+    }
+
+    /// 键字母 → 该键全部字根（长按选择弹层）；非 a-z 或 z → 空表。
+    static func wubiAllRoots(for key: Character) -> [String] {
+        let lower = String(key).lowercased()
+        guard lower.count == 1, let ch = lower.first, let all = wubiAllKeyRoots[ch] else {
+            return []
+        }
+        return all.map { String($0) }
     }
 
     /// 键字母 → 主字根（输入预览用）；非 a-z（或 z 万能键）→ nil。
@@ -84,6 +108,15 @@ extension ModeKeyTables {
         }
         let scales: [CGFloat] = head.isEmpty ? [1] : [headScale, 1]
         let kv = lower.unicodeScalars.first.map { OpiKey.printable($0) } ?? 0
+        // 五笔态长按/上滑弹层：该键全部字根，选中即原样上屏（2027-01-01 用户要求）。
+        if wubi {
+            let roots = wubiAllRoots(for: letter).map { KeyPopupItem($0, direct: true) }
+            return KeySpec(
+                label, keyval: kv, fallback: .text(lower),
+                fontSize: 22, lineScales: scales, cornerHint: nil,
+                popupItems: roots, popupDefaultIndex: 0
+            )
+        }
         let middle = badge ?? symbol
         let items = middle.isEmpty
             ? [KeyPopupItem(upper, direct: true), KeyPopupItem(lower)]
