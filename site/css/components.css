@@ -26,6 +26,9 @@
 .release-date { color: var(--muted-2); font-family: var(--font-mono); font-size: .62rem; }
 .release-note { min-width: 0; overflow: hidden; color: var(--muted); font-size: .78rem; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; }
 .release-arrow { color: var(--muted-2); font-size: .82rem; transition: color .2s, transform .2s; }
+.js .timeline.is-collapsed > .timeline-item:nth-child(n+4),
+.js .release-latest.is-collapsed > a:nth-of-type(n+4) { display: none; }
+.show-more { align-self: flex-start; margin-top: 16px; }
 .release-item a:hover .release-arrow, .release-latest a:hover .release-arrow { color: var(--accent); transform: translate(2px, -2px); }
 
 .download-notice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 16px 0 20px; padding: 13px 16px; border: 1px solid rgba(232, 116, 59, .28); border-left: 3px solid var(--accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: rgba(232, 116, 59, .065); color: var(--muted); font-size: .78rem; line-height: 1.75; }
