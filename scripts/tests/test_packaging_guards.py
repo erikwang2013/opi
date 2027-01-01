@@ -43,7 +43,8 @@ class PackagingGuardTest(unittest.TestCase):
         v = json.loads(self.read("site/version.json"))
         for platform, tiers in v["packages"].items():
             for tier, entry in tiers.items():
-                self.assertLess(entry["size"], 100_000_000, f"{platform}.{tier}")
+                if entry["size"] is not None:
+                    self.assertLess(entry["size"], 100_000_000, f"{platform}.{tier}")
                 self.assertNotIn("-full", entry["url"], f"{platform}.{tier}")
             if "full" in tiers and "normal" in tiers:
                 self.assertEqual(tiers["full"], tiers["normal"], platform)

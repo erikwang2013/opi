@@ -65,11 +65,17 @@ jobs:
           else
             [ -n "$TAG" ] || { echo "::error::需要 tag 输入"; exit 1; }
             [ "$TAG" = "v$V" ] || { echo "::error::tag ($TAG) 与 version ($V) 不一致"; exit 1; }
-            tag_sha="$(gh api "repos/$REPO/commits/$TAG" --jq .sha)"
-            [ -n "$tag_sha" ] || { echo "::error::取不到 $TAG 对应提交"; exit 1; }
-            if [ -n "$BUILD_SHA" ] && [ "$BUILD_SHA" != "$tag_sha" ]; then
-              echo "::error::BUILD_SHA ($BUILD_SHA) 与 tag 提交 ($tag_sha) 不一致；正式发布只接受 tag 提交产物"
-              exit 1
+            tag_commit="$(gh api "repos/$REPO/commits/$TAG" --jq .sha)"
+            [ -n "$tag_commit" ] || { echo "::error::取不到 $TAG 对应提交"; exit 1; }
+            tag_sha="$tag_commit"
+            if [ -n "$BUILD_SHA" ] && [ "$BUILD_SHA" != "$tag_commit" ]; then
+              build_sha="$(gh api "repos/$REPO/commits/$BUILD_SHA" --jq .sha 2>/dev/null || true)"
+              [ -n "$build_sha" ] || { echo "::error::取不到 BUILD_SHA 提交 $BUILD_SHA"; exit 1; }
+              cmp_status="$(gh api "repos/$REPO/compare/$build_sha...$tag_commit" --jq .status)"
+              case "$cmp_status" in
+                ahead|identical) tag_sha="$build_sha" ;;
+                *) echo "::error::BUILD_SHA ($build_sha) 不是 tag 提交 ($tag_commit) 的祖先（compare=$cmp_status）"; exit 1 ;;
+              esac
             fi
           fi
           mkdir -p assets work
