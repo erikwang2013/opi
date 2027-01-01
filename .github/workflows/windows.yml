@@ -921,7 +921,8 @@ jobs:
           }
           $m = [regex]::Match($log, 'opi: regsvr32 /s tsf_opi\.dll exit code (-?\d+)')
           if (-not $m.Success) { throw '安装日志里没有 regsvr32 结果记录' }
-          # 2027-01-01：安装目录 data 必须按用户收紧 ACL（icacls 成功），否则跨用户隔离失效。
+          # 2027-01-02：安装目录 data 只作旧版只读回退，收紧为 SYSTEM/Administrators 完全
+          # 控制、Users 只读（不再给 CREATOR OWNER / AD；用户数据写入 %LOCALAPPDATA%\opi）。
           if ($log -notmatch 'opi: hardened data dir \(icacls=0\)') {
             throw '安装日志里没有 data 目录 ACL 收紧成功记录（icacls 失败）'
           }
@@ -929,8 +930,11 @@ jobs:
             throw '没有抓到 data 目录 ACL 输出'
           }
           $acls = Get-Content 'install-data-acl.txt' -Raw
-          if ($acls -notmatch 'CREATOR OWNER|S-1-3-0' -or $acls -notmatch 'BUILTIN\\Users|S-1-5-32-545') {
-            throw 'data 目录 ACL 缺少按用户隔离所需的 CREATOR OWNER / Users 项'
+          if ($acls -notmatch 'BUILTIN\\Users|S-1-5-32-545') {
+            throw 'data 目录 ACL 缺少 Users 只读项'
+          }
+          if ($acls -match 'CREATOR OWNER|S-1-3-0|\(RX,AD\)|\(AD\)') {
+            throw 'data 目录 ACL 仍含按用户可改写项（CREATOR OWNER / AD）'
           }
 
           Write-Host "regsvr32 退出码: $($m.Groups[1].Value)（0=注册成功；非 0 在 Server Core 上可接受）"
