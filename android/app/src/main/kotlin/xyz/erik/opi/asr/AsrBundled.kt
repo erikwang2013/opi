@@ -10,10 +10,11 @@ import java.io.FileOutputStream
 import java.io.IOException
 
 /**
- * 完整包内置模型：模型放在 APK 的 `assets/asr/`，首次使用时解压到私有
+ * 旧版完整包内置模型兼容检测：模型曾放在 APK 的 `assets/asr/`，首次使用时解压到私有
  * `filesDir/asr/`（sherpa-onnx 按文件路径加载，asset 不是普通文件）。
  *
- * 普通包/基础包没有这些 asset，[ready] 恒为 false，走设置页下载。
+ * 2027-01-01 起三档都不再内置模型（完整包同样 <100MB），没有这些 asset，
+ * [ready] 恒为 false，统一走设置页按需下载。
  */
 internal object AsrBundled {
     private const val ROOT = "asr"

@@ -84,7 +84,7 @@ on:
         # 这条我没核实过的规则上。有了它，没填 ⇒ 确定是空串 ⇒ 那一步确定跳过。
         default: ''
       tier:
-        description: '安装包档位（full 含两套模型，约 +588MB）'
+        description: '安装包档位（三档均不内置语音模型，语音引擎与模型按需下载）'
         type: choice
         options: [normal, full, basic]
         default: normal
@@ -125,38 +125,6 @@ jobs:
       # 打包任务会调 cargo，runner 默认没有 Rust，必须显式装。
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
-      - name: 下载完整包语音模型（仅 full）
-        if: inputs.tier == 'full'
-        shell: bash
-        run: |
-          set -euo pipefail
-          root="$GITHUB_WORKSPACE/desktop/asr-bundle/asr"
-          mkdir -p "$root/sensevoice" "$root/whisper-small.en" "$root/vad"
-          sv=https://hf-mirror.com/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/main
-          wh=https://hf-mirror.com/csukuangfj/sherpa-onnx-whisper-small.en/resolve/main
-          get() { curl -fL --retry 5 --retry-delay 3 --connect-timeout 30 "$1" -o "$2"; }
-          get "$sv/model.int8.onnx" "$root/sensevoice/model.int8.onnx"
-          get "$sv/tokens.txt" "$root/sensevoice/tokens.txt"
-          get "$wh/small.en-encoder.int8.onnx" "$root/whisper-small.en/small.en-encoder.int8.onnx"
-          get "$wh/small.en-decoder.int8.onnx" "$root/whisper-small.en/small.en-decoder.int8.onnx"
-          get "$wh/small.en-tokens.txt" "$root/whisper-small.en/small.en-tokens.txt"
-          get https://gh-proxy.com/https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx "$root/vad/silero_vad.onnx"
-          cd "$root"
-          sha256sum -c <<'SUM'
-          c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51  sensevoice/model.int8.onnx
-          f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc  sensevoice/tokens.txt
-          8bdac288f369aa94ee2194059238c465ed82ea9d47ee8fa4a8c0a891873e462f  whisper-small.en/small.en-encoder.int8.onnx
-          710ccf890e10f3faa15f51ec346081a2723c9f3adb6e4da81c6573a5a6f877fb  whisper-small.en/small.en-decoder.int8.onnx
-          306cd27f03c1a714eca7108e03d66b7dc042abe8c258b44c199a7ed9838dd930  whisper-small.en/small.en-tokens.txt
-          9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6  vad/silero_vad.onnx
-          SUM
-
-      - name: 检查完整包模型目录
-        shell: bash
-        run: |
-          echo "TIER=$TIER"
-          ls -lR desktop/asr-bundle 2>/dev/null | head -20 || echo "asr-bundle 不存在"
-
       # 在 desktop/ 里跑（本模块有**自己的** gradlew + settings.gradle.kts，
       # 与 android/ 同约定：阿里云镜像、无 google()）。
       # 两个任务都要：packageDeb 出应用包，injectSettingsDesktopEntry 往它里面注入
@@ -168,9 +136,6 @@ jobs:
         shell: bash
         run: |
           args=(-PopiPackageTier="$TIER")
-          if [ "$TIER" = full ]; then
-            args+=(-PopiAsrModelsDir="$GITHUB_WORKSPACE/desktop/asr-bundle")
-          fi
           ./gradlew "${args[@]}" packageDeb injectSettingsDesktopEntry packageAsrEngine --no-daemon
         working-directory: desktop
 
@@ -407,6 +372,14 @@ jobs:
             base="${f%.*}"; ext="${f##*.}"
             mv "$f" "${base}-${TIER}.${ext}"
           done
+          if [ "$TIER" = full ]; then
+            for f in dist/opi_*.deb dist/opi-*.rpm; do
+              size=$(stat -c%s "$f")
+              if [ "$size" -ge 100000000 ]; then
+                echo "::error::完整包 $f 超过 100MB（$size 字节）—— 检查是否误内置模型"; exit 1
+              fi
+            done
+          fi
           ls -l dist
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

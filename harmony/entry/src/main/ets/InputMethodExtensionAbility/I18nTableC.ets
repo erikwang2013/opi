@@ -278,7 +278,7 @@ Chinese / mixed Chinese-English short phrases, fast on-device\t中文 / 中英�
 English high accuracy; good for longer sentences. For short phrases under 15 seconds, Auto is recommended\t英文高精度；适合长句，15 秒内短句建议用自动
 FunASR Model Open Source License v1.1 (attribution required for redistribution)\tFunASR Model Open Source License v1.1（分发需保留署名）
 MIT (OpenAI Whisper weights)\tMIT（OpenAI Whisper 权重）
-The three packages all include the speech engine; the Full package also bundles two models (extracted on first use), while Normal/Basic packages download models here with per-file SHA-256 verification. SenseVoice is about \t三档都内置语音引擎；完整包还内置两套模型（首次使用解压），普通/基础包在设置里下载模型，逐文件校验 SHA-256。SenseVoice 约 
+The three packages all include the speech engine; models are downloaded on demand here with per-file SHA-256 verification. SenseVoice is about \t三档都内置语音引擎；模型在设置里按需下载，逐文件校验 SHA-256。SenseVoice 约 
  MB, Whisper is about \t MB，Whisper 约 
  MB (both include VAD).\t MB（均含 VAD）。
 VAD: Silero (MIT). Whisper weights: MIT (OpenAI). sherpa-onnx runtime: Apache-2.0.\tVAD：Silero（MIT）。Whisper 权重：MIT（OpenAI）。sherpa-onnx 运行时：Apache-2.0。

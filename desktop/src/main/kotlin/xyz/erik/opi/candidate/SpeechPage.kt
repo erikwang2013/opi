@@ -110,7 +110,7 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
 
     SectionTitle("Offline models (download before first use)")
     Text(
-        UiLang.t("The speech engine and models are not bundled in any package; download them here with SHA-256 verification. The Full package bundles the two models (extracted on first use), while Normal/Basic packages download models here. SenseVoice is about ") +
+        UiLang.t("The speech engine and models are not bundled in any package; download them here with SHA-256 verification. SenseVoice is about ") +
             "${SpeechEngine.SENSEVOICE.approxMb()}" + UiLang.t(" MB, Whisper is about ") +
             "${SpeechEngine.WHISPER.approxMb()}" + UiLang.t(" MB (both include VAD)."),
         fontSize = 12.sp, color = Muted,

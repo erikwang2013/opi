@@ -4,9 +4,9 @@
 """三档打包的组件准备（2026-11-01）。
 
 产出（与 site/version.json 的 components 布局一致）：
-  <out>/asr-bundle/asr/{sensevoice,whisper-small.en,vad}/...  完整包/桌面镜像用
+  <out>/asr-bundle/asr/{sensevoice,whisper-small.en,vad}/...  站点按需模型源（不再随完整包内置）
   <out>/dicts/opi-dicts.zip                                  基础包设置页下载（含拼音主词库）
-  <out>/asr/opi-asr-models.zip                               普通/基础包按需下载的语音模型
+  <out>/asr/opi-asr-models.zip                               所有档位按需下载的语音模型
   （asr-engine/*.zip 由各平台构建任务单独产出，不在本脚本内。）
 
 模型不进 git；源目录由 --models 指到本机已下载的模型根（含 sensevoice、
@@ -28,7 +28,7 @@ DICT_FILES = ["luna.opid", "trad.opid", "stroke.opid", "wubi86.opid", "wubi98.op
 MODEL_PACKS = ["sensevoice", "whisper-small.en", "vad"]
 LICENSE = """# 语音模型许可与署名
 
-本目录的模型随“完整包”分发；普通包/基础包从设置页下载同一批文件。
+本目录的模型由各端设置页（或首次启动/升级提示）按需下载；2027-01-01 起不再随“完整包”内置。
 
 - SenseVoiceSmall（sherpa-onnx 转换版）：FunASR Model Open Source License v1.1，
   上游 https://github.com/FunAudioLLM/SenseVoice 与

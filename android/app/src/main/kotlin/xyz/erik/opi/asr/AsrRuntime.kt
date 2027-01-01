@@ -88,7 +88,7 @@ internal object AsrRuntime {
 
     /**
      * 键盘显示/切换编辑器时后台预热当前语言引擎（幂等）。主线程只做轻判定，库加载与
-     * 模型装载都在 [worker] 上；只读**已落地**的模型 —— 完整包解压仍留给首次长按，
+     * 模型装载都在 [worker] 上；只读**已落地**的模型 —— 旧版完整包解压仍留给首次长按，
      * 避免键盘弹出时做 239–358MB I/O。失败静默（只在日志留痕），第一次点话筒时
      * [start] 照常报错。
      */
@@ -104,7 +104,7 @@ internal object AsrRuntime {
 
     /** 只在 [worker] 上跑：前提是模型已就绪；同语言已装载直接返回。 */
     private fun warmEngine(context: Context, whisper: Boolean) {
-        // 完整包先把随 APK 的引擎落一份到 filesDir：即使模型还没下/还没用过语音，
+        // 旧版完整包先把随 APK 的引擎落一份到 filesDir（现三档引擎均按需）：即使模型还没下/还没用过语音，
         // 之后换装普通/基础包也不会把引擎丢掉（旧实现只在 ensureModel 里做，太晚）。
         AsrEngine.persistBundled(context)
         val pack = AsrModels.selected(context, whisper)
@@ -278,7 +278,7 @@ internal object AsrRuntime {
      * [gen] = null 是后台预热：不出浮层、也不解压完整包。
      */
     private fun ensureModel(context: Context, gen: Int?, whisper: Boolean): Boolean {
-        // 完整包：先把随 APK 的引擎库持久化，升级普通包后它还在（见 AsrEngine.persistBundled）。
+        // 旧版完整包引擎持久化兼容（2027-01-01 起三档均按需，persistBundled 为空操作）。
         AsrEngine.persistBundled(context)
         val pack = AsrModels.selected(context, whisper)
         if (!AsrModels.packReady(context, pack)) {
@@ -286,7 +286,7 @@ internal object AsrRuntime {
                 gen?.let { post(it, AsrEvent.Missing(whisper)) }
                 return false
             }
-            // 完整包：首次使用时从 assets 解压（239/358MB，浮层保持 PREPARING）。
+            // 旧版完整包：首次使用时从 assets 解压（现三档均按需下载模型）。
             AsrBundled.install(context, pack)
             if (!AsrModels.packReady(context, pack)) {
                 post(gen, AsrEvent.Missing(whisper))

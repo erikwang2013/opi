@@ -53,7 +53,7 @@ internal fun AsrModelSection(prefs: ImePreferences) {
     ListItem(
         headlineContent = { Text("Offline voice input") },
         supportingContent = {
-            Text("Long-press Space to record; recognition runs entirely on-device. The speech engine is not bundled and can be downloaded below; the Full package bundles models, while Normal/Basic packages download models below.")
+            Text("Long-press Space to record; recognition runs entirely on-device. The speech engine and models are not bundled in any package; download them below with SHA-256 verification.")
         },
     )
 

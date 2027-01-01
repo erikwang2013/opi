@@ -28,7 +28,7 @@ on:
   workflow_dispatch:
     inputs:
       tier:
-        description: 'macOS 语音模型档位（normal=按需下载；full=内置完整模型；iOS 不使用）'
+        description: 'macOS 档位（normal/full 均按需下载语音模型，full 为兼容档位；iOS 不使用）'
         required: true
         default: normal
         type: choice
@@ -196,29 +196,6 @@ jobs:
           cargo build --release -p opi-asr --target aarch64-apple-darwin
           cargo build --release -p opi-asr --target x86_64-apple-darwin
 
-      - name: 下载完整包语音模型（仅 full 档）
-        if: env.OPI_MACOS_TIER == 'full'
-        run: |
-          set -euo pipefail
-          root=desktop/asr-bundle/asr
-          base=https://opi.erik.xyz/download/components/asr
-          files=(
-            "sensevoice/model.int8.onnx c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51"
-            "sensevoice/tokens.txt f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc"
-            "whisper-small.en/small.en-encoder.int8.onnx 8bdac288f369aa94ee2194059238c465ed82ea9d47ee8fa4a8c0a891873e462f"
-            "whisper-small.en/small.en-decoder.int8.onnx 710ccf890e10f3faa15f51ec346081a2723c9f3adb6e4da81c6573a5a6f877fb"
-            "whisper-small.en/small.en-tokens.txt 306cd27f03c1a714eca7108e03d66b7dc042abe8c258b44c199a7ed9838dd930"
-            "vad/silero_vad.onnx 9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
-          )
-          for entry in "${files[@]}"; do
-            rel="${entry%% *}"; want="${entry##* }"
-            mkdir -p "$root/$(dirname "$rel")"
-            echo "== 下载 $rel =="
-            curl -fL --retry 3 --retry-delay 2 -o "$root/$rel" "$base/$rel"
-            got="$(shasum -a 256 "$root/$rel" | awk '{print $1}')"
-            [ "$got" = "$want" ] || { echo "!! $rel SHA-256 不符" >&2; exit 1; }
-          done
-
       # 编译 + 组装 + 签名 + 打包全在脚本里：这类多行步骤写进 YAML 会立刻撞上本仓那条
       # 「run 块里不能有 heredoc」的限制（块状 YAML 的 heredoc 结束符必须在行首），
       # 于是要么把脚本挤成一行、要么躲开 shellcheck —— 两边都是坑。放脚本里还能本机跑。
@@ -236,18 +213,8 @@ jobs:
           grep -q 'OpiInputMethod.app/Contents/Frameworks/libopi_asr.dylib' /tmp/opi-macos-payload.txt
           grep -Eq 'OpiInputMethod\.app/Contents/Frameworks/libsherpa-onnx[^/]*\.dylib' /tmp/opi-macos-payload.txt
           grep -Eq 'OpiInputMethod\.app/Contents/Frameworks/libonnxruntime[^/]*\.dylib' /tmp/opi-macos-payload.txt
-          if [ "$OPI_MACOS_TIER" = full ]; then
-            for rel in \
-              asr/sensevoice/model.int8.onnx asr/sensevoice/tokens.txt asr/sensevoice/manifest.json \
-              asr/whisper-small.en/small.en-encoder.int8.onnx \
-              asr/whisper-small.en/small.en-decoder.int8.onnx \
-              asr/whisper-small.en/small.en-tokens.txt \
-              asr/whisper-small.en/manifest.json asr/vad/silero_vad.onnx; do
-              grep -qF "OpiInputMethod.app/Contents/Resources/$rel" /tmp/opi-macos-payload.txt || {
-                echo "!! full 档 pkg 缺少 Resources/$rel" >&2; exit 1; }
-            done
-          elif grep -qF 'OpiInputMethod.app/Contents/Resources/asr/' /tmp/opi-macos-payload.txt; then
-            echo "!! normal 档 pkg 不应包含 Resources/asr/" >&2; exit 1
+          if grep -qF 'OpiInputMethod.app/Contents/Resources/asr/' /tmp/opi-macos-payload.txt; then
+            echo "!! pkg 不应包含 Resources/asr/（语音模型已改为按需下载）" >&2; exit 1
           fi
           echo "pkg 结构自洽：${pkg}（档位 ${OPI_MACOS_TIER}）"
 

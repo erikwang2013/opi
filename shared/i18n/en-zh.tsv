@@ -133,14 +133,14 @@ Open People Input is open, simple and cross-platform,	Open People Input 开放�
 dedicated to an input experience free from interruption, surveillance and lock-in.	致力于为每一位用户提供不被干扰、不被窥探、不被绑架的输入体验。
 The engine ships with this app (libopi_ffi.so) and exposes no separate version to the app.	引擎随本 App 一起打包（libopi_ffi.so），没有独立的版本出口，App 内读不到
 Only the app version above is available.	只有上面的 App 版本。
-The Full package bundles the engine and both models (extracted on first use); Normal/Basic packages download the engine first, then models,	完整包已内置引擎与两套模型（首次使用解压）；普通/基础包需先下载引擎，再在设置里下载模型，
+The three packages all include the speech engine; models are downloaded on demand in Settings,	三档都内置语音引擎；模型在设置里按需下载，
 SHA-256 verified per file. SenseVoice is about	逐文件校验 SHA-256。SenseVoice 约
 Whisper is about	Whisper 约
 including VAD).	均含 VAD）。
 Normal/Basic packages must first download the speech engine (about	普通包/基础包需先下载语音引擎（约
 before downloading models.	再下载模型。
 The engine follows the input mode: Chinese/Traditional uses SenseVoice; English Pro uses Whisper, other English uses SenseVoice. Switching mode switches the engine.	语音引擎跟随输入模式：中文/繁体用 SenseVoice；英文 Pro 用 Whisper，普通英文用 SenseVoice。切换模式即切换引擎。
-Long-press the spacebar to record; recognition stays on-device. The Full package bundles the engine and models; Normal/Basic packages download the engine first, then models.	长按空格键录音，识别全部在本机完成。完整包内置引擎与模型；普通/基础包先下载引擎，再下载模型。
+Long-press the spacebar to record; recognition stays on-device. All three packages include the speech engine; models download on demand.	长按空格键录音，识别全部在本机完成。三档都内置语音引擎，模型按需下载。
 Enable voice input	启用语音输入
 On-device offline recognition; audio is processed in memory only, never written to disk or transcribed elsewhere. Off by default (config key SpeechEnabled).	本地离线识别；音频只在内存中处理，不落盘、不记录正文。默认关闭（配置键 SpeechEnabled）
 Voice input enabled: use the status-bar microphone to start/stop.	语音输入已开启：点状态栏话筒开始/停止
@@ -1076,7 +1076,7 @@ Chinese / mixed Chinese-English short phrases, fast on-device	中文 / 中英混
 English high accuracy; good for longer sentences. For short phrases under 15 seconds, Auto is recommended	英文高精度；适合长句，15 秒内短句建议用自动
 FunASR Model Open Source License v1.1 (attribution required for redistribution)	FunASR Model Open Source License v1.1（分发需保留署名）
 MIT (OpenAI Whisper weights)	MIT（OpenAI Whisper 权重）
-The three packages all include the speech engine; the Full package also bundles two models (extracted on first use), while Normal/Basic packages download models here with per-file SHA-256 verification. SenseVoice is about 	三档都内置语音引擎；完整包还内置两套模型（首次使用解压），普通/基础包在设置里下载模型，逐文件校验 SHA-256。SenseVoice 约 
+The three packages all include the speech engine; models are downloaded on demand here with per-file SHA-256 verification. SenseVoice is about 	三档都内置语音引擎；模型在设置里按需下载，逐文件 SHA-256 校验。SenseVoice 约 
  MB, Whisper is about 	 MB，Whisper 约 
  MB (both include VAD).	 MB（均含 VAD）。
 VAD: Silero (MIT). Whisper weights: MIT (OpenAI). sherpa-onnx runtime: Apache-2.0.	VAD：Silero（MIT）。Whisper 权重：MIT（OpenAI）。sherpa-onnx 运行时：Apache-2.0。
@@ -1317,7 +1317,7 @@ Open-source credits	开源致谢
 Tap to expand: Rust/crates, dictionary data, platforms, emoji, speech, and LocalSend credits	点击展开：Rust/crate、词库数据、平台框架、表情、语音与 LocalSend 致谢
 Expand	展开
 Tap to open	点按打开
-Long-press Space to record; recognition runs entirely on-device. All three packages include the engine; the Full package bundles models, while Normal/Basic packages download models below.	长按空格键录音，识别全部在本机完成。三档都内置引擎；完整包内置模型，普通/基础包在下方下载模型。
+Long-press Space to record; recognition runs entirely on-device. All three packages include the engine; models download on demand in Settings.	长按空格键录音，识别全部在本机完成。三档都内置引擎；模型在设置里按需下载。
 The first download includes about 0.6 MB VAD model	首次下载附带约 0.6 MB 静音检测模型
 Notification permission not granted: sharing still runs, but notifications are hidden	未授予通知权限：共享仍会运行，但通知不可见
 Share plain text between paired devices on the same LAN; off by default	同一局域网内已配对设备之间共享纯文本；默认关闭
@@ -2409,5 +2409,5 @@ Not now	暂不
 Downloading speech engine…	正在下载语音引擎…
 Download the speech engine first (about 	请先下载语音引擎（约 
  MB), then the models.	 MB），再下载模型。
-The speech engine and models are not bundled in any package; download them here with SHA-256 verification. The Full package bundles the two models (extracted on first use), while Normal/Basic packages download models here. SenseVoice is about 	语音引擎与模型均不随安装包内置；在此下载并做 SHA-256 校验。完整包内置两套模型（首次使用解压），普通/基础包在设置里下载模型。SenseVoice 约 
-Long-press Space to record; recognition runs entirely on-device. The speech engine is not bundled and can be downloaded below; the Full package bundles models, while Normal/Basic packages download models below.	长按空格录音，识别完全在本地进行。语音引擎不随包内置，可在下方下载；完整包内置模型，普通/基础包在下方下载模型。
+The speech engine and models are not bundled in any package; download them here with SHA-256 verification. SenseVoice is about 	语音引擎与模型均不随安装包内置；在此下载并做 SHA-256 校验。SenseVoice 约 
+Long-press Space to record; recognition runs entirely on-device. The speech engine and models are not bundled in any package; download them below with SHA-256 verification.	长按空格录音，识别完全在本地进行。语音引擎与模型均不随安装包内置，可在下方按需下载并做 SHA-256 校验。

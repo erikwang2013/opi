@@ -12,14 +12,14 @@
 # 用法（仓库根目录）：
 #   scripts/apple/package-macos.sh <版本号> [产物目录]
 #   版本号用 scripts/apple/version.sh 取（CI 里就是这么调的）。
-#   档位由环境变量 OPI_MACOS_TIER 选择：normal（默认，模型按需下载）/ full（内置模型）。
+#   档位由环境变量 OPI_MACOS_TIER 选择：normal / full（2027-01-01 起两档均按需下载模型，full 仅兼容）。
 #
 # ===== 语音输入（2026-11-02）=====
 #
 #   宿主进程（IMK）直接链 opi_asr + sherpa-onnx/onnxruntime 动态库。两个上游库由
 #   sherpa-rs 的 macOS 预编译包提供（默认动态链接），脚本按 libopi_asr.dylib 的
 #   `otool -L` 实际依赖收集，改 @rpath 后放进 Contents/Frameworks 并逐个签名。
-#   full 档把 `desktop/asr-bundle/asr` 复制到 Contents/Resources/asr，normal 不复制。
+#   语音模型不随包复制；三档均在设置页按需下载（模型约 615MB，不再撑大安装包）。
 #   宿主 Info.plist 需含 NSMicrophoneUsageDescription；本脚本不改 Swift 源码。
 #
 # ===== ⚠️ 未签名 / 未公证：产物是**开发用**的，不是可发布的 =====
@@ -68,7 +68,7 @@ CONTROLLER="OpiInputController"
 # 部署目标：仓库**没有**声明 macOS 最低版本（`macos/README.md` 明写了这件事）。
 # 11.0 = Apple Silicon 的第一个 macOS，且覆盖 InputMethodKit 全部用到的 API。本脚本的选择。
 DEPLOY="11.0"
-# 模型档位：normal=按需下载；full=内置模型。CI 的 tier 输入经环境变量传进来。
+# 模型档位：normal/full 均按需下载（full 为兼容档位）。CI 的 tier 输入经环境变量传进来。
 TIER="${OPI_MACOS_TIER:-normal}"
 case "$TIER" in
   normal|full) ;;
@@ -267,52 +267,9 @@ done
 # （OpiEngine.seedBundledDict；标记门控，删过的不复活）。
 cp "data/raw/high_freq.tsv" "$APP/Contents/Resources/dicts/high_freq.tsv"
 
-# 语音模型：full 复制到 Resources/asr（OpiVoiceModels 先读 Bundle）；normal 不复制。
-if [ "$TIER" = full ]; then
-  models_src="desktop/asr-bundle/asr"
-  [ -d "$models_src" ] || {
-    echo "!! full 档缺少 $models_src；先按 .github/workflows/apple.yml 下载模型" >&2
-    exit 1
-  }
-  mkdir -p "$APP/Contents/Resources/asr"
-  cp -R "$models_src"/. "$APP/Contents/Resources/asr/"
-  for rel in sensevoice/model.int8.onnx sensevoice/tokens.txt \
-    whisper-small.en/small.en-encoder.int8.onnx \
-    whisper-small.en/small.en-decoder.int8.onnx \
-    whisper-small.en/small.en-tokens.txt vad/silero_vad.onnx; do
-    [ -f "$APP/Contents/Resources/asr/$rel" ] || {
-      echo "!! full 档模型缺 $rel" >&2; exit 1; }
-  done
-  # Rust 加载器无条件读 manifest.json；桌面 bundle 没有，按实际文件生成。
-  python3 - "$APP/Contents/Resources/asr" <<'PY'
-import hashlib, json, os, sys
-root = sys.argv[1]
-roles = {
-    "sensevoice/model.int8.onnx": "model",
-    "sensevoice/tokens.txt": "tokens",
-    "whisper-small.en/small.en-encoder.int8.onnx": "encoder",
-    "whisper-small.en/small.en-decoder.int8.onnx": "decoder",
-    "whisper-small.en/small.en-tokens.txt": "tokens",
-}
-for d in ("sensevoice", "whisper-small.en"):
-    files = []
-    for rel, role in roles.items():
-        if not rel.startswith(d + "/"):
-            continue
-        path = os.path.join(root, rel)
-        digest = hashlib.sha256()
-        with open(path, "rb") as handle:
-            for chunk in iter(lambda: handle.read(1 << 20), b""):
-                digest.update(chunk)
-        files.append({"path": os.path.basename(rel), "size": os.path.getsize(path),
-                      "sha256": digest.hexdigest(), "role": role})
-    with open(os.path.join(root, d, "manifest.json"), "w", encoding="utf-8") as out:
-        json.dump({"version": 1, "files": files}, out, separators=(",", ":"))
-PY
-else
-  [ ! -e "$APP/Contents/Resources/asr" ] || {
-    echo "!! normal 档不应包含 Resources/asr" >&2; exit 1; }
-fi
+# 语音模型不再随包（2027-01-01）：三档均按需下载；这里只断言没有误带模型。
+[ ! -e "$APP/Contents/Resources/asr" ] || {
+  echo "!! 安装包不应包含 Resources/asr（语音模型已改为按需下载）" >&2; exit 1; }
 
 # ---- 4) 签名（ad-hoc）----
 # 顺序：先签里面那份 dylib，再签外层 bundle。反过来的话外层签名封的是**旧**哈希，
@@ -404,20 +361,8 @@ grep -Eq 'OpiInputMethod\.app/Contents/Frameworks/libsherpa-onnx[^/]*\.dylib' "$
   echo "!! .pkg 里没有 sherpa-onnx 动态库" >&2; cat "$out/.payload.txt" >&2; exit 1; }
 grep -Eq 'OpiInputMethod\.app/Contents/Frameworks/libonnxruntime[^/]*\.dylib' "$out/.payload.txt" || {
   echo "!! .pkg 里没有 onnxruntime 动态库" >&2; cat "$out/.payload.txt" >&2; exit 1; }
-if [ "$TIER" = full ]; then
-  for res in \
-    "asr/sensevoice/model.int8.onnx" "asr/sensevoice/tokens.txt" \
-    "asr/sensevoice/manifest.json" \
-    "asr/whisper-small.en/small.en-encoder.int8.onnx" \
-    "asr/whisper-small.en/small.en-decoder.int8.onnx" \
-    "asr/whisper-small.en/small.en-tokens.txt" \
-    "asr/whisper-small.en/manifest.json" "asr/vad/silero_vad.onnx"; do
-    grep -q "OpiInputMethod.app/Contents/Resources/$res" "$out/.payload.txt" || {
-      echo "!! full 档 .pkg 缺少 Resources/$res" >&2
-      cat "$out/.payload.txt" >&2; exit 1; }
-  done
-elif grep -q 'OpiInputMethod.app/Contents/Resources/asr/' "$out/.payload.txt"; then
-  echo "!! normal 档 .pkg 不应包含 Resources/asr/" >&2
+if grep -q 'OpiInputMethod.app/Contents/Resources/asr/' "$out/.payload.txt"; then
+  echo "!! .pkg 不应包含 Resources/asr/（语音模型已改为按需下载）" >&2
   cat "$out/.payload.txt" >&2; exit 1
 fi
 # 资源漏拷 = 对应面板/方案静默变空（还照常能开）—— 所以钉最终 payload，
@@ -452,5 +397,5 @@ fi
 echo "---- macOS 产物（未签名/未公证，开发用；dist 只此一个）----"
 echo "  $pkg"
 echo "  内含 /Library/Input Methods/$EXE.app（Frameworks + Resources 全量）"
-echo "  语音模型档位：${TIER}（$([ "$TIER" = full ] && echo 'Resources/asr 内置' || echo '按需下载')）"
+echo "  语音模型：按需下载（不随包；档位 ${TIER}）"
 echo "  版本：${version}（取自 $(basename "$root")/Cargo.toml）；Info.plist 记的是 $plist_ver"

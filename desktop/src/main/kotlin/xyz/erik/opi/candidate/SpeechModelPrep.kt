@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
 
-//! 完整包内置模型的按需解压（从 SpeechModels.kt 拆出守 500 行）。
+//! 旧版完整包内置模型的按需解压兼容（2027-01-01 起三档均按需下载，拆出守 500 行）。
 //!
 //! 只解压当前引擎（+ VAD），边拷边报进度、可取消。旧实现一次拷两套模型约
 //! 615 MB，且任一份资源缺失就抛异常杀死语音工作线程 —— 用户看到的是
@@ -13,7 +13,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 
-/** 完整包：模型作为 JAR 资源随包；首次录音时解压到用户模型目录。 */
+/** 旧版完整包：模型作为 JAR 资源随包；保留检测，新包不会再命中。 */
 internal fun bundledJar(): Boolean =
     SpeechModels::class.java.getResource("/asr/sensevoice/model.int8.onnx") != null
 
