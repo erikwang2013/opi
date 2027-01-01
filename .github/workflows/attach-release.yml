@@ -231,6 +231,7 @@ jobs:
             : > work/existing-release.tsv
           fi
           cut -f1 work/existing-release.tsv > work/existing-release.txt
+          existing_release="$(cat work/existing-release.txt)"
           gh api "repos/$REPO/contents/site/version.json?ref=$TAG" --jq .content \
             | base64 -d > work/tag-version.json
           python3 scripts/check-tag-manifest.py --manifest work/tag-version.json --assets assets \
