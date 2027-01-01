@@ -9,19 +9,10 @@ name: HarmonyOS
 # 本 workflow 只产出 **unsigned HAP**。安装到设备前必须另行签名（见
 # docs/install/harmony.md 的「签名」一节）。未注入任何签名 secret。
 
+# 仅手动触发：self-hosted Harmony runner 未常驻时，push 触发会产生永远 pending 的运行；
+# 有 runner 时用 `gh workflow run harmony.yml --ref <ref>`，无 runner 时按 docs/install/harmony.md
+# 在本机工具链上构建 HAP 并手动上传 Release。
 on:
-  push:
-    branches: [main, dev]
-    paths:
-      - 'harmony/**'
-      - 'crates/**'
-      - 'shared/**'
-      - 'android/app/src/main/assets/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'scripts/prepare_harmony_asr.sh'
-      - 'scripts/prepare_harmony_dicts.sh'
-      - '.github/workflows/harmony.yml'
   workflow_dispatch:
     inputs:
       tier:
@@ -35,19 +26,19 @@ permissions:
 
 concurrency:
   group: harmony-${{ github.ref }}-${{ github.event.inputs.tier || 'normal' }}
-  cancel-in-progress: ${{ github.event_name != 'push' }}
+  cancel-in-progress: true
 
 env:
   HARMONY_CLI_HOME: ${{ vars.HARMONY_CLI_HOME || '/home/component/command-line-tools' }}
   CARGO_TERM_COLOR: always
-  # push/PR 只跑 normal；full 手动触发（兼容档位：同样不随包模型）。
+  # 手动触发只提供 normal（兼容档位同样不随包模型）。
   VOICE_TIER: ${{ inputs.tier || 'normal' }}
 
 jobs:
   hap:
     name: assembleHap (unsigned, ${{ inputs.tier || 'normal' }})
-    # 自托管 runner 只跑 push/workflow_dispatch，不执行 PR 分支代码。
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    # 仅 workflow_dispatch（不执行 PR 分支代码）。
+    if: github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, linux, harmony]
     timeout-minutes: 60
     steps:

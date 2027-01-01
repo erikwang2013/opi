@@ -249,6 +249,9 @@ x86_64 模拟器不会加载这个 `.so`。要跑模拟器需另编 `x86_64-unkn
   `resources/rawfile/*.opid` 都在 → 上传 `opi-harmony-unsigned` artifact
   （`if-no-files-found: error`）。
 - 产物仍是 unsigned；签名材料未接入 secrets（没有证书可验，不写一段未测的签名流程）。
+- **触发方式**：仅手动 `workflow_dispatch`（`gh workflow run harmony.yml --ref main`）。
+  自托管 runner 不在线时不再由 push 触发产生 pending 运行；此时按本文命令在本地工具链
+  构建 HAP 并手动上传 Release（本机构建流程已验证）。
 
 ### 0.6 本轮**未验证**清单
 

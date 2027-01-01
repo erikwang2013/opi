@@ -78,15 +78,35 @@ class PackagingGuardTest(unittest.TestCase):
         self.assertIn("*S-1-5-32-545:(RX,AD)", acl)
         self.assertIn("*S-1-3-0:(OI)(CI)F", acl)
         self.assertIn("hardened data dir (icacls=0)", acl)
+        self.assertIn("DeleteCurrentUserInstallData", acl)
+        self.assertIn("FileExists(Marker)", acl)
+        unins = self.read("scripts/windows/opi-code-uninstall.iss")
+        self.assertIn("PurgeAllData := DeleteUserData", unins)
         iss = self.read("scripts/windows/opi.iss")
         self.assertIn('#include "opi-code-data.iss"', iss)
-        self.assertIn("HardenUserDataDir();", iss)
+        self.assertIn("HardenUserDataDir()", iss)
+        self.assertIn("RaiseException", iss)
         rust = self.read("crates/tsf-opi/src/dict_path.rs")
+        self.assertIn(".owner", rust)
         self.assertIn("user_data_dir_name", rust)
         self.assertIn("legacy_install_data_root_from_dicts", rust)
         kotlin = self.read("desktop/src/main/kotlin/xyz/erik/opi/candidate/CustomPhraseStore.kt")
         self.assertIn("installUserKey", kotlin)
         self.assertIn("installDataBaseDirFor", kotlin)
+        self.assertIn("markInstallOwner", kotlin)
+
+    def test_site_download_has_no_duplicate_full_card(self):
+        zh = self.read("site/index.html")
+        en = self.read("site/en/index.html")
+        self.assertNotIn('<span class="os-name">完整包</span>', zh)
+        self.assertNotIn('<span class="os-name">Full</span>', en)
+        self.assertIn("普通 / 基础", zh)
+        self.assertIn("Normal / Basic", en)
+
+    def test_harmony_workflow_is_manual_only(self):
+        wf = self.read(".github/workflows/harmony.yml")
+        self.assertNotIn("\n  push:", wf.split("workflow_dispatch:", 1)[0])
+        self.assertIn("workflow_dispatch:", wf)
 
     def test_update_ui_dedupes_identical_full_and_normal(self):
         for rel in [

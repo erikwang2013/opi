@@ -84,15 +84,15 @@ python3 scripts/merge_luna_kangxi.py --luna /tmp/luna_base.opid > /tmp/luna_merg
 cargo run -p opi-tools -- compile --compact /tmp/luna_merged.tsv  data/generated/luna.opid
 cargo run -p opi-tools -- compile data/raw/fallback.tsv data/generated/fallback.opid
 
-# 联想资产（Spec §3.8）：发布产物必须带词索引与小表，否则没有联想。
-# 小表从已编好的库抽根（2–3 字 CJK 词按短语出现次数取前 8000，每条根留 4 个后缀，
-# 出现次数 <2 的噪声组合过滤掉；rank = 后缀出现次数）
+# 联想资产（Spec §3.8 + 2027-01-01 质量修订）：发布产物必须带词索引与小表，否则没有联想。
+# 小表按词边界最长匹配取根与后缀（2–4 字），过滤数字模板/三连重复/行政区划碎片，
+# 默认跳过 extra_phrases 末尾 order<500000 的扩展地名/人名层；rank = 出现次数。
 python3 scripts/gen_assoc_table.py --opid android/app/src/main/assets/luna.opid \
     --phrases data/raw/extra_phrases.tsv \
-    --out data/generated/luna.assoc.tsv --roots 8000 --cap 4 --min-count 2
+    --out data/generated/luna.assoc.tsv --roots 8000 --cap 4 --min-count 1
 python3 scripts/gen_assoc_table.py --opid data/generated/trad.opid \
     --phrases data/raw/trad_phrases.tsv \
-    --out data/generated/trad.assoc.tsv --roots 8000 --cap 4 --min-count 2
+    --out data/generated/trad.assoc.tsv --roots 8000 --cap 4 --min-count 1
 # 第 2 步的 luna/trad 最终编译改成带这两个开关（luna 用 v2 紧凑格式，源词库+组合编码）：
 cargo run --release -p opi-tools --bin opi-tools -- compile \
     --compact --word-index --assoc data/generated/luna.assoc.tsv \

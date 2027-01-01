@@ -209,12 +209,24 @@ private fun backupUnreadable(path: Path) {
     }
 }
 
+/** 按用户安装数据目录写 `.owner` 标记（卸载器据此只清理当前用户目录；幂等）。 */
+private fun markInstallOwner(dir: Path) {
+    if (!isWindows()) return
+    if (!dir.fileName?.toString().orEmpty().startsWith("u-")) return
+    val marker = dir.resolve(".owner")
+    if (Files.exists(marker)) return
+    runCatching { Files.writeString(marker, currentInstallUserIdentity() ?: "") }
+}
+
 /**
  * 原子写宿主文件（唯一临时名 + fsync + rename，见 [writeTextAtomically]）。
  * 返回 null = 成功；否则是**面向用户**的原因。写失败时旧文件原样保留。
  */
 fun saveCustomPhrases(state: CustomPhraseState, path: Path = customPhrasesPath()): String? = try {
-    path.parent?.let { Files.createDirectories(it) }
+    path.parent?.let {
+        Files.createDirectories(it)
+        markInstallOwner(it)
+    }
     writeTextAtomically(path, CustomPhraseCodec.encodeState(state.enabled, state.phrases))
     null
 } catch (e: Throwable) {

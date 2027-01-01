@@ -95,8 +95,8 @@
   "components": {
     "dicts": {
       "url": "https://opi.erik.xyz/download/components/dicts/opi-dicts.zip",
-      "size": 20799033,
-      "sha256": "f1426255be9095f68a9c0ff1d947a0a9656a334281421def5f320e0c24022ef0"
+      "size": 20830340,
+      "sha256": "052d2a3a827fb1804bbded4db94f3cb3da40b2a75b996c3da55f70338dd41af3"
     },
     "asr": {
       "url": "https://opi.erik.xyz/download/components/asr/opi-asr-models.zip",

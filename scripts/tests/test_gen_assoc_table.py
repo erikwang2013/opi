@@ -29,7 +29,10 @@ FALLBACK = ROOT / "data" / "generated" / "fallback.opid"
 
 class RootSelectionTest(unittest.TestCase):
     def test_roots_are_2_3_cjk_ranked_by_phrase_occurrences(self):
-        words = {"今天": 900, "中国": 800, "中国人": 700, "的": 1}
+        words = {
+            "今天": 800, "中国": 800, "中国人": 700, "回家": 600,
+            "下午": 600, "声音": 600, "政策": 600, "的": 1,
+        }
         phrases = ["今天回家", "今天下午", "中国声音", "中国政策"]
         roots = g.select_roots(words, phrases, roots=2)
         self.assertEqual(roots, ["中国", "今天"])  # 同次数按字节序
@@ -49,25 +52,42 @@ class LoadPhrasesTest(unittest.TestCase):
         self.assertEqual(phrases, ["今天回家", "好的"])
         self.assertEqual(skipped, 2, "非 CJK 与空首列各计一次")
 
+    def test_min_order_skips_tail_place_terms(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "p.tsv"
+            path.write_text(
+                "传播中国声音\tbozhongguoshengyin\t600000\n"
+                "潮州市潮安区\tchaozhoushichaoanqu\t5000\n",
+                encoding="utf-8",
+            )
+            phrases, skipped = g.load_phrases(path, min_order=500_000)
+        self.assertEqual(phrases, ["传播中国声音"])
+        self.assertEqual(skipped, 1)
+
 
 class CollectRowsTest(unittest.TestCase):
     def test_suffixes_skip_particles_and_dictionary_leaves(self):
         rows = g.collect_rows(
             roots=["今天"],
-            words={"今天回家": 600, "今天": 900},
+            words={"今天": 900, "今天回家": 600, "回家": 500, "下午": 700, "了": 50, "的": 50},
             phrases=["今天回家", "今天了", "今天的", "今天下午"],
             cap=3,
         )
         pairs = [(r.root, r.suffix) for r in rows]
         self.assertNotIn(("今天", "了"), pairs)
         self.assertNotIn(("今天", "的"), pairs)
-        # 今天回家 已是词库词 → 不写入
+        # 今天回家 已是词库词 → 前缀索引负责，不写入语义表
         self.assertNotIn(("今天", "回家"), pairs)
         self.assertIn(("今天", "下午"), pairs)
 
     def test_output_is_sorted_and_unique(self):
         rows = g.collect_rows(
-            roots=["今天", "中国"], words={}, phrases=["今天下午", "中国政策"], cap=3
+            roots=["今天", "中国"],
+            words={"今天": 900, "中国": 800, "下午": 700, "政策": 600},
+            phrases=["今天下午", "中国政策"],
+            cap=3,
         )
         lines = g.format_rows(rows)
         self.assertEqual(lines, sorted(lines))
@@ -77,16 +97,37 @@ class CollectRowsTest(unittest.TestCase):
     def test_rank_is_occurrence_count_and_min_count_filters_noise(self):
         rows = g.collect_rows(
             roots=["今天"],
-            words={},
+            words={"今天": 900, "下午": 700, "下午茶": 800, "回家": 500},
             phrases=["今天下午茶", "今天下午茶", "今天下午茶", "今天回家"],
             cap=4,
             min_count=2,
         )
         self.assertEqual(
             [(r.suffix, r.rank) for r in rows],
-            [("下午", 3), ("下午茶", 3)],
-            "rank 取出现次数；只出现一次的噪声后缀按 min_count 过滤",
+            [("下午茶", 3)],
+            "最长词边界取整词后缀；只出现一次的噪声后缀按 min_count 过滤",
         )
+
+    def test_boundary_alignment_rejects_mid_word_fragments_and_numerals(self):
+        words = {
+            "潮州": 900, "潮州市": 800, "潮安区": 700, "潮": 100,
+            "长时间": 900, "时间": 800, "加班": 700,
+            "一一": 900, "一年": 700, "市人": 900,
+            "市人民医院": 700, "人民医院": 700,
+        }
+        phrases = ["潮州市潮安区", "长时间加班", "一一一一年", "市人民医院"]
+        pairs = list(g.phrase_associations(words, "潮州市潮安区"))
+        self.assertNotIn(("潮州", "市潮安"), pairs)
+        self.assertNotIn(("潮州", "市潮"), pairs)
+        good = list(g.phrase_associations(words, "长时间加班"))
+        self.assertIn(("时间", "加班"), good)
+        self.assertEqual(list(g.phrase_associations(words, "一一一一年")), [])
+        pairs = list(g.phrase_associations(words, "市人民医院"))
+        self.assertNotIn(("市人", "民医"), pairs)
+        rows = g.collect_rows(["潮州", "市人", "时间"], words, phrases, cap=4)
+        self.assertFalse(any(r.root == "潮州" for r in rows))
+        self.assertFalse(any(r.root == "市人" for r in rows))
+        self.assertTrue(any(r.root == "时间" and r.suffix == "加班" for r in rows))
 
 
 class ReadOpidTest(unittest.TestCase):

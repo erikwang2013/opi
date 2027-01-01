@@ -73,6 +73,7 @@ pub fn save_from(
         && !parent.as_os_str().is_empty()
     {
         std::fs::create_dir_all(parent).map_err(|e| format!("建用户数据目录失败: {e}"))?;
+        let _ = crate::dict_path::write_owner_marker(parent);
     }
     engine_data::user_words::atomic_write(&path, &json)?;
     *last = Some(json);

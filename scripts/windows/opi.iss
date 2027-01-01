@@ -237,7 +237,7 @@ const
 var
   // Set by /DELETEUSERDATA. Uninstall keeps %LOCALAPPDATA%\opi by default
   // (settings + imported dictionaries are user data, not install residue).
-  DeleteUserData: Boolean;
+  DeleteUserData, PurgeAllData: Boolean;
 
 function CmdLineParamExists(const Name: String): Boolean;
 var
@@ -444,7 +444,8 @@ begin
     // sign-out. First installs and silent installs never touch the shell.
     RestartExplorerAfterInstall();
     // Finish page lists the hosts we deliberately did NOT kill (close and reopen).
-    RecordTsfHolders(); HardenUserDataDir();
+    RecordTsfHolders();
+    if not HardenUserDataDir() then RaiseException('opi: failed to harden user data directory ACL (icacls); installation aborted');
   end;
 end;
 
@@ -472,10 +473,9 @@ begin
     // full purge for scripted/clean-machine use.
     if DeleteUserData then
       PurgeUserData();
-    // 安装目录 data（自定义短语/学习词频）同样按用户选择处理：保留时不动，
-    // 选删除或 /DELETEUSERDATA 时一并清掉（[UninstallDelete] 不再递归删 {app}）。
+    // 安装目录 data：普通卸载只删当前用户 u-<hash>；/DELETEUSERDATA 才清全部。
     if DeleteUserData then
-      DelTree(ExpandConstant('{app}\data'), True, True, True);
+      RemoveInstallUserData(PurgeAllData);
   end;
   if CurUninstallStep = usPostUninstall then
   begin
