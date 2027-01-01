@@ -17,6 +17,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.PosixFilePermissions
@@ -170,7 +171,7 @@ internal object SpeechEnginePack {
             setRequestProperty("User-Agent", "opi/$OPI_VERSION")
         }
         try {
-            if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode}")
+            if (conn.responseCode !in 200..299) throw IOException("Server returned HTTP ${conn.responseCode}")
             val digest = MessageDigest.getInstance("SHA-256")
             var received = 0L
             conn.inputStream.use { input ->
@@ -201,42 +202,65 @@ internal object SpeechEnginePack {
 
     private fun install(zip: Path) {
         val dest = root()
-        val tmp = dest.resolveSibling(dest.fileName.toString() + ".tmp")
-        tmp.toFile().deleteRecursively()
-        Files.createDirectories(tmp)
-        val allowed = libs.toSet()
-        val found = mutableSetOf<String>()
-        ZipInputStream(Files.newInputStream(zip)).use { zin ->
-            while (true) {
-                val entry = zin.nextEntry ?: break
-                val name = entry.name.substringAfterLast('/')
-                if (entry.isDirectory || name !in allowed || entry.name.contains("..")) continue
-                val out = tmp.resolve(name)
-                Files.newOutputStream(out).buffered().use { zin.copyTo(it) }
-                if (Files.size(out) <= 0L) {
-                    throw IOException(UiLang.t("Speech engine file is empty: ") + name)
-                }
-                runCatching {
-                    Files.setPosixFilePermissions(out, PosixFilePermissions.fromString("rwx------"))
-                }
-                found += name
+        val parent = dest.parent ?: throw IOException("Speech engine parent directory is missing")
+        Files.createDirectories(parent)
+        val parentReal = parent.toRealPath()
+        if (Files.exists(dest, LinkOption.NOFOLLOW_LINKS)) {
+            if (!Files.isDirectory(dest, LinkOption.NOFOLLOW_LINKS)) {
+                throw IOException(UiLang.t("Speech engine path is not a regular directory"))
+            }
+            if (!dest.toRealPath().startsWith(parentReal)) {
+                throw IOException(UiLang.t("Speech engine directory escapes the user data directory"))
             }
         }
-        if (found != allowed) {
-            tmp.toFile().deleteRecursively()
-            throw IOException(
-                UiLang.t("Speech engine package is incomplete; missing ") +
-                    (allowed - found).joinToString(),
-            )
-        }
-        dest.toFile().deleteRecursively()
-        Files.createDirectories(dest.parent)
-        runCatching { Files.move(tmp, dest, StandardCopyOption.REPLACE_EXISTING) }
-            .onFailure {
-                tmp.toFile().copyRecursively(dest.toFile(), overwrite = true)
-                tmp.toFile().deleteRecursively()
+        // 随机临时目录 + 仅删除自己创建的固定文件，不递归删除可能被替换/联接的目录。
+        val tmp = Files.createTempDirectory(parent, "engine-")
+        try {
+            val allowed = libs.toSet()
+            val found = mutableSetOf<String>()
+            ZipInputStream(Files.newInputStream(zip)).use { zin ->
+                while (true) {
+                    val entry = zin.nextEntry ?: break
+                    val name = entry.name.substringAfterLast('/')
+                    if (entry.isDirectory || name !in allowed || entry.name.contains("..")) continue
+                    val out = tmp.resolve(name)
+                    Files.newOutputStream(out).buffered().use { zin.copyTo(it) }
+                    if (Files.size(out) <= 0L) {
+                        throw IOException(UiLang.t("Speech engine file is empty: ") + name)
+                    }
+                    runCatching {
+                        Files.setPosixFilePermissions(out, PosixFilePermissions.fromString("rwx------"))
+                    }
+                    found += name
+                }
             }
-        runCatching { Files.setPosixFilePermissions(dest, PosixFilePermissions.fromString("rwx------")) }
+            if (found != allowed) {
+                throw IOException(
+                    UiLang.t("Speech engine package is incomplete; missing ") +
+                        (allowed - found).joinToString(),
+                )
+            }
+            Files.createDirectories(dest)
+            if (!Files.isDirectory(dest, LinkOption.NOFOLLOW_LINKS) ||
+                !dest.toRealPath().startsWith(parentReal)
+            ) {
+                throw IOException(UiLang.t("Speech engine directory escapes the user data directory"))
+            }
+            for (name in allowed) {
+                val src = tmp.resolve(name)
+                val out = dest.resolve(name)
+                try {
+                    Files.move(src, out, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+                } catch (_: Exception) {
+                    Files.copy(src, out, StandardCopyOption.REPLACE_EXISTING)
+                    Files.deleteIfExists(src)
+                }
+            }
+            runCatching { Files.setPosixFilePermissions(dest, PosixFilePermissions.fromString("rwx------")) }
+        } finally {
+            for (name in libs) runCatching { Files.deleteIfExists(tmp.resolve(name)) }
+            runCatching { Files.deleteIfExists(tmp) }
+        }
     }
 }
 

@@ -225,6 +225,28 @@ class UpdateDownloadTest {
     }
 
     @Test
+    fun `openFile rehashes and refuses a tampered download`() {
+        val file = Files.createTempFile("opi-update-tampered", ".bin").toFile()
+        try {
+            file.writeText("tampered")
+            val d = UpdateDownloader(
+                scope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+                targetDir = file.parentFile,
+            )
+            val done = DownloadState.Done(
+                UpdatePackageKind.FULL, "1.2.3", file, true,
+                expectedSha256 = "0".repeat(64), expectedSize = file.length(),
+            )
+            val err = d.openFile(done)
+            assertTrue("篡改后的文件必须被拒绝：$err", err != null && err.contains("SHA-256"))
+            assertFalse("篡改后的文件应被删除", file.exists())
+            assertTrue("状态应为 Failed 而非交给系统打开", d.state is DownloadState.Failed)
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
     fun `file names and human sizes are stable`() {
         assertEquals(
             "opi-1.2.3-windows-x64-setup.exe",

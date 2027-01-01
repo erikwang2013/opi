@@ -45,7 +45,7 @@ on:
       tier:
         description: '安装包档位（三档均不内置语音模型，语音引擎与模型按需下载）'
         type: choice
-        options: [normal, full, basic]
+        options: [normal, basic]
         default: normal
   # 合并后正式形态：默认分支 push 触发（迭代期曾用 feat/windows-packaging 分支
   # 触发 —— 本仓约定「workflow 必须存在于默认分支才可 dispatch」，合并前只能那样）。
@@ -109,6 +109,8 @@ jobs:
       version: ${{ steps.v.outputs.version }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: 安装器静态断言（宠物向导图 / 卸载不请求重启）
         shell: bash
@@ -155,6 +157,8 @@ jobs:
     needs: version
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       # x86_64-pc-windows-msvc 在 Windows 上是**宿主**目标（工具链自带），写出来是自证
       # 「编的是哪个目标」，与 ci.yml 里显式列 targets 的写法一致。
@@ -306,6 +310,8 @@ jobs:
     if: github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       # tsf-dll job 的产物（同一次 run，无需 release）。放进工作区，下面用
       # OPI_TSF_DLL 指给 desktop/build.gradle.kts 的 JPackage files 集合。
@@ -411,6 +417,8 @@ jobs:
       TIER: ${{ inputs.tier || 'normal' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -556,6 +564,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:

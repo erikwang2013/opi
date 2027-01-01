@@ -331,7 +331,6 @@ Emoji page\t表情页
 Opi sticker\t小欧表情
 Symbol %s\t符号 %s
 %s key\t%s 键
-Bundled model %s size mismatch: got %s, expected %s\t内置模型 %s 大小不符：%s，应 %s
 Initials: nh → hello, zg → China\t声母缩写：nh → 你好、zg → 中国
 The Wubi keycap shows the roots for each key; the top preview shows the main-root combination while typing (e.g. wq → Ren Jin).\t五笔键面显示每键字根；键入时顶部预览按主字根组合显示（如 wq → 人 金）。
 Auto-commit a unique four-code candidate\t四码唯一自动上屏
@@ -385,11 +384,8 @@ Size check failed: expected %s, got %s\t大小校验失败：期望 %s，实际 
 Server returned HTTP %s\t服务器返回 HTTP %s
 Download redirected to non-HTTPS, refused\t下载被重定向到非 HTTPS，已拒绝
 Package exceeds 2 GiB\t安装包超过 2 GiB
-Full package is missing a bundled model resource: %s\t完整包缺内置模型资源：%s
-Bundled model size mismatch: %s\t内置模型大小不符：%s
 Dictionary package size mismatch: %s, expected %s\t词库包大小不符：%s，应 %s
 Dictionary package is missing files: %s\t词库包缺文件：%s
-Failed to prepare bundled model: %s\t准备内置模型失败：%s
 Clipboard core is not running; not sent\t剪贴板内核未启动，未发送
 Transfer core is not running; not sent\t传输内核未启动，未发送
 Opi · Smile\t小欧·笑
@@ -404,4 +400,26 @@ Opi · Pray\t小欧·讨好
 Opi · Hammer\t小欧·敲打
 Opi · Facepalm\t小欧·捂脸
 Opi · Tongue out\t小欧·吐舌头
+Voice model preparation failed; retry or download it again in Settings\t语音模型准备失败，请重试或在设置里重新下载
+· The Windows installer adds a program-scoped inbound firewall rule for opi.exe on private/domain networks only (LAN discovery and encrypted sessions).\t· Windows 安装器会为 opi.exe 添加仅在专用/域网络生效的程序入站规则（局域网发现与加密会话）。
+Model files are incomplete: download the model again under Settings → Speech\t模型文件不完整：请在设置 → 语音重新下载模型
+Preparing model… %s\t正在准备模型… %s
+Missing model file: %s\t缺少模型文件：%s
+Failed to prepare model: %s\t准备模型失败：%s
+Speech engine not installed\t未安装语音引擎
+Download the speech engine (about \t是否下载语音引擎（约 
+ MB) to use offline voice input? Choose Not now to skip; you can still download it later in Settings → Speech.\t MB）以使用离线语音输入？选择「暂不」将跳过，之后仍可在设置 → 语音里下载。
+Not now\t暂不
+Downloading speech engine…\t正在下载语音引擎…
+Download the speech engine first (about \t请先下载语音引擎（约 
+The speech engine and models are not bundled in any package; download them here with SHA-256 verification. SenseVoice is about \t语音引擎与模型均不随安装包内置；在此下载并做 SHA-256 校验。SenseVoice 约 
+Long-press Space to record; recognition runs entirely on-device. The speech engine and models are not bundled in any package; download them below with SHA-256 verification.\t长按空格录音，识别完全在本地进行。语音引擎与模型均不随安装包内置，可在下方按需下载并做 SHA-256 校验。
+Download normal installer\t下载普通安装包
+Download basic installer\t下载基础安装包
+Speech engine downloaded\t语音引擎已下载
+Start voice recording?\t开始语音录音？
+An app opened Opi's voice input. Confirm to start recording.\t有应用打开了小欧语音输入，确认后才会开始录音。
+Continue\t继续
+Speech engine path is not a regular directory\t语音引擎路径不是普通目录
+Speech engine directory escapes the user data directory\t语音引擎目录逃逸了用户数据目录
 `;

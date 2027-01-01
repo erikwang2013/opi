@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
 
-//! 候选管道（v2）握手认证：客户端先验证服务端确实持有当前用户的
+//! 候选管道（v3）握手认证：客户端先验证服务端确实持有当前用户的
 //! `%LOCALAPPDATA%\opi\control.token`，服务端也同样验证客户端，认证完成前不交换
 //! show/commit_text/ctl。固定全局管道名可被本地恶意进程抢占，静态令牌又会泄露给
 //! 抢占者，所以使用 token + 双方随机 nonce 的 SHA-256 挑战应答。

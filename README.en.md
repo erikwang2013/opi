@@ -21,8 +21,8 @@ Chinese name **小欧** (also the project pet), English name **opi**. A multi-pl
 
 Three package tiers:
 
-- **Full / Normal**: all dictionaries included; the speech engine and models download on demand (the 615MB models are no longer bundled; installers stay under 100 MB; Full remains as a compatibility tier serving the same lightweight artifact).
-- **Basic**: app code plus the core pinyin dictionary; the speech engine, models and extended dictionaries download in Settings.
+- **Full / Normal**: all dictionaries included; on Android / Windows / Linux desktop the speech engine and models download on demand (the 615MB models are no longer bundled; installers stay under 100 MB; Full remains as a compatibility tier serving the same lightweight artifact). On macOS and HarmonyOS the engine is bundled while models download on demand; iOS uses system on-device speech.
+- **Basic**: app code plus the core pinyin dictionary; on Android / Windows / Linux desktop the speech engine, models and extended dictionaries download in Settings.
 
 On Linux, add OPI to the fcitx5 input-method group after installing; see [Linux guide §4](docs/install/linux.md).
 
@@ -34,7 +34,7 @@ On Linux, add OPI to the fcitx5 input-method group after installing; see [Linux 
 - **Built-in dictionaries**: Pinyin, Traditional, Wubi, stroke, rare characters, high-frequency words and associations; nationwide five-level place names (province/city/district/town/village), natural geography, scenic spots and historical aliases; legend, common personal-name, film/TV, historical/modern figure, entertainment, sports-event and game names; the main dictionary uses a v2 source-token composition format and stroke/Wubi tables use a v3 offset-free compact format (English table compressed the same way), all offline.
 - **Cross-device transfer**: LAN discovery and encrypted sessions for files, folders, photos, text and clipboard; new devices require both sides to confirm the same 6-digit code, paired devices reconnect automatically, file transfer is capped at 2 GiB/s, and a “default receive” switch is available in Settings; choose the peer when several devices are online.
 - **Wubi**: each key on the 26-key keyboard shows its roots (up to 4), long-pressing a letter key lets you choose any root on that key, and pure-Wubi input previews the main-root combination (Android / iOS / HarmonyOS).
-- **On-device speech**: SenseVoice / Whisper recognition; audio is neither persisted nor uploaded; both the speech engine and models are downloaded on demand after install/upgrade.
+- **On-device speech**: SenseVoice / Whisper recognition; audio is neither persisted nor uploaded; on Android / Windows / Linux desktop both the speech engine and models are downloaded on demand after install/upgrade; macOS / HarmonyOS bundle the engine with models on demand; iOS uses system on-device speech.
 - **Local data**: on Windows, `<install>\data` keeps custom phrases and learned word frequencies across upgrades; the uninstaller asks whether to keep it. The speech engine and models live in the user-private `%LOCALAPPDATA%\opi\models` directory and also survive upgrades.
 - **Opi the pet, twelve moods**: input state drives Opi's expressions; mobile keyboards also cycle twelve moods — smiling, cheerful, crying, downcast, terrified, angry, coquettish, cute, pleasing, knocking, face-palm and tongue-out.
 - **Measured performance**: engine hot paths, first frame and candidate fetch have budgets and tests; see [performance notes](docs/performance.md).

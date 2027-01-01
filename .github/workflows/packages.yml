@@ -86,7 +86,7 @@ on:
       tier:
         description: '安装包档位（三档均不内置语音模型，语音引擎与模型按需下载）'
         type: choice
-        options: [normal, full, basic]
+        options: [normal, basic]
         default: normal
 
 # gh release upload 要写 release 上的资产 —— 只有末尾那一步、且只有手填了 tag 时才用到。
@@ -368,17 +368,19 @@ jobs:
       # 否则跑一次只能证明「它绿了」，拿不到包。
       # if-no-files-found: error —— 默认只 warn，而「绿了但没产物」正是本仓
       # 反复栽过的那种假绿。
-      - name: 按档位重命名产物
-        if: env.TIER != 'normal'
+      - name: 按档位重命名产物并检查体积
         shell: bash
         run: |
           set -euo pipefail
           sudo chown -R "$(id -u):$(id -g)" dist
           shopt -s nullglob
-          for f in dist/opi_*.deb dist/opi-*.rpm; do
-            base="${f%.*}"; ext="${f##*.}"
-            mv "$f" "${base}-${TIER}.${ext}"
-          done
+          # 只有 basic 需要后缀；full 为 normal 的兼容别名，使用 normal 规范名。
+          if [ "$TIER" = basic ]; then
+            for f in dist/opi_*.deb dist/opi-*.rpm; do
+              base="${f%.*}"; ext="${f##*.}"
+              mv "$f" "${base}-basic.${ext}"
+            done
+          fi
           for f in dist/opi_*.deb dist/opi-*.rpm; do
             size=$(stat -c%s "$f")
             if [ "$size" -ge 100000000 ]; then
@@ -441,7 +443,8 @@ jobs:
             echo "::error::本次构建 HEAD ($head_sha) 不是 tag $TAG ($tag_sha)，拒绝附到 release"
             exit 1
           }
-          suffix=""; [ "$TIER" = normal ] || suffix="-$TIER"
+          # full 兼容档与 normal 同一规范名（tag 清单 full 项即 normal 别名）。
+          suffix=""; [ "$TIER" = basic ] && suffix="-basic"
           shopt -s nullglob
           for f in dist/opi_*.deb dist/opi-*.rpm; do
             ext="${f##*.}"

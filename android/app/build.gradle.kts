@@ -71,7 +71,6 @@ android {
         buildConfigField("String", "PACKAGE_TIER", "\"$packageTier\"")
         // 2027-01-01：三档都不再内置语音模型（全量模型约 615MB，按需下载并跨升级保留）。
         // 2027-01-01：语音引擎不再随 APK 内置（三档都由设置页下载 / 首次启动提示下载）。
-        buildConfigField("boolean", "ASR_ENGINE_BUNDLED", "false")
         ndk {
             // 与 rust_builder cargokit targets 对齐（plugin.gradle 固定三 ABI）。
             // 三档均不内置模型，不再因模型体积裁掉 32 位 ABI。

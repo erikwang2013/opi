@@ -11,7 +11,7 @@ import java.util.Locale
  * 模型目录与固定校验值。模型**不进 APK**：下载到应用私有 `filesDir/asr`，
  * 下载时逐个文件校验 SHA-256 后再写 `manifest.json`（opi-asr 的加载器按它
  * 校验路径与大小；加载前由 Rust 重算全量 SHA-256（verify_models=true），见 AsrRuntime 的
- * `verify_models=false`）。
+ * `verify_models=true`）。
  *
  * 文件与哈希取自 opi-asr 真机基准使用的模型（crates/opi-asr/tests/real_wav.rs 同一套）。
  */

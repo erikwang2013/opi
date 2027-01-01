@@ -373,7 +373,6 @@ Speech input is off: open Settings → Speech to enable it\t语音输入已关�
 Failed to start recognition: %s\t启动识别失败：%s
 Speech engine not downloaded (about %s MB): open Settings → Speech to download the engine first, then the model\t语音引擎未下载（约 %s MB）：打开 设置 → 语音 先下载语音引擎，再下载模型
 Model %s not downloaded (about %s MB): open Settings → Speech to download\t未下载 %s 模型（约 %s MB）：打开 设置 → 语音 下载
-Preparing bundled model… %s%\t正在准备内置模型… %s%
 Internal speech error: %s\t语音内部错误：%s
 Whisper high-accuracy English\tWhisper 英文高精度
 SenseVoice on-device recognition\tSenseVoice 本地识别

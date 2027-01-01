@@ -8,9 +8,9 @@
 //! 头注释互为镜像，改协议须同步两处）
 //!
 //! ```text
-//! 管道名：\\.\pipe\opi-v2（旧版兼容 `\\.\pipe\opi`；单实例，字节流，'\n' 分帧，UTF-8）。
-//! 2026-10-25 热升级隔离：旧 DLL 只连旧管道，新版走 v2，候选窗两条都服务；
-//! 旧管道名**永不改**（协议不兼容变更时 v2 升 v3）。
+//! 管道名：\\.\pipe\opi-v3（认证；单实例，字节流，'\n' 分帧，UTF-8）。
+//! 2026-10-25 热升级隔离：v1.31.23 旧 DLL 仍连 \\.\pipe\opi-v2（无认证），新版候选窗保留兼容服务端过渡；
+//! 认证协议不兼容变更升 v3，旧 v2 名称不改。
 //! 角色：候选窗（CMP desktop/）为 SERVER 监听管道；TSF 插件进程为 CLIENT，
 //!       窗口启动后连接（不在 → 本次放弃、下一条再试；读线程有自己的重连循环）。
 //!
@@ -77,8 +77,8 @@ use windows::core::{PCWSTR, w};
 use crate::candidate_pipe::{PipeHandle, disconnect, write_all};
 use crate::candidate_queue::{SendClass, SendQueue};
 
-/// 新版 TSF 客户端管道（旧版仍连 `\\.\pipe\opi`，见文件头「热升级隔离」）。
-const PIPE_NAME: PCWSTR = w!(r"\\.\pipe\opi-v2");
+/// 新版 TSF 客户端认证管道（v1.31.23 旧 DLL 仍由候选窗的 v2 兼容服务端承接）。
+const PIPE_NAME: PCWSTR = w!(r"\\.\pipe\opi-v3");
 /// 读线程重连间隔（窗口未启动/忙，**仅 active 时**）。
 const RETRY_SLEEP_MS: u64 = 50;
 /// 宿主失活后的读线程空闲间隔：不抢管道，也不 50ms 醒一次烧 CPU。

@@ -26,11 +26,18 @@ if [ -d "$OLD_ASR" ]; then
         user="$(basename "$home")"
         [ "$user" = "Shared" ] && continue
         id "$user" >/dev/null 2>&1 || continue
-        dest="$home/Library/Application Support/opi/asr"
+        base="$home/Library/Application Support/opi"
+        dest="$base/asr"
+        # 用户可预建符号链接；root 安装脚本绝不跟随它们写文件。
+        if [ -L "$home" ] || [ -L "$home/Library" ] || [ -L "$home/Library/Application Support" ] \
+            || [ -L "$base" ] || [ -L "$dest" ]; then
+            continue
+        fi
         if [ ! -d "$dest" ]; then
-            mkdir -p "$home/Library/Application Support/opi" 2>/dev/null || continue
+            mkdir -p "$base" 2>/dev/null || continue
+            [ -L "$base" ] && continue
             if cp -R "$OLD_ASR" "$dest" 2>/dev/null; then
-                chown -R "$user:$(id -gn "$user")" "$home/Library/Application Support/opi" 2>/dev/null || true
+                chown -R "$user:$(id -gn "$user")" "$base" 2>/dev/null || true
             fi
         fi
     done

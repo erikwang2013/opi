@@ -215,7 +215,7 @@ v1.26.0 起同一 pkg 也作为 `opi-<版本>-macos-universal.pkg` 附到 GitHub
 
 | 产物名（版本号 = `Cargo.toml` 的 `[workspace.package] version`，唯一取法在 `scripts/apple/version.sh`） | 内容 |
 |---|---|
-| `opi-macos-ime-<档位>-v<版本>`（档位 normal/full；Release 只取 normal） | 只有 `opi-<版本>-macos-universal.pkg` 一个文件（**唯一产物**；2026-10-21 起不再附 `.app`/`.zip`）：内含完整 `OpiInputMethod.app` —— **通用** arm64+x86_64、ad-hoc 签名、`Contents/Frameworks/libopi_ffi.dylib`、`Resources/` 下的符号类目表（22 类真源）/表情/颜文字/贴纸/图标与 `luna`/`trad`/`stroke`/`wubi86` 四部词库；装到 `/Library/Input Methods/`；2026-10-17 起 pkgbuild 带 `--scripts macos/scripts`：**装/升级前自动 killall 旧 IME 进程**，构建期有 `sh -n` 语法门禁；**未在真 macOS 上装过** |
+| `opi-macos-ime-<档位>-v<版本>`（档位 normal/full；Release 只取 normal） | 只有 `opi-<版本>-macos-universal.pkg` 一个文件（**唯一产物**；2026-10-21 起不再附 `.app`/`.zip`）：内含完整 `OpiInputMethod.app` —— **通用** arm64+x86_64、ad-hoc 签名、`Contents/Frameworks/libopi_ffi.dylib`、语音引擎运行库（`libopi_asr.dylib`、sherpa-onnx、onnxruntime；模型不随包、在设置页按需下载）、`Resources/` 下的符号类目表（22 类真源）/表情/颜文字/贴纸/图标与 `luna`/`trad`/`stroke`/`wubi86` 四部词库；装到 `/Library/Input Methods/`；2026-10-17 起 pkgbuild 带 `--scripts macos/scripts`：**装/升级前自动 killall 旧 IME 进程**，构建期有 `sh -n` 语法门禁；**未在真 macOS 上装过** |
 | `opi-apple-rust-v<版本>`（rust job） | `macos/libopi_ffi.dylib` 与 `macos/libopi_ffi.a`（都是**通用**库）· `headers/OpiFFI.h` · `opi_ffi.xcframework`（iOS 用） |
 
 **这次 run 真实证明了什么**（run 37935240583，证据都在 job 日志里，可复核）：
@@ -238,6 +238,8 @@ job 的 `swiftc macos/*.swift` typecheck + 真编两架构 + 链接 + ad-hoc 签
 run `39420786257`（2945b31）红过一次，16bbd2a 修的是 Swift 协议一致性问题（`39421294529`
 已绿），之后 About 外链等改动又由 `39425977787` 编过。⚠️ 这里证明的仍只是**编译/打包**，
 真机安装与运行依旧 0 验证。
+
+**语音引擎与模型**：安装包内置 `libopi_asr.dylib` 及 sherpa-onnx/onnxruntime 运行库，识别模型不随包，在「设置 → 语音」按需下载到 `~/Library/Application Support/opi/asr`；旧完整包升级时 `macos/scripts/preinstall` 会把旧 `Resources/asr` 迁移到该目录。
 
 **怎么用**：
 

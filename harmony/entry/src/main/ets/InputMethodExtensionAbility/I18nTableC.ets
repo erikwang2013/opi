@@ -294,8 +294,6 @@ File size mismatch: \t文件大小不符：
 SHA-256 verification failed\tSHA-256 校验失败
 Speech engine file is empty: \t语音引擎文件为空：
 Speech engine package is incomplete; missing \t语音引擎包不完整：缺 
-Built-in model is incomplete: reinstall the Full package, or download models under Settings → Speech\t内置模型不完整：请重新安装完整包，或在设置 → 语音下载模型
-Failed to prepare built-in model: \t准备内置模型失败：
 Settings → Speech\t设置 → 语音
 When enabled, recognized first: typing the complete letter sequence on the Chinese keyboard puts phrases at the top of candidates\t打开后优先识别：输入完整字母时，短语排在候选最前
 When enabled, recognized first: typing the complete letter sequence on the English keyboard puts phrases at the top of candidates\t打开后优先识别：英文键盘输入完整字母时，短语排在候选最前

@@ -80,6 +80,7 @@ AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}
 AppUpdatesURL={#AppURL}
 DefaultDirName={autopf}\opi
+DisableDirPage=yes ; 交互固定在 Program Files（/DIR= 仍可用于静默安装）
 DefaultGroupName=opi
 DisableProgramGroupPage=yes
 DisableWelcomePage=yes
@@ -128,7 +129,7 @@ Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\runtime"
 
 [Dirs]
-; 2027-01-01：自定义短语/学习词频放安装目录 data（语音引擎与模型在 %LOCALAPPDATA%\opi\models）；
+; 自定义短语/学习词频放安装目录 data（语音引擎与模型在 %LOCALAPPDATA%\opi\models）；
 ; 给 Users 修改权限方便用户写入，升级同目录不删，卸载时由下方提示决定保留/删除。
 Name: "{app}\data"; Permissions: users-modify
 
@@ -350,9 +351,9 @@ begin
     if ResultCode = 0 then
       Log('opi: regsvr32 succeeded but the CTF profile key is missing: ' + ProfileKey)
     else
-      Log('opi: TSF registration FAILED; details in %ProgramFiles%\opi\tsf-register.log');
+      Log('opi: TSF registration FAILED; details in <install>\tsf-register.log');
     if not WizardSilent then
-      MsgBox('小欧输入法注册失败（详见 %ProgramFiles%\opi\tsf-register.log）。' + #13#10 +
+      MsgBox('小欧输入法注册失败（详见安装目录下的 tsf-register.log）。' + #13#10 +
         '安装文件已就位，但输入法不会出现在键盘列表里。' + #13#10 + #13#10 +
         '请重启 Windows 后再运行一次安装程序；若仍失败，请把该日志发给开发者。',
         mbError, MB_OK);

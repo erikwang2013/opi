@@ -27,7 +27,7 @@ on:
       tier:
         description: '语音模型档位：normal/full 均按需下载（full 为兼容档位）'
         type: choice
-        options: [normal, full]
+        options: [normal]
         default: normal
 
 permissions:

@@ -17,8 +17,16 @@
 
 use std::path::{Path, PathBuf};
 
-use windows::Win32::Foundation::CloseHandle;
-use windows::Win32::System::Threading::{CreateProcessW, PROCESS_INFORMATION, STARTUPINFOW};
+use windows::Win32::Foundation::{CloseHandle, HANDLE};
+use windows::Win32::Security::{
+    DuplicateTokenEx, GetTokenInformation, SecurityImpersonation, TOKEN_ALL_ACCESS,
+    TOKEN_ELEVATION, TokenElevation, TokenPrimary,
+};
+use windows::Win32::System::Threading::{
+    CreateProcessW, CreateProcessWithTokenW, GetCurrentProcess, LOGON_WITH_PROFILE, OpenProcess,
+    OpenProcessToken, PROCESS_INFORMATION, PROCESS_QUERY_LIMITED_INFORMATION, STARTUPINFOW,
+};
+use windows::Win32::UI::WindowsAndMessaging::{GetShellWindow, GetWindowThreadProcessId};
 use windows::core::{PCWSTR, PWSTR};
 
 use crate::settings_exe::{SETTINGS_EXE, candidates};
@@ -53,31 +61,115 @@ pub fn launch_settings() -> Result<(), String> {
         cb: std::mem::size_of::<STARTUPINFOW>() as u32,
         ..Default::default()
     };
+    let pi = launch(cmd.as_mut_ptr(), &si)?;
+    // 只要拉起来，不跟踪它 —— 句柄不关就是泄漏（每点一次「属性」漏两个）。
+    // SAFETY: 两个句柄来自刚刚成功的创建调用，尚未关闭。
+    unsafe {
+        let _ = CloseHandle(pi.hProcess);
+        let _ = CloseHandle(pi.hThread);
+    }
+    Ok(())
+}
+
+fn is_elevated() -> bool {
+    // SAFETY: 全部是只读查询，句柄均在返回前关闭。
+    unsafe {
+        let mut token = HANDLE::default();
+        if OpenProcessToken(
+            GetCurrentProcess(),
+            windows::Win32::Security::TOKEN_QUERY,
+            &mut token,
+        )
+        .is_err()
+        {
+            return false;
+        }
+        let mut elevation = TOKEN_ELEVATION::default();
+        let mut len = 0u32;
+        let ok = GetTokenInformation(
+            token,
+            TokenElevation,
+            Some(&mut elevation as *mut _ as *mut core::ffi::c_void),
+            std::mem::size_of::<TOKEN_ELEVATION>() as u32,
+            &mut len,
+        )
+        .is_ok();
+        let _ = CloseHandle(token);
+        ok && elevation.TokenIsElevated != 0
+    }
+}
+
+/// 用桌面 Explorer 的令牌（通常为中完整性普通用户）启动设置窗，避免 TSF 宿主
+/// 以管理员身份运行时把设置窗也提权（更新文件打开、解压/删除用户目录均会受影响）。
+fn launch_de_elevated(cmdline: *mut u16, si: &STARTUPINFOW) -> Result<PROCESS_INFORMATION, String> {
+    // SAFETY: 指针在调用期间有效；令牌/进程句柄均在返回前关闭。
+    unsafe {
+        let shell = GetShellWindow();
+        if shell.0.is_null() {
+            return Err("找不到桌面 shell 窗口，拒绝以管理员权限启动设置".into());
+        }
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(shell, Some(&mut pid));
+        if pid == 0 {
+            return Err("取不到桌面 shell 进程".into());
+        }
+        let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+            .map_err(|e| format!("OpenProcess(shell) 失败：{e}"))?;
+        let mut token = HANDLE::default();
+        let opened = OpenProcessToken(process, TOKEN_ALL_ACCESS, &mut token);
+        let _ = CloseHandle(process);
+        opened.map_err(|e| format!("OpenProcessToken(shell) 失败：{e}"))?;
+        let mut primary = HANDLE::default();
+        let duped = DuplicateTokenEx(
+            token,
+            TOKEN_ALL_ACCESS,
+            None,
+            SecurityImpersonation,
+            TokenPrimary,
+            &mut primary,
+        );
+        let _ = CloseHandle(token);
+        duped.map_err(|e| format!("DuplicateTokenEx(shell) 失败：{e}"))?;
+        let mut pi = PROCESS_INFORMATION::default();
+        let created = CreateProcessWithTokenW(
+            primary,
+            LOGON_WITH_PROFILE,
+            PCWSTR::null(),
+            Some(PWSTR(cmdline)),
+            Default::default(),
+            None,
+            PCWSTR::null(),
+            si,
+            &mut pi,
+        );
+        let _ = CloseHandle(primary);
+        created.map_err(|e| format!("CreateProcessWithTokenW 失败：{e}"))?;
+        Ok(pi)
+    }
+}
+
+fn launch(cmdline: *mut u16, si: &STARTUPINFOW) -> Result<PROCESS_INFORMATION, String> {
+    if is_elevated() {
+        // 提权宿主绝不能直接把设置窗也提权；失败就放弃本次拉起（用户可从开始菜单/设置打开）。
+        return launch_de_elevated(cmdline, si);
+    }
     let mut pi = PROCESS_INFORMATION::default();
     // SAFETY: 指针都指向本次调用期内存活的对象；lpApplicationName 传 null = 从
     // lpCommandLine 取路径（全局已加引号，路径含空格也安全）。
     unsafe {
         CreateProcessW(
             PCWSTR::null(),
-            // ⚠️ 命令行那一格是 `Option<PWSTR>`（**可写**）：CreateProcessW 会就地把
-            // 它拆成 argv。传 PCWSTR 是编译错（实测 E0308）。
-            Some(PWSTR(cmd.as_mut_ptr())),
+            Some(PWSTR(cmdline)),
             None,
             None,
             false,
             Default::default(),
             None,
             PCWSTR::null(),
-            &si,
+            si,
             &mut pi,
         )
     }
     .map_err(|e| format!("CreateProcessW 失败：{e}"))?;
-    // 只要拉起来，不跟踪它 —— 句柄不关就是泄漏（每点一次「属性」漏两个）。
-    // SAFETY: 两个句柄来自刚刚成功的 CreateProcessW，尚未关闭。
-    unsafe {
-        let _ = CloseHandle(pi.hProcess);
-        let _ = CloseHandle(pi.hThread);
-    }
-    Ok(())
+    Ok(pi)
 }

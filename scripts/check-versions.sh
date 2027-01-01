@@ -128,6 +128,8 @@ def check_file(label, p, path):
         bad.append(f'{label} sha256 不符')
 
 for k, tiers in v.get('packages', {}).items():
+    if 'full' in tiers and 'normal' in tiers and tiers['full'] != tiers['normal']:
+        bad.append(f'packages.{k}.full 与 normal 别名不一致')
     for t, p in tiers.items():
         label = f'packages.{k}.{t}'
         sha = p.get('sha256')
@@ -149,6 +151,11 @@ if cur and pending.is_dir():
             rel = p.get('url', '').split('/download/', 1)[-1]
             if rel.startswith(f'v{cur}/') and not (site / 'download' / rel).is_file():
                 bad.append(f'packages.{k}.{t} 缺少本地文件 {rel}')
+    if (site / 'download' / 'components').is_dir():
+        for k, c in v.get('components', {}).items():
+            rel = c.get('url', '').split('/download/', 1)[-1]
+            if not (site / 'download' / rel).is_file():
+                bad.append(f'components.{k} 缺少本地文件 {rel}')
 if bad:
     print('!! site/version.json 校验失败：', file=sys.stderr)
     for b in bad:

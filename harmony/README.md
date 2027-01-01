@@ -5,7 +5,7 @@
 > 本文标题与下文「从未编译」是历史记录。`harmony/` 现在是完整 hvigor 工程，
 > 本机 Command Line Tools 5.1.1.820 / API 19 上 `hvigorw assembleHap` **成功**，
 > 产出 `entry/build/default/outputs/default/entry-default-unsigned.hap`
-> （本机实测 debug 约 6.6 MB、release 约 6.4 MB；含 `libs/arm64-v8a/libopiime.so`）。
+> （早期仅扩展代码时本机实测 debug 约 6.6 MB、release 约 6.4 MB；现随词库与语音运行时约 59 MB，以站点下载页为准）。
 >
 > 源码路径已迁移：`harmony/{ets,resources,cpp,module.json5}` →
 > `harmony/entry/src/main/{ets,resources,cpp,module.json5}`；`pages/Index.ets`
@@ -13,7 +13,7 @@
 > 首轮 9 类错误与修复、签名/CI/未验证清单见 **`docs/install/harmony.md` §0**。
 >
 > **2026-10-21**：工具条/12 皮肤/键盘模式/平铺候选/符号/生僻字/表情/贴纸/设置持久化
-> 已按 Android 继续对齐；release HAP 约 **49.4 MB**（含 `trad.opid` 与完整词库），
+> 已按 Android 继续对齐；当前 release HAP 约 **59 MB**（含完整词库与语音运行时，模型不随包），
 > 本机构建通过。仍无签名与真机运行证据。
 >
 > **2026-10-22**：工具条「关于」前新增齿轮设置页（`PanelView.Settings`）与更新检测
@@ -90,7 +90,7 @@
 > `ctx.filesDir`，再把**绝对路径**交给 C ABI；失败回退内置库并置 `dictionaryDegraded`
 > （小欧会画 DEGRADED）。rawfile 里的词库由 `scripts/prepare_harmony_dicts.sh` 在
 > 构建期从 `android/app/src/main/assets/` 复制，**复制品不入库**（见 `.gitignore`）。
-> 本机 `hvigorw assembleHap -p buildMode=release` **构建通过**，HAP（约 48 MB）含三张
+> 本机 `hvigorw assembleHap -p buildMode=release` **构建通过**，历史构建 HAP（约 48 MB）含三张
 > 词库 + `libopiime.so` + `ets/modules.abc`；`codelinter` 报 0 defects。
 > `trad.opid` 仍未接（`opi_load_trad` 未进桥，见已知缺口 5），`wubi98.opid` 按
 > 「86/98 二选一」不随包。
@@ -1074,7 +1074,7 @@ rawfile **不是文件系统路径**，而引擎只收绝对路径 ⇒ 三步：
 为什么不随包 `trad.opid`：`opi_load_trad` **不在**鸿蒙桥的 use-site 子集里
 （`opi_ffi.h` / `napi_bridge.c` 都没有），装了也没有出口可调用，见已知缺口 5。
 
-本机 release 产物实测：HAP **约 48 MB / 13 个文件**，含
+历史 release 产物实测（当前约 59 MB）：HAP **约 48 MB / 13 个文件**，含
 `resources/rawfile/{luna,stroke,wubi86}.opid`（33,305,708 / 5,439,555 / 3,157,765 B）、
 `libs/arm64-v8a/libopiime.so`（3,221,088 B）、`ets/modules.abc`（1,589,700 B）、
 `resources/base/profile/main_pages.json` 与 `input_method_config.json`。

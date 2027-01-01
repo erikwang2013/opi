@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
 
-//! 2026-10-25 热升级隔离：PRIMARY（opi-v2，新版 DLL）与 LEGACY（opi，升级前
+//! 2026-10-25 热升级隔离：PRIMARY（opi-v3，新版 DLL）与 LEGACY（opi-v2，v1.31.23 旧 DLL）
 //! 已打开的应用）共用同一个候选模型时的取舍。纯 JVM，不碰 kernel32。
 
 package xyz.erik.opi.candidate
@@ -24,13 +24,13 @@ class CandidatePipeRoutingTest {
         PipeServer(model, PRIMARY_PIPE_NAME, CandidateSource.PRIMARY)
 
     private fun legacy(model: CandidateModel) =
-        PipeServer(model, LEGACY_PIPE_NAME, CandidateSource.LEGACY)
+        PipeServer(model, V2_COMPAT_PIPE_NAME, CandidateSource.LEGACY)
 
     @Test
     fun newAndOldClientsUseDifferentPipes() {
-        assertEquals("\\\\.\\pipe\\opi-v2", PRIMARY_PIPE_NAME)
+        assertEquals("\\\\.\\pipe\\opi-v3", PRIMARY_PIPE_NAME)
+        assertEquals("\\\\.\\pipe\\opi-v2", V2_COMPAT_PIPE_NAME)
         assertEquals("\\\\.\\pipe\\opi", LEGACY_PIPE_NAME)
-        assertTrue("旧管道名必须保持原样，旧 DLL 才连得上", LEGACY_PIPE_NAME.endsWith("\\opi"))
     }
 
     @Test
@@ -89,7 +89,7 @@ class CandidatePipeRoutingTest {
         assertEquals(CandidateSource.NONE, model.source)
         // 即使调用方给了回调，LEGACY 也不许唤醒状态栏（旧 DLL 状态不可信）。
         val legacyServer = PipeServer(
-            model, LEGACY_PIPE_NAME, CandidateSource.LEGACY,
+            model, V2_COMPAT_PIPE_NAME, CandidateSource.LEGACY,
             onClientChanged = { signals++ },
         )
         legacyServer.handleLine("""{"type":"state_changed"}""")

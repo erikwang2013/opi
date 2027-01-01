@@ -183,7 +183,7 @@ internal fun httpGet(url: String, timeoutMs: Int): String {
         setRequestProperty("User-Agent", "opi/${BuildConfig.VERSION_NAME}")
     }
     try {
-        if (conn.responseCode !in 200..299) error("HTTP ${conn.responseCode}")
+        if (conn.responseCode !in 200..299) error("Server returned HTTP ${conn.responseCode}")
         // 跟随重定向后最终 URL 仍必须是 HTTPS。
         if (!conn.url.protocol.equals("https", ignoreCase = true)) {
             error("Redirect to non-HTTPS refused")

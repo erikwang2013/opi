@@ -104,9 +104,6 @@ internal object AsrRuntime {
 
     /** 只在 [worker] 上跑：前提是模型已就绪；同语言已装载直接返回。 */
     private fun warmEngine(context: Context, whisper: Boolean) {
-        // 旧版完整包先把随 APK 的引擎落一份到 filesDir（现三档引擎均按需）：即使模型还没下/还没用过语音，
-        // 之后换装普通/基础包也不会把引擎丢掉（旧实现只在 ensureModel 里做，太晚）。
-        AsrEngine.persistBundled(context)
         val pack = AsrModels.selected(context, whisper)
         if (!AsrModels.packReady(context, pack)) return
         if (handle != 0L && loadedKey == "${pack.dir}|$whisper") return
@@ -128,10 +125,9 @@ internal object AsrRuntime {
     /** 只在 [worker] 上跑：引擎持久化/加载与权限/模型门；结果回主线程。 */
     private fun prepareSession(context: Context, gen: Int, whisper: Boolean) {
         val pack = AsrModels.selected(context, whisper)
-        AsrEngine.persistBundled(context)
         if (!generation.isCurrent(gen)) return
         if (!AsrNative.ensureLoaded(context)) {
-            val modelsReady = AsrModels.packReady(context, pack) || AsrBundled.ready(context, pack)
+            val modelsReady = AsrModels.packReady(context, pack)
             val loadError = AsrNative.lastLoadError
             val message = when {
                 loadError != null -> "Speech engine downloaded but failed to load: $loadError"
@@ -144,7 +140,7 @@ internal object AsrRuntime {
         val gate = asrGate(
             available = true,
             permissionGranted = micGranted(context),
-            modelReady = AsrModels.packReady(context, pack) || AsrBundled.ready(context, pack),
+            modelReady = AsrModels.packReady(context, pack),
         )
         when (gate) {
             AsrGate.UNSUPPORTED -> return
@@ -278,20 +274,10 @@ internal object AsrRuntime {
      * [gen] = null 是后台预热：不出浮层、也不解压完整包。
      */
     private fun ensureModel(context: Context, gen: Int?, whisper: Boolean): Boolean {
-        // 旧版完整包引擎持久化兼容（2027-01-01 起三档均按需，persistBundled 为空操作）。
-        AsrEngine.persistBundled(context)
         val pack = AsrModels.selected(context, whisper)
         if (!AsrModels.packReady(context, pack)) {
-            if (gen == null || !AsrBundled.ready(context, pack)) {
-                gen?.let { post(it, AsrEvent.Missing(whisper)) }
-                return false
-            }
-            // 旧版完整包：首次使用时从 assets 解压（现三档均按需下载模型）。
-            AsrBundled.install(context, pack)
-            if (!AsrModels.packReady(context, pack)) {
-                post(gen, AsrEvent.Missing(whisper))
-                return false
-            }
+            gen?.let { post(it, AsrEvent.Missing(whisper)) }
+            return false
         }
         val key = "${pack.dir}|$whisper"
         if (handle != 0L && loadedKey != key) unloadModel()

@@ -50,8 +50,11 @@ OUT_DIR="${OUT_DIR:-$REPO_ROOT/dist}"
 # 那道门禁的排除表按**目录名精确相等**匹配（`target|build|__pycache__|node_modules`），
 # `build-packages` 与 `deb-build` 都不在其中 —— 换个名字也只是碰运气。
 # 落仓库外就不产生这个交互（构建产物本来也不该进源码树）。
-# 用 mktemp 生成仅当前用户可用的目录，避免固定 /tmp/opi-packages 被抢注/竞争。
-WORK_DIR="${WORK_DIR:-$(mktemp -d "${TMPDIR:-/tmp}/opi-packages.XXXXXX")}"
+# 用 mktemp 生成仅当前用户可用的目录，避免固定 /tmp/opi-packages 被抢注/竞争；退出时清理。
+if [ -z "${WORK_DIR:-}" ]; then
+    WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/opi-packages.XXXXXX")"
+    trap 'rm -rf "$WORK_DIR"' EXIT
+fi
 
 # ---- 要出哪几个格式 ----
 FORMATS=()

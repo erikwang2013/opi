@@ -646,7 +646,7 @@ C:\Program Files\opi\unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 
 **注册失败会当场可见（2026-10-21）**：交互安装时，`regsvr32` 非 0 或 HKLM 语言
 profile 键没写出来，完成前会弹窗（日志路径 + 重试指引）；静默安装只写日志。
-固定日志：`%ProgramFiles%\opi\tsf-register.log`（每次注册前清空；记录致命与降级步骤的
+固定日志：`<install>\tsf-register.log`（默认 `%ProgramFiles%\opi\tsf-register.log`；每次注册前清空；记录致命与降级步骤的
 HRESULT），与 Inno 安装日志里的 `opi: regsvr32 ... exit code <n>` 行配合看。
 `scripts/windows/diagnose-tsf.ps1` 会读这份日志。
 

@@ -36,9 +36,17 @@ test -x "$BIN/aarch64-unknown-linux-ohos-clang" || {
 }
 
 # ---- sherpa-onnx OHOS 预编译库 ------------------------------------------------
+mkdir -p "$CACHE"
+# 每次都要对缓存归档核对 SHA；仅存在已解压目录不足以放行（可能被替换/污染）。
+if [ -f "$SHERPA_DIR/lib/libsherpa-onnx-c-api.so" ]; then
+  if [ ! -f "$CACHE/$SHERPA_ARCHIVE" ] \
+      || ! echo "$SHERPA_SHA  $CACHE/$SHERPA_ARCHIVE" | sha256sum -c - >/dev/null 2>&1; then
+    echo "[harmony-asr] 已解压目录缺少可信归档，重新下载并解压"
+    rm -rf "$SHERPA_DIR"
+    rm -f "$CACHE/$SHERPA_ARCHIVE"
+  fi
+fi
 if [ ! -f "$SHERPA_DIR/lib/libsherpa-onnx-c-api.so" ]; then
-  mkdir -p "$CACHE"
-  # 缓存压缩包损坏/被截断时重下一次（旧行为是直接 sha256sum 失败退出）。
   if [ -f "$CACHE/$SHERPA_ARCHIVE" ] && ! echo "$SHERPA_SHA  $CACHE/$SHERPA_ARCHIVE" | sha256sum -c - >/dev/null 2>&1; then
     echo "[harmony-asr] 缓存压缩包校验失败，重新下载"
     rm -f "$CACHE/$SHERPA_ARCHIVE"

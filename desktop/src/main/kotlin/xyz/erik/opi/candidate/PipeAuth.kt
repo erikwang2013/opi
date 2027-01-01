@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
 
-//! 候选管道（v2，PRIMARY）握手认证：服务端/客户端共享用户私有 control.token，
+//! 候选管道（v3，PRIMARY）握手认证：服务端/客户端共享用户私有 control.token，
 //! 用双方随机 nonce 的 SHA-256 挑战应答确认对端身份；认证完成前不交换 show/ctl。
-//! 旧 DLL 仍走无认证的 legacy `opi` 管道（升级前已打开的应用，重启后即消失）。
+//! v1.31.23 旧 DLL 仍走无认证的 v2 兼容管道（过渡期；宿主重启后即消失）。
 
 package xyz.erik.opi.candidate
 

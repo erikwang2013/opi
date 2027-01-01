@@ -113,10 +113,15 @@ def build_asr_zip(out: Path) -> Path:
     root = out / "asr-bundle" / "asr"
     dst = out / "asr" / "opi-asr-models.zip"
     dst.parent.mkdir(parents=True, exist_ok=True)
+    # 固定时间戳/属性/顺序：与 dict zip 一样可复现，version.json 摘要不会漂。
     with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for path in sorted(root.rglob("*")):
-            if path.is_file():
-                z.write(path, arcname="asr/" + path.relative_to(root).as_posix())
+            if not path.is_file() or path.is_symlink():
+                continue
+            info = zipfile.ZipInfo("asr/" + path.relative_to(root).as_posix(), date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            z.writestr(info, path.read_bytes(), compresslevel=9)
     return dst
 
 
@@ -134,15 +139,26 @@ def sha256(path: Path) -> str:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--models", type=Path, required=True)
+    ap.add_argument("--models", type=Path)
+    ap.add_argument("--dicts-only", action="store_true",
+                    help="只构建词库 zip（供发布流水线作为 GitHub Release 兜底资产）")
     ap.add_argument("--out", type=Path, default=ROOT / "dist" / "components")
     ap.add_argument("--version", default=(ROOT / "site" / "version.json").exists()
                     and json.loads((ROOT / "site" / "version.json").read_text())["version"]
                     or "0.0.0")
     args = ap.parse_args()
     out = args.out
-    stage_models(args.models, out)
     z = build_dict_zip(out, args.version)
+    if args.dicts_only:
+        info = {
+            "version": args.version,
+            "dicts": {"name": z.name, "size": z.stat().st_size, "sha256": sha256(z)},
+        }
+        print(json.dumps(info, ensure_ascii=False, indent=2))
+        return
+    if args.models is None:
+        ap.error("--models is required unless --dicts-only is given")
+    stage_models(args.models, out)
     asr_zip = build_asr_zip(out)
     info = {
         "version": args.version,

@@ -121,7 +121,7 @@ internal object AsrEngineDownloader {
         }
         try {
             val code = conn.responseCode
-            if (code !in 200..299) throw IOException("HTTP $code")
+            if (code !in 200..299) throw IOException("Server returned HTTP $code")
             val declared = conn.contentLength
             if (declared > 0 && declared.toLong() != expectedBytes) {
                 throw IOException("File size mismatch: server $declared, expected $expectedBytes")

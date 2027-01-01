@@ -13,7 +13,7 @@
 //!
 //! ```text
 //! 状态栏/设置 --(本文件 client)--> \\.\pipe\opi-control-v2 --(PipeServer.requestCtl)-->
-//! \\.\pipe\opi-v2 --> TSF（crates/tsf-opi/src/ctl.rs 执行）--> 原路返回
+//! \\.\pipe\opi-v3 --> TSF（crates/tsf-opi/src/ctl.rs 执行）--> 原路返回
 //! 请求：{"op":"state"} / {"action":"punct","op":"action"} /
 //!       {"op":"search","query":"smile"} / {"op":"commit","text":"😄"} /
 //!       {"op":"reload"}（设置窗保存后让 TSF 重读 settings.ini + 词库）

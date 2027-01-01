@@ -375,7 +375,7 @@ internal object SpeechModels {
                 activeConn = conn
                 try {
                     val code = conn.responseCode
-                    if (code != HttpURLConnection.HTTP_OK) error("HTTP $code")
+                    if (code != HttpURLConnection.HTTP_OK) error("Server returned HTTP $code")
                     checkCancelled(gen)
                     conn.inputStream.use { input ->
                         FileOutputStream(part.toFile()).use { out ->

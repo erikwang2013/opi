@@ -45,6 +45,31 @@ class PackagingGuardTest(unittest.TestCase):
             for tier, entry in tiers.items():
                 self.assertLess(entry["size"], 100_000_000, f"{platform}.{tier}")
                 self.assertNotIn("-full", entry["url"], f"{platform}.{tier}")
+            if "full" in tiers and "normal" in tiers:
+                self.assertEqual(tiers["full"], tiers["normal"], platform)
+
+    def test_packages_size_guard_covers_normal_and_full(self):
+        text = self.read(".github/workflows/packages.yml")
+        self.assertNotIn("if: env.TIER != 'normal'", text)
+        self.assertIn("按档位重命名产物并检查体积", text)
+        self.assertIn('TIER" = basic', text)
+
+    def test_attach_release_drops_full_alias_and_ships_dicts(self):
+        text = self.read(".github/workflows/attach-release.yml")
+        self.assertNotIn("opi-$V-android-universal-full.apk", text)
+        self.assertIn("opi-dicts.zip", text)
+        self.assertIn("package-components.py --dicts-only", text)
+        self.assertIn("seen_names", text)
+
+    def test_dict_fallbacks_use_real_release_asset(self):
+        for rel in [
+            "android/app/src/main/kotlin/xyz/erik/opi/settings/DictPack.kt",
+            "desktop/src/main/kotlin/xyz/erik/opi/candidate/DictPack.kt",
+        ]:
+            text = self.read(rel)
+            self.assertIn("opi-dicts.zip", text)
+            self.assertNotIn("opi-dicts-${", text)
+            self.assertNotIn("opi-dicts-$OPI_VERSION", text)
 
     def test_harmony_prep_never_stages_models(self):
         s = self.read("scripts/prepare_harmony_asr.sh")

@@ -30,7 +30,6 @@ on:
         type: choice
         options:
           - normal
-          - full
   push:
     branches: [main, dev]
     paths:
@@ -261,6 +260,10 @@ jobs:
         run: |
           set -euo pipefail
           ipa="$(ls dist/apple/ios/*.ipa)"
+          ipa_size=$(stat -f%z "$ipa")
+          if [ "$ipa_size" -ge 100000000 ]; then
+            echo "!! IPA 超过 100MB（$ipa_size 字节）" >&2; exit 1
+          fi
           unzip -l "$ipa" > /tmp/opi-ipa-list.txt
           cat /tmp/opi-ipa-list.txt
           for member in \

@@ -566,9 +566,11 @@ ArkTS 侧每一个 IME Kit 调用都是**凭记忆写的**，`harmony/README.md`
 
 ### 4.2 Rust 产物怎么进包
 
-**出的是 `.so` 一个，不是两个**：Rust 侧产**静态库** `libopi_ffi.a`（第 1 步），
-由 `CMakeLists.txt` 与 `napi_bridge.c` 一起链成 **`libopiime.so`**，
-HAP 里只装这一个原生库 —— 这也是选静态库而不是 `cdylib` 的理由（`harmony/README.md`「构建集成」）。
+Rust 侧产**静态库** `libopi_ffi.a`（第 1 步），由 `CMakeLists.txt` 与 `napi_bridge.c` 一起链成 **`libopiime.so`**；
+这是选静态库而不是 `cdylib` 的理由（`harmony/README.md`「构建集成」）。**语音运行时另行打进 HAP**：
+`scripts/prepare_harmony_asr.sh <normal|full>` 交叉编译 `libopi_asr.so` 并复制 `libsherpa-onnx-c-api.so`、
+`libonnxruntime.so`、`libc++_shared.so` 到 `entry/libs/arm64-v8a`；三档均不随包语音模型（`rawfile/asr` 被清空，
+模型在设置页按需下载）。构建 HAP 前必须先运行该脚本（以及 `scripts/prepare_harmony_dicts.sh`），否则 CMake 链接会失败。
 
 ### 4.3 体积
 
@@ -580,8 +582,8 @@ HAP 里只装这一个原生库 —— 这也是选静态库而不是 `cdylib` �
 ⚠️ 那三条 `target_link_options`（`--gc-sections` / `--allow-multiple-definition` / `-s`）
 被 GNU ld 接受，**但 OHOS 的 ld（lld）认不认没验** —— `CMakeLists.txt` 里原本就标了「凭记忆的兜底」。
 
-> **2026-10-20 体积大头变了**：release HAP 48 MB 里 **42 MB 是三张词库**
-> （`luna` 33.3 MB + `stroke` 5.4 MB + `wubi86` 3.2 MB），`.so` 只有 3.2 MB。
+> **2026-10-20 体积大头变了**：当时 release HAP 48 MB 里 **42 MB 是三张词库**
+> （`luna` 33.3 MB + `stroke` 5.4 MB + `wubi86` 3.2 MB），`.so` 只有 3.2 MB（现随语音运行时 HAP 约 59 MB，以站点下载页为准）。
 > 再压缩要从词库下手，不是 strip。
 
 ---

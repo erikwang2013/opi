@@ -43,7 +43,10 @@ class PackageComponentsTest(unittest.TestCase):
             self.assertEqual(z, out / "asr" / "opi-asr-models.zip")
             with zipfile.ZipFile(z) as zf:
                 names = set(zf.namelist())
+                first = z.read_bytes()
             self.assertEqual(names, {"asr/LICENSES.md", "asr/sensevoice/model.onnx"})
+            z2 = pc.build_asr_zip(out)
+            self.assertEqual(first, z2.read_bytes(), "ASR zip must be reproducible")
 
 
 if __name__ == "__main__":

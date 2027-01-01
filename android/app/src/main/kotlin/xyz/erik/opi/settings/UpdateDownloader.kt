@@ -17,6 +17,7 @@
 package xyz.erik.opi.settings
 
 import xyz.erik.opi.i18n.UiLang
+import androidx.core.content.FileProvider
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -35,6 +36,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.security.MessageDigest
 
 internal enum class UpdatePackageKind(val id: String, val label: String) {
@@ -217,27 +219,59 @@ internal object UpdateDownloader {
     suspend fun open(context: Context, done: DownloadState.Done): String? {
         val expectedSha = done.sha256
         if (done.shaOk != true || expectedSha == null) {
-            val msg = UiLang.t("SHA-256 verification failed; downloaded file deleted")
-            _state.value = DownloadState.Failed(done.kind, done.version, msg)
-            return msg
-        }
-        val measured = withContext(Dispatchers.IO) {
-            runCatching {
-                context.contentResolver.openInputStream(done.uri)?.use { readSizeAndSha(it, true) }
-            }.getOrNull()
-        }
-        val ok = measured != null &&
-            measured.second?.equals(expectedSha, ignoreCase = true) == true &&
-            (done.expectedSize == null || measured.first == done.expectedSize)
-        if (!ok) {
             if (done.downloadId >= 0) runCatching { downloadManager(context).remove(done.downloadId) }
             clearPrefs(context)
             val msg = UiLang.t("SHA-256 verification failed; downloaded file deleted")
             _state.value = DownloadState.Failed(done.kind, done.version, msg)
             return msg
         }
+        // 边读边复制到应用私有 cacheDir/updates 并计算 SHA-256：校验的字节与随后交给
+        // 系统安装器/查看器的字节是同一份私有文件，公共 Downloads 里的文件之后再被
+        // 替换也不会影响本次安装（消除 verify-then-open 窗口）。
+        val dir = File(context.cacheDir, "updates").apply { mkdirs() }
+        val target = File(dir, done.fileName)
+        val part = File(dir, done.fileName + ".verify")
+        val measured = withContext(Dispatchers.IO) {
+            runCatching {
+                part.delete()
+                val input = context.contentResolver.openInputStream(done.uri)
+                    ?: return@runCatching null
+                input.use { ins ->
+                    val md = MessageDigest.getInstance("SHA-256")
+                    var total = 0L
+                    part.outputStream().use { out ->
+                        val buf = ByteArray(64 * 1024)
+                        while (true) {
+                            val n = ins.read(buf)
+                            if (n < 0) break
+                            total += n
+                            md.update(buf, 0, n)
+                            out.write(buf, 0, n)
+                        }
+                    }
+                    total to md.digest().joinToString("") { "%02x".format(it.toInt() and 0xFF) }
+                }
+            }.getOrNull()
+        }
+        val ok = measured != null &&
+            measured.second.equals(expectedSha, ignoreCase = true) &&
+            (done.expectedSize == null || measured.first == done.expectedSize)
+        if (!ok) {
+            runCatching { part.delete() }
+            if (done.downloadId >= 0) runCatching { downloadManager(context).remove(done.downloadId) }
+            clearPrefs(context)
+            val msg = UiLang.t("SHA-256 verification failed; downloaded file deleted")
+            _state.value = DownloadState.Failed(done.kind, done.version, msg)
+            return msg
+        }
+        if (target.exists()) target.delete()
+        if (!part.renameTo(target)) {
+            part.copyTo(target, overwrite = true)
+            part.delete()
+        }
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", target)
         val intent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(done.uri, mimeOf(done.fileName))
+            setDataAndType(uri, mimeOf(done.fileName))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return try {

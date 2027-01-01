@@ -1971,7 +1971,7 @@ Speech input is off: open Settings → Speech to enable it	语音输入已关闭
 Failed to start recognition: %s	启动识别失败：%s
 Speech engine not downloaded (about %s MB): open Settings → Speech to download the engine first, then the model	语音引擎未下载（约 %s MB）：打开 设置 → 语音 先下载语音引擎，再下载模型
 Model %s not downloaded (about %s MB): open Settings → Speech to download	未下载 %s 模型（约 %s MB）：打开 设置 → 语音 下载
-Preparing model… %s%	正在准备模型… %s%
+Preparing model… %s	正在准备模型… %s
 Internal speech error: %s	语音内部错误：%s
 Whisper high-accuracy English	Whisper 英文高精度
 SenseVoice on-device recognition	SenseVoice 本地识别
@@ -2417,3 +2417,5 @@ Speech engine downloaded	语音引擎已下载
 Start voice recording?	开始语音录音？
 An app opened Opi's voice input. Confirm to start recording.	有应用打开了小欧语音输入，确认后才会开始录音。
 Continue	继续
+Speech engine path is not a regular directory	语音引擎路径不是普通目录
+Speech engine directory escapes the user data directory	语音引擎目录逃逸了用户数据目录

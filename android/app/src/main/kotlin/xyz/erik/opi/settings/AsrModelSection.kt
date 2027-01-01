@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import xyz.erik.opi.asr.AsrBundled
 import xyz.erik.opi.asr.AsrDownloadState
 import xyz.erik.opi.asr.AsrEngine
 import xyz.erik.opi.asr.AsrEngineDownloader
@@ -67,11 +66,10 @@ internal fun AsrModelSection(prefs: ImePreferences) {
         supportingContent = {
             Column {
                 Text(
-                    when {
-                        AsrEngine.bundled() -> "Bundled"
-                        engineReady -> UiLang.t("Downloaded · about ") +
-                            AsrEngine.mb(AsrEngine.APPROX_BYTES)
-                        else -> UiLang.t("Not downloaded · about ") +
+                    if (engineReady) {
+                        UiLang.t("Downloaded · about ") + AsrEngine.mb(AsrEngine.APPROX_BYTES)
+                    } else {
+                        UiLang.t("Not downloaded · about ") +
                             AsrEngine.mb(AsrEngine.APPROX_BYTES) +
                             UiLang.t(" · Wi-Fi recommended")
                     },
@@ -102,7 +100,7 @@ internal fun AsrModelSection(prefs: ImePreferences) {
                 if (!engineReady && engineRunning == null) {
                     Text(
                         UiLang.t("Download the speech engine first (about ") +
-                            "${AsrEngine.APPROX_BYTES / 1_048_576}" +
+                            "${(AsrEngine.APPROX_BYTES + 1_048_575L) / 1_048_576}" +
                             UiLang.t(" MB), then the models."),
                         fontSize = 12.sp,
                     )
@@ -110,10 +108,10 @@ internal fun AsrModelSection(prefs: ImePreferences) {
             }
         },
         trailingContent = {
-            when {
-                AsrEngine.bundled() -> Text("Bundled")
-                engineReady -> Text("Ready")
-                else -> TextButton(
+            if (engineReady) {
+                Text("Ready")
+            } else {
+                TextButton(
                     onClick = { AsrEngineDownloader.download(context) },
                     enabled = !busy && engineRunning == null,
                 ) { Text(if (engineRunning != null) "Downloading" else "Download") }
@@ -123,7 +121,6 @@ internal fun AsrModelSection(prefs: ImePreferences) {
 
     for (pack in AsrModels.packs) {
         val ready = AsrModels.packReady(context, pack)
-        val bundled = !ready && AsrBundled.ready(context, pack)
         val running = (download as? AsrDownloadState.Running)?.takeIf { it.packId == pack.id }
         val failed = (download as? AsrDownloadState.Failed)?.takeIf { it.packId == pack.id }
         ListItem(
@@ -131,10 +128,10 @@ internal fun AsrModelSection(prefs: ImePreferences) {
             supportingContent = {
                 Column {
                     Text(
-                        when {
-                            ready -> UiLang.t("Ready · ") + AsrModels.mb(pack.bytes + AsrModels.VAD_BYTES)
-                            bundled -> UiLang.t("Bundled · prepared automatically on first long-press of Space")
-                            else -> UiLang.t("Not downloaded · about ") +
+                        if (ready) {
+                            UiLang.t("Ready · ") + AsrModels.mb(pack.bytes + AsrModels.VAD_BYTES)
+                        } else {
+                            UiLang.t("Not downloaded · about ") +
                                 AsrModels.mb(pack.bytes + AsrModels.VAD_BYTES) +
                                 UiLang.t(" · Wi-Fi recommended")
                         },
@@ -167,10 +164,10 @@ internal fun AsrModelSection(prefs: ImePreferences) {
                 }
             },
             trailingContent = {
-                when {
-                    ready -> Text("Ready")
-                    bundled -> Text("Bundled")
-                    else -> TextButton(
+                if (ready) {
+                    Text("Ready")
+                } else {
+                    TextButton(
                         onClick = { AsrModelDownloader.download(context, pack.id) },
                         enabled = !busy && engineReady,
                     ) { Text(if (running != null) "Downloading" else "Download") }

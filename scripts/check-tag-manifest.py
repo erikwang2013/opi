@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import string
 import sys
 from pathlib import Path
 
@@ -25,6 +26,10 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def is_sha256(value: object) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(c in string.hexdigits for c in value)
 
 
 def main() -> int:
@@ -64,8 +69,8 @@ def main() -> int:
         sha = entry.get("sha256") if isinstance(entry, dict) else None
         size = entry.get("size") if isinstance(entry, dict) else None
         url = entry.get("url") if isinstance(entry, dict) else None
-        if not isinstance(sha, str) or len(sha) != 64:
-            errors.append(f"{label}: 缺少 64 位 sha256（tag 未回填发布产物）")
+        if not is_sha256(sha):
+            errors.append(f"{label}: 缺少 64 位十六进制 sha256（tag 未回填发布产物）")
         if not isinstance(size, int):
             errors.append(f"{label}: 缺少 size")
         if not isinstance(url, str) or "/" not in url:
@@ -76,7 +81,7 @@ def main() -> int:
         if path.is_file():
             if isinstance(size, int) and path.stat().st_size != size:
                 errors.append(f"{label}: 资产大小 {path.stat().st_size} ≠ tag 清单 {size}")
-            if isinstance(sha, str) and len(sha) == 64:
+            if is_sha256(sha):
                 got = sha256_file(path)
                 if got != sha.lower():
                     errors.append(f"{label}: 资产 sha256 {got} ≠ tag 清单 {sha}")

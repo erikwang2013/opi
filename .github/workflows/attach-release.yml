@@ -65,17 +65,22 @@ jobs:
           else
             [ -n "$TAG" ] || { echo "::error::需要 tag 输入"; exit 1; }
             [ "$TAG" = "v$V" ] || { echo "::error::tag ($TAG) 与 version ($V) 不一致"; exit 1; }
-            tag_sha="${BUILD_SHA:-$(gh api "repos/$REPO/commits/$TAG" --jq .sha)}"
+            tag_sha="$(gh api "repos/$REPO/commits/$TAG" --jq .sha)"
             [ -n "$tag_sha" ] || { echo "::error::取不到 $TAG 对应提交"; exit 1; }
+            if [ -n "$BUILD_SHA" ] && [ "$BUILD_SHA" != "$tag_sha" ]; then
+              echo "::error::BUILD_SHA ($BUILD_SHA) 与 tag 提交 ($tag_sha) 不一致；正式发布只接受 tag 提交产物"
+              exit 1
+            fi
           fi
           mkdir -p assets work
           wrote=()
-          # 只取构建提交 == tag 提交（workflow_run.head_sha）且未过期的 artifact，同名只留最新一份。
+          declare -A seen_names=()
+          # 只取构建提交 == tag 提交（workflow_run.head_sha）且未过期的 artifact；
+          # 先按时间新→旧列出，来源校验通过后再按名字去重（避免不可信新产物挤掉可信旧产物）。
           gh api --paginate "repos/$REPO/actions/artifacts?per_page=100" \
             --jq '.artifacts[] | [.id,.name,.created_at,(.workflow_run.head_sha // ""),(.workflow_run.id // 0),(.expired // false)] | @tsv' \
             | awk -F'\t' -v c="$CUTOFF" -v sha="$tag_sha" '($4 == sha) && ($6 != "true") && (c == "" || $3 >= c)' \
-            | sort -t$'\t' -k3,3r \
-            | awk -F'\t' '!seen[$2]++ || $2 == "opi-packages"' > work/artifacts.tsv
+            | sort -t$'\t' -k3,3r > work/artifacts.tsv
           while IFS=$'\t' read -r id name created sha run_id expired; do
             [ "$sha" = "$tag_sha" ] || continue
             [ "$expired" != "true" ] || continue
@@ -100,9 +105,16 @@ jobs:
               *) continue ;;
             esac
             case "$name" in
+              *-full|*-full-*)
+                echo "::warning::跳过 full 兼容档 artifact $name（与 normal 相同，Release 只发 normal）"
+                continue ;;
               opi-android-release-*|opi-windows-exe-*|opi-packages|opi-ios-keyboard-*|opi-macos-ime-normal-*|opi-macos-ime-v*|opi-harmony-unsigned|opi-harmony-unsigned-normal|opi-asr-engine-*) ;;
               *) continue ;;
             esac
+            if [ "$name" != "opi-packages" ]; then
+              [ -z "${seen_names[$name]:-}" ] || continue
+              seen_names[$name]=1
+            fi
             d="work/$id-$(echo "$name" | tr -c 'A-Za-z0-9._-' '_')"
             rm -rf "$d"; mkdir -p "$d"
             gh api "repos/$REPO/actions/artifacts/$id/zip" > "$d/a.zip" || continue
@@ -179,6 +191,10 @@ jobs:
                 ;;
             esac
           done < work/artifacts.tsv
+          # 词库包按仓库源确定性生成，同时作为 GitHub Release 兜底资产（客户端 fallback 需要）。
+          python3 scripts/package-components.py --dicts-only --out work/components --version "$V" >/dev/null
+          cp work/components/dicts/opi-dicts.zip assets/opi-dicts.zip
+          wrote+=("opi-dicts.zip")
           # 每个发布文件名只允许被写一次：两个不同 artifact 名字撞到同一目标名时，
           # 后写的会静默覆盖前一个（例如旧版无后缀包与新档位包）。
           printf '%s\n' "${wrote[@]}" | sort | uniq -c
@@ -211,20 +227,17 @@ jobs:
           # 校验发布矩阵齐全：缺任何一个平台/档位都失败（手工补传的资产可已在 release 上）。
           expected=(
             "opi-$V-android-universal.apk"
-            "opi-$V-android-universal-full.apk"
             "opi-$V-android-universal-basic.apk"
             "opi-$V-windows-x64-setup.exe"
-            "opi-$V-windows-x64-full-setup.exe"
             "opi-$V-windows-x64-basic-setup.exe"
             "opi-$V-linux-amd64.deb"
-            "opi-$V-linux-amd64-full.deb"
             "opi-$V-linux-amd64-basic.deb"
             "opi-$V-linux-x86_64.rpm"
-            "opi-$V-linux-x86_64-full.rpm"
             "opi-$V-linux-x86_64-basic.rpm"
             "opi-$V-macos-universal.pkg"
             "opi-$V-ios-unsigned.ipa"
             "opi-$V-harmonyos-unsigned.hap"
+            "opi-dicts.zip"
             "opi-asr-engine-android-arm64-v8a.zip"
             "opi-asr-engine-android-x86_64.zip"
             "opi-asr-engine-linux-x86_64.zip"

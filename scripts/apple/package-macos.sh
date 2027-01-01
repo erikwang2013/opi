@@ -143,13 +143,18 @@ while [ "$idx" -lt "${#asr_fw_libs[@]}" ]; do
     # sherpa-rs 把 osx-universal2 共享包放在下载缓存里：只接受归档 SHA-256 校验通过的
     # 缓存，避免把被替换/混淆的 dylib 打进安装包。
     if [ -z "$src" ]; then
+      expected_sha="e3f3596b84c65eef8939a8a45ced3d7c4ed857455ba5ae1148ce7a1c93ff9a3c"
       for cache_dir in "$HOME/Library/Caches/sherpa-rs"/*/*; do
         archive="$cache_dir/sherpa-onnx-v1.12.9-osx-universal2-shared.tar.bz2"
-        [ -f "$archive" ] || continue
-        echo "e3f3596b84c65eef8939a8a45ced3d7c4ed857455ba5ae1148ce7a1c93ff9a3c  $archive" \
-          | shasum -a 256 -c - >/dev/null 2>&1 || continue
         cand="$cache_dir/sherpa-onnx-v1.12.9-osx-universal2-shared/lib/$name"
-        [ -f "$cand" ] && { src="$cand"; break; }
+        [ -f "$cand" ] || continue
+        if [ -f "$archive" ]; then
+          echo "$expected_sha  $archive" | shasum -a 256 -c - >/dev/null 2>&1 || continue
+        else
+          # sherpa-rs 只解压不落归档；缓存目录名就是校验和（必须与固定值一致）。
+          [ "${cache_dir##*/}" = "$expected_sha" ] || continue
+        fi
+        src="$cand"; break
       done
     fi
     [ -n "$src" ] || {

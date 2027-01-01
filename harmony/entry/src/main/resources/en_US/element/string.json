@@ -1,0 +1,11 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "Opi Input Method" },
+    { "name": "MainAbility_label", "value": "Opi Input Method" },
+    { "name": "extension_ability_descriptor", "value": "Opi Input Method extension" },
+    { "name": "subtype_pinyin_label", "value": "Opi Pinyin" },
+    { "name": "subtype_english_label", "value": "Opi English" },
+    { "name": "subtype_number_label", "value": "Opi Number" },
+    { "name": "mic_permission_reason", "value": "Use the microphone for on-device speech recognition; recordings are never uploaded" }
+  ]
+}

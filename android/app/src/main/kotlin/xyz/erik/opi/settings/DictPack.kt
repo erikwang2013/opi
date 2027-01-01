@@ -35,11 +35,10 @@ import java.util.zip.ZipInputStream
  */
 internal object DictPack {
     private const val TAG = "OpiDictPack"
-    const val VERSION = "1.31.6"
     const val URL = "https://opi.erik.xyz/download/components/dicts/opi-dicts.zip"
     val FALLBACK: String
         get() = "https://github.com/erikwang2013/opi/releases/download/v${BuildConfig.VERSION_NAME}/" +
-            "opi-dicts-${BuildConfig.VERSION_NAME}.zip"
+            "opi-dicts.zip"
     const val BYTES = 20_799_033L
     const val SHA256 = "f1426255be9095f68a9c0ff1d947a0a9656a334281421def5f320e0c24022ef0"
 
@@ -104,7 +103,7 @@ internal object DictPack {
     }
 
     private fun install(context: Context) {
-        val zip = File(context.cacheDir, "opi-dicts-$VERSION.zip")
+        val zip = File(context.cacheDir, "opi-dicts.zip")
         // 站点清单可能还没更新到当前版本：每个来源下载后都校验，失败再换 GitHub 对应 tag。
         var lastError: Throwable? = null
         for (source in listOf(URL, FALLBACK)) {
@@ -135,7 +134,7 @@ internal object DictPack {
         }
         try {
             val code = conn.responseCode
-            if (code !in 200..299) throw IOException("HTTP $code")
+            if (code !in 200..299) throw IOException("Server returned HTTP $code")
             var received = 0L
             conn.inputStream.use { input ->
                 FileOutputStream(part).use { out ->
