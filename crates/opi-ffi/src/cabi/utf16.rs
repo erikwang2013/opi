@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `cabi.rs` 的 UTF-16 编解码与句柄实现 —— **不是**导出面，`cabi.rs` 仍是唯一一份

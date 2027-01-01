@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `langbar_icon.rs` 的主机单测（Linux 可跑 —— 这正是把脚从 langbar.rs 搬出来的理由：

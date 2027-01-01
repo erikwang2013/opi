@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 前缀区间的二分下界（2026-10-22 从 `loader.rs` 拆出 —— 那边 500 行门禁，

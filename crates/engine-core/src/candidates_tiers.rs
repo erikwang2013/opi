@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **候选分档**（2026-10-14 用户裁决）—— 单独成文件是因为 `candidates.rs` 已 475 行、

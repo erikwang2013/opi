@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 输入模式的**控制器接线**（2026-10-23 从 `InputModes.swift` 拆出：那边 499 行

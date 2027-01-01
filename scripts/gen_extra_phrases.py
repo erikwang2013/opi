@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 
 """外部开源词库 → data/raw/extra_phrases.tsv（luna.opid 的追加词组层，2026-10-11）。

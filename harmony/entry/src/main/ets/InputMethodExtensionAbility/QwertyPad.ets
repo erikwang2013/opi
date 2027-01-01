@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 26 键族（拼音/英文/双拼/五笔）与数字面板的键面
@@ -14,11 +14,11 @@
 // · 数字面板：1-9 三行 + 「, 0 .」行 + ABC/?123/空格/⌫/↵（Gboard 排法）。
 
 import { KeyboardController } from './KeyboardController';
-import { OpiMode, OpiShift } from './OpiEngine';
+import { buffer, OpiMode, OpiShift } from './OpiEngine';
 import { MODE_ENGLISH26, MODE_PINYIN26, MODE_WUBI, lastChineseModeIndex } from './InputModes';
 import * as KeyboardModes from './KeyboardModes';
 import { BackspaceButton, FuncButton, PopupChoice, PopupKey, ShiftButton } from './KeyPopup';
-import { wubiAllRoots, wubiRootHint } from './WubiRoots';
+import { recordWubiRoot, wubiAllRoots, wubiRootHint } from './WubiRoots';
 
 const ROW_1: string[] = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'];
 const ROW_2: string[] = ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'];
@@ -106,10 +106,10 @@ export struct QwertyPad {
     return i < 0 ? '' : DIGITS.charAt(i);
   }
 
-  /** 备选：[大写, 符号(拼音 Q 行 = 数字), 小写]；五笔态 = 该键全部字根（直提上屏）。 */
+  /** 备选：[大写, 符号(拼音 Q 行 = 数字), 小写]；五笔态 = 该键全部字根（进编码组合）。 */
   private choicesFor(ch: string, rowIndex: number): PopupChoice[] {
     if (this.isWubi()) {
-      return wubiAllRoots(ch).map((root: string) => new PopupChoice(root, root, 0, true));
+      return wubiAllRoots(ch).map((root: string) => new PopupChoice(root, ch.toLowerCase(), 0, false));
     }
     const upper: string = ch.toUpperCase();
     let middle: string = this.symbolHint(ch);
@@ -208,6 +208,9 @@ export struct QwertyPad {
             if (choice.direct) {
               this.ctrl.commitText(choice.value);
             } else {
+              if (this.isWubi()) {
+                recordWubiRoot(buffer().length, choice.label);
+              }
               this.ctrl.tapChar(choice.value);
             }
           }

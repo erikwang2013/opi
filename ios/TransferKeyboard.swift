@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 键盘侧跨设备传输入口。键盘扩展**不能**在后台发现/传输（也没有本地网络与

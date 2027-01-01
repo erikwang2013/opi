@@ -1,4 +1,4 @@
-/* SPDX-FileCopyrightText: 2026 erik.xyz
+/* SPDX-FileCopyrightText: 2026-2027 erik.xyz
  * SPDX-License-Identifier: MIT
  *
  * 真 C 消费者：**按头文件**声明去调 opi_* 导出。

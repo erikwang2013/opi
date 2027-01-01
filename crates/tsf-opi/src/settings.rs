@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 「属性设置」的**读侧**（Windows）：`%LOCALAPPDATA%\opi\settings.ini`。

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 设置页顶部的小欧报到（2026-11-03 从 SettingsScreen.kt 拆出守 500 行）。

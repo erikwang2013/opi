@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 
 """多音字**补读音**表（`data/raw/polyphone.tsv`）—— 修「打某个合法读音一个字不出」。

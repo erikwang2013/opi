@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 提交后的智能联想（2026-10-27，Spec §4.1–4.2）。
@@ -136,13 +136,12 @@ impl Engine {
     }
 }
 
+/// 联想候选条目（文本, 权重）。
+type Ranked = Vec<(String, u32)>;
+
 /// 取前 `k` 个（按权重降序、字节升序）并保留剩余项供下一档继续取；
 /// 大前缀表上只做 O(n) 选择，避免整表排序。
-fn take_top<F>(
-    mut items: Vec<(String, u32)>,
-    k: usize,
-    keep: F,
-) -> (Vec<(String, u32)>, Vec<(String, u32)>)
+fn take_top<F>(mut items: Ranked, k: usize, keep: F) -> (Ranked, Ranked)
 where
     F: Fn(&str) -> bool,
 {

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 本端偏好（UserDefaults）—— 2026-10-27 从 `KeyboardTheme.swift` 拆出：文件原本正好

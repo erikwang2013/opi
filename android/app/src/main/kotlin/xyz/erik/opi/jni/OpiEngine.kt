@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.jni
@@ -90,14 +90,14 @@ object OpiEngine : OpiEngineApi, SymbolApi {
      * ——「每次 `switchMode` 后必须重读全角」那条硬规则**不适用于本出口**。
      * 关掉本档**不等于半角**：表未命中的字符仍由全角那一档管。
      */
-    external fun chinesePunct(): Boolean
+    override external fun chinesePunct(): Boolean
 
     /**
      * setChinesePunct(on: Boolean)：设置中文标点表是否生效。**无返回值** ——
      * 它是设置项（勾选框知道要设成什么值）；要拿结果请读 `chinesePunct()`。
      * **写入口有两个**：本方法是设置项，触发键走 `toggleChinesePunct()`。
      */
-    external fun setChinesePunct(on: Boolean)
+    override external fun setChinesePunct(on: Boolean)
 
     /**
      * toggleChinesePunct() -> Boolean：中文标点表开关的**触发键入口**，返回**切换后的

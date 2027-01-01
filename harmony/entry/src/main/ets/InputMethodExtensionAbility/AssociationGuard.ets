@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 智能联想的鸿蒙接线（2026-10-27，Spec §5）：收起、选区守卫、自我插入时间窗。

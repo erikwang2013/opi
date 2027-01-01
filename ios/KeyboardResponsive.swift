@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 响应式尺寸（2026-10-23）。此前键盘高度写死（竖屏 264 / 横屏 200 + 安全区 + 24），

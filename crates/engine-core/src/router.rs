@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 平台中立的键路由（iOS / macOS 主路径，经 C ABI `opi_key_event` 暴露）。

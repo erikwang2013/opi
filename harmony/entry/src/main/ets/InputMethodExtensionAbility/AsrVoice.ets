@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 本地语音输入运行时：权限 → 模型 → AudioCapturer(16k mono PCM16) → opi-asr → 上屏。

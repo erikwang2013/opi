@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **有限窗口 = 全量列表前缀**（2026-10-25）。移动端用 `candidates(8/64)` 显示，

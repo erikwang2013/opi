@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 动态背景里的**自然元素**：云、藤蔓、花丛、蝴蝶、飘落的花瓣。

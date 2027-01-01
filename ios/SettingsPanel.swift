@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 键盘内设置面板（2026-10-21 用户要求：iOS 安装后要有可用的设置界面）。
@@ -211,7 +211,7 @@ final class SettingsPanel: UIView {
         addSection("About")
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
             as? String ?? "Unknown"
-        addNote(("opi v" + version + " · MIT · © 2026 erik.xyz"))
+        addNote(("opi v" + version + " · MIT · © 2026-2027 erik.xyz"))
         stack.addArrangedSubview(updateView)
         addNav("About and links (home / project / blog / privacy policy)") { [weak self] in self?.onOpenAbout?() }
         addNote(

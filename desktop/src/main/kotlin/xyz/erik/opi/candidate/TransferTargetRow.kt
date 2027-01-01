@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 桌面传输的目标设备行：选中态用整行底色 + 加粗边框，避免只靠按钮禁用态看不出。

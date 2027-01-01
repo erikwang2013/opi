@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 符号页/表情页的**搜索**（2026-10-13，对齐 Android 的表情搜索）：输入拼音或英语

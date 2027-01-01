@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! IMM32 胶水：`.ime` 导出、HIMC 状态、`WM_IME_*` 组合串、候选窗。

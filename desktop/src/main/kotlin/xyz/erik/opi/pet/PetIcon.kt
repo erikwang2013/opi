@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 窗口/任务栏图标 = 小欧（2026-10-10 用户裁决：「设置页面打开，在菜单栏的图标

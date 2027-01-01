@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 9 / 14 键弹层的条目表（2026-10-25 从 `KeyPanels.ets` 拆出：那边加了

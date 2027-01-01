@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 模糊拼音（**可开关**，四端共享）：核心 8 组模糊音 → 单音节/整串变体。

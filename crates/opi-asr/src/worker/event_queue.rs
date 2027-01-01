@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! Worker 事件队列：有界 VecDeque + 条件变量（`wait_event` 事件入队即唤醒）。

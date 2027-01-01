@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.ime
@@ -82,7 +82,7 @@ fun AboutPanel(onClose: () -> Unit, modifier: Modifier = Modifier) {
             Para("v${BuildConfig.VERSION_NAME}")
             UpdateSection()
             Head("Copyright")
-            Para("© 2026 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code")
+            Para("© 2026-2027 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code")
             Head("Emoji data")
             Para("Emoji from OpenMoji (CC BY-SA 4.0); kaomoji from rime_kaomoji_dict (MIT); opi stickers/icons are proprietary project assets and require a license for commercial use")
             Head("Links")

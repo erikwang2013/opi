@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 应用内隐私政策（2026-11-04 用户要求：关于里的隐私政策不跳系统浏览器）。

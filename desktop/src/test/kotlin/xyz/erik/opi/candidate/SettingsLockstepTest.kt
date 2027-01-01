@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **跨源锁步门禁**（2026-10-14 从 `SettingsTest.kt` 拆出：加拼音方式后那个文件

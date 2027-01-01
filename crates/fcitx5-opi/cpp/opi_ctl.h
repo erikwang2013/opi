@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // `opi-ctl` 的**接收侧**：addon 自己挂一条 D-Bus 服务，供桌面状态栏（desktop-ui

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **C ABI 契约门禁**：`crates/opi-ffi/src/cabi.rs` 的导出 ↔ 手抄的 C 头文件。

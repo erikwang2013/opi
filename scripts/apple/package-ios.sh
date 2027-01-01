@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 #
 # 把 `ios/` 的 Swift + Rust 静态库组装成宿主 App + 键盘扩展，并打成 **unsigned IPA**。

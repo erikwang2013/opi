@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 9 键读数缓存的门禁（2026-10-09 二期从 `scheme_keys.rs` 拆出 —— 那边加语言切换

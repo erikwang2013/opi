@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 皮肤面板（2026-10-09 用户裁决「移动端没有皮肤设置」；2026-10-31 起**动态背景

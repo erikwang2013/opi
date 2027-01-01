@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 2026-10-25 热升级隔离：PRIMARY（opi-v3，新版 DLL）与 LEGACY（opi-v2，v1.31.23 旧 DLL）

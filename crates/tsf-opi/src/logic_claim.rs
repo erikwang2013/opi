@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `OnTestKeyDown` 的「这一键引擎会不会消费」判定（从 `logic.rs` 拆出守 500 行）。

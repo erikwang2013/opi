@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 跨设备剪贴板宿主：专用线程独占 thread-confined FFI 句柄；[ClipControlServer] 只入队命令。

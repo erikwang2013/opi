@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 主候选装配一族（2026-10-16 从 `engine.rs` 拆出 —— 075a382 给 9 键路加宽松兜底档

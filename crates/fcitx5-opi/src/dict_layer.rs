@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **导入词库层**（M3 2c，2026-10-14）：fcitx5 轨的 `importDict` / `setDictEnabled` 状态。

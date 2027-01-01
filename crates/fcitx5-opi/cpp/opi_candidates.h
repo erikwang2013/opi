@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 候选表 + 翻页箭头（2026-10-28 从 opi_fcitx5.cpp 拆出：那份文件贴着 500 行

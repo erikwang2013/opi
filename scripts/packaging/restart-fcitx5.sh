@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 #
 # 安装/升级后热重启 fcitx5：D-Bus `org.fcitx.Fcitx.Controller1.Restart`。

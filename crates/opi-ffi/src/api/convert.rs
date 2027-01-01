@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 两个 ABI 共用的类型映射与文本/JSON 出口：engine_core 类型 → FFI 面类型。

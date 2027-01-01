@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 五笔的**设置模型与设置页**（2026-10-14，M4 第二波；lead 冻结的五个配置键）。

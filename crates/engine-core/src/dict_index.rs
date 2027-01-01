@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 导入层的命中索引、抢位加成与命中上限（2026-10-18 从 `dict_layers.rs` 拆出：

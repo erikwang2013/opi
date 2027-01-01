@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **opi-clip 的 18 条 JNI 签名单独钉死**（`jni.rs` 同一张 RegisterNatives 表）。

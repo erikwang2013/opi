@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **离屏渲染探针**（2026-10-13）：把符号/表情页与搜索界面用 `ImageComposeScene` 真画成

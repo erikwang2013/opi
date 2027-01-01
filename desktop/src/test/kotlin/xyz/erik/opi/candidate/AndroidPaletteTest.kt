@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **android 色板「逐值」门禁**（2026-10-13 补）：四端同集同序那条（SettingsTest 的

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 
 # ✅ 2026-10-19 实测：本文件已由 hvigor 调用 CMake/Ninja 真编译，产物进 HAP。

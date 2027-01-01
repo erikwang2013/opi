@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 状态推送快照：把 `sink::push_state` 需要的引擎数据在 **logic 锁内一次抓完**，

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 落日与路灯主题。落日=暖色天幕/低垂的太阳/剪影山丘/栅栏；路灯=夜路/多盏

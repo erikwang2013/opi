@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! ClipService 的轮询常量与随机令牌（从 ClipService.kt 拆出守 500 行门禁）。

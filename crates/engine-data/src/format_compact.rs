@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `.opid` v2 紧凑格式：**源词库（token 字典）+ 组合编码**（2026-12-31）。

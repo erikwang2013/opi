@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 顶部候选栏（2026-10-21 重写）：固定槽位 + 最右 ⌄，不再横向滚动/翻页。

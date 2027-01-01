@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.ime
@@ -84,7 +84,12 @@ fun ComposingBar(controller: EngineController, modifier: Modifier = Modifier) {
     // 9 键读数空时**不再回退数字缓冲**（2026-10-24 用户报障：hou 显示成 468）；
     // 引擎已经用候选读音兜底，仍为空就留空行，反馈交给候选栏「无匹配」。
     val wubi = controller.inputScheme == InputScheme.WUBI
-    val shown = composingPreviewText(display, controller.inputScheme, controller.wubiStyle)
+    val shown = composingPreviewText(
+        display,
+        controller.inputScheme,
+        controller.wubiStyle,
+        controller.wubiRootOverrides,
+    )
     // 拼音/字根串可能比屏幕宽：不省略，横向滑动看完整串（2026-10-23 用户裁决）。
     // 每次内容变化自动滚到最右端，最新输入的尾巴始终可见；用户仍可拖回前面。
     val scroll = rememberScrollState()
@@ -130,6 +135,11 @@ fun ComposingBar(controller: EngineController, modifier: Modifier = Modifier) {
     }
 }
 
-/** 拼音行显示文本：纯五笔把码串换成主字根组合；混输/其余方案原样显示。 */
-internal fun composingPreviewText(display: String, scheme: InputScheme, wubiStyle: Int): String =
-    if (scheme == InputScheme.WUBI && wubiStyle == 0) wubiRootsText(display) else display
+/** 拼音行显示文本：纯五笔把码串换成字根组合（含长按选根）；混输/其余方案原样显示。 */
+internal fun composingPreviewText(
+    display: String,
+    scheme: InputScheme,
+    wubiStyle: Int,
+    rootOverrides: Map<Int, String> = emptyMap(),
+): String =
+    if (scheme == InputScheme.WUBI && wubiStyle == 0) wubiRootsText(display, rootOverrides) else display

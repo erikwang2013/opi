@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // ⚠️ 草案 · **未编译**（2026-10-18 新增；本机没有 swiftc，待 CI apple.yml 的 iOS job）

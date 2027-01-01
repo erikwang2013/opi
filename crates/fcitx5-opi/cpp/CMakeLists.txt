@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 #
 # OPI 的 fcitx5 胶水：编译 + 安装。

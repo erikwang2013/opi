@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! opi-clip 的 C ABI 薄壳（JNA）。导出面与 `macos/OpiFFI.h` 的 `opi_clip_*` 一一对应。

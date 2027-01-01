@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! JNI 出口的**候选 / 分页 / 缓冲**一族（从 `jni.rs` 拆出：那个文件加

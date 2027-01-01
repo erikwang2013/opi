@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **抓取次数**的计数夹具（2026-10-10 从 `router_invariants.rs` 拆出 —— 加 9 键回退

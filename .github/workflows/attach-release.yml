@@ -239,8 +239,16 @@ jobs:
           fi
           cut -f1 work/existing-release.tsv > work/existing-release.txt
           existing_release="$(cat work/existing-release.txt)"
-          gh api "repos/$REPO/contents/site/version.json?ref=$MANIFEST_REF" --jq .content \
-            | base64 -d > work/version.json
+          # 清单优先取 tag 内（tag 自包含时最可复现）；main 发布树不带 site/ 时回退
+          # manifest_ref（默认 dev），并由 --version 核对版本号等于本次发布版本。
+          if gh api "repos/$REPO/contents/site/version.json?ref=$TAG" --jq .content 2>/dev/null \
+            | base64 -d > work/version.json 2>/dev/null && [ -s work/version.json ]; then
+            echo "manifest from tag $TAG"
+          else
+            gh api "repos/$REPO/contents/site/version.json?ref=$MANIFEST_REF" --jq .content \
+              | base64 -d > work/version.json
+            echo "manifest from $MANIFEST_REF"
+          fi
           python3 scripts/check-tag-manifest.py --manifest work/version.json --assets assets \
             --version "$V" \
             --existing work/existing-release.txt --existing-meta work/existing-release.tsv

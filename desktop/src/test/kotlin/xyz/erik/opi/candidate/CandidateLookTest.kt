@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 候选窗「外观」设置的门禁（2026-10-22）：设置里的候选字号三档 → 字号缩放。

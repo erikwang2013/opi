@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // opi-ctl 的 `englishpro` 动词 + state 的 `enpro=` 位（2026-10-19）：

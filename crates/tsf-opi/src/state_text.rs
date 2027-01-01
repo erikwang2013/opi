@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 直插文本队列的「入队 + 唤醒」半（从 state.rs 拆出守 500 行，2026-11-05）。
@@ -13,11 +13,14 @@
 //! 本模块是 `state` 的子模块：可以直接用父模块的私有字段，不额外开口子。
 
 use std::sync::atomic::Ordering;
+use std::sync::{Arc, Weak};
 
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::UI::WindowsAndMessaging::{SMTO_ABORTIFHUNG, SMTO_BLOCK, SendMessageTimeoutW};
 
 use super::{DRAIN_MESSAGE, EngineShared, MAX_PENDING_TEXT, TsfSharedState};
+use crate::sink::push_state;
+use crate::tsf::TsfSink;
 
 impl EngineShared {
     /// **读线程**调（候选窗 `commit_text` / 控制面 `commit`）：收下这段要直插
@@ -72,7 +75,7 @@ impl EngineShared {
     ///
     /// 不用「插入段数 > 0」当成功判据：按键线程的 drain 可能先一步把这段取走，
     /// 窗口过程随后看到空队列（返回 1），那仍是成功，不能误报上屏失败。
-    fn wake_drain(&self) -> bool {
+    pub(crate) fn wake_drain(&self) -> bool {
         let hwnd = self.drain_hwnd.load(Ordering::Relaxed);
         if hwnd == 0 {
             return false;
@@ -119,6 +122,36 @@ impl TsfSharedState {
         self.engine.has_pending_text()
     }
 
+    /// **按键线程**调：点选队列是否还有待落地点击（`tsf_timer.rs` 先查再取焦点）。
+    pub fn has_pending_selection(&self) -> bool {
+        self.engine.has_pending_selection()
+    }
+
+    /// 服务对象创建后回填候选窗接缝（`TsfTextService::new`）；幂等。
+    pub fn attach_sink(&self, sink: &Arc<dyn TsfSink>) {
+        let _ = self.sink.set(Arc::downgrade(sink));
+    }
+
+    /// 点选落地后通知候选窗（sink 未回填或服务已释放则跳过）。
+    pub(crate) fn refresh_after_select(&self) {
+        let Some(sink) = self.sink.get().and_then(Weak::upgrade) else {
+            return;
+        };
+        let Some(snapshot) = self.lock_logic().map(|logic| logic.snapshot()) else {
+            return;
+        };
+        push_state(sink.as_ref(), &snapshot);
+    }
+}
+
+impl EngineShared {
+    /// 点选队列是否非空（唤醒窗口先查，空队列不碰 COM）。
+    pub fn has_pending_selection(&self) -> bool {
+        self.pending.lock().is_ok_and(|q| !q.is_empty())
+    }
+}
+
+impl TsfSharedState {
     /// **按键线程**调：是否已记下插入目标（无键事件时为空，需从线程焦点补取）。
     pub fn target_present(&self) -> bool {
         self.target.lock().is_ok_and(|g| g.is_some())

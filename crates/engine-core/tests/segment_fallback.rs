@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **分词回退**（2026-10-10 用户裁决「输入拼音无匹配时要分词匹配」）的引擎级语义门禁。

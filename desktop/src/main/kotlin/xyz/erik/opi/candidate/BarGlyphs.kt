@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 按钮**面**：字形的「按盒取最大且不溢出」排版、三个自绘图标、以及每枚按钮的槽位表

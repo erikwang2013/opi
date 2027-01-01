@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 文本/剪贴板定向路由（2026-11-04）：只和选中设备收发。单独成文件守 500 行门禁。

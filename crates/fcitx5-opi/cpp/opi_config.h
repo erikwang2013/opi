@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // 「属性设置」：fcitx5 的**原生 addon 配置**（原生选项 + 一个 `Configurable` 入口；

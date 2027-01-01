@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.candidate
@@ -153,15 +153,20 @@ class CustomPhraseStoreTest {
     }
 
     @Test
-    fun `windows install data dir is scoped per user`() {
+    fun `legacy install data dir is scoped per user for migration only`() {
         assertEquals("u-e3b0c44298fc1c14", installUserKey(null))
         assertEquals("u-95934ac1477e4bb9", installUserKey("C:\\Users\\u"))
         val root = Files.createTempDirectory("opi-install-data")
         val data = Files.createDirectories(root.resolve("data"))
         val exe = root.resolve("opi.exe")
-        val scoped = installDataDirFor(true, exe.toString(), "C:\\Users\\u")
+        val scoped = legacyInstallUserDataDirFor(true, exe.toString(), "C:\\Users\\u")
         assertEquals(data.resolve("u-95934ac1477e4bb9"), scoped)
-        assertEquals(null, installDataDirFor(false, exe.toString(), "C:\\Users\\u"))
+        assertEquals(null, legacyInstallUserDataDirFor(false, exe.toString(), "C:\\Users\\u"))
+        // 新写入路径仍是用户私有的 LOCALAPPDATA\opi（不受 data 目录存在影响）。
+        assertEquals(
+            Path.of("/lad/opi", CUSTOM_PHRASES_FILE_NAME),
+            customPhrasesPathFor(true, "/xdg", "/home/u", "/lad"),
+        )
         Files.deleteIfExists(data); Files.deleteIfExists(root)
     }
 }

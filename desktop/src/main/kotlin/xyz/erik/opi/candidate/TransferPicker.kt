@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 桌面传输的自绘文件选择器（2026-11-04 用户报障：系统 JFileChooser 太丑）。

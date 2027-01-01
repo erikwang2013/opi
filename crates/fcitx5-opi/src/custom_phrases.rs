@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 自定义短语的**宿主文件**读取（2026-10-24 从 `data_dir.rs` 拆出：那边加本块

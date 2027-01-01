@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! C ABI **边界**测试：`opi_*` 导出（全集见 `c_abi_contract.rs` 的解析清单）在

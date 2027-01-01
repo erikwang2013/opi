@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 跨设备传输的纯逻辑门禁：开关/标签、文件 JSON、路径扫描与上限、事件解析、

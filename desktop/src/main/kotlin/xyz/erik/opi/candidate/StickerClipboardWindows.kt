@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // Windows 自有表情剪贴板：AWT 的 imageFlavor 走 CF_DIB，很多聊天软件把透明通道

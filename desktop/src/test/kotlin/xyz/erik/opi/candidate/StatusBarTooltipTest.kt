@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 状态栏按钮的悬停提示（2026-10-20）：文案唯一源 = `StatusBarButton` 的 label/hint，

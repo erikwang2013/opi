@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 直插文本的即时落地：按键线程上的 message-only 窗口（从 state.rs 拆出守 500 行）。
@@ -121,11 +121,15 @@ impl TsfSharedState {
         }
     }
 
-    /// 窗口消息：取空直插队列，返回真正落进文档的段数。
-    /// 目标为空（用户还没敲过键）时先从线程焦点补取，否则 `insert_text` 会因为
-    /// 无 context 静默丢弃 —— 正是「点了话筒直接说」的场景。
-    fn drain_speech(&self) -> usize {
-        if !self.has_pending_text() {
+    /// 窗口消息：取空点选与直插队列，返回处理的动作数。
+    /// 目标为空（用户还没敲过键）时先从线程焦点补取，否则 `select_and_insert` /
+    /// `insert_text` 会因为无 context 静默丢弃 —— 正是「点了话筒直接说」与
+    /// 「未敲键时点候选/符号」的场景。
+    ///
+    /// 点选与直插共用同一个唤醒窗口：点候选不再等下一次按键/焦点才落字；
+    /// 选词后经 sink 刷新/隐藏候选窗（与 `TsfTextService::drain_pending` 同一条逻辑）。
+    pub(super) fn drain_ui(&self) -> usize {
+        if !self.has_pending_text() && !self.has_pending_selection() {
             return 0; // 空队列不碰 COM
         }
         if !self.target_present()
@@ -133,13 +137,20 @@ impl TsfSharedState {
         {
             self.remember_target(Some(&pic));
         }
-        let mut inserted = 0;
+        let mut handled = 0;
+        while let Some((index, seq)) = self.take_pending_selection() {
+            handled += 1;
+            if self.select_and_insert(index, seq).is_none() {
+                continue; // 越界/空缓冲/目标已换：引擎没变，窗口无需刷新
+            }
+            self.refresh_after_select();
+        }
         while let Some((text, seq)) = self.take_pending_text() {
             if self.insert_text(&text, seq) {
-                inserted += 1;
+                handled += 1;
             }
         }
-        inserted
+        handled
     }
 
     /// 当前焦点文档的 base context（`ITfThreadMgr::GetFocus`）。
@@ -177,8 +188,8 @@ unsafe extern "system" fn drain_proc(
             // SAFETY: stop_drain_window 先把 state 置空再销毁窗口，Acquire 保证看到空值。
             let state = unsafe { (*ctx).state.load(Ordering::Acquire) };
             if !state.is_null() {
-                inserted = catch_unwind(AssertUnwindSafe(|| unsafe { (*state).drain_speech() }))
-                    .unwrap_or(0);
+                inserted =
+                    catch_unwind(AssertUnwindSafe(|| unsafe { (*state).drain_ui() })).unwrap_or(0);
             }
         }
         // +1：让 SendMessageTimeout 能区分「处理了但没插入(1)」和「超时(0)」。

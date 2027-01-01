@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 键面浮层（2026-10-24）：长按/上滑的按键浮层 + 9 键左列的自定义符号选择器。
@@ -25,9 +25,19 @@ final class KeyPopup: UIView {
         items.indices.contains(selectedIndex) ? items[selectedIndex].value : ""
     }
 
+    /// 当前选中项的画字（五笔字根项要拿它作预览字根）。
+    var selectedLabel: String {
+        items.indices.contains(selectedIndex) ? items[selectedIndex].label : ""
+    }
+
     /// true = 该项直接原样上屏（大写/数字/符号）；false = 进引擎匹配词库。
     var selectedDirect: Bool {
         items.indices.contains(selectedIndex) ? items[selectedIndex].direct : false
+    }
+
+    /// true = 五笔长按字根项（进编码组合，不直提上屏）。
+    var selectedWubiRoot: Bool {
+        items.indices.contains(selectedIndex) ? items[selectedIndex].wubiRoot : false
     }
 
     /// 条目数与初选下标（`KeyboardTouch` 按它们算宽度、把横向拖动换算成选项）。

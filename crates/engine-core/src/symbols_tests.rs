@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! symbols.rs 的内联测试 —— 2026-10-09 拆出（加 builtin_emoji_texts 后源文件

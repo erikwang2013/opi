@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 符号页右侧类目条（2026-11-07 从 SymbolsPage.kt 拆出：加搜索框焦点交还后

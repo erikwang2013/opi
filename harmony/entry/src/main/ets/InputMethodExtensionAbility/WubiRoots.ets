@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 五笔 86 每键键面字根（最多 4 个代表字根，首字为主字根；键面提示与输入预览共用；
@@ -27,6 +27,31 @@ const WUBI86_ALL_ROOTS: Record<string, string> = {
   'b': '子耳了也阝卩凵', 'n': '已己巳尸心忄羽乙', 'm': '山由贝冂几',
 };
 
+// 五笔长按选根（2027-01-02）：长按选根后进入编码组合（与点该键同路），只记录
+// 所选字根供拼音行预览，**不**直接提交到文本框。
+let wubiRoots: string[] = [];
+
+/** 记下 buffer 第 index 位选用的字根（预览用）。 */
+export function recordWubiRoot(index: number, root: string): void {
+  while (wubiRoots.length < index) {
+    wubiRoots.push('');
+  }
+  wubiRoots[index] = root;
+}
+
+/** 当前 buffer 长度下的选根覆盖；越界项自动丢弃（缓冲缩短/清空后失效）。 */
+export function wubiRootOverrides(codeLength: number): string[] {
+  if (wubiRoots.length > codeLength) {
+    wubiRoots = wubiRoots.slice(0, codeLength);
+  }
+  return wubiRoots;
+}
+
+/** 清空选根（缓冲清空或离开纯五笔时调用，防止下次输入沿用旧选根）。 */
+export function clearWubiRoots(): void {
+  wubiRoots = [];
+}
+
 /** 键字母 → 键面字根；非 a-z（或 z 万能键）→ 空串。 */
 export function wubiRootHint(ch: string): string {
   const roots: string | undefined = WUBI86_KEY_ROOTS[ch.toLowerCase()];
@@ -46,14 +71,19 @@ export function wubiAllRoots(ch: string): string[] {
   return out;
 }
 
-/** 把五笔码串逐键换成主字根（字根首字）并用空格分隔；认不得的字符原样保留。 */
-export function wubiRootsText(code: string): string {
+/** 把五笔码串逐键换成字根（长按选根优先）并用空格分隔；认不得的字符原样保留。 */
+export function wubiRootsText(code: string, rootOverrides: string[] = []): string {
   let out: string = '';
   for (let i = 0; i < code.length; i++) {
     if (i > 0) {
       out += ' ';
     }
     const ch: string = code.charAt(i);
+    const chosen: string | undefined = rootOverrides[i];
+    if (chosen !== undefined && chosen.length > 0 && wubiAllRoots(ch).indexOf(chosen) >= 0) {
+      out += chosen;
+      continue;
+    }
     const roots: string | undefined = WUBI86_KEY_ROOTS[ch.toLowerCase()];
     out += roots !== undefined ? roots.charAt(0) : ch;
   }

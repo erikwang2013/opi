@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 键帽像素门禁（2026-10-19 设计图裁决）：enpro 与 MODE 的 en26 面。

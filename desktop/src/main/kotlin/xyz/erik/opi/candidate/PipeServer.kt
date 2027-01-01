@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! named pipe 服务器：接受 TSF 客户端连接 → 读 NDJSON 行更新 CandidateModel →

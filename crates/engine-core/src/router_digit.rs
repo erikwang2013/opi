@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 数字键分派（2026-10-09 从 `router.rs` 拆出 —— 加「输入方案」后那里越了 500 行，

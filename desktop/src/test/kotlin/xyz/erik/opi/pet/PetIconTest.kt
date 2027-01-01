@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 窗口图标（小欧 Painter）的**纯**门禁（真渲染到 ImageBitmap，无窗口、无进程）。

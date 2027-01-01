@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **引擎设置位一族**（2026-10-13/14 陆续加满，2026-10-14 收拢）：学习/中文标点/

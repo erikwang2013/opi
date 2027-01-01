@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 自有表情页门禁（2026-10-18 用户裁决：自有是独立分类，点形态**插入图片**）。

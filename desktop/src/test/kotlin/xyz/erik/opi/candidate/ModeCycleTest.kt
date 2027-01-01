@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 模式循环的**纯函数**门禁（2026-10-14）：`opi-ctl mode` 的应答怎么翻译成新模式

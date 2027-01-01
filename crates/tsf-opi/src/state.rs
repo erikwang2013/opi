@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 引擎状态 + 文档写入：候选窗回调（`CandidateAction`）与服务对象
@@ -24,12 +24,12 @@
 //!   自己推出来的（**没有 `unsafe impl`**），读线程拿的就是这一半；
 //! - `TsfSharedState` 里剩下的 `ITfContext` / 编辑会话只挂在按键线程持有的一份上。
 //!
-//! 读线程点选只 `enqueue_select(index)` 排队，按键线程取走执行。点选的落地时机
-//! 有两处：下一个键事件开头（`tsf.rs::handle_key_inner` / `key_sink.rs::OnTestKeyDown`）
-//! 与焦点变化（`key_sink.rs::OnSetFocus`）。候选窗是非激活窗口（desktop `Main.kt`
-//! 的 `focusable = false`），点它不产生焦点事件 ⇒ 「点完候选不敲键」仍会延迟。
-//! **直插文本不再延迟**：读线程入队后同步 SendMessage `tsf_timer.rs` 的窗口，
-//! UI 线程立刻 `insert_text`（语音每 3 秒一段靠这条路径上屏）。
+//! 读线程点选 `enqueue_select(index)` 入队后同步 SendMessage `tsf_timer.rs` 的窗口
+//! （与直插文本同一条唤醒路径），UI 线程立刻执行选词并插入文档；下一个键事件开头
+//! （`tsf.rs::handle_key_inner` / `key_sink.rs::OnTestKeyDown`）与焦点变化仍会 drain 作兜底。
+//! 读线程从不碰 COM；所有插入都只在 UI 线程发生。
+//! **直插文本与点选都不再等下一次按键**：唤醒窗口在 UI 线程取空两个队列
+//! （语音每 3 秒一段、符号页多选靠这条路径即时上屏）。
 //!
 //! 排队动作带着入队时的**目标世代**（`EngineShared::target_seq`）：点选之后换了文档，
 //! 世代由按键线程推进，旧动作在执行点被丢弃 —— 不会把 A 文档的候选插进 B 文档。
@@ -228,6 +228,8 @@ pub struct TsfSharedState {
     /// 最近一次编辑会话的保活引用（唯一写入点在 `insert_into`，理由见那里：
     /// 异步回调可能在本次调用返回之后才到）。只保最后一个，下一次插入替换。
     keepalive: Mutex<Option<ITfEditSession>>,
+    /// 候选窗接缝弱引用（`TsfTextService::new` 回填；点选落地后刷新/隐藏候选窗）。
+    sink: OnceLock<Weak<dyn TsfSink>>,
 }
 
 impl TsfSharedState {
@@ -239,6 +241,7 @@ impl TsfSharedState {
             client_id: AtomicU32::new(0),
             target: Mutex::new(None),
             keepalive: Mutex::new(None),
+            sink: OnceLock::new(),
         }
     }
 
@@ -426,10 +429,13 @@ impl SharedAction {
 
 impl CandidateAction for SharedAction {
     /// **读线程**上跑：只入队，不碰引擎也不走 COM（理由见类型头）。
-    /// 执行与随之而来的窗口刷新都在按键线程（`tsf.rs` 的 `drain_pending`）——
-    /// 这里刷是白刷：此刻引擎还没选词，缓冲一个字节都没变。
+    /// 入队后同步唤醒按键线程的 drain 窗口（与直插文本同一条 `tsf_timer.rs` 路径）：
+    /// 点候选不再等下一次按键/焦点变化才插入；窗口未建（Deactivate 竞态）或宿主
+    /// 无响应时退回旧行为，下一次按键/焦点仍会 drain。
     fn on_select(&self, index: usize) {
-        self.engine.enqueue_select(index);
+        if self.engine.enqueue_select(index) {
+            self.engine.wake_drain();
+        }
     }
 
     fn on_next_page(&self) {

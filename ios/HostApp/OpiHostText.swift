@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 宿主 App 的中英语言层。宿主 App 与键盘扩展不共享容器，所以这里按系统语言决定：

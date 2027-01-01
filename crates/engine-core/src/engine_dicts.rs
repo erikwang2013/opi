@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 词典换装一族（2026-10-14 从 `engine.rs` 拆出 —— 加导入词库层后那里越了 500 行

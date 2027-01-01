@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 繁体现代词 + 康熙补充读音的**候选窗可达**门禁（2026-10-18 用户裁决）。

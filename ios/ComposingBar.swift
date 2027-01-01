@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 拼音行（2026-10-23）。语义对齐 Android `ime/ComposingBar.kt`：组合输入时，

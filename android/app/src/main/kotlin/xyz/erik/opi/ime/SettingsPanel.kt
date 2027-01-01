@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.ime
@@ -74,6 +74,7 @@ fun SettingsPanel(
     var fuzzyPairs by remember { mutableStateOf(prefs.fuzzyPairs) }
     var correction by remember { mutableStateOf(prefs.correction) }
     var jianpin by remember { mutableStateOf(prefs.jianpin) }
+    var chinesePunct by remember { mutableStateOf(prefs.chinesePunct) }
     var association by remember { mutableStateOf(prefs.association) }
     var showOwn by remember { mutableStateOf(prefs.showOwn) }
     var clip by remember { mutableStateOf(prefs.clipEnabled) }
@@ -122,6 +123,11 @@ fun SettingsPanel(
                 jianpin = v
                 controller.setJianpin(v)
                 prefs.jianpin = v
+            }
+            ToggleRow("Chinese punctuation", chinesePunct) { v ->
+                chinesePunct = v
+                controller.setChinesePunct(v)
+                prefs.chinesePunct = v
             }
             ToggleRow("Smart association", association) { v ->
                 association = v

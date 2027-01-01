@@ -15,6 +15,7 @@
 | Android | APK（完整 / 普通 / 基础） | 见 [Android 安装](docs/install/android.md) |
 | Windows | EXE（完整 / 普通 / 基础，unsigned） | 见 [Windows 安装](docs/install/windows.md) |
 | Linux | DEB / RPM（完整 / 普通 / 基础） | 见 [Linux 安装](docs/install/linux.md) |
+| Linux（Nix / NixOS） | Nix flake（从源码构建，fcitx5 插件 + 桌面应用） | 见 [Nix 安装](docs/install/nix.md) |
 | macOS | PKG（内测，unsigned） | 见 [macOS](docs/install/macos.md) |
 | iOS | IPA（内测，unsigned） | 见 [iOS](docs/install/ios.md) |
 | HarmonyOS | HAP（内测，unsigned） | 见 [HarmonyOS](docs/install/harmony.md) |
@@ -24,7 +25,7 @@
 - **完整包 / 普通包**：全部词库随包；Android / Windows / Linux 桌面端的语音引擎与模型按需下载（不再内置 615MB 模型，安装包低于 100MB；完整包保留为兼容档位，下载同一份轻量产物）；macOS 与鸿蒙安装包内置语音引擎（模型仍按需下载），iOS 使用系统本地语音。
 - **基础包**：app 代码 + 拼音主词库；Android / Windows / Linux 桌面端的语音引擎、模型与扩展词库在设置页按需下载。
 
-Linux 装完必须把 OPI 加进 fcitx5 输入法组，见 [Linux 安装 §4](docs/install/linux.md)。
+Linux 装完必须把 OPI 加进 fcitx5 输入法组，见 [Linux 安装 §4](docs/install/linux.md)。NixOS 可用 `programs.opi.enable = true` 模块接入 fcitx5，见 [Nix 安装](docs/install/nix.md)。
 
 ## 核心
 
@@ -34,9 +35,9 @@ Linux 装完必须把 OPI 加进 fcitx5 输入法组，见 [Linux 安装 §4](do
 - **内置词库**：拼音、繁体、五笔、笔画、生僻字、高频词与联想，覆盖全国省市区乡镇村五级地名、自然地理、景区名胜与历史古称别称，以及神话传说、常用人名、影视、古今人物、娱乐、体育赛事与游戏等常用专名；主词库采用源词库 + 组合编码的 v2 紧凑格式、笔画/五笔码表采用去偏移的 v3 紧凑格式（中英文词表同样压缩），离线可用。
 - **跨设备传输**：局域网发现与加密会话，文件/文件夹/照片/文本/剪贴板；新设备需两端核对 6 位确认码，已配对设备自动重连，文件传输限速上限 2 GiB/s，设置提供「默认接收」开关；多设备可指定收发对象。
 - **智能联想**：提交词组后给出语义续接（默认关闭，可在设置开启）；联想小表按词边界与最长匹配过滤，避免跨词碎片和数字模板噪声，候选附链式续接。
-- **五笔**：26 键键面显示每键字根（最多 4 个），长按字母键可选择该键全部字根，纯五笔输入预览按主字根组合显示（Android / iOS / 鸿蒙）。
+- **五笔**：26 键键面显示每键字根（最多 4 个），长按字母键可选择该键全部字根并进入编码组合匹配（不直接上屏；输入预览按所选字根组合显示，Android / iOS / 鸿蒙）。
 - **本地语音**：SenseVoice / Whisper 本机识别，音频不落盘、不上传；Android / Windows / Linux 桌面端语音引擎与模型均不内置、首次安装/升级后提示按需下载；macOS / 鸿蒙安装包内置引擎、模型按需下载；iOS 使用系统本地语音识别。
-- **本地数据**：Windows 安装目录 `<install>\data` 下按用户隔离的子目录（`u-<hash>`）保存自定义短语与学习词频，跨升级保留，卸载时可选择保留；语音引擎与模型保存在用户私有目录 `%LOCALAPPDATA%\opi\models`，升级同样保留。
+- **本地数据**：Windows 用户私有目录 `%LOCALAPPDATA%\opi` 保存设置、自定义短语与学习词频（系统按用户隔离 ACL，跨升级保留，卸载时可选择保留；旧版 `<install>\data` 下的数据首次读取自动沿用）；语音引擎与模型保存在 `%LOCALAPPDATA%\opi\models`，升级同样保留。
 - **小欧宠物与十二形态**：输入状态驱动小欧表情；移动端顶部还有笑、欢乐、哭、沮丧、惊恐、愤怒、撒娇、卖萌、讨好、敲打、捂脸、吐舌头十二形态轮播。
 - **可验证的性能**：引擎热路径、首帧与候选取回均有测试与预算，见 [性能记录](docs/performance.md)。
 

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 候选管道的句柄包装、断开与写帧（从 `candidate_io.rs` 拆出守 500 行）。

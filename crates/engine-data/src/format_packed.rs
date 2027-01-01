@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `.opid` v3 去偏移紧凑格式（2027-01-01）：给非拼音方案码表（笔画/五笔）用。

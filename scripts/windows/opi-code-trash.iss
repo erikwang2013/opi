@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // opi.iss 的 [Code] 片段：把被旧 TSF DLL（或候选窗进程）映射住的 tsf_opi.dll /

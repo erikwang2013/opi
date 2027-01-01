@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! NDJSON 解析器的嵌套深度上限（Protocol.kt）。纯 JVM，无 JNA、无 Windows 依赖

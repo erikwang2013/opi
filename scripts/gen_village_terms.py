@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 
 """全国村级（村委会/居委会）地名 → data/raw/village_terms.tsv（word\\tpinyin）。
@@ -7,8 +7,8 @@
 来源：modood/Administrative-divisions-of-China `dist/villages.csv`（WTFPL，2023 年
 统计用区划代码和城乡划分代码，620,573 行；commit + sha256 + 行数三件套钉死）。
 原表是机构全名（`多福巷社区居委会`、`楼梓庄村委会`、`小红门村民委员会`），本脚本：
-1. 去行政后缀得到地名本体（多福巷 / 楼梓庄 / 小红门），并补全 `村` / `社区` 两种
-   常用称谓（已有后缀不重复补），作为全国村名与地方名；
+1. 去行政后缀得到地名本体（多福巷 / 楼梓庄 / 小红门 / 岗厦），2 字本体同样保留，
+   并补全 `村` / `社区` 两种常用称谓（已有后缀不重复补），作为全国村名与地方名；
 2. 注音：先用现有词典（`extra_phrases.tsv` + luna 单字读音 + Unihan kMandarin 兜底）
    做最长前缀匹配（地名多音字如 厦门/六安/乐清 已被前缀词校正），余下按字注音；
    `place_sources` 的地名多音校正（CHAR_FIX / WORD_FIX / PREFIX_FIX）一并生效；
@@ -155,21 +155,19 @@ def split_variants(names: list[str]) -> list[tuple[str, str]]:
             if base.endswith(tail) and len(base) > len(tail):
                 base = base[: -len(tail)]
                 break
-        # 2027-01-01：2 字裸村名（如 倪河/坭河）与常用词海量同音，只保留 >=3 字的
-        # 本体与补全后的「XX村 / XX社区」形式，避免候选被地名噪声挤占。
+        # 2027-01-02：用户反馈众多 2 字地名/村名（深圳的岗厦/水围/皇岗/西丽…）输入
+        # 拼音后完全查不到候选 —— 裸地名一律保留（含 2 字），补全的「XX村 / XX社区」
+        # 照旧；村镇地名层排在常用词库之后，不会挤占常用候选首位。
         candidates = []
         if base.endswith("村") or base.endswith("社区"):
             # 本体已带通名（一村/中关村）：不再补后缀，否则造出「一村村」。
             candidates.append(base)
         else:
-            if len(base) >= 3:
-                candidates.append(base)
+            candidates.append(base)
             if group == "village":
                 candidates.append(base + "村")
             elif group == "community":
                 candidates.append(base + "社区")
-            else:
-                candidates.append(base)
         for word in candidates:
             if not (2 <= len(word) <= 12):
                 continue
@@ -202,19 +200,37 @@ def _term_words() -> set[str]:
             for line in p.read_text(encoding="utf-8").splitlines():
                 if line.strip():
                     out.add(line.split("\t", 1)[0])
+    # extra_phrases 里 order < 500000 的行就是历次生成的扩展地名/人名层（即使某个
+    # 术语文件被重写或暂时少了一行，也不会被误当成「已存在」而漏生成）。
+    ep = ROOT / "data" / "raw" / "extra_phrases.tsv"
+    if ep.is_file():
+        for line in ep.read_text(encoding="utf-8").splitlines():
+            cols = line.split("\t")
+            if len(cols) >= 3:
+                try:
+                    if int(cols[2]) < 500_000:
+                        out.add(cols[0])
+                except ValueError:
+                    pass
     return out
 
 
 def load_existing():
     skip = _term_words()
     words: dict[str, str] = {}
+    keys: set[str] = set()
     with EXTRA.open(encoding="utf-8") as f:
         for line in f:
             cols = line.rstrip("\n").split("\t")
-            if len(cols) >= 2 and cols[0] not in skip and cols[0] not in words:
-                words[cols[0]] = cols[1]
-    luna_words = {w for w, _, _ in read_opid(LUNA) if w not in skip}
-    return words, luna_words
+            if len(cols) >= 2:
+                if cols[1]:
+                    keys.add(cols[1])
+                if cols[0] not in skip and cols[0] not in words:
+                    words[cols[0]] = cols[1]
+    luna_rows = read_opid(LUNA)
+    luna_words = {w for w, _, _ in luna_rows if w not in skip}
+    keys.update(py for _, py, _ in luna_rows if py)
+    return words, luna_words, keys
 
 
 def build_charmap() -> dict[str, str]:
@@ -301,10 +317,11 @@ key_ok = _key_ok
 def main() -> int:
     names = load_names(fetch())
     variants = split_variants(names)
-    existing, luna_words = load_existing()
+    existing, luna_words, existing_keys = load_existing()
     charmap = build_charmap()
     annotate = make_annotator(existing, charmap, key_ok)
 
+    all_words = {w for w, _ in variants}
     out: list[tuple[str, str]] = []
     seen: set[tuple[str, str]] = set()
     skipped_existing = 0
@@ -316,6 +333,13 @@ def main() -> int:
             continue
         py = annotate(word)
         if py is None:
+            dropped += 1
+            continue
+        # 2 字裸村名（倪河/坭河/倪浒 这类纯乡村）：只在该拼音键还没有任何词条、且
+        # 全国没有同名「XX社区」时补入，避免与既有常用词/三字词抢前缀输入
+        # （如 nih → 你好）。2 字社区名（岗厦/水围/皇岗/西丽 等城市地名）照常补入。
+        if (len(word) == 2 and py in existing_keys
+                and (word + "社区") not in all_words):
             dropped += 1
             continue
         if (word, py) in seen:

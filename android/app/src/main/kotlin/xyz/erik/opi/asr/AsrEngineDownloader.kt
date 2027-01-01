@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.asr
@@ -191,6 +191,7 @@ internal object AsrEngineDownloader {
             tmp.copyRecursively(dest, overwrite = true)
             tmp.deleteRecursively()
         }
+        AsrEngine.writeFormat(dest)
     }
 
     private fun publish(received: Long, total: Long) {

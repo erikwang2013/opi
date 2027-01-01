@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 简拼（声母缩写）：`zg` → `zhongguo`、`nh` → `nihao`，与全拼**映射到同一批候选**。

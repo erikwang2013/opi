@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 自定义短语门禁（2026-10-23）：导入/导出、校验原子性、精确优先、9/14 键编码、

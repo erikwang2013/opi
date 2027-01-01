@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 两轨 IME（fcitx5-opi / tsf-opi）的**行为**对照 —— 不是结构对照。

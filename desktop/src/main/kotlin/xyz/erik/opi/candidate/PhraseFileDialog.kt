@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 自定义短语页的文件选择器与有界读（从 `CustomPhrasesPage.kt` 拆出：那边加中英

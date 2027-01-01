@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `opi_fcitx5_import_dict` / `opi_fcitx5_set_dict_enabled` 的行为门禁（2026-10-14，M3）。

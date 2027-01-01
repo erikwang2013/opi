@@ -1,4 +1,4 @@
-<!-- SPDX-FileCopyrightText: 2026 erik.xyz -->
+<!-- SPDX-FileCopyrightText: 2026-2027 erik.xyz -->
 <!-- SPDX-License-Identifier: MIT（本 README 的文字；下面的数据夹具不是 MIT） -->
 
 # 外部词库夹具（测试专用）

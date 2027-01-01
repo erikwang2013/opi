@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! caret（输入位置）→ 候选窗左上角（Windows 目标专属，从 `tsf.rs` 拆出守 500 行）。

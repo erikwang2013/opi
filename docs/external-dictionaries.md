@@ -1,4 +1,4 @@
-<!-- SPDX-FileCopyrightText: 2026 erik.xyz -->
+<!-- SPDX-FileCopyrightText: 2026-2027 erik.xyz -->
 <!-- SPDX-License-Identifier: MIT（本文；文中数据产物另有许可） -->
 
 # 外部词库导入：CustomPinyinDictionary / rime-wanxiang

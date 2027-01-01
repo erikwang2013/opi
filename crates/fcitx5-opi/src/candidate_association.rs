@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 联想收起（2026-10-27，Spec §5）：清引擎联想态，并作废一次抓取缓存 ——

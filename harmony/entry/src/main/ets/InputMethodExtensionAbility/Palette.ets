@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 键盘配色：Android `keyboard/Palette.kt` 的**逐值镜像**（12 款皮肤 + 暗光 + 长辈）。

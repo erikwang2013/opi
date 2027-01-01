@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `libopi_asr` 加载层的门禁：候选路径、依赖 preload 顺序、缺库时折成可读错误。

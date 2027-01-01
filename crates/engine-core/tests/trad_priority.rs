@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **简体优先**门禁（用户裁决 2026-10-13：「所有端切换简体就用简体数据，切换繁体就用

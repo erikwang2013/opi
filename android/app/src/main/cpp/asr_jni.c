@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 薄 JNI 层：只做 Java 类型 <-> C ABI 的搬运，不碰识别逻辑。

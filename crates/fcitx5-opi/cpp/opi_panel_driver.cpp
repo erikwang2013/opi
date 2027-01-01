@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // OPI fcitx5 面板推进验证驱动 —— **手工 harness，不进 CI**（CI 上没有 fcitx5

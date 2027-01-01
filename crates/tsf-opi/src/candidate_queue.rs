@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 候选窗出站队列（平台中立）：有界、保序、单消费者，溢出丢弃与关闭语义有主机单测。

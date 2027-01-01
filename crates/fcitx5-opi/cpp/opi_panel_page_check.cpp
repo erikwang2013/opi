@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // §3b UI 翻页接口 —— 从 `opi_panel_driver.cpp` 拆出的**片段**，不是独立驱动

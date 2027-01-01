@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 组字中的 `-` / `=` 翻页（2026-10-09 用户报障：「桌面端减号、等号不能翻页候选词」）。

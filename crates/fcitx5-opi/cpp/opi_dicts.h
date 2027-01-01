@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // 导入词库（2026-10-14，M3 的 2c **fcitx5 半边**）：扫词库目录 → 逐条 import →

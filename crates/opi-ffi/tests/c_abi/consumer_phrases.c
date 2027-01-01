@@ -1,4 +1,4 @@
-/* SPDX-FileCopyrightText: 2026 erik.xyz
+/* SPDX-FileCopyrightText: 2026-2027 erik.xyz
  * SPDX-License-Identifier: MIT
  *
  * consumer.c 的 **#include 片段**（不是独立 TU）：`[14] 自定义短语` 那一段。

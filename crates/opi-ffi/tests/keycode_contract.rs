@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **第五道**契约门禁：常量「**值**」契约（前四道：JNI 名字/描述符、C 声明面、

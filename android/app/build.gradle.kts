@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 import java.io.File
@@ -66,8 +66,8 @@ android {
         targetSdk = 34
         // 与发布 tag 对齐（此前 9 个 tag 期间 versionCode 一直是 1、versionName 一直是
         // "1.0.0"：APK 既无法被识别，也无法覆盖安装升级）。
-        versionCode = 136
-        versionName = "1.31.25"
+        versionCode = 137
+        versionName = "1.31.26"
         buildConfigField("String", "PACKAGE_TIER", "\"$packageTier\"")
         // 2027-01-01：三档都不再内置语音模型（全量模型约 615MB，按需下载并跨升级保留）。
         // 2027-01-01：语音引擎不再随 APK 内置（三档都由设置页下载 / 首次启动提示下载）。
@@ -249,6 +249,10 @@ val buildAsrNative by tasks.registering {
                     "--sysroot=${toolchain.resolve("sysroot")} " +
                     "-I${toolchain.resolve("sysroot/usr/include")} " +
                     "-I${toolchain.resolve("sysroot/usr/include/$triple")}",
+                // Android 链接器按 DT_SONAME 匹配已加载库：cdylib 默认不带 SONAME，
+                // API 30+ 上 libopi_asr_jni.so 的 NEEDED libopi_asr.so 会解析不到
+                // （dlopen failed: library "libopi_asr.so" not found，2027-01-02 复现）。
+                "RUSTFLAGS" to "-C link-arg=-Wl,-soname,libopi_asr.so",
                 "PATH" to "${toolchain.resolve("bin")}${File.pathSeparator}${System.getenv("PATH").orEmpty()}",
             )
             // sherpa-rs-sys 的 build.rs 往 target/<triple>/release/deps 拷动态库时不会先建
@@ -274,6 +278,7 @@ val buildAsrNative by tasks.registering {
                     "-o", dest.resolve("libopi_asr_jni.so").absolutePath,
                     asrShim.asFile.absolutePath,
                     "-L${built.absolutePath}", "-lopi_asr", "-ldl",
+                    "-Wl,-soname,libopi_asr_jni.so",
                 ),
             )
         }

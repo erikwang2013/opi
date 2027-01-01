@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // `opi-ctl` 的 D-Bus 传输层：进程外 `dbus-send` 的两步调用（GetNameOwner →

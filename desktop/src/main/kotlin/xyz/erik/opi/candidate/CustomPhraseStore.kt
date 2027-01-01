@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 自定义短语的**宿主真源**（2026-10-24）：启用开关 + 整张短语表分别落在
@@ -7,7 +7,7 @@
 //!
 //! · Linux = `$XDG_DATA_HOME/opi/`（缺省 `~/.local/share/opi/`；读侧
 //!   `fcitx5-opi/src/custom_phrases.rs`）
-//! · Windows = `<install>\data\u-<hash>`（按用户隔离；旧版回退 `%LOCALAPPDATA%\opi\`）
+//! · Windows = `%LOCALAPPDATA%\opi`（系统按用户隔离；旧版 `<install>\data\u-<hash>` 只读回退）
 //!   （读侧 `tsf-opi/src/custom_phrases.rs`，由 `dict_path::data_root_from_dicts` 推导）
 //!
 //! 路径推导是**纯函数**（环境量当参数传），单测钉住两条路径 —— 写错 = 设置窗看着
@@ -63,8 +63,8 @@ internal fun installUserKey(identity: String?): String {
 }
 
 /**
- * Windows 安装目录下的原始 data 根 `<install>\data`（安装器初始化并按用户收紧 ACL）。
- * 目录不存在（旧安装/开发态）→ null，回退 `%LOCALAPPDATA%\opi`。
+ * Windows 安装目录下的原始 data 根 `<install>\data`（旧版迁移只读回退用；
+ * 新写入落在 `%LOCALAPPDATA%\opi`，见 [customPhrasesPathFor]）。
  */
 internal fun installDataBaseDirFor(windows: Boolean, appPath: String?): Path? {
     if (!windows) return null
@@ -75,11 +75,11 @@ internal fun installDataBaseDirFor(windows: Boolean, appPath: String?): Path? {
 }
 
 /**
- * Windows 安装目录下按用户隔离的数据目录 `<install>\data\u-<hash>`。
- * 2027-01-01 起自定义短语/学习词频落这里，升级同一安装目录不删；目录本身在首次保存时
- * 创建，由安装器收紧后的 ACL 决定「每用户只能访问自己的子目录」。
+ * v1.31.25 的安装目录按用户数据目录 `<install>\data\u-<hash>`（**只读迁移回退**）。
+ * 2027-01-02 起新写入改回用户私有的 `%LOCALAPPDATA%\opi`：安装目录 data 根只能给
+ * Users 建子目录权限（AD），同机用户可以抢先创建别人的可预测子目录。
  */
-internal fun installDataDirFor(
+internal fun legacyInstallUserDataDirFor(
     windows: Boolean,
     appPath: String?,
     userIdentity: String? = currentInstallUserIdentity(),
@@ -134,10 +134,18 @@ private fun hostPath(fileName: String): Path = phrasesPathFor(
     xdgDataHome = System.getenv("XDG_DATA_HOME"),
     home = System.getenv("HOME"),
     localAppData = System.getenv("LOCALAPPDATA"),
-    installDataDir = installDataDirFor(isWindows(), System.getProperty("jpackage.app-path")),
 )
 
-/** v1.31.24 的安装目录根文件（升级迁移读取回退；新写入落在按用户子目录）。 */
+/** v1.31.25 的安装目录按用户子目录文件（升级迁移只读回退；新写入落在 LOCALAPPDATA\opi）。 */
+private fun legacyScopedInstallPath(fileName: String, path: Path): Path? {
+    if (!isWindows()) return null
+    val base = legacyInstallUserDataDirFor(true, System.getProperty("jpackage.app-path"))
+        ?: return null
+    val old = base.resolve(fileName)
+    return old.takeIf { it != path && Files.isRegularFile(it) }
+}
+
+/** v1.31.24 的安装目录根文件（升级迁移只读回退）。 */
 private fun legacyInstallPath(fileName: String, path: Path): Path? {
     if (!isWindows()) return null
     val base = installDataBaseDirFor(true, System.getProperty("jpackage.app-path")) ?: return null
@@ -165,16 +173,19 @@ fun englishCustomPhrasesPath(): Path = hostPath(CUSTOM_PHRASES_EN_FILE_NAME)
  * 同一姿态）。
  */
 fun loadCustomPhrases(path: Path = customPhrasesPath()): CustomPhraseState {
-    // 升级迁移：新位置（按用户子目录）没有文件时依次读 v1.31.24 安装目录根文件、
-    // 旧 %LOCALAPPDATA%\opi 那份；下次保存会原子写到新位置，之后就走新文件。
+    // 升级迁移：新位置（%LOCALAPPDATA%\opi）没有文件时依次读 v1.31.25 安装目录
+    // 按用户子目录文件、v1.31.24 安装目录根文件、旧 LOCALAPPDATA 那份（与旧路径
+    // 相同时跳过）；下次保存会原子写到新位置，之后就走新文件。
     val isDefault = path == customPhrasesPath() || path == englishCustomPhrasesPath()
     val name = path.fileName.toString()
+    val legacyScoped = if (isDefault) legacyScopedInstallPath(name, path) else null
     val legacyInstall = if (isDefault) legacyInstallPath(name, path) else null
     val legacy = if (isDefault) {
         legacyHostPath(name).takeIf { it != path && Files.isRegularFile(it) }
     } else null
     val source = when {
         Files.isRegularFile(path) -> path
+        legacyScoped != null -> legacyScoped
         legacyInstall != null -> legacyInstall
         legacy != null -> legacy
         else -> path

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `opi_key_event` 的 C ABI 集成测试（`#[path]` 引入 cabi_test.rs，同一测试二进制 ——

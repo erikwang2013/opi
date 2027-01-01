@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 「不进任务栏」的文字面门禁（无 X、无 JNA）：EWMH 原子名字面量 + `_NET_WM_STATE` 的

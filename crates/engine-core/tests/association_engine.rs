@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 提交后联想（Task 5）：状态、生成配比与候选注入。
@@ -177,4 +177,31 @@ fn association_cache_reuses_root_and_separates_traditional() {
     assert_eq!(e.select(0), "今天");
     let got: Vec<String> = e.candidates(8).into_iter().map(|c| c.text).collect();
     assert_eq!(got, vec!["吃飯"], "繁体模式不得命中简体缓存");
+}
+
+#[test]
+fn replacing_traditional_dict_clears_association_cache() {
+    let mut e = engine();
+    let trad_a = AssocDict::new()
+        .word("jintian", "今天", 900)
+        .suffix("今天", &[("甲", 90)]);
+    let trad_b = AssocDict::new()
+        .word("jintian", "今天", 900)
+        .suffix("今天", &[("乙", 90)]);
+    e.set_trad_dict(Some(Box::new(trad_a)));
+    e.switch_mode(Mode::Traditional);
+    type_str(&mut e, "jintian");
+    assert_eq!(e.select(0), "今天");
+    let first: Vec<String> = e.candidates(8).into_iter().map(|c| c.text).collect();
+    assert_eq!(first, vec!["甲"]);
+
+    e.set_trad_dict(Some(Box::new(trad_b)));
+    type_str(&mut e, "jintian");
+    assert_eq!(e.select(0), "今天");
+    let next: Vec<String> = e.candidates(8).into_iter().map(|c| c.text).collect();
+    assert_eq!(
+        next,
+        vec!["乙"],
+        "换词典后必须清空联想缓存，不得复用旧词典结果"
+    );
 }

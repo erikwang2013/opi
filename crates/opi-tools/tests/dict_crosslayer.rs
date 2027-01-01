@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 词库产物的**跨层一致性**：同一批字节，CLI `verify`（走 `engine_data::load_bytes`）

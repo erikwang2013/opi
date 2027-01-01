@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 字节串工具：有序区间扫描（`symbols` 的关键字索引与 engine-data 的二分上界共用）。

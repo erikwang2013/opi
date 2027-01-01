@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // §10 `mode`（模式循环，用户裁决 2026-10-14）—— 从 `opi_ctl_driver.cpp` 拆出来的

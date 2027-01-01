@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **多字词组合识别**（2026-10-23，用户报障：`yanchunzheng` 打不出「厌蠢症」、

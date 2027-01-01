@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 #
 # OPI fcitx5 胶水的验证 harness —— **手工跑，不进 CI**（CI 上没有 fcitx5 的

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! C ABI 出口（iOS M7 预留）：`opi_*` 函数，UTF-16 字符串（ptr+len），

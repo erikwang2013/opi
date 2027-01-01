@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 一对多配对与在线：三台设备逐对手动核对 SAS 配对后，每台都与其余两台同时在线、

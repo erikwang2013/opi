@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 符号类目一族的**数据侧**：解析（`parse`）→ 文件顺位（`symbolDataCandidates`）→
@@ -85,8 +85,16 @@ object SymbolCategories {
  * Windows = ① `%LOCALAPPDATA%\opi\` → ② exe 同目录 → ③ `exe 同目录\app\`（jpackage 的
  * `--input`/Compose `files` 落在 app image 的 `app\`，词库/DLL 也在那里；2026-10-21 起
  * 符号类目 TSV 随包放在这儿）。`exeDir` 为 null（非 jpackage 启动：IDE/命令行）时 ②③ 退出。
+ * Linux = ① `$XDG_DATA_HOME/opi/` → ② `$XDG_DATA_DIRS` 各目录下的 `opi/`（Nix 等把数据装进
+ * profile 的 `share/`，XDG 数据目录就是它的查找路径）→ ③ `/usr/share/opi/`（发行版包的落点）。
  */
-fun symbolDataCandidates(windows: Boolean, localAppData: String?, exeDir: Path?): List<Path> =
+fun symbolDataCandidates(
+    windows: Boolean,
+    localAppData: String?,
+    exeDir: Path?,
+    xdgDataDirs: String? = null,
+    xdgDataHome: String? = null,
+): List<Path> =
     if (windows) {
         val base = localAppData?.takeIf { it.isNotEmpty() } ?: "."
         listOfNotNull(
@@ -95,7 +103,15 @@ fun symbolDataCandidates(windows: Boolean, localAppData: String?, exeDir: Path?)
             exeDir?.resolve("app")?.resolve("symbol_categories.tsv"),
         )
     } else {
-        listOf(Paths.get("/usr/share/opi/symbol_categories.tsv"))
+        val out = ArrayList<Path>()
+        xdgDataHome?.takeIf { it.isNotEmpty() }?.let {
+            out.add(Paths.get(it, "opi", "symbol_categories.tsv"))
+        }
+        xdgDataDirs?.split(':')?.forEach { dir ->
+            if (dir.isNotEmpty()) out.add(Paths.get(dir, "opi", "symbol_categories.tsv"))
+        }
+        out.add(Paths.get("/usr/share/opi/symbol_categories.tsv"))
+        out
     }
 
 /**
@@ -113,7 +129,13 @@ internal fun exeDir(): Path? =
  * （那边把坏原因记进 notes 再换候选；这边页面只有那一种降级显示，故不留 note）。
  */
 fun loadSymbolCategories(
-    paths: List<Path> = symbolDataCandidates(isWindows(), System.getenv("LOCALAPPDATA"), exeDir()),
+    paths: List<Path> = symbolDataCandidates(
+        isWindows(),
+        System.getenv("LOCALAPPDATA"),
+        exeDir(),
+        System.getenv("XDG_DATA_DIRS"),
+        System.getenv("XDG_DATA_HOME"),
+    ),
 ): List<SymbolCategories.Category> {
     for (p in paths) {
         val cats = try {

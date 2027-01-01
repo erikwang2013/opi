@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 桌面传输的三个分类拖拽入口（2026-11-04 用户要求：入口框做大、虚线、分类清楚）。

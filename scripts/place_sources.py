@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 
 """全国地名、政务与机构名称词库（gen_extra_phrases 的追加层）。
@@ -192,6 +192,9 @@ MUNICIPALITIES = {"北京市", "天津市", "上海市", "重庆市"}
 COUNTY_ENDINGS = ("县", "区", "市", "旗", "自治县", "自治旗", "林区", "特区")
 
 T_FINE, T_TOWN, T_ORG, T_COMPOSITE = 1800, 1500, 2000, 1300
+# 2027-01-02：区划短名（去掉 省/市/区/县/街道/镇/乡 后缀，如 西丽街道 → 西丽）
+# 补进地名层；用户输入的很多地名是不带行政后缀的短名。频档最低，不挤常用词。
+T_BARE = 1200
 
 
 def _fetch() -> str:
@@ -271,6 +274,7 @@ def load_terms(syls: set, is_trad, key_ok, counter) -> list[tuple[str, str, int]
         return cur["ext_name"]
 
     place_py: dict[str, set[str]] = {}
+    bare_py: dict[str, set[str]] = {}
     word_freq: dict[str, int] = {}
     root_of: dict[str, str] = {}
     for r in rows:
@@ -290,6 +294,15 @@ def load_terms(syls: set, is_trad, key_ok, counter) -> list[tuple[str, str, int]
             if not key_ok(py, syls):
                 raise RuntimeError(f"地名拼音非法（不在 SYLLABLES）：{word!r} -> {py!r}")
             place_py.setdefault(word, set()).add(py)
+        # 短名（不带行政后缀）：2–12 字纯汉字，读音按 name 逐字注音；WORD_FIX 若给
+        # 了多读（如 六合街道），短名取第一读。
+        bare = name.strip()
+        if (suffix and bare and bare != word and 2 <= len(bare) <= 12
+                and all(is_cjk(c) for c in bare) and not any(is_trad(c) for c in bare)
+                and bare not in SKIP_WORDS):
+            bare_py_for_word = "".join(_name_py(name, r["pinyin"]))
+            if key_ok(bare_py_for_word, syls):
+                bare_py.setdefault(bare, set()).add(bare_py_for_word)
         word_freq[word] = T_FINE if r["deep"] in ("0", "1", "2") else T_TOWN
         root_of[word] = province_of(r)
 
@@ -297,6 +310,9 @@ def load_terms(syls: set, is_trad, key_ok, counter) -> list[tuple[str, str, int]
     for word in sorted(place_py):
         for py in sorted(place_py[word]):
             out.append((word, py, word_freq[word]))
+    for word in sorted(bare_py):
+        for py in sorted(bare_py[word]):
+            out.append((word, py, T_BARE))
 
     orgs = _org_rows()
     for word, py in orgs:

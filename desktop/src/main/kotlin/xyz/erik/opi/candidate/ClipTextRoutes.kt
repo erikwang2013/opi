@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 文本/剪贴板路由的 FFI 薄封装（从 ClipService.kt 拆出守 500 行门禁）。

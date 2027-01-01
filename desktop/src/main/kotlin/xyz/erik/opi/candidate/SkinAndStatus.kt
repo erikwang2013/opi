@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 皮肤与状态栏的**枚举 + 纯函数**（2026-10-14 从 `Settings.kt` 拆出：加拼音方式/

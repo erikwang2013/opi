@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 用户词恢复/防抖落盘/清空的门禁（`user_words.rs`）。全部用临时目录，不碰真实

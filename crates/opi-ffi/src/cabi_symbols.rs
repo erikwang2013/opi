@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! C ABI 出口的**符号 / 表情一族**（从 `cabi.rs` 拆出：加表情两出口后到 499/500 ——

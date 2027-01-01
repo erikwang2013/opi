@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 引擎薄壳：双 ABI（JNI + C）共享同一引擎单例（SINGLETON）与实现，避免双份逻辑。

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // OPI iOS 宿主 App —— 承载键盘扩展（Apple 规定扩展不能独立安装），并给出
@@ -207,7 +207,7 @@ final class HomeViewController: UIViewController {
         addCard(title: "About", body: [
             HostText.t("Opi Input Method (opi) v") + version +
                 HostText.t(" · Back to basics, a multi-platform input method for everyone."),
-            "Code is MIT licensed; dictionary data is licensed separately from the code. © 2026 erik.xyz",
+            "Code is MIT licensed; dictionary data is licensed separately from the code. © 2026-2027 erik.xyz",
         ])
         addLink(Self.homeURL)
         addLink(Self.projectURL)

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 版本更新检测（2026-10-22 用户裁决：「增加新版本更新提示和检测更新」，下载地址

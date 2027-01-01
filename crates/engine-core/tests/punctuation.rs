@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 引擎层标点表 + 全角/半角开关（用户裁决 2026-09-27：「引擎层加标点表，四端走同一条路」）。

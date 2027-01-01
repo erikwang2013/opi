@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 可打印键「按下/抬起同判」的回归测试 + 键码空间的退化行为（`#[path]` 引入

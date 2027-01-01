@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 英文专业键（en/pro）的门禁：生效范围（只在英文输入法）、老插件识别、常驻开关。

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 事件/对端 → JSON（`cabi_clip.rs` 的**非导出**辅助，拆出只为 500 行门禁）。

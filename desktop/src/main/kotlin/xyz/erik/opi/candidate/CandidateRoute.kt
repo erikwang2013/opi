@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 候选管道的**版本隔离 + 消息取舍**（2026-10-25 从 PipeServer.kt 拆出：那边

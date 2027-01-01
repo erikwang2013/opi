@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 虚拟键盘窗（2026-10-10 用户裁决「虚拟键盘本期就做」）：无边框 + 置顶 +

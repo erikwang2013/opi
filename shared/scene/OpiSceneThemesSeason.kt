@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 秋色与冬雪主题。秋色 = 暖橙树冠/南瓜/落叶/蘑菇；冬雪 = 雪地/雪人/枯树/

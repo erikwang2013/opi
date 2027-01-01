@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 平台中立键路由的语义测试：**逐条对标两轨**（`crates/fcitx5-opi/src/input_method_tests.rs`

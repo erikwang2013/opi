@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // 五笔码表的**装载**（2026-10-14，M4 第二波 fcitx5 半边）：按 `WubiPlan` 在

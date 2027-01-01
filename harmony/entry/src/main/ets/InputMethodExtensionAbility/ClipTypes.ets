@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // opi-clip 的宿主侧投影类型（从 ClipSync.ets 拆出：2026-11-03 传输功能要复用，

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 两个新面板（2026-10-20）：皮肤 / 键盘模式（关于已搬到 `AboutPanel.swift`）。

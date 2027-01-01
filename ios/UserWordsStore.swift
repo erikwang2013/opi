@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 用户词落盘（2026-10-28）。此前引擎的学习只活在内存里，扩展进程一退就全忘。

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 模糊拼音的**引擎级**门禁（走 `Engine::candidates`，不绕到 `dict.query` 取排序：

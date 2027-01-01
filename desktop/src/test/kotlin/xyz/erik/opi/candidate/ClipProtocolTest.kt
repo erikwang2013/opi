@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! opi-clip 事件/状态/控制面快照的纯逻辑门禁（无 FFI、无剪贴板、无网络）。

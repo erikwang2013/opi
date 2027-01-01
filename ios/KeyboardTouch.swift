@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 触摸接线（2026-10-23 从 `KeyboardLayout.swift` 机械搬出；那边压 500 行门禁）。
@@ -218,7 +218,13 @@ extension KeyboardLayout {
         guard let popup = activePopup else { return }
         let text = popup.selectedValue
         let direct = popup.selectedDirect
+        let wubiRoot = popup.selectedWubiRoot
+        let label = popup.selectedLabel
         hideKeyPopup()
+        if wubiRoot {
+            delegate?.keyboardLayout(self, didSelectWubiRoot: label, letter: text)
+            return
+        }
         if direct {
             // 走控制器的 `.commitText`（只 insertText、不过引擎），与符号面板同一条。
             delegate?.keyboardLayout(self, didTapFunction: .commitText(text))

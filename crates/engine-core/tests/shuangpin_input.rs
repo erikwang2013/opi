@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 双拼**端到端**门禁（2026-10-13 用户裁决「主流同款全套」）：经 `Engine::candidates`

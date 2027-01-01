@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **候选三档**门禁（2026-10-14 用户裁决：「候选词里优先给符合拼音的候选字，然后是词组，

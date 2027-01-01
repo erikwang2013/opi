@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // addon 类（OpiEngine）的**声明**。拆出来只有一个理由：`opi_fcitx5.cpp` 有 500 行

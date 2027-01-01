@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // opi-ctl 的**总线寻址/防激活**契约测试 —— 从 `opi_ctl_cli.rs` 拆出来的子模块

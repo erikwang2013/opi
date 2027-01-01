@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 更新检测（`UpdateCheck.kt`）的纯函数门禁：版本比较、两个数据源的解析、失败语义、

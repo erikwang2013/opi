@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 
 """Rime `*.dict.yaml`（rime-wanxiang 等）→ OPI 导入词库 TSV（2026-10-26）。

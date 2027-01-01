@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 搜索的**纯函数**门禁（2026-10-13）：`opi-ctl search` 的应答怎么翻译成显示态

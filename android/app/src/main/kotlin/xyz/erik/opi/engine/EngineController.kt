@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.engine
@@ -162,6 +162,10 @@ class EngineController(
     var wubiStyle by mutableStateOf(0)
         private set
 
+    /** 五笔长按选根：buffer 下标 → 选定字根（仅纯五笔预览用；缓冲清空/换方案自动失效）。 */
+    var wubiRootOverrides by mutableStateOf<Map<Int, String>>(emptyMap())
+        internal set
+
     internal var candidatePageIndex by mutableStateOf(0)
     private var lastQuery: String? = null // buffer 变化才重置页码（shift 等操作不重置）
 
@@ -271,6 +275,7 @@ class EngineController(
             reading = candidateReadings.firstOrNull().orEmpty()
         }
         gateAssociation() // 智能联想默认关闭：空缓冲候选（联想项）不推给 UI
+        if (buffer.isEmpty() || inputScheme != InputScheme.WUBI || wubiStyle != 0) wubiRootOverrides = emptyMap()
         onBufferSynced() // 组合串同步点（必须最后）
     }
 
@@ -294,6 +299,9 @@ class EngineController(
         api.clear()
         refresh()
     }
+
+    /** 五笔长按选根：记下即将追加位置的选定字根（只影响预览，不直接上屏）。 */
+    fun recordWubiRoot(root: String) { wubiRootOverrides = wubiRootOverrides + (buffer.length to root) }
 
     /**
      * 回车（缓冲非空时）该做什么 —— 0=选首候选、1=清空、2=上屏原文（2026-10-14 接线）。
@@ -417,6 +425,12 @@ class EngineController(
 
     fun setJianpin(on: Boolean) {
         api.setJianpin(on)
+        refresh()
+    }
+
+    /** 中文标点开关（设置项；与 `toggleChinesePunct` 同一档，切模式不重置）。 */
+    fun setChinesePunct(on: Boolean) {
+        api.setChinesePunct(on)
         refresh()
     }
 

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `candidates.rs` 的单元测试（`#[path]` 引入，见该文件尾部）：单测独立成文件以保持

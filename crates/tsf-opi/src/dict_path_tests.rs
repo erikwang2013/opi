@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `dict_path` 的路径解析 + 回退语义测试。本机（Linux）可真跑：被测代码平台中立，
@@ -397,7 +397,7 @@ fn load_trad_corrupt_only_is_none() {
 }
 
 #[test]
-fn user_data_root_prefers_install_data_dir_when_present() {
+fn user_data_root_is_localappdata_and_keeps_install_legacy_roots() {
     use super::{resolve_data_root, resolve_data_roots, user_data_dir_name};
     use std::ffi::OsStr;
     let identity = OsStr::new("C:\\Users\\u");
@@ -408,15 +408,20 @@ fn user_data_root_prefers_install_data_dir_when_present() {
     let data = root.path().join("data");
     fs::create_dir_all(&app).unwrap();
     fs::create_dir_all(&data).unwrap();
-    let (got, base) = resolve_data_roots(
+    let (got, legacy_user, base) = resolve_data_roots(
         Some(OsStr::new("C:/Users/u/AppData/Local")),
         Some(&app),
         Some(identity),
     );
     assert_eq!(
         got,
-        data.join("u-95934ac1477e4bb9"),
-        "安装目录 data 存在 → 按用户子目录优先"
+        PathBuf::from("C:/Users/u/AppData/Local").join("opi"),
+        "写入位置始终是用户私有的 %LOCALAPPDATA%\\opi，不优先安装目录 data"
+    );
+    assert_eq!(
+        legacy_user,
+        Some(data.join("u-95934ac1477e4bb9")),
+        "v1.31.25 的 u-<hash> 仅作只读回退"
     );
     assert_eq!(base, Some(data.clone()));
     let got_only = resolve_data_root(

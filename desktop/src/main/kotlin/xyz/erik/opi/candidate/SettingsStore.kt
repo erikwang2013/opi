@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 配置落点与读写（2026-11-03 从 Settings.kt 拆出：桌面独有键多了一份落点后

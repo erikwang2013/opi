@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 英文单词联想（数据 `data/raw/en_words.tsv`，CC-BY 3.0 —— 来源与署名见

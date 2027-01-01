@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! C2：TSF（Text Services Framework）COM 胶水层（Windows 目标专属，
@@ -22,7 +22,6 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Mutex};
-
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
 use windows::Win32::UI::TextServices::{
     ITfContext, ITfFnConfigure, ITfFnConfigure_Impl, ITfFunction, ITfFunction_Impl,
@@ -95,6 +94,7 @@ impl TsfTextService {
     /// （从前这里写的是"坏路径由 `EngineShared::load` 报错，调用方决定回退"，
     /// 那条路已随词库解析落地取消。）
     pub fn new(state: TsfSharedState, sink: Arc<dyn TsfSink>) -> Self {
+        state.attach_sink(&sink);
         Self {
             state,
             langbar: Mutex::new(None),

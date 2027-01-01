@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 工具条面板：皮肤 / 键盘模式 / 关于 / 输入模式（Android ImeToolbar.kt 的四个面板）。
@@ -416,7 +416,7 @@ export struct AboutPanel {
           this.Head(t('Update'))
           UpdateSection({ currentVersion: appVersion() })
           this.Head(t('Copyright'))
-          this.Para(t('© 2026 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code'))
+          this.Para(t('© 2026-2027 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code'))
           this.Head(t('Emoji data'))
           this.Para(t('Emoji from OpenMoji (CC BY-SA 4.0); kaomoji from rime_kaomoji_dict (MIT); opi stickers/icons are proprietary project assets and require a license for commercial use'))
           this.Head(t('Links'))

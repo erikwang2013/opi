@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **`# Safety` 段的执行点**：`cabi.rs` 里带**裸指针 / 所有权句柄**入参的导出，

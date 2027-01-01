@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 主块的排序/去重与追加档合并（2026-11-02 性能审计；`candidates.rs` 已在 500 行

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 空格/标点收尾的**当前页首条**回归（2026-10-24 用户报障「桌面端翻页后直接确认

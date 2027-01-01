@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 候选上限门禁（两轨同源，配对：`candidate_limits_tests.rs` ↔ `logic_limits_tests.rs`）。

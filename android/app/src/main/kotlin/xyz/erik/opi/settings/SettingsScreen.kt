@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.settings
@@ -102,6 +102,7 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
     var fuzzyPairs by remember { mutableStateOf(prefs.fuzzyPairs) }
     var correction by remember { mutableStateOf(prefs.correction) }
     var jianpin by remember { mutableStateOf(prefs.jianpin) }
+    var chinesePunct by remember { mutableStateOf(prefs.chinesePunct) }
     var association by remember { mutableStateOf(prefs.association) }
     var showOwn by remember { mutableStateOf(prefs.showOwn) }
     var confirmClear by remember { mutableStateOf(false) }
@@ -231,20 +232,11 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                 }
                 HorizontalDivider()
                 if (settingsTab == 0) {
-                ListItem(
-                    headlineContent = { Text("Learning") },
-                    supportingContent = { Text("Learn word frequencies from your choices") },
-                    trailingContent = {
-                        Switch(
-                            checked = learner,
-                            onCheckedChange = { v ->
-                                learner = v
-                                engineCall { OpiEngine.setLearner(v) }
-                                prefs.learn = v
-                            },
-                        )
-                    },
-                )
+                SettingsSwitchItem("Learning", "Learn word frequencies from your choices", learner) { v ->
+                    learner = v
+                    engineCall { OpiEngine.setLearner(v) }
+                    prefs.learn = v
+                }
                 HorizontalDivider()
                 // 模糊音**逐对多选**（2026-10-13 用户裁决「可多选类似 z=zh」）：总开关
                 // （开=全勾/关=全不勾）+ 逐组微调；首次触碰即把旧布尔态具体化成列表
@@ -308,20 +300,21 @@ fun SettingsScreen(dictionaryDegraded: Boolean) {
                     },
                 )
                 HorizontalDivider()
-                ListItem(
-                    headlineContent = { Text("Abbreviated pinyin") },
-                    supportingContent = { Text("Initials: nh → hello, zg → China") },
-                    trailingContent = {
-                        Switch(
-                            checked = jianpin,
-                            onCheckedChange = { v ->
-                                jianpin = v
-                                engineCall { OpiEngine.setJianpin(v) }
-                                prefs.jianpin = v
-                            },
-                        )
-                    },
-                )
+                SettingsSwitchItem("Abbreviated pinyin", "Initials: nh → hello, zg → China", jianpin) { v ->
+                    jianpin = v
+                    engineCall { OpiEngine.setJianpin(v) }
+                    prefs.jianpin = v
+                }
+                HorizontalDivider()
+                SettingsSwitchItem(
+                    "Chinese punctuation",
+                    "Auto-convert Chinese punctuation and paired quotes (independent of the full-width switch)",
+                    chinesePunct,
+                ) { v ->
+                    chinesePunct = v
+                    engineCall { OpiEngine.setChinesePunct(v) }
+                    prefs.chinesePunct = v
+                }
                 HorizontalDivider()
                 // 智能联想（2026-10-28 用户裁决「默认关闭」）：无引擎出口，宿主侧 gate。
                 ListItem(

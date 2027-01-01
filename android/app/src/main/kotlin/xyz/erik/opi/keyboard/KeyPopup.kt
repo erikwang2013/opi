@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.keyboard
@@ -40,6 +40,8 @@ data class KeyAlternative(
     val fontSize: TextUnit? = null,
     /** true = 直接原样上屏（大写/数字/符号）；false = 进引擎（小写字母，含 9 键单字母类）。 */
     val direct: Boolean = false,
+    /** 五笔长按字根项：label=字根、value=该键字母；选中进组合预览而非直提上屏。 */
+    val wubiRoot: Boolean = false,
 )
 
 /** 弹层每格宽/高：手势按同一常数把**横向**拖动换算成「移了几格」。 */

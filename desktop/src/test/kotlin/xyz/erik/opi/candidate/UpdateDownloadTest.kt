@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 应用内更新下载的门禁：本地 HttpServer 起一个临时端点，真下、真算 SHA-256、真落盘。

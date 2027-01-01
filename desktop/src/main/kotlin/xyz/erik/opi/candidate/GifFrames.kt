@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! GIF 帧解码（自有表情页用，2026-10-19 用户裁决「面板里要显示真 GIF 动图」）。

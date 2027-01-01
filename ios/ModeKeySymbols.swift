@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 26/14 键的符号提示与浮层条目（2026-10-24）。
@@ -108,9 +108,11 @@ extension ModeKeyTables {
         }
         let scales: [CGFloat] = head.isEmpty ? [1] : [headScale, 1]
         let kv = lower.unicodeScalars.first.map { OpiKey.printable($0) } ?? 0
-        // 五笔态长按/上滑弹层：该键全部字根，选中即原样上屏（2027-01-01 用户要求）。
+        // 五笔态长按/上滑弹层：该键全部字根；选中进入字根组合匹配（不直接上屏）。
         if wubi {
-            let roots = wubiAllRoots(for: letter).map { KeyPopupItem($0, direct: true) }
+            let roots = wubiAllRoots(for: letter).map {
+                KeyPopupItem($0, value: String(letter).lowercased(), direct: false, wubiRoot: true)
+            }
             return KeySpec(
                 label, keyval: kv, fallback: .text(lower),
                 fontSize: 22, lineScales: scales, cornerHint: nil,
@@ -158,9 +160,12 @@ extension ModeKeyTables {
     }
 }
 
-/// 五笔码串 → 主字根组合（空格分隔）；未知字符原样保留（Android `wubiRootsText` 同款）。
-func wubiRootsText(_ code: String) -> String {
-    code.map { ch in
-        ModeKeyTables.wubiMainRoot(for: ch) ?? String(ch)
+/// 五笔码串 → 字根组合（空格分隔；长按选根优先）；未知字符原样保留（Android `wubiRootsText` 同款）。
+func wubiRootsText(_ code: String, rootOverrides: [Int: String] = [:]) -> String {
+    code.enumerated().map { index, ch in
+        if let chosen = rootOverrides[index], ModeKeyTables.wubiAllRoots(for: ch).contains(chosen) {
+            return chosen
+        }
+        return ModeKeyTables.wubiMainRoot(for: ch) ?? String(ch)
     }.joined(separator: " ")
 }

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **500 行规矩的门禁** —— 此前这条规矩**零工具把守**：全仓 `wc -l` 只出现在
@@ -30,6 +30,7 @@
 //! | `crates/fcitx5-opi/data/`（2026-10-16 加） | **随包分发的数据资产**（同 android assets 那条）：symbol_categories.tsv 与康熙词库 kangxi.tsv —— 后者 2 万行文本又暴露了同一缺口。数据不是源码 |
 //! | `harmony/entry/src/main/resources/rawfile/`（2026-10-20 加） | **随包分发的数据资产**（同 android assets 那条）：symbol_categories.tsv 与 rare_index.tsv（10 万行）由 `scripts/prepare_harmony_dicts.sh` 拷入。数据不是源码 |
 //! | `Cargo.lock`（按文件名） | cargo 生成并重写的锁文件（本仓 730 行），不是源码 —— 属于**按名字放行的两类**之一（另一类是下面的中间态） |
+//! | `nix/gradle-artifacts.json`（按文件名，2027-01-02 加） | Nix 离线 Gradle 仓库的工件 URL + SHA-256 清单（306 项、1532 行，由干净构建导出），与 `Cargo.lock` 同类的依赖锁定数据，不是可拆的源码 |
 //! | `*.tmp` / `*.tmp.*`（按文件名） | **原子写的中间态**：写完即 rename，正常只活毫秒级。本仓三处原子写用裸 `.tmp`（`engine-data/src/user_words.rs` 的 `TMP_SUFFIX`、`crates/fcitx5-opi/src/data_dir.rs:56`、`scripts/gen_*.py`），实测撞红的还有 `macos/README.md.tmp.<pid>.<rand>` 这一种。它**不是源码，是源码的中间态** —— 瞬时文件不该让门禁在并发树里周期性假红（那种红重跑就没有、不可复现，最容易被当成真回归查半天）。代价如实记：谁把一个超线的 `*.tmp` **永久**留在这儿，本门禁看不见 |
 //! | 非 UTF-8 文件 | 二进制（`.opid` `.so` `.a` `.class` `.deb` `ruvector.db` …）—— 按**内容**判，不列扩展名 |
 //!
@@ -82,7 +83,8 @@ fn path_is_excluded(rel: &str) -> bool {
 /// ⚠️ 按名字放行的只有**两类**：这个（生成物）与 [`is_transient`]（原子写的中间态）。
 /// 再有超线的**源码**不许往这两类里塞 —— 那是拆文件的事。
 fn is_generated(name: &str) -> bool {
-    name == "Cargo.lock"
+    // gradle-artifacts.json 与 Cargo.lock 同类：逐工件 URL/SHA-256 的锁定清单。
+    name == "Cargo.lock" || name == "gradle-artifacts.json"
 }
 
 /// **原子写的中间态**（写完即 rename，正常生命周期毫秒级）。

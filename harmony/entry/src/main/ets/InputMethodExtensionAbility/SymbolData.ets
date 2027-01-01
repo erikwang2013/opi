@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 符号页类目与生僻字索引的解析/缓存（Android `SymbolCategories.kt` + `RareIndex.kt` 的镜像）。

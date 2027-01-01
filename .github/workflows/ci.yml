@@ -90,6 +90,22 @@ jobs:
           persist-credentials: false
       - run: python3 -m unittest discover -s scripts/tests -v
 
+  # Nix 包（flake.nix + nix/）真构建门禁：flake.lock 钉住 nixpkgs，离线 Maven 清单
+  # 与桌面依赖断档会在这里红，不再等到 Nix 用户构建时才发现。
+  nix:
+    name: Nix — flake check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - run: nix flake check -L --no-write-lock-file
+
   rust:
     name: Rust — fmt + test + clippy
     runs-on: ubuntu-latest

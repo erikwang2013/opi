@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **候选三档 · 真库组**（2026-10-14 用户裁决；夹具组在 `engine-core/tests/candidate_tiers.rs`）。

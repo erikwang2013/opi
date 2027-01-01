@@ -30,7 +30,10 @@
   }
 
   const year = $('#year');
-  if (year) year.textContent = String(new Date().getFullYear());
+  if (year) {
+    const currentYear = new Date().getFullYear();
+    year.textContent = currentYear > 2026 ? `2026-${currentYear}` : '2026';
+  }
 
   const header = $('.site-header');
   const progress = $('.scroll-progress span');

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! JNI 声明面契约的**机械**部分：`jni.rs` 的 `RegisterNatives` 表 ↔ 宿主类里的

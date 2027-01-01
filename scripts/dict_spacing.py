@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 
 """词库 freq 的位置编码：固定容量 + 固定层基址（gen_luna_dict / gen_trad_dict 共用）。

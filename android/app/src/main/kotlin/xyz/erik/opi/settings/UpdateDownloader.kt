@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! Android 应用内更新下载（2026-10-31 用户裁决：不再跳浏览器，后台下载 + 关于里显示

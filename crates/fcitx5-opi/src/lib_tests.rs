@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 由 lib.rs 搬出（`#[path]` 引入）以保持本文件 <500 行，与 input_method_tests.rs 同惯例。

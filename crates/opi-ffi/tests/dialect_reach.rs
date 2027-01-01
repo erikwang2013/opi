@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **方言词字可达门禁**（2026-10-17 用户裁决「只要有词库输入就要同步匹配，特别是

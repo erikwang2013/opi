@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **按键类展开一族**（9/14 键方案）—— 2026-10-12 从 `candidates.rs` 拆出（当初为

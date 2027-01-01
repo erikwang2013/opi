@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 英文模式的 C ABI 键路由用例（2026-10-18 从 `key_event.rs` 拆出 —— 单词联想

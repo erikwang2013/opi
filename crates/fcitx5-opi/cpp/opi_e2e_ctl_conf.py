@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 
 """opi-ctl 变体的「配置面」与公用底层（2026-10-10）—— 从 opi_e2e_ctl.py 分

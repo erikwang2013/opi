@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 设置页「跨设备剪贴板」区块。只在键盘设置页可见；数据由 ClipSync 每 500ms 投影一次。

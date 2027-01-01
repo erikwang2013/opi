@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `Engine` 的符号浏览一族（装载 / 入口 / 出口 / 选中）+ 符号表查询的转发出口。

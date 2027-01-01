@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! opi-clip 的 JNI 出口。语义与 C ABI（`cabi_clip.rs`）**同源**：两边都调

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- SPDX-FileCopyrightText: 2026 erik.xyz | SPDX-License-Identifier: MIT -->
+<!-- SPDX-FileCopyrightText: 2026-2027 erik.xyz | SPDX-License-Identifier: MIT -->
 <!--
   OPI 生命周期图，两条独立的生命线：
     上：词库生命周期 —— 从构建产物到进程内只读映射，含损坏回退分支

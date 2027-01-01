@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 真词库上的联想门禁（Spec §9.3）：入库的 luna/trad 必须带词排序索引与语义小表，

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 关于面板（2026-10-20，2026-10-21 从 `KeyboardPanels.swift` 搬出）。
@@ -109,7 +109,7 @@ final class AboutPanel: UIView {
         }
         stack.addArrangedSubview(updateView)
         addHeading("Copyright")
-        addParagraph("© 2026 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code")
+        addParagraph("© 2026-2027 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code")
         addHeading("Emoji data")
         addParagraph(
             "Emoji from OpenMoji (CC BY-SA 4.0); kaomoji from rime_kaomoji_dict (MIT); opi stickers/icons are proprietary project assets and require a license for commercial use"

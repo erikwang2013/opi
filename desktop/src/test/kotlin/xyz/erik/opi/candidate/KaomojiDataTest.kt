@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 颜文字数据门禁（2026-10-18）：解析口径逐行镜像 Android `KaomojiCategories`，

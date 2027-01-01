@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 符号页的**数据层**门禁：TSV 解析、页大小、数据文件落点（+ 真资产双向钉住）。
@@ -84,6 +84,21 @@ class SymbolCategoriesTest {
         assertEquals(
             listOf(Paths.get("/usr/share/opi/symbol_categories.tsv")),
             symbolDataCandidates(windows = false, localAppData = "/la", exeDir = exe),
+        )
+        // Linux 的 XDG 顺位（Nix profile / 用户目录）在发行版路径之前；空条目跳过。
+        assertEquals(
+            listOf(
+                Paths.get("/home/u/.local/share", "opi", "symbol_categories.tsv"),
+                Paths.get("/run/current-system/sw/share", "opi", "symbol_categories.tsv"),
+                Paths.get("/usr/share/opi/symbol_categories.tsv"),
+            ),
+            symbolDataCandidates(
+                windows = false,
+                localAppData = null,
+                exeDir = exe,
+                xdgDataDirs = ":/run/current-system/sw/share:",
+                xdgDataHome = "/home/u/.local/share",
+            ),
         )
     }
 

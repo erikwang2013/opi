@@ -1,18 +1,17 @@
-<!-- SPDX-FileCopyrightText: 2026 erik.xyz -->
+<!-- SPDX-FileCopyrightText: 2026-2027 erik.xyz -->
 <!-- SPDX-License-Identifier: MIT -->
 
 # Windows 端（TSF）编译 / 打包 / 使用
 
-> ### 2027-01-01 更新注记
+> ### 2027-01-02 安全修订（用户数据位置）
 >
-> - **用户数据跨升级保留**：自定义短语与学习词频写入安装目录
->   `<install>\data\u-<hash>`（按当前 Windows 用户隔离；安装器收紧 `data` ACL：
->   SYSTEM/Administrators/CREATOR OWNER 完整控制，Users 仅可创建自己的子目录，
->   不能读写或删除其他用户目录）；升级同一安装目录不删；旧版安装在 `data` 根的
->   JSON 由安装器迁移到当前用户目录并删除，旧版 `%LOCALAPPDATA%\opi` 的数据首次
->   读取自动沿用。卸载时交互式询问是否保留用户数据
->   （静默卸载默认保留；交互式选“否”只删当前用户的 `u-<hash>`，`/DELETEUSERDATA` 才清除全部
->   用户的 data；安装器在 ACL 收紧失败时会中止安装，避免静默退回到共享可写）。
+> - **用户数据**：自定义短语与学习词频写入用户私有目录 `%LOCALAPPDATA%\opi`
+>   （Windows 自带按用户隔离 ACL，跨升级保留；卸载交互式询问是否保留）。
+>   v1.31.25 曾放在 `<install>\data\u-<hash>`，但安装器只能给 `data` 根授
+>   `Users:(RX,AD)`（任意本地用户可建子目录，能抢先占用别人可预测的目录）；
+>   现改为**只读回退**：新位置缺失时依次读旧 `u-<hash>` 与 v1.31.24 `data` 根文件，
+>   下次保存写回 `%LOCALAPPDATA%\opi`。`{app}\data` ACL 收紧为
+>   SYSTEM/Administrators 完全控制、Users 只读（无 AD）；`icacls` 失败中止安装。
 > - **TSF 学习词频落盘**：`opi_user_words.json`（与 fcitx5/Android/macOS 同名同 schema），
 >   提交/失活时落盘，重启与升级后自动恢复。
 > - **语音引擎与模型不再随包内置**：三档一致，首次安装/升级后打开设置会提示是否下载语音引擎
@@ -61,7 +60,9 @@
 > **【订正 2026-10-20】** Windows 的**包名 / 启动器 / 安装器一律叫 `opi`**（不再叫
 > `opi-candidates`），默认安装目录 `C:\Program Files\opi`。用户入口改为 CI 打出的
 > **EXE 安装器** `opi-<版本>-windows-x64-setup.exe`（Inno Setup，job `desktop-exe`，§2.5）：
-> TSF 注册在文件落盘后执行 64 位 `regsvr32 /s`，**只记录退出码，失败不回滚安装**。
+> TSF 注册在文件落盘后执行 64 位 `regsvr32 /s`，**失败不回滚安装**；交互式安装会弹
+> MsgBox 提示注册失败（2026-10-21 起，静默安装只记日志），退出码与语言 profile 缺失
+> 都会提示。
 > 后处理 MSI 降为**内部证据**（artifact 现名 `opi-msi-internal-v<版本>`），它的注册
 > 动作仍是 Type 1、失败会回滚整包 —— 这正是 Server Core 上「根本装不上」的旧形状。
 > EXE 的容器内静默安装/卸载冒烟已在 2026-10-20 的 v1.17.0 run 跑绿
@@ -538,8 +539,8 @@ C:\Program Files\opi\unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
   会把用户键盘列表条目一起删掉，而 `RegisterProfile` 不会重新加回，升级用户会
   发现输入法从列表消失。DLL 已缺失时 `UnregisterTsf` 提前返回，上面的注册表
   兜底仍会执行。`usPostUninstall` 再清一次 trash 并删除空目录。
-  **用户数据默认保留**：安装目录 `<install>\data\u-<hash>`（按用户隔离的自定义短语、学习词频等）与 `%LOCALAPPDATA%\opi`（设置、词库、语音引擎与模型等）
-  与旧 `%LOCALAPPDATA%\opi`（`settings.ini`、`dicts\`）都是用户数据，不是安装残留；
+  **用户数据默认保留**：`%LOCALAPPDATA%\opi`（设置、自定义短语、学习词频、词库、语音引擎与模型等）
+  与旧版遗留的 `<install>\data`（只读迁移回退）都是用户数据，不是安装残留；
   交互式卸载会询问是否保留（默认保留），静默卸载也默认保留；需要全清时用
   `unins000.exe /VERYSILENT /DELETEUSERDATA`（静默脚本/干净机器）。
   真机验证（2026-10-21，Windows 10 Home）：正常卸载、映射 DLL + 运行中候选窗、
@@ -1358,7 +1359,9 @@ trigger **≤32 个 ASCII 字母**（`CustomPhraseCodec` 与 `engine-core/src/cu
 （新设备上线自动与多台设备互信）；文件分块限速上限提升至 2 GiB/s（突发 4 GiB），
 实际吞吐由局域网与设备性能决定。 **2026-12-31（v1.31.21）**：撤销设备持久生效；入站传输不截断已有 `.part`、不覆盖同名文件（自动追加 ` (1)`）；桌面剪贴板/传输文本长度统一按 UTF-8 字节预检；配对应答校验静态公钥指纹并按来源 IP 限流。
 
-**2027-01-01（v1.31.25）**：用户数据改为 `<install>\data\u-<hash>` 按用户隔离；安装器收紧 `data` ACL（SYSTEM/Administrators/CREATOR OWNER 完整控制，Users 仅 RX+AD），`icacls` 失败时中止安装；v1.31.24 根级 `data\*.json` 自动迁移到当前用户目录并删除，交互式卸载“否”只删当前用户目录，`/DELETEUSERDATA` 才清除全部用户数据；智能联想小表重建并去除跨词/数字噪声。
+**2027-01-02（v1.31.26）**：用户数据写入位置改回用户私有目录 `%LOCALAPPDATA%\opi`（v1.31.25 安装目录 `u-<hash>` 仅作只读回退，下次保存写回新位置）；`{app}\data` ACL 收紧为 SYSTEM/Administrators 完全控制、Users 只读；TSF 点选候选立即上屏（消息窗唤醒 UI 线程 drain）；拼音主词库补齐 2 字村名/社区名与区划短名；五笔长按选字根改为进入编码组合匹配；新增 Nix 包（Linux）。**真机未验证**。
+
+**2027-01-01（v1.31.25）**：用户数据改为 `<install>\data\u-<hash>` 按用户隔离；安装器收紧 `data` ACL（SYSTEM/Administrators/CREATOR OWNER 完整控制，Users 仅 RX+AD），`icacls` 失败时中止安装；v1.31.24 根级 `data\*.json` 自动迁移到当前用户目录并删除，交互式卸载“否”只删当前用户目录，`/DELETEUSERDATA` 才清除全部用户数据；智能联想小表重建并去除跨词/数字噪声。（**2027-01-02 订正**：`Users:(RX,AD)` 允许同机用户抢占 `u-<hash>`，写入位置改回 `%LOCALAPPDATA%\opi`；`<install>\data` 仅作只读迁移回退，见文首。）
 
 **2027-01-01（v1.31.24）**：TSF 候选通道升级为 `\\.\pipe\opi-v3` 认证管道（基于 `%LOCALAPPDATA%\opi\control.token` 与双向随机 nonce 的 SHA-256 挑战应答），保留 `\\.\pipe\opi-v2` 兼容 v1.31.23 旧 DLL，停止监听更早的 `\\.\pipe\opi`；提权运行的 TSF 设置页改为使用资源管理器令牌降权启动；完整包不再内置语音模型（与普通包同为全量词库轻量产物，三档安装包均低于 100 MB）；安装/卸载与用户数据保留逻辑保持。
 
@@ -1609,7 +1612,7 @@ TSF 那一半是官方 API 写的，**没有"预期键路径"可对照** —— 
 |---|---|---|---|
 | 1 | ~~**词库仍没有打包步骤**~~ **【订正 2026-10-20】已修**：EXE 与 MSI 的 app image 都带 `app\luna.opid`（与 DLL 同目录）。**剩余缺口**：TSF 是否真加载了它只在文件层面被 CI 断言，GUI 宿主里看不到装载日志 | §2.4、§2.5 | 文件开箱即命中第二候选；「真加载」仍待真机 |
 | 2 | **没有人拉起候选窗进程**；~~候选窗也没有 Windows 安装包~~ **【订正 2026-10-09】** 安装包有了（§2.5 的 `opi-desktop-msi-*` artifact），但它在 Release 之外、90 天过期。**【订正 2026-10-17】** 后处理后的 `.msi` 里「装完点 Finish 自启」已接线（§2.5）—— 但**这条线本身未在真机验证**。**【订正 2026-10-19】** 经 v1.15.1 实物 MSI 核实：到 v1.15.1 为止的 **Release 资产全部是未后处理**的原始包（无注册动作；用户真机报障即此）。**【订正 2026-10-20】** EXE 用户入口已加登录自启（HKLM Run，卸载删除）+ 完成页拉起；未在真机验证 | §4.3 #1、§2.5 | 候选窗现在会自启（真机未验证）；打字链路不依赖它是否已起 |
-| 3 | ~~**点选延迟到下一个键事件才插入**~~ **【订正 2026-10-28】** 落地时机加了 `OnSetFocus`（见 #4），但**点了候选原地不动、不敲键**仍不会插入（候选窗非激活，点它无焦点事件）—— 升级路径见 `state.rs` 模块头 | `state.rs` 模块头、`tsf.rs::drain_pending` | 点了不敲键 = 字不出现（仍在，真机未验证） |
+| 3 | ~~**点选延迟到下一个键事件才插入**~~ **【订正 2026-10-28】** 落地时机加了 `OnSetFocus`（见 #4）。**【2027-01-02】已修**：读线程入队后同步唤醒 `tsf_timer.rs` 的 message-only 窗口，UI 线程立刻 `drain_ui` 选词并插入；点候选不再等下一个键/焦点事件（按键/焦点 drain 保留为兜底）。**真机未验证** | `state.rs` `enqueue_select`/`wake_drain`、`tsf_timer.rs::drain_ui` | 点完不敲键也上字；真机待验 |
 | 4 | ~~`OnSetFocus` 空实现（drain 的天然落点没接）~~ **【订正 2026-10-28】** 已接线：`key_sink.rs::OnSetFocus` 调 `drain_pending`（线程依据：`ITfKeyEventSink` 按 tid 注册、TSF 在宿主 UI 线程回调）；`fforeground` 只触发落地、不决定目标 | `key_sink.rs` 的 `OnSetFocus` | 焦点切走/切回时排队点选会落地；不覆盖「点完候选不动」（#3） |
 | 5 | ~~点选后换文档 → 插到上一个文档~~ **【订正 2026-10-28】** 已修：`EngineShared::target_seq` 世代号，键事件的 context 变了就推进，旧动作在执行点丢弃（`select_and_insert` / `insert_text`）。代价：那次点选丢了 | `state.rs` 的 `note_target` / `target_seq` | 不再插错文档；真机未验证 |
 | 6 | ~~**`Deactivate` 是骨架**~~ **【订正 2026-10-28】** `UnadviseKeyEventSink` 此前已接（与 `Activate` 配对）；本轮补：清队列（`clear_pending`）、释放插入目标与编辑会话保活（`clear_target`）、清引擎缓冲（`logic.clear()`），候选窗由 `sink.disconnect()` 收起。**没有 ITfComposition 可结束**（缓冲只活在候选窗，文档侧无 composition）。**真机未验证** | `tsf.rs::Deactivate`；`state.rs` | 失活后不再残留队列/缓冲；运行时行为待真机 |
