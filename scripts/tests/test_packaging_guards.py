@@ -79,7 +79,8 @@ class PackagingGuardTest(unittest.TestCase):
         self.assertIn("*S-1-3-0:(OI)(CI)F", acl)
         self.assertIn("hardened data dir (icacls=0)", acl)
         self.assertIn("DeleteCurrentUserInstallData", acl)
-        self.assertIn("FileExists(Marker)", acl)
+        self.assertIn("GetSHA256OfUnicodeString", acl)
+        self.assertIn("MigrateLegacyUserData", acl)
         unins = self.read("scripts/windows/opi-code-uninstall.iss")
         self.assertIn("PurgeAllData := DeleteUserData", unins)
         iss = self.read("scripts/windows/opi.iss")
@@ -87,13 +88,11 @@ class PackagingGuardTest(unittest.TestCase):
         self.assertIn("HardenUserDataDir()", iss)
         self.assertIn("RaiseException", iss)
         rust = self.read("crates/tsf-opi/src/dict_path.rs")
-        self.assertIn(".owner", rust)
         self.assertIn("user_data_dir_name", rust)
         self.assertIn("legacy_install_data_root_from_dicts", rust)
         kotlin = self.read("desktop/src/main/kotlin/xyz/erik/opi/candidate/CustomPhraseStore.kt")
         self.assertIn("installUserKey", kotlin)
         self.assertIn("installDataBaseDirFor", kotlin)
-        self.assertIn("markInstallOwner", kotlin)
 
     def test_site_download_has_no_duplicate_full_card(self):
         zh = self.read("site/index.html")

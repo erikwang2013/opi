@@ -345,7 +345,6 @@ use std::sync::OnceLock;
 
 static USER_DATA_ROOT: OnceLock<PathBuf> = OnceLock::new();
 static INSTALL_DATA_ROOT: OnceLock<Option<PathBuf>> = OnceLock::new();
-static USER_IDENTITY: OnceLock<String> = OnceLock::new();
 
 /// 用户身份（Windows 下优先 `USERPROFILE`，其次 `USERNAME`）→ 稳定子目录名。
 /// 与桌面端 `CustomPhraseStore.kt::installUserKey` 逐字节同源（SHA-256 前 16 hex）。
@@ -401,21 +400,6 @@ pub fn remember_data_root(
     let (root, install) = resolve_data_roots(local_app_data, dll_dir, user_identity);
     let _ = USER_DATA_ROOT.get_or_init(|| root);
     let _ = INSTALL_DATA_ROOT.get_or_init(|| install);
-    let _ = USER_IDENTITY.get_or_init(|| {
-        user_identity
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default()
-    });
-}
-
-/// 写入按用户数据目录的 `.owner` 标记（供卸载器只清理当前用户目录；幂等）。
-pub fn write_owner_marker(dir: &Path) -> std::io::Result<()> {
-    let marker = dir.join(".owner");
-    if marker.is_file() {
-        return Ok(());
-    }
-    let identity = USER_IDENTITY.get().cloned().unwrap_or_default();
-    std::fs::write(marker, identity)
 }
 
 /// 用户数据根目录：优先已记住的安装目录 data 下的按用户子目录，否则回退到

@@ -8,8 +8,9 @@
 > - **用户数据跨升级保留**：自定义短语与学习词频写入安装目录
 >   `<install>\data\u-<hash>`（按当前 Windows 用户隔离；安装器收紧 `data` ACL：
 >   SYSTEM/Administrators/CREATOR OWNER 完整控制，Users 仅可创建自己的子目录，
->   不能读写或删除其他用户目录）；升级同一安装目录不删；旧版安装在 `data` 根或
->   `%LOCALAPPDATA%\opi` 的数据首次读取自动沿用。卸载时交互式询问是否保留用户数据
+>   不能读写或删除其他用户目录）；升级同一安装目录不删；旧版安装在 `data` 根的
+>   JSON 由安装器迁移到当前用户目录并删除，旧版 `%LOCALAPPDATA%\opi` 的数据首次
+>   读取自动沿用。卸载时交互式询问是否保留用户数据
 >   （静默卸载默认保留；交互式选“否”只删当前用户的 `u-<hash>`，`/DELETEUSERDATA` 才清除全部
 >   用户的 data；安装器在 ACL 收紧失败时会中止安装，避免静默退回到共享可写）。
 > - **TSF 学习词频落盘**：`opi_user_words.json`（与 fcitx5/Android/macOS 同名同 schema），

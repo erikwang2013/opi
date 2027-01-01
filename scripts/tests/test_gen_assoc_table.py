@@ -130,6 +130,22 @@ class CollectRowsTest(unittest.TestCase):
         self.assertTrue(any(r.root == "时间" and r.suffix == "加班" for r in rows))
 
 
+class GeneratedTableQualityTest(unittest.TestCase):
+    def test_committed_assoc_tables_have_no_known_noise_and_positive_ranks(self):
+        luna = ROOT / "data" / "generated" / "luna.assoc.tsv"
+        trad = ROOT / "data" / "generated" / "trad.assoc.tsv"
+        if not luna.is_file() or not trad.is_file():
+            self.skipTest("assoc tables not present")
+        for path in (luna, trad):
+            rows = [line.split("\t") for line in path.read_text().splitlines() if line.strip()]
+            self.assertTrue(rows)
+            self.assertTrue(all(int(r[2]) > 0 for r in rows), f"{path.name} has rank=0 rows")
+        lrows = [line.split("\t") for line in luna.read_text().splitlines() if line.strip()]
+        pairs = {(r[0], r[1]) for r in lrows}
+        for bad in [("市人", "民医"), ("潮州", "市潮安"), ("一一", "一年"), ("林场", "虚拟生活")]:
+            self.assertNotIn(bad, pairs)
+        self.assertTrue(any(r[0] == "今天" for r in lrows))
+
 class ReadOpidTest(unittest.TestCase):
     def test_reads_entries_and_ignores_tail(self):
         if not FALLBACK.is_file():
