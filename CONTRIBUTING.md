@@ -132,8 +132,8 @@ cargo test -p opi-tools --test trad_coverage    # GB2312 单字全覆盖门禁
 
 ## 4. 发版检查清单
 
-1. **先合并 main 与 dev**：确保 `site/llms.txt`、IndexNow 验证文件与最新站点元数据在发布分支上（`deploy-site.sh` 会删除站点目录里不存在的文件）。
-2. **统一版本号**：`bash scripts/check-versions.sh` 必须通过；同步站点 `version.json` 与首页/英文页的版本号。
+1. **合并 dev → main 时移除 dev-only 文件**：`site/`（站点真源）与 `docs/promo/` 只保存在 `dev`；发布树的 main 不携带它们。合并后执行 `git rm -r --cached site docs/promo` 并提交（工作区副本可保留在 dev 检出中）。发布流水线默认从 `manifest_ref=dev` 读取 `site/version.json`，部署站点也应在 `dev` 检出上执行 `scripts/deploy-site.sh`。
+2. **统一版本号**：`bash scripts/check-versions.sh` 必须通过（main 无 `site/` 时自动跳过站点门禁）；同步 `dev` 上站点 `version.json` 与首页/英文页的版本号。
 3. **重建全部平台产物并回填清单**：Android / Windows / Linux（deb+rpm）/ macOS / iOS / HarmonyOS / 引擎与词库组件；用实际文件回填 `site/version.json` 的 `size` 与 `sha256`，并更新两首页静态兜底体积。
 4. **门禁**：`python3 -m unittest discover -s scripts/tests`、`cargo test --workspace --locked`、桌面/Android Gradle 测试、actionlint、`OPI_VERIFY_HASH=1 bash scripts/check-versions.sh`；确认没有任何档位内置 `assets/asr` / `Resources/asr` / `rawfile/asr`，且安装包低于 100 MB。
-5. **发布后**：`python3 scripts/verify-release.py --hash`，并确认站点文案（不内置模型、完整包指向同一份轻量产物）与 `version.json` / Release 资产一致。
+5. **发布后**：`python3 scripts/verify-release.py --hash`，并确认 `dev` 上站点文案（不内置模型、完整包指向同一份轻量产物）与 `version.json` / Release 资产一致；如 `manifest_ref` 不是默认 `dev`，手工触发 attach-release/packages 时显式填写。

@@ -15,6 +15,7 @@ extern int32_t opi_asr_feed_pcm(void *handle, const uint8_t *data, int32_t len);
 extern int32_t opi_asr_finish(void *handle);
 extern int32_t opi_asr_cancel(void *handle);
 extern int32_t opi_asr_poll_event(void *handle, char *buf, int32_t cap);
+extern int32_t opi_asr_wait_event(void *handle, char *buf, int32_t cap, int32_t timeout_ms);
 extern int32_t opi_asr_last_error(void *handle, char *buf, int32_t cap);
 extern int32_t opi_asr_max_event_bytes(void);
 
@@ -107,6 +108,22 @@ JNIEXPORT jint JNICALL
 Java_xyz_erik_opi_asr_AsrNative_pollEvent(JNIEnv *env, jobject thiz, jlong handle, jbyteArray buf) {
     (void) thiz;
     return with_buffer(env, buf, as_handle(handle), opi_asr_poll_event);
+}
+
+JNIEXPORT jint JNICALL
+Java_xyz_erik_opi_asr_AsrNative_waitEvent(JNIEnv *env, jobject thiz, jlong handle, jbyteArray buf, jint timeoutMs) {
+    (void) thiz;
+    if (buf == NULL) {
+        return -1;
+    }
+    jsize cap = (*env)->GetArrayLength(env, buf);
+    jbyte *bytes = (*env)->GetByteArrayElements(env, buf, NULL);
+    if (bytes == NULL) {
+        return -1;
+    }
+    jint result = opi_asr_wait_event(as_handle(handle), (char *) bytes, (int32_t) cap, (int32_t) timeoutMs);
+    (*env)->ReleaseByteArrayElements(env, buf, bytes, 0);
+    return result;
 }
 
 JNIEXPORT jint JNICALL

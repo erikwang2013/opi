@@ -28,10 +28,10 @@ export enum VoicePhase {
   Failed = 5,
 }
 
-const CHUNK_BYTES: number = 3200; // 100ms PCM16 mono
+const CHUNK_BYTES: number = 1600; // 50ms PCM16 mono（降低逐段上屏延迟）
 const FEED_RETRY_MS: number = 45000;
 const FINISH_TIMEOUT_MS: number = 120000;
-const POLL_MS: number = 30;
+const POLL_MS: number = 10;
 const FALLBACK_EVENT_BYTES: number = 64 * 1024;
 
 const VOICE_KEY: string = 'opiVoice';
@@ -213,7 +213,7 @@ async function feed(h: number, gen: number, data: Uint8Array): Promise<void> {
     if (Date.now() > deadline) {
       throw new Error(t('Audio processing cannot keep up; record a shorter clip'));
     }
-    await sleep(20);
+    await sleep(5);
   }
 }
 

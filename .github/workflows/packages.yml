@@ -78,6 +78,10 @@ on:
       # 免得附到某个看起来对的 tag 上。
       tag:
         description: '要附产物的 release tag（留空 = 只出 artifact，不碰任何 release）'
+      manifest_ref:
+        description: 'site/version.json 所在分支/tag（main 不带站点，默认 dev）'
+        default: 'dev'
+        type: string
         required: false
         type: string
         # 显式写出默认值，别让 `if: inputs.tag != ''` 押在「未提供的可选输入会取什么值」
@@ -430,6 +434,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
           TIER: ${{ inputs.tier || 'normal' }}
+          MANIFEST_REF: ${{ inputs.manifest_ref || 'dev' }}
         run: |
           set -euo pipefail
           # 站点/version.json 链接的是规范名（opi-<ver>-linux-amd64[-tier].deb /
@@ -452,13 +457,15 @@ jobs:
             cp -f "$f" "dist/opi-$V-linux-$arch$suffix.$ext"
           done
           # 上传前核对这些文件与 tag 内 version.json 条目一致（仅校验本次要传的文件）。
-          gh api "repos/$GITHUB_REPOSITORY/contents/site/version.json?ref=$TAG" --jq .content \
+          gh api "repos/$GITHUB_REPOSITORY/contents/site/version.json?ref=$MANIFEST_REF" --jq .content \
             | base64 -d > /tmp/tag-version.json
           python3 - "$V" <<'PY'
           import hashlib, json, sys
           from pathlib import Path
           v = sys.argv[1]
           data = json.loads(Path("/tmp/tag-version.json").read_text())
+          if str(data.get("version")) != v:
+              raise SystemExit(f"清单版本 {data.get('version')} 与发布版本 {v} 不一致（检查 manifest_ref）")
           by_name = {}
           for tiers in data.get("packages", {}).values():
               for entry in tiers.values():

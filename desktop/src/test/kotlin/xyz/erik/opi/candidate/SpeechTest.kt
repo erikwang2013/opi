@@ -231,18 +231,23 @@ class SpeechTest {
     @Test
     fun `asr config json carries absolute model paths and language`() {
         val root = Paths.get("/tmp/模型")
-        val cfg = parseLine(asrConfigJson(root, SpeechLanguage.EN)) ?: error("AsrConfig 不是 JSON")
+        val cfg = parseLine(asrConfigJson(root, SpeechLanguage.EN, threads = 3)) ?: error("AsrConfig 不是 JSON")
         assertEquals("/tmp/模型", (cfg["models_dir"] as JVal.JStr).v)
         assertEquals("sensevoice", (cfg["sense_voice_dir"] as JVal.JStr).v)
         assertEquals("whisper-small.en", (cfg["whisper_dir"] as JVal.JStr).v)
         assertEquals("vad/silero_vad.onnx", (cfg["vad_model"] as JVal.JStr).v)
         assertEquals("en", (cfg["language"] as JVal.JStr).v)
-        assertEquals(2L, (cfg["num_threads"] as JVal.JNum).v)
+        assertEquals(3L, (cfg["num_threads"] as JVal.JNum).v)
         // 加载前逐文件校验 SHA-256（与界面承诺一致）。
         assertEquals(JVal.JBool(true), cfg["verify_models"])
         // 连续听写：VAD 每 3 秒收一段，segment 事件随段上屏。
         assertEquals(3000L, (cfg["max_segment_ms"] as JVal.JNum).v)
         assertEquals("zh", (parseLine(asrConfigJson(root, SpeechLanguage.ZH))!!["language"] as JVal.JStr).v)
         assertEquals("auto", (parseLine(asrConfigJson(root, SpeechLanguage.AUTO))!!["language"] as JVal.JStr).v)
+        assertEquals(2, asrThreadCount(1))
+        assertEquals(3, asrThreadCount(3))
+        assertEquals(4, asrThreadCount(16))
+        val auto = parseLine(asrConfigJson(root, SpeechLanguage.AUTO)) ?: error("AsrConfig 不是 JSON")
+        assertTrue((auto["num_threads"] as JVal.JNum).v in 2L..4L)
     }
 }

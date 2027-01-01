@@ -151,3 +151,45 @@ fn verify_model_roundtrip() {
     assert_eq!(opi_asr_max_event_bytes(), MAX_EVENT_BYTES as i32);
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn wait_event_wakes_immediately_and_supports_timeout() {
+    let config = c(r#"{"language":"auto"}"#);
+    let handle = unsafe { opi_asr_create(config.as_ptr()) };
+    assert!(!handle.is_null());
+
+    let mut buf = vec![0 as c_char; MAX_EVENT_BYTES];
+    let started = Instant::now();
+    assert_eq!(
+        unsafe { opi_asr_wait_event(handle, buf.as_mut_ptr(), buf.len() as i32, 40) },
+        0,
+        "empty queue must time out"
+    );
+    assert!(started.elapsed() >= Duration::from_millis(30));
+
+    assert_eq!(unsafe { opi_asr_start(handle) }, 0);
+    let n = unsafe { opi_asr_wait_event(handle, buf.as_mut_ptr(), buf.len() as i32, 2000) };
+    assert!(n > 0, "error event should wake waiter");
+    let text = unsafe { CStr::from_ptr(buf.as_ptr()) }.to_str().unwrap();
+    let event: Value = serde_json::from_str(text).unwrap();
+    assert_eq!(event["type"], "error");
+
+    assert_eq!(unsafe { opi_asr_start(handle) }, 0);
+    let mut small = [0 as c_char; 2];
+    assert_eq!(
+        unsafe { opi_asr_wait_event(handle, small.as_mut_ptr(), 2, 2000) },
+        ERR_EVENT_TOO_SMALL
+    );
+    let event = read_event(handle, Duration::from_secs(2)).expect("returned event kept");
+    assert_eq!(event["type"], "error");
+
+    assert_eq!(
+        unsafe { opi_asr_wait_event(handle, buf.as_mut_ptr(), buf.len() as i32, -1) },
+        ERR_ARGUMENT
+    );
+    assert_eq!(
+        unsafe { opi_asr_wait_event(ptr::null_mut(), ptr::null_mut(), 0, 0) },
+        ERR_ARGUMENT
+    );
+    unsafe { opi_asr_destroy(handle) };
+}

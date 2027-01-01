@@ -40,6 +40,8 @@ class PackagingGuardTest(unittest.TestCase):
 
     def test_site_full_manifest_points_to_lightweight_assets(self):
         import json
+        if not (ROOT / "site/version.json").is_file():
+            self.skipTest("main 发布树不带 site/（站点真源在 dev）")
         v = json.loads(self.read("site/version.json"))
         for platform, tiers in v["packages"].items():
             for tier, entry in tiers.items():
@@ -61,6 +63,13 @@ class PackagingGuardTest(unittest.TestCase):
         self.assertIn("opi-dicts.zip", text)
         self.assertIn("package-components.py --dicts-only", text)
         self.assertIn("seen_names", text)
+        # main 不带 site/：清单从 dev 读取并核对版本。
+        self.assertIn("default: 'dev'", text)
+        self.assertIn("site/version.json?ref=$MANIFEST_REF", text)
+        self.assertIn("--version \"$V\"", text)
+        pkg = self.read(".github/workflows/packages.yml")
+        self.assertIn("site/version.json?ref=$MANIFEST_REF", pkg)
+        self.assertIn("manifest_ref", pkg)
 
     def test_dict_fallbacks_use_real_release_asset(self):
         for rel in [

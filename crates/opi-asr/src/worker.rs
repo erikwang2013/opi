@@ -5,11 +5,11 @@ use crate::error::AsrError;
 use crate::manifest::{self, MANIFEST_FILE, ModelManifest};
 use crate::vad::{self, Segmenter, VadSegment};
 use serde::Serialize;
-use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, SyncSender, TrySendError, sync_channel};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::JoinHandle;
+use std::time::Duration;
 
 /// Upper bound for one `poll_event` JSON. Text fields are capped separately
 /// (`MAX_TEXT_BYTES` = 32 KiB); JSON escaping can expand a text field up to 6×
@@ -18,7 +18,6 @@ pub const MAX_EVENT_BYTES: usize = 256 * 1024;
 /// One `feed_pcm` call may carry at most 8 s of 16 kHz PCM16.
 pub const MAX_FEED_BYTES: usize = 256 * 1024;
 const FEED_QUEUE: usize = 32;
-const MAX_QUEUED_EVENTS: usize = 1024;
 const LEVEL_SAMPLES: u64 = 1_600; // 100 ms
 
 #[derive(Debug, Clone, Serialize)]
@@ -59,7 +58,9 @@ pub struct ModelInfo {
     pub files: usize,
 }
 
-type Events = Arc<Mutex<VecDeque<AsrEvent>>>;
+mod event_queue;
+use event_queue::{EventQueue, Events};
+
 type LastError = Arc<Mutex<Option<String>>>;
 
 enum Command {
@@ -90,7 +91,7 @@ impl Asr {
     pub fn new(cfg: AsrConfig) -> Result<Self, AsrError> {
         cfg.validate()?;
         let (tx, rx) = sync_channel(FEED_QUEUE);
-        let events: Events = Arc::new(Mutex::new(VecDeque::new()));
+        let events: Events = Arc::new(EventQueue::new());
         let last_error: LastError = Arc::new(Mutex::new(None));
         let cancel = Arc::new(AtomicBool::new(false));
         let worker = Worker::new(
@@ -159,7 +160,7 @@ impl Asr {
     /// cancel check.
     pub fn cancel(&self) -> Result<(), AsrError> {
         self.cancel.store(true, Ordering::SeqCst);
-        lock(&self.events).clear();
+        self.events.clear();
         // 非阻塞：队列满（worker 正在识别）时不能把取消调用堵在 sync_channel 上；
         // 取消位已置，排队的 Feed 回放时会自行早退，下次 start 会复位状态。
         match self.tx.try_send(Command::Cancel) {
@@ -169,13 +170,22 @@ impl Asr {
     }
 
     pub fn poll_event(&self) -> Option<AsrEvent> {
-        lock(&self.events).pop_front()
+        self.events.pop_front()
+    }
+
+    /// Blocks until an event is queued or `timeout_ms` elapses (0 = poll).
+    pub fn wait_event(&self, timeout_ms: u32) -> Option<AsrEvent> {
+        if timeout_ms == 0 {
+            return self.poll_event();
+        }
+        self.events
+            .wait_front(Duration::from_millis(u64::from(timeout_ms)))
     }
 
     /// Used by the C ABI when the caller's buffer was too small: the event is
     /// put back instead of being lost.
     pub(crate) fn return_event(&self, event: AsrEvent) {
-        lock(&self.events).push_front(event);
+        self.events.push_front(event);
     }
 
     pub fn last_error(&self) -> Option<String> {
@@ -300,7 +310,7 @@ impl Worker {
             self.error_and_store("not_loaded", "call load_model first");
             return;
         }
-        lock(&self.events).clear();
+        self.events.clear();
         self.reset_audio();
         self.texts.clear();
         self.segment_index = 0;
@@ -388,7 +398,7 @@ impl Worker {
 
     fn cancel(&mut self) {
         self.active = false;
-        lock(&self.events).clear();
+        self.events.clear();
         self.reset_audio();
         self.texts.clear();
         self.segment_index = 0;
@@ -466,11 +476,7 @@ impl Worker {
     }
 
     fn emit(&self, event: AsrEvent) {
-        let mut queue = lock(&self.events);
-        if queue.len() >= MAX_QUEUED_EVENTS {
-            queue.pop_front();
-        }
-        queue.push_back(event);
+        self.events.push_back_capped(event);
     }
 
     fn error_and_store(&mut self, code: &str, message: &str) {

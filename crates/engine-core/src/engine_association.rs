@@ -13,7 +13,7 @@
 use crate::candidates::{Candidate, CandidateKind};
 use crate::composer::Mode;
 use crate::engine::Engine;
-use std::collections::BTreeMap;
+use std::collections::HashMap;
 
 /// 提交后联想：根 = 文档末尾的连续片段，items 已按显示顺序排好（最多 8 条）。
 pub(crate) struct Association {
@@ -69,11 +69,19 @@ impl Engine {
         {
             return;
         }
+        let trad = matches!(self.composer.session().mode, Mode::Traditional);
+        if let Some(items) = self.association_cache.get(&(trad, root.clone())) {
+            self.association = Some(Association {
+                root,
+                items: items.clone(),
+            });
+            return;
+        }
         let root_len = root.chars().count();
         let dict = self.active_dict();
 
         // 前缀类：续接 = 去掉根之后的部分；同键（同词多读音）取最大权重。
-        let mut conts: BTreeMap<String, u32> = BTreeMap::new();
+        let mut conts: HashMap<String, u32> = HashMap::new();
         for (word, weight) in dict.words_with_prefix(&root) {
             if word == root {
                 continue;
@@ -85,17 +93,8 @@ impl Engine {
             let slot = conts.entry(cont).or_insert(0);
             *slot = (*slot).max(weight);
         }
-        let mut prefix_sorted: Vec<(String, u32)> = conts.into_iter().collect();
-        prefix_sorted.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.as_bytes().cmp(b.0.as_bytes())));
-
-        let a: Vec<(String, u32)> = prefix_sorted.iter().take(3).cloned().collect();
-        let b: Vec<(String, u32)> = prefix_sorted
-            .iter()
-            .skip(3)
-            .filter(|(cont, _)| (2..=6).contains(&cont.chars().count()))
-            .take(3)
-            .cloned()
-            .collect();
+        let (a, rest) = take_top(conts.into_iter().collect(), 3, |_| true);
+        let (b, _) = take_top(rest, 3, |cont| (2..=6).contains(&cont.chars().count()));
         let mut selected: Vec<String> = a.iter().chain(b.iter()).map(|(t, _)| t.clone()).collect();
 
         // 非前缀类：assoc 小表已按 (rank desc, len asc, bytes asc) 排序。
@@ -128,7 +127,38 @@ impl Engine {
         if items.is_empty() {
             return;
         }
+        if self.association_cache.len() >= 64 {
+            self.association_cache.clear();
+        }
+        self.association_cache
+            .insert((trad, root.clone()), items.clone());
         self.association = Some(Association { root, items });
+    }
+}
+
+/// 取前 `k` 个（按权重降序、字节升序）并保留剩余项供下一档继续取；
+/// 大前缀表上只做 O(n) 选择，避免整表排序。
+fn take_top<F>(
+    mut items: Vec<(String, u32)>,
+    k: usize,
+    keep: F,
+) -> (Vec<(String, u32)>, Vec<(String, u32)>)
+where
+    F: Fn(&str) -> bool,
+{
+    items.retain(|(text, _)| keep(text));
+    let cmp = |a: &(String, u32), b: &(String, u32)| {
+        b.1.cmp(&a.1)
+            .then_with(|| a.0.as_bytes().cmp(b.0.as_bytes()))
+    };
+    if items.len() > k {
+        items.select_nth_unstable_by(k - 1, cmp);
+        let mut chosen = items.drain(..k).collect::<Vec<_>>();
+        chosen.sort_unstable_by(cmp);
+        (chosen, items)
+    } else {
+        items.sort_unstable_by(cmp);
+        (items, Vec::new())
     }
 }
 

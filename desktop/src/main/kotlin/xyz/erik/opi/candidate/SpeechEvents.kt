@@ -8,8 +8,16 @@ package xyz.erik.opi.candidate
 
 import java.nio.file.Path
 
+/** ONNX 解码线程：按 CPU 核数在 2–4 之间自适应。 */
+internal fun asrThreadCount(cpus: Int = Runtime.getRuntime().availableProcessors()): Int =
+    cpus.coerceIn(2, 4)
+
 /** `AsrConfig::from_json` 的口径；路径全部绝对（模型根由桌面自己定）。 */
-internal fun asrConfigJson(root: Path, language: SpeechLanguage): String = buildString {
+internal fun asrConfigJson(
+    root: Path,
+    language: SpeechLanguage,
+    threads: Int = asrThreadCount(),
+): String = buildString {
     append("{\"models_dir\":").append(jsonString(root.toAbsolutePath().toString()))
     append(",\"sense_voice_dir\":\"sensevoice\"")
     append(",\"whisper_dir\":\"whisper-small.en\"")
@@ -17,7 +25,8 @@ internal fun asrConfigJson(root: Path, language: SpeechLanguage): String = build
     append(",\"language\":").append(jsonString(language.value))
     // 连续听写：VAD 每 3 秒强制收一段，segment 事件随时上屏；最后 final 不再重复整段。
     append(",\"max_segment_ms\":3000")
-    append(",\"num_threads\":2,\"verify_models\":true}")
+    append(",\"num_threads\":").append(threads.coerceIn(2, 4))
+    append(",\"verify_models\":true}")
 }
 
 /**

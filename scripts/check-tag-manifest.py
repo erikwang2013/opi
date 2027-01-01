@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 erik.xyz
 # SPDX-License-Identifier: MIT
-"""校验发布 tag 内的 site/version.json 与本次发布资产一致。
+"""校验发布清单（site/version.json，main 不带站点时取自 dev）与本次发布资产一致。
 
 发布产物 build 之后再回填 `site/version.json` 的 size/sha256，回填提交曾落在
 tag 之后：线上站点正确，但 tag 自带的清单包摘要全是 null，从 tag 重建/部署
-不可复现。attach-release 在附资产前运行本脚本，tag 清单不齐或与已归位资产
+不可复现。attach-release 在附资产前运行本脚本，清单不齐、版本不符或与已归位资产
 大小/摘要不符就直接失败。本地资产逐文件计算 SHA-256；只有 Release 已存在而本次
 没带到的条目只能核存在性（调用方应尽量带齐资产）。
 """
@@ -35,6 +35,7 @@ def is_sha256(value: object) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", type=Path, required=True)
+    ap.add_argument("--version", help="期望的清单版本号（不含 v 前缀）")
     ap.add_argument("--assets", type=Path, required=True)
     ap.add_argument("--existing", type=Path)
     ap.add_argument(
@@ -66,6 +67,8 @@ def main() -> int:
             existing.add(name)
             existing_meta[name] = (size, digest)
     errors: list[str] = []
+    if args.version and str(data.get("version")) != args.version:
+        errors.append(f"清单版本 {data.get('version')} ≠ 期望版本 {args.version}")
     packages = data.get("packages")
     if not isinstance(packages, dict) or not packages:
         errors.append("tag version.json 缺少 packages")
@@ -124,7 +127,7 @@ def main() -> int:
         for err in errors:
             print(f"!! {err}", file=sys.stderr)
         return 1
-    print(f"OK: tag 清单 {len(packages)} 个平台与 {len(entries)} 项资产一致")
+    print(f"OK: 清单 {len(packages)} 个平台与 {len(entries)} 项资产一致")
     return 0
 
 

@@ -155,3 +155,26 @@ fn semantic_suffixes_with_prefix_relation_to_each_other_keep_first_only() {
         "语义后缀之间也要按前缀关系去重（回家吧与回家只能留第一条）"
     );
 }
+
+#[test]
+fn association_cache_reuses_root_and_separates_traditional() {
+    let mut e = engine();
+    type_str(&mut e, "jintian");
+    assert_eq!(e.select(0), "今天");
+    let first: Vec<String> = e.candidates(8).into_iter().map(|c| c.text).collect();
+    assert!(e.dismiss_association());
+    type_str(&mut e, "jintian");
+    assert_eq!(e.select(0), "今天");
+    let second: Vec<String> = e.candidates(8).into_iter().map(|c| c.text).collect();
+    assert_eq!(first, second, "同根重复提交命中缓存，结果不变");
+
+    let trad = AssocDict::new()
+        .word("jintian", "今天", 900)
+        .suffix("今天", &[("吃飯", 90)]);
+    e.set_trad_dict(Some(Box::new(trad)));
+    e.switch_mode(Mode::Traditional);
+    type_str(&mut e, "jintian");
+    assert_eq!(e.select(0), "今天");
+    let got: Vec<String> = e.candidates(8).into_iter().map(|c| c.text).collect();
+    assert_eq!(got, vec!["吃飯"], "繁体模式不得命中简体缓存");
+}

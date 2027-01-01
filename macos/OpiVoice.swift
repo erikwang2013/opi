@@ -370,7 +370,7 @@ final class OpiVoice {
 
     private func startPolling() {
         pollTimer?.invalidate()
-        let timer = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in self?.poll() }
+        let timer = Timer(timeInterval: 0.02, repeats: true) { [weak self] _ in self?.poll() }
         RunLoop.main.add(timer, forMode: .common)
         pollTimer = timer
     }
@@ -463,7 +463,8 @@ final class OpiVoice {
             "models_dir": root.path,
             "sense_voice_dir": "sensevoice", "whisper_dir": "whisper-small.en",
             "vad_model": "vad/silero_vad.onnx", "language": engine.language,
-            "num_threads": 2, "verify_models": true,
+            "num_threads": min(4, max(2, ProcessInfo.processInfo.activeProcessorCount)),
+            "verify_models": true,
             "max_segment_ms": 3000, "vad_min_silence_ms": 500,
             "vad_threshold": 0.5,
         ]

@@ -162,6 +162,15 @@ pub unsafe extern "C" fn opi_asr_cancel(handle: *mut Asr) -> i32 {
         result.unwrap_or_else(|e| e.code())
     })
 }
+/// Writes one event; returns negative and leaves `event` to caller on error.
+unsafe fn write_event(event: &crate::worker::AsrEvent, buf: *mut c_char, cap: i32) -> i32 {
+    let json = match serde_json::to_string(event) {
+        Ok(json) if json.len() <= MAX_EVENT_BYTES => json,
+        _ => return ERR_IO,
+    };
+    unsafe { write_c_string(&json, buf, cap) }
+}
+
 /// Non-blocking. Returns JSON length (>0), 0 when empty, -8 when `cap` is too
 /// small (the event is kept, so retry with a bigger buffer),
 /// or another negative `ERR_*`. Buffer is NUL-terminated on success.
@@ -175,17 +184,38 @@ pub unsafe extern "C" fn opi_asr_poll_event(handle: *mut Asr, buf: *mut c_char, 
         let Some(event) = asr.poll_event() else {
             return 0;
         };
-        let json = match serde_json::to_string(&event) {
-            Ok(json) if json.len() <= MAX_EVENT_BYTES => json,
-            _ => {
-                // 序列化失败/超上限也不能丢事件：放回队列，让调用方重试（而不是静默吞掉）。
-                asr.return_event(event);
-                return ERR_IO;
-            }
-        };
-        let written = unsafe { write_c_string(&json, buf, cap) };
+        let written = unsafe { write_event(&event, buf, cap) };
         if written < 0 {
-            // ERR_EVENT_TOO_SMALL / ERR_ARGUMENT 都把事件放回，事件不丢。
+            // 序列化失败/超上限/缓冲不足都不能丢事件：放回队列，让调用方重试。
+            asr.return_event(event);
+        }
+        written
+    })
+}
+
+/// Blocking wait up to `timeout_ms` (0 = non-blocking, same as poll).
+/// Returns JSON length (>0), 0 on timeout/empty, -8 when `cap` is too small
+/// (the event is kept), or another negative `ERR_*`. Frees hosts from polling sleeps.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn opi_asr_wait_event(
+    handle: *mut Asr,
+    buf: *mut c_char,
+    cap: i32,
+    timeout_ms: i32,
+) -> i32 {
+    guard_i32(|| {
+        if timeout_ms < 0 {
+            return ERR_ARGUMENT;
+        }
+        let asr = match unsafe { as_ref(handle) } {
+            Ok(asr) => asr,
+            Err(e) => return e.code(),
+        };
+        let Some(event) = asr.wait_event(timeout_ms as u32) else {
+            return 0;
+        };
+        let written = unsafe { write_event(&event, buf, cap) };
+        if written < 0 {
             asr.return_event(event);
         }
         written

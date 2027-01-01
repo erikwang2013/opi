@@ -30,6 +30,7 @@ int32_t opi_asr_finish(void *handle);
 int32_t opi_asr_cancel(void *handle);
 /// 非阻塞：>0 JSON 长度，0 无事件，-8 缓冲不足。缓冲按 opi_asr_max_event_bytes() 分配。
 int32_t opi_asr_poll_event(void *handle, char *buf, int32_t cap);
+int32_t opi_asr_wait_event(void *handle, char *buf, int32_t cap, int32_t timeout_ms);
 int32_t opi_asr_last_error(void *handle, char *buf, int32_t cap);
 int32_t opi_asr_max_event_bytes(void);
 
