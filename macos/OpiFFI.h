@@ -3,12 +3,12 @@
 
 // ⚠️ 草案 · 已由 Apple CI 编译链接 · 从未上机运行
 //
-// 本文件在 Linux 上编写。**Swift 侧一行都没编译过**；本头文件自身过了
-// `clang -fsyntax-only`（C 与 C++ 两种模式），但**从未被链接、从未进入任何真实构建**。
+// 本文件在 Linux 上编写；Apple CI 的 `apple.yml` 已用真实 swiftc 编译并链接过
+// 本头文件与 Swift 源码（**从未在 macOS 上上机运行**）。
 // 声明是**逐条对照** crates/opi-ffi/src/cabi.rs 抄的（**条数以
 // crates/opi-ffi/tests/c_abi_contract.rs 的那道门禁为准，这里不写数字** ——
-// 写死的数会随下次扩容再假一遍，与 ios/OpiFFI.h 同一条规矩），
-// 但「抄对了」与「能链接上」是两件事 —— 见 macos/README.md。
+// 写死的数会随下次扩容再假一遍，与 ios/OpiFFI.h 同一条规矩）——
+// 见 macos/README.md。
 //
 // OPI C ABI 声明面（macOS 端唯一一份；条数以 c_abi_contract 门禁为准）。
 // ⚠️ ios/OpiFFI.h 是本文件的**转发头** —— 改这里两边都变，别在那边另抄一份。
