@@ -256,8 +256,8 @@ def persistence_card():
         d.ellipse((26, y + 10, 38, y + 22), fill=TEAL)
         d.text((52, y + 16), s, font=font(23), fill=INK2, anchor="lm")
     d.line((24, 208, 435, 208), fill=(15, 58, 39, 22), width=1)
-    d.text((24, 216), "安装目录 data · 升级保留", font=font(21, True), fill=TEAL_D)
-    d.text((24, 250), "卸载时询问是否保留", font=font(19), fill=MUTED)
+    d.text((24, 216), "按用户隔离 · 升级保留", font=font(21, True), fill=TEAL_D)
+    d.text((24, 250), "卸载只删当前用户", font=font(19), fill=MUTED)
     return img
 
 
@@ -286,8 +286,8 @@ def build_s6():
     el.append((persistence_card(), 72, 604, 0.35))
     el.append((speech_card(), 549, 604, 0.50))
     bullets(el, [
-        "Windows 自定义短语、学习词频持久化到安装目录",
-        "升级保留、重启自动恢复，卸载询问是否保留用户数据",
+        "Windows 用户数据按 u-<hash> 隔离，升级保留",
+        "旧版自动迁移；卸载只删当前用户，可保留数据",
         "三档都不内置语音模型：完整包 = 普通包轻量全量词库产物",
         "完整 / 普通 / 基础安装包全部低于 100 MB；引擎与模型按需下载",
     ], 950, at0=0.85, step=0.14, size=27, gap=62)
@@ -309,7 +309,7 @@ def build_s7():
     title(el, "六端更一致，", "细节更顺手。")
     cards = [
         ("界面语言", ["英文源键 + 共享词表", "中文 / English 完整切换"]),
-        ("智能联想", ["排序更准 · 虚词过滤", "噪声更少，续接更准"]),
+        ("智能联想", ["词边界最长匹配 · 去噪", "语义后缀去重，续接更准"]),
         ("安全加固", ["TSF v3 双向令牌认证", "更新 / 引擎 SHA-256 校验"]),
         ("细节修复", ["Android 关备份与日志去敏", "iOS 取消不误录 · 剪贴板暂存"]),
     ]
@@ -318,9 +318,9 @@ def build_s7():
         el.append((fix_card(t, ls), x, y, 0.4 + i * 0.18))
     bullets(el, [
         "全端界面文案统一英文源键，中英文完整切换",
-        "联想排序、虚词过滤与噪声清理，续接候选更准",
-        "TSF v3 双向令牌认证 · 提权设置页降权启动",
-        "更新 / 模型下载防路径穿越 · 离线隐私内置",
+        "联想小表按词边界重建，语义后缀去重，噪声更少",
+        "TSF v3 双向令牌认证 · Windows ACL 失败中止安装",
+        "按用户隔离数据 · 更新/模型 SHA-256 校验 · 离线隐私",
     ], 1120, at0=0.95, step=0.15, size=26, gap=58)
     return el
 
@@ -336,7 +336,7 @@ def build_s8():
     el.append((l2, (W - l2.width) // 2, 812, 0.53))
     r1 = chips_row(("138 万词条", "词库瘦身 30%", "五笔全字根"), px=23, padx=20)
     el.append((r1, (W - r1.width) // 2, 1000, 0.80))
-    r2 = chips_row(("三档 <100 MB", "安全加固", "按需语音"), px=23, padx=20)
+    r2 = chips_row(("三档 <100 MB", "安全加固", "按用户隔离", "按需语音"), px=22, padx=18)
     el.append((r2, (W - r2.width) // 2, 1076, 0.95))
     note = txt("开源 · 本地优先 · 离线可用 · 无账号 · 无广告 · 无遥测", 24, MUTED2)
     el.append((note, (W - note.width) // 2, 1168, 1.25))

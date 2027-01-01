@@ -125,6 +125,7 @@ var
   Base, EnvProfile, ConstProfile, Path: String;
   FindRec: TFindRec;
   Keys: array[0..2] of String;
+  I: Integer;
 begin
   Base := ExpandConstant('{app}\data');
   if not DirExists(Base) then
@@ -141,7 +142,9 @@ begin
   if (ConstProfile <> '') and (ConstProfile <> EnvProfile) then
     Keys[1] := UserDataDirName(ConstProfile);
   Keys[2] := UserDataDirName(GetEnv('USERNAME'));
-  for Path in Keys do
+  for I := 0 to 2 do
+  begin
+    Path := Keys[I];
     if (Path <> '') and DirExists(Base + '\' + Path) then
     begin
       if DelTree(Base + '\' + Path, True, True, True) then
@@ -149,6 +152,7 @@ begin
       else
         Log('opi: could not remove current user data ' + Path);
     end;
+  end;
   if not AnySubDir(Base) then
   begin
     if FindFirst(Base + '\*.json', FindRec) then
