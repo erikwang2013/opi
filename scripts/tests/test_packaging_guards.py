@@ -104,6 +104,8 @@ class PackagingGuardTest(unittest.TestCase):
         self.assertIn("installDataBaseDirFor", kotlin)
 
     def test_site_download_has_no_duplicate_full_card(self):
+        if not (ROOT / "site/index.html").is_file():
+            self.skipTest("main 发布树不带 site/（站点真源在 dev）")
         zh = self.read("site/index.html")
         en = self.read("site/en/index.html")
         self.assertNotIn('<span class="os-name">完整包</span>', zh)
