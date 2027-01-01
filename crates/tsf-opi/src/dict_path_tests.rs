@@ -398,23 +398,40 @@ fn load_trad_corrupt_only_is_none() {
 
 #[test]
 fn user_data_root_prefers_install_data_dir_when_present() {
-    use super::resolve_data_root;
+    use super::{resolve_data_root, resolve_data_roots, user_data_dir_name};
+    use std::ffi::OsStr;
+    let identity = OsStr::new("C:\\Users\\u");
+    assert_eq!(user_data_dir_name(Some(identity)), "u-95934ac1477e4bb9");
+    assert_eq!(user_data_dir_name(None), "u-e3b0c44298fc1c14");
     let root = TempDir::new("install-data-root");
     let app = root.path().join("app");
     let data = root.path().join("data");
     fs::create_dir_all(&app).unwrap();
     fs::create_dir_all(&data).unwrap();
-    let got = resolve_data_root(
-        Some(std::ffi::OsStr::new("C:/Users/u/AppData/Local")),
+    let (got, base) = resolve_data_roots(
+        Some(OsStr::new("C:/Users/u/AppData/Local")),
         Some(&app),
+        Some(identity),
     );
-    assert_eq!(got, data, "安装目录 data 存在 → 优先");
+    assert_eq!(
+        got,
+        data.join("u-95934ac1477e4bb9"),
+        "安装目录 data 存在 → 按用户子目录优先"
+    );
+    assert_eq!(base, Some(data.clone()));
+    let got_only = resolve_data_root(
+        Some(OsStr::new("C:/Users/u/AppData/Local")),
+        Some(&app),
+        Some(identity),
+    );
+    assert_eq!(got_only, got);
     let root2 = TempDir::new("install-data-root-missing");
     let missing_app = root2.path().join("app");
     fs::create_dir_all(&missing_app).unwrap();
     let legacy = resolve_data_root(
-        Some(std::ffi::OsStr::new("C:/Users/u/AppData/Local")),
+        Some(OsStr::new("C:/Users/u/AppData/Local")),
         Some(&missing_app),
+        Some(identity),
     );
     let _ = fs::remove_dir_all(root2.path());
     assert_eq!(

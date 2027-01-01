@@ -201,4 +201,14 @@ class UpdateCheckTest {
         assertEquals("尚未检测", updateLabel(null, false))
         assertFalse(updateLabel(null, false).contains("最新"))
     }
+
+    @Test
+    fun `duplicate full alias is not shown twice`() {
+        val pkg = UpdatePackage("https://opi.erik.xyz/download/opi.exe", "a".repeat(64), 123)
+        assertNull("full 与 normal 同一产物时只留 normal", distinctFull(pkg, pkg))
+        val older = UpdatePackage("https://opi.erik.xyz/download/opi-full.exe", "b".repeat(64), 456)
+        assertEquals(older, distinctFull(older, pkg))
+        assertNull("normal 单独存在时 full 不重复展示", distinctFull(null, pkg))
+        
+    }
 }

@@ -37,6 +37,11 @@ def main() -> int:
     ap.add_argument("--manifest", type=Path, required=True)
     ap.add_argument("--assets", type=Path, required=True)
     ap.add_argument("--existing", type=Path)
+    ap.add_argument(
+        "--existing-meta",
+        type=Path,
+        help="Release 现有资产元数据 TSV（name\tsize\tsha256:hex），用于把未随本次归位的资产也纳入哈希校验",
+    )
     args = ap.parse_args()
     try:
         data = json.loads(args.manifest.read_text(encoding="utf-8"))
@@ -46,6 +51,20 @@ def main() -> int:
     existing = set()
     if args.existing and args.existing.is_file():
         existing = {line.strip() for line in args.existing.read_text().splitlines() if line.strip()}
+    existing_meta: dict[str, tuple[int, str]] = {}
+    if args.existing_meta and args.existing_meta.is_file():
+        for line in args.existing_meta.read_text().splitlines():
+            parts = line.split("\t")
+            if not parts or not parts[0].strip():
+                continue
+            name = parts[0].strip()
+            try:
+                size = int(parts[1]) if len(parts) > 1 and parts[1].strip() else 0
+            except ValueError:
+                size = 0
+            digest = parts[2].strip() if len(parts) > 2 else ""
+            existing.add(name)
+            existing_meta[name] = (size, digest)
     errors: list[str] = []
     packages = data.get("packages")
     if not isinstance(packages, dict) or not packages:
@@ -88,6 +107,19 @@ def main() -> int:
         elif name not in existing:
             if require_presence or not label.startswith("components."):
                 errors.append(f"{label}: Release 与本次资产都找不到 {name}")
+        else:
+            meta = existing_meta.get(name)
+            if meta is not None:
+                ex_size, ex_digest = meta
+                if ex_size > 0 and isinstance(size, int) and ex_size != size:
+                    errors.append(f"{label}: Release 现有资产大小 {ex_size} ≠ tag 清单 {size}")
+                if is_sha256(sha):
+                    if not ex_digest.lower().startswith("sha256:"):
+                        errors.append(f"{label}: Release 现有资产缺少 sha256 摘要，无法校验")
+                    else:
+                        got = ex_digest.split(":", 1)[1].strip().lower()
+                        if got != sha.lower():
+                            errors.append(f"{label}: Release 现有资产 sha256 {got} ≠ tag 清单 {sha}")
     if errors:
         for err in errors:
             print(f"!! {err}", file=sys.stderr)

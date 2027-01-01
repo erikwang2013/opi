@@ -249,6 +249,9 @@ x86_64 模拟器不会加载这个 `.so`。要跑模拟器需另编 `x86_64-unkn
   `resources/rawfile/*.opid` 都在 → 上传 `opi-harmony-unsigned` artifact
   （`if-no-files-found: error`）。
 - 产物仍是 unsigned；签名材料未接入 secrets（没有证书可验，不写一段未测的签名流程）。
+- **触发方式**：仅手动 `workflow_dispatch`（`gh workflow run harmony.yml --ref main`）。
+  自托管 runner 不在线时不再由 push 触发产生 pending 运行；此时按本文命令在本地工具链
+  构建 HAP 并手动上传 Release（本机构建流程已验证）。
 
 ### 0.6 本轮**未验证**清单
 
@@ -843,6 +846,8 @@ comm -23 \
 > 6 位确认码，不再自动信任未知设备），文件分块限速上限 2 GiB/s。
 >
 > **2026-12-31（v1.31.21）**：关闭跨设备剪贴板开关时不再把对端 `clipboard_received` 写入系统剪贴板；撤销设备持久生效，配对与入站传输落盘由共享内核加固（不覆盖同名文件、不截断已有 `.part`、配对防冒名与限流）。
+
+> **2027-01-01（v1.31.25）**：随包词库与智能联想小表更新；HarmonyOS workflow 改为仅手动触发（runner 离线时不再产生 pending push 运行），HAP 由本地工具链构建后上传。Android versionCode 136、鸿蒙 versionCode 13125。
 
 > **2027-01-01（v1.31.24）**：语音引擎内置、模型按需下载（HAP 约 59 MB，低于 100 MB）；移除内置模型残留分支与旧阶段枚举，补齐 `en_US` 字符串资源；HAP 本地构建通过；补齐发布来源校验与体积门禁。
 

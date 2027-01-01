@@ -28,8 +28,8 @@ internal object DictPack {
     val FALLBACK: String
         get() = "https://github.com/erikwang2013/opi/releases/download/v$OPI_VERSION/" +
             "opi-dicts.zip"
-    const val BYTES = 20_799_033L
-    const val SHA256 = "f1426255be9095f68a9c0ff1d947a0a9656a334281421def5f320e0c24022ef0"
+    const val BYTES = 20_830_340L
+    const val SHA256 = "052d2a3a827fb1804bbded4db94f3cb3da40b2a75b996c3da55f70338dd41af3"
 
     val FILES = listOf(
         "luna.opid", "trad.opid", "stroke.opid", "wubi86.opid", "wubi98.opid",

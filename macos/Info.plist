@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 erik.xyz -->
 <!-- SPDX-License-Identifier: MIT -->
 <!--
-  ⚠️ 草案 · 从未编译 · 未验证
+  ⚠️ 草案 · 已由 Apple CI 编译 · 从未上机运行
   本文件在 Linux 上编写，未经过任何 macOS 构建系统、未装进过系统输入法列表。
   键名与取值来自 InputMethodKit 的公开约定（README「最不确定的 API」#6 有标注），
   但每一条都请在 Mac 上按 README「在 Mac 上第一件要做的事」核对。
@@ -28,9 +28,9 @@
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.31.24</string>
+    <string>1.31.25</string>
     <key>CFBundleVersion</key>
-    <string>1.31.24</string>
+    <string>1.31.25</string>
 
     <!-- 输入法进程常驻后台、无 Dock 图标 -->
     <key>LSBackgroundOnly</key>

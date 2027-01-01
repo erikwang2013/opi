@@ -30,8 +30,12 @@ pub fn legacy_path_from_dicts_dir(dicts_dir: &Path) -> PathBuf {
 /// 读文件 → JSON；新位置缺失时回退旧位置；缺失或损坏返回 None（不删文件）。
 pub fn load_json(dicts_dir: &Path) -> Option<String> {
     let path = path_from_dicts_dir(dicts_dir);
+    let legacy_install = crate::dict_path::legacy_install_data_root_from_dicts(dicts_dir)
+        .map(|base| base.join(FILE_NAME));
     let path = if path.is_file() {
         path
+    } else if let Some(old) = legacy_install.filter(|old| old.is_file()) {
+        old
     } else {
         let legacy = legacy_path_from_dicts_dir(dicts_dir);
         if legacy.is_file() { legacy } else { path }

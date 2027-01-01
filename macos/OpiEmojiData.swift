@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
 
-// ⚠️ 草案 · 从未编译 · 未验证
+// ⚠️ 草案 · 已由 Apple CI 编译 · 从未上机运行
 //
 // OpiEmojiData.swift —— 表情/颜文字/贴纸的数据类型与 TSV 装载。
 // 面板实现在 OpiEmojiPanel.swift；拆开是为了守住每文件 <500 行。

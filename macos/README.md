@@ -1,6 +1,6 @@
 # OPI macOS 端（草案）
 
-> ## ⚠️ 草案 · **CI 编过 2026-10-20 批** · **2026-10-21 批未编译** · 从未上机运行
+> ## ⚠️ 草案 · **已由 Apple CI 编译** · **从未上机运行**
 >
 > **2026-10-15 订正（原来那句「一行都没有编译过」不成立）**：`apple.yml` 的 macOS job
 > 用 `swiftc macos/*.swift -typecheck` + 真编译链接（`scripts/apple/package-macos.sh`）

@@ -73,7 +73,7 @@
     <ul>
       <li><strong>Android / HarmonyOS:</strong> uninstall the app or clear its data in system settings.</li>
       <li><strong>iOS:</strong> deleting the app deletes the keyboard extension container; typing works without granting “Allow Full Access”.</li>
-      <li><strong>Windows / Linux / macOS:</strong> delete the local configuration and user-word files, or uninstall the app. On Windows the interactive uninstaller asks via a Yes/No dialog whether to keep user data (custom phrases, learned words, settings, dictionaries, and downloaded models/engine in the user directory; silent uninstall keeps them by default; answering No or passing <code>/DELETEUSERDATA</code> deletes them).</li>
+      <li><strong>Windows / Linux / macOS:</strong> delete the local configuration and user-word files, or uninstall the app. On Windows, custom phrases and learned word frequencies are isolated per account under <code>&lt;install&gt;\data\u-&lt;hash&gt;</code> (legacy root JSON files are migrated and removed during upgrade). The interactive uninstaller asks whether to keep user data: Yes keeps it, No deletes only the current user's <code>u-&lt;hash&gt;</code> (silent uninstall keeps it by default), and <code>/DELETEUSERDATA</code> removes all users' data plus the current user's settings/dictionaries/models/engine in the user directory.</li>
     </ul>
 
     <h2>3. Network access</h2>

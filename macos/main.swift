@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
 
-// ⚠️ 草案 · 从未编译 · 未验证
+// ⚠️ 草案 · 已由 Apple CI 编译 · 从未上机运行
 //
 // 本文件在 Linux 上编写，未经过任何 Swift 编译器、链接器或语法检查。
 // 见 macos/README.md「最不确定的 API」#5（启动顺序 / run loop）。

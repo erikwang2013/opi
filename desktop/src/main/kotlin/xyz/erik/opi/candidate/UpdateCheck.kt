@@ -45,6 +45,13 @@ private const val UPDATE_TIMEOUT_MS = 4000
  */
 internal data class UpdatePackage(val url: String, val sha256: String?, val size: Long?)
 
+/**
+ * `full` 与 `normal` 完全相同时只展示 `normal`，避免更新页出现两个指向同一文件的入口；
+ * 旧版清单里 full 若仍是不同产物则原样保留。
+ */
+internal fun distinctFull(full: UpdatePackage?, normal: UpdatePackage?): UpdatePackage? =
+    full?.takeUnless { it == normal }
+
 /** 一个平台下的完整/普通/基础/热更新包（任一可为 null = 该类型暂未发布）。 */
 internal data class PlatformPackages(
     val full: UpdatePackage?,

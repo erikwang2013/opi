@@ -80,6 +80,12 @@ internal fun legacyUserWordsPath(): Path = userWordsFile(
     localAppData = System.getenv("LOCALAPPDATA"),
 )
 
+/** v1.31.24 安装目录根下的用户词文件（按用户子目录升级迁移时要一并清理/回退）。 */
+internal fun legacyInstallUserWordsPath(): Path? {
+    val base = installDataBaseDirFor(true, System.getProperty("jpackage.app-path")) ?: return null
+    return base.resolve("opi_user_words.json")
+}
+
 /** 删缓存文件。null = 成功（含本来就不存在）；非 null = 给用户看的原因。 */
 internal fun deleteUserWordsCache(path: Path): String? = try {
     Files.deleteIfExists(path)
@@ -125,9 +131,12 @@ fun clearUserWords(timeoutMs: Long = 3000): String {
     // 同时删旧路径（升级前可能还在 %LOCALAPPDATA%\opi；保留会下次加载复活）。
     val current = userWordsPath()
     val legacy = legacyUserWordsPath()
-    val err1 = deleteUserWordsCache(current)
-    val err2 = if (legacy != current) deleteUserWordsCache(legacy) else null
-    val cacheWhyRaw = err1 ?: err2
+    val legacyInstall = legacyInstallUserWordsPath()
+    val cacheErr = listOf(current, legacy, legacyInstall)
+        .filterNotNull()
+        .distinct()
+        .firstNotNullOfOrNull { deleteUserWordsCache(it) }
+    val cacheWhyRaw = cacheErr
     val cacheWhy = cacheWhyRaw?.let { UiLang.t(it) }
     val windows = isWindows()
     val genWhyRaw = if (windows) {

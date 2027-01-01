@@ -19,6 +19,7 @@ class TagManifestTest(unittest.TestCase):
         manifest: dict,
         assets: dict[str, bytes],
         existing: list[str] | None = None,
+        existing_meta: str | None = None,
     ) -> subprocess.CompletedProcess:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -33,6 +34,10 @@ class TagManifestTest(unittest.TestCase):
                 ex = root / "existing.txt"
                 ex.write_text("\n".join(existing) + "\n")
                 cmd += ["--existing", str(ex)]
+            if existing_meta is not None:
+                exm = root / "existing.tsv"
+                exm.write_text(existing_meta)
+                cmd += ["--existing-meta", str(exm)]
             return subprocess.run(cmd, capture_output=True, text=True, check=False)
 
     def manifest(self, size: int | None, sha: str | None) -> dict:
@@ -88,6 +93,30 @@ class TagManifestTest(unittest.TestCase):
         }
         res = self.run_script(manifest, {}, existing=["app.bin", "opi-engine.zip"])
         self.assertEqual(res.returncode, 0, res.stderr)
+
+    def test_existing_release_asset_digest_is_verified(self):
+        digest = hashlib.sha256(b"abc").hexdigest()
+        manifest = self.manifest(3, digest)
+        ok = self.run_script(
+            manifest, {}, existing=["app.bin"],
+            existing_meta=f"app.bin\t3\tsha256:{digest}\n",
+        )
+        self.assertEqual(ok.returncode, 0, ok.stderr)
+        bad = self.run_script(
+            manifest, {}, existing=["app.bin"],
+            existing_meta=f"app.bin\t3\tsha256:{'b' * 64}\n",
+        )
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertIn("现有资产 sha256", bad.stderr)
+        missing = self.run_script(manifest, {}, existing=["app.bin"], existing_meta="app.bin\t3\t\n")
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("缺少 sha256 摘要", missing.stderr)
+        wrong_size = self.run_script(
+            manifest, {}, existing=["app.bin"],
+            existing_meta=f"app.bin\t4\tsha256:{digest}\n",
+        )
+        self.assertNotEqual(wrong_size.returncode, 0)
+        self.assertIn("现有资产大小", wrong_size.stderr)
 
     def test_checks_all_components(self):
         manifest = self.manifest(3, hashlib.sha256(b"abc").hexdigest())

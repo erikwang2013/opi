@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
 
-// ⚠️ 草案 · 从未编译 · 未验证
+// ⚠️ 草案 · 已由 Apple CI 编译 · 从未上机运行
 //
 // OpiSettingsDicts.swift —— 设置窗的词库 / 五笔 / 关于页。
 

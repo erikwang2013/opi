@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the 9:16 v1.31.21 update video with Pillow (no browser needed).
+"""Render the 9:16 v1.31.22 update video with Pillow (no browser needed).
 
 Usage:
   python3 render_update_pil.py preview 1.8 6.2 11.5 16.5 21.5 26.0 30.4
@@ -70,7 +70,6 @@ def check_badge(size=34):
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     d.ellipse((0, 0, size - 1, size - 1), fill=TEAL + (255,))
-    x, y = size / 2, size / 2
     d.line([(size * .27, size * .52), (size * .44, size * .69), (size * .74, size * .34)],
            fill=WHITE, width=max(3, size // 8), joint="curve")
     return img
@@ -109,7 +108,6 @@ def eyebrow(scene_els, num, label, y=224):
     if num:
         scene_els.append((row, 72, y, 0.05))
     else:
-        # centered eyebrow for closing scene
         scene_els.append((row, (W - row.width) // 2, y, 0.30))
 
 
@@ -131,10 +129,10 @@ def bullets(scene_els, lines, y, at0=0.85, step=0.15, size=30, gap=64, width=930
 def build_s1():
     el = []
     eyebrow(el, None, "2026.12.30 — 12.31 更新速览", 250)
-    el.append((txt("这两天，", 114, INK, bold=True), 72, 330, 0.25))
-    el.append((txt("我们修了很多。", 114, TEAL_D, bold=True), 72, 478, 0.42))
-    el.append((txt("从五笔输入，到跨设备传输，", 37, MUTED), 72, 688, 0.72))
-    el.append((txt("再到全端的稳定与安全。", 37, MUTED), 72, 744, 0.82))
+    el.append((txt("这次更新，", 112, INK, bold=True), 72, 330, 0.25))
+    el.append((txt("更懂中文。", 112, TEAL_D, bold=True), 72, 470, 0.42))
+    el.append((txt("从全国地名机构词库，到全端语言切换，", 35, MUTED), 72, 676, 0.72))
+    el.append((txt("再到更安心的连接与更清楚的表情。", 35, MUTED), 72, 730, 0.82))
     pet = Image.open(os.path.join(ROOT, "shared/pet/stickers/idle.png")).convert("RGBA")
     pet = pet.resize((430, 430), Image.LANCZOS)
     glow = Image.new("RGBA", (720, 620), (0, 0, 0, 0))
@@ -145,199 +143,203 @@ def build_s1():
     hero = Image.new("RGBA", (720, 620), (0, 0, 0, 0))
     overlay(hero, glow, (0, 0))
     overlay(hero, pet, (145, 80))
-    el.append((hero, 180, 790, 0.65))
-    chips = [pill(s) for s in ("更顺手", "更快速", "更安全")]
+    el.append((hero, 180, 780, 0.65))
+    chips = [pill(s) for s in ("查得全", "切得顺", "连得稳")]
     gap = 18
     total = sum(c.width for c in chips) + gap * 2
     row = Image.new("RGBA", (total, max(c.height for c in chips)), (0, 0, 0, 0))
     x = 0
     for c in chips:
         overlay(row, c, (x, 0)); x += c.width + gap
-    el.append((row, (W - total) // 2, 1320, 1.20))
-    note = txt("只看结果，不讲黑话。", 23, MUTED2)
-    el.append((note, (W - note.width) // 2, 1420, 1.60))
+    el.append((row, (W - total) // 2, 1310, 1.20))
+    note = txt("本地优先 · 离线可用 · 看得见的提升", 23, MUTED2)
+    el.append((note, (W - note.width) // 2, 1410, 1.60))
     return el
 
 
-ROOT_ROWS = [
-    "金Q 人W 月E 白R 禾T 言Y 立U 水I 火O 之P",
-    "工A 木S 大D 土F 王G 目H 日J 口K 田L",
-    "纟X 又C 女V 子B 已N 山M",
-]
-
-
-def keyboard_el():
-    cw, ch = 936, 400
-    img = card(cw, ch, radius=36)
+def dict_visual():
+    img = card(936, 286, radius=32)
     d = ImageDraw.Draw(img)
-    kw, kh, gap = 82, 108, 9
-    for ri, row in enumerate(ROOT_ROWS):
-        keys = row.split()
-        row_w = len(keys) * kw + (len(keys) - 1) * gap
-        x0 = (cw - row_w) // 2
-        y0 = 26 + ri * (kh + 12)
-        for ki, key in enumerate(keys):
-            root, letter = key[0], key[1]
-            x = x0 + ki * (kw + gap)
-            d.rounded_rectangle((x, y0, x + kw, y0 + kh), radius=17,
-                                fill=(246, 251, 248, 255), outline=(46, 139, 128, 78), width=2)
-            d.line((x + 10, y0 + kh - 4, x + kw - 10, y0 + kh - 4), fill=(46, 139, 128, 36), width=3)
-            d.text((x + kw / 2, y0 + 34), root, font=font(23, False), fill=RED, anchor="mm")
-            d.text((x + kw / 2, y0 + 74), letter, font=font(27, True, True), fill=TEAL_D, anchor="mm")
+    d.rounded_rectangle((26, 24, 910, 96), radius=18, fill=(245, 251, 248, 255),
+                        outline=(46, 139, 128, 78), width=2)
+    d.text((48, 48), "shanghaishi", font=font(32, True, True), fill=TEAL_D, anchor="lm")
+    d.line((268, 48, 268, 72), fill=TEAL, width=3)
+    d.text((884, 50), "拼音输入", font=font(20), fill=MUTED2, anchor="rm")
+    cands = [("上海市", True), ("上海市浦东新区", False), ("上海市人民政府", False)]
+    x = 26
+    for s, sel in cands:
+        w = int(d.textlength(s, font=font(28, True))) + 32
+        fill = TEAL + (255,) if sel else (255, 255, 255, 255)
+        outline = TEAL if sel else (46, 139, 128, 70)
+        d.rounded_rectangle((x, 116, x + w, 174), radius=16, fill=fill, outline=outline, width=2)
+        d.text((x + w / 2, 145), s, font=font(28, True), fill=WHITE if sel else INK2, anchor="mm")
+        x += w + 14
+    d.line((26, 198, 910, 198), fill=(15, 58, 39, 28), width=2)
+    d.text((28, 222), "覆盖范围", font=font(20, True), fill=MUTED2)
+    tags = ["省", "市", "区县", "乡镇", "政府", "政务", "公共机构"]
+    x = 132
+    for s in tags:
+        w = int(d.textlength(s, font=font(21, True))) + 26
+        d.rounded_rectangle((x, 214, x + w, 252), radius=19, fill=(46, 139, 128, 26),
+                            outline=(46, 139, 128, 70), width=1)
+        d.text((x + w / 2, 233), s, font=font(21, True), fill=TEAL_D, anchor="mm")
+        x += w + 10
     return img
 
 
 def build_s2():
     el = []
-    eyebrow(el, "01", "五笔更直观")
-    title(el, "键面上，", "直接看字根。")
-    el.append((keyboard_el(), 72, 600, 0.35))
-    pc = card(936, 190)
-    d = ImageDraw.Draw(pc)
-    d.text((28, 22), "纯五笔输入预览", font=font(20, True), fill=MUTED2)
-    old = txt("wqvb", 38, MUTED2, bold=True, mono=True)
-    overlay(pc, old, (28, 84))
-    d = ImageDraw.Draw(pc)
-    d.line((28, 84 + old.height // 2, 28 + old.width - 6, 84 + old.height // 2), fill=(217, 85, 63, 160), width=3)
-    d.text((168, 96), "→", font=font(38, True), fill=TEAL)
-    d.text((244, 88), "人", font=font(48, True), fill=TEAL_D)
-    d.text((304, 88), "金", font=font(48, True), fill=RED)
-    d.text((364, 88), "女", font=font(48, True), fill=TEAL_D)
-    d.text((424, 88), "子", font=font(48, True), fill=TEAL_D)
-    d.text((512, 112), "不再是长串英文，键位组合一眼看懂", font=font(24), fill=MUTED)
-    el.append((pc, 72, 1024, 0.85))
+    eyebrow(el, "01", "地名与机构词库")
+    title(el, "全国地名、机构名，", "张口就来。")
+    el.append((dict_visual(), 72, 604, 0.35))
     bullets(el, [
-        "26 键键面直接标出每键主字根",
-        "纯五笔预览按字根组合显示，混输保留原缓冲",
-        "Android · iOS · 鸿蒙同步更新",
-    ], 1268, at0=1.22, step=0.14, size=29, gap=63)
+        "新增全国省、市、区县、乡镇四级地名",
+        "覆盖政府、政务与公共机构名称",
+        "重建拼音主词库与联想表，离线可用",
+    ], 970, at0=0.85, step=0.16, size=30, gap=68)
     return el
 
 
-def device_row():
-    img = Image.new("RGBA", (936, 140), (0, 0, 0, 0))
+def lang_visual():
+    img = card(936, 316, radius=32)
     d = ImageDraw.Draw(img)
-    names = [("PC", "已连接"), ("手机", "已连接"), ("平板", "已连接")]
-    dw, dh = 164, 126
-    gap = 78
-    total = 3 * dw + 2 * gap
-    x0 = (936 - total) // 2
-    for i, (ico, name) in enumerate(names):
-        x = x0 + i * (dw + gap)
-        d.rounded_rectangle((x, 4, x + dw, 4 + dh), radius=26, fill=(255, 255, 255, 235),
-                            outline=LINE, width=2)
-        d.text((x + dw / 2, 48), ico, font=font(25, True), fill=TEAL, anchor="mm")
-        d.text((x + dw / 2, 92), name, font=font(24, True), fill=INK2, anchor="mm")
-        if i < 2:
-            lx = x + dw + 12
-            d.rounded_rectangle((lx, 62, lx + gap - 24, 66), radius=3, fill=(46, 139, 128, 60))
-            for j in range(2):
-                cx = lx + 14 + j * 26
-                d.ellipse((cx - 6, 58, cx + 6, 70), fill=TEAL if j == 0 else RED)
-    return img
-
-
-def mini_card(title_s, lines):
-    img = card(936, 142, radius=28)
-    d = ImageDraw.Draw(img)
-    d.text((28, 20), title_s, font=font(31, True), fill=INK)
-    for i, line in enumerate(lines):
-        d.text((28, 66 + i * 36), line, font=font(25), fill=MUTED)
+    d.rounded_rectangle((26, 24, 270, 74), radius=25, fill=TEAL + (255,))
+    d.text((148, 49), "中文", font=font(26, True), fill=WHITE, anchor="mm")
+    d.rounded_rectangle((282, 24, 520, 74), radius=25, fill=(245, 251, 248, 255),
+                        outline=(46, 139, 128, 80), width=2)
+    d.text((401, 49), "English", font=font(26, True), fill=TEAL_D, anchor="mm")
+    d.text((884, 50), "界面语言实时切换", font=font(20), fill=MUTED2, anchor="rm")
+    pairs = [
+        ("状态栏", "Status bar"),
+        ("无障碍提示", "Accessibility"),
+        ("通知文案", "Notifications"),
+        ("文件选择器", "File picker"),
+        ("贴纸标签", "Sticker labels"),
+    ]
+    for i, (zh, en) in enumerate(pairs):
+        y = 98 + i * 40
+        d.ellipse((30, y + 13, 42, y + 25), fill=TEAL)
+        d.text((54, y + 18), zh, font=font(23, True), fill=INK2, anchor="lm")
+        d.text((884, y + 18), en, font=font(22, True, True), fill=MUTED, anchor="rm")
+        if i < len(pairs) - 1:
+            d.line((30, y + 35, 900, y + 35), fill=(15, 58, 39, 20), width=1)
     return img
 
 
 def build_s3():
     el = []
-    eyebrow(el, "02", "跨设备更省事")
-    title(el, "多台设备，", "一次就好。")
-    el.append((device_row(), 72, 596, 0.35))
-    cards = [
-        mini_card("一对多自动配对", ["新设备上线，自动和所有在线设备互信连接，", "不用一台台确认。"]),
-        mini_card("「默认接收」开关", ["打开后，已配对设备发来的文件直接进接收目录；", "默认关闭，由你决定。"]),
-        mini_card("传输更快", ["发送端不再空等，限速上限提到 2 GiB/s，", "局域网传输贴近线速。"]),
-    ]
-    for i, c in enumerate(cards):
-        el.append((c, 72, 772 + i * 160, 0.72 + i * 0.2))
-    sp = card(936, 150, radius=28)
-    d = ImageDraw.Draw(sp)
-    d.text((28, 26), "局域网传输", font=font(26), fill=MUTED)
-    d.text((908, 20), "最高 2 GiB/s", font=font(31, True), fill=TEAL_D, anchor="ra")
-    d.rounded_rectangle((28, 94, 908, 112), radius=9, fill=(46, 139, 128, 32))
-    d.rounded_rectangle((28, 94, 870, 112), radius=9, fill=TEAL)
-    el.append((sp, 72, 1290, 1.55))
+    eyebrow(el, "02", "全端中英文界面")
+    title(el, "中文就中文，", "英文就英文。")
+    el.append((lang_visual(), 72, 604, 0.35))
+    bullets(el, [
+        "全端界面文案统一英文源键，经共享词表切换",
+        "支持 %s 模板，中英文提示都能完整显示",
+        "状态栏、无障碍、通知、选择器、贴纸标签补齐",
+    ], 990, at0=0.85, step=0.16, size=29, gap=68)
     return el
+
+
+def pair_visual():
+    img = card(936, 280, radius=32)
+    d = ImageDraw.Draw(img)
+    d.text((28, 24), "新设备连接", font=font(22, True), fill=MUTED2)
+    d.text((908, 24), "两端核对", font=font(22, True), fill=TEAL_D, anchor="ra")
+    digits = "482913"
+    bw = 104
+    gap = 20
+    x0 = (936 - (bw * 6 + gap * 5)) // 2
+    for i, ch in enumerate(digits):
+        x = x0 + i * (bw + gap)
+        d.rounded_rectangle((x, 70, x + bw, 170), radius=20,
+                            fill=(245, 251, 248, 255), outline=(46, 139, 128, 95), width=2)
+        d.text((x + bw / 2, 120), ch, font=font(52, True, True), fill=INK, anchor="mm")
+    d.line((28, 198, 908, 198), fill=(15, 58, 39, 28), width=2)
+    d.rounded_rectangle((28, 216, 392, 260), radius=22, fill=(46, 139, 128, 26))
+    d.text((210, 238), "新设备需确认", font=font(23, True), fill=TEAL_D, anchor="mm")
+    d.text((466, 238), "→", font=font(34, True), fill=TEAL, anchor="mm")
+    d.rounded_rectangle((546, 216, 908, 260), radius=22, fill=(46, 139, 128, 26))
+    d.text((727, 238), "已配对设备自动重连", font=font(23, True), fill=TEAL_D, anchor="mm")
+    return img
 
 
 def build_s4():
     el = []
-    eyebrow(el, "03", "文件更安全")
-    title(el, "你的文件，", "不会被误伤。")
-    files = Image.new("RGBA", (936, 190), (0, 0, 0, 0))
-    d = ImageDraw.Draw(files)
-    # old file
-    d.rounded_rectangle((4, 4, 408, 184), radius=26, fill=(255, 255, 255, 240), outline=LINE, width=2)
-    d.text((30, 26), "旧文件", font=font(20, True), fill=MUTED2)
-    d.text((30, 70), "photo.jpg", font=font(32, True, True), fill=INK)
-    d.text((30, 130), "保留", font=font(24, True), fill=TEAL_D)
-    d.text((438, 76), "＋", font=font(38, True), fill=TEAL)
-    d.rounded_rectangle((486, 4, 932, 184), radius=26, fill=(245, 251, 248, 245),
-                        outline=(46, 139, 128, 130), width=2)
-    d.text((512, 26), "新文件", font=font(20, True), fill=MUTED2)
-    d.text((512, 70), "photo (1).jpg", font=font(32, True, True), fill=INK)
-    d.text((512, 130), "自动改名", font=font(24, True), fill=TEAL_D)
-    el.append((files, 72, 600, 0.4))
+    eyebrow(el, "03", "跨设备连接更安全")
+    title(el, "自动连接，", "不再盲目信任。")
+    el.append((pair_visual(), 72, 604, 0.35))
     bullets(el, [
-        "接收同名文件不再覆盖，自动追加 (1)、(2)…",
-        "每次传输独立临时目录，不截断已有的 .part 文件",
-        "路径冲突与大小写重复提前拦下，传输超时会自动收尾",
-        "撤销设备持久生效，不会被自动配对重新连回",
-    ], 870, at0=0.95, step=0.15, size=30, gap=72)
+        "自动连接不再自动信任未知设备",
+        "新设备必须两端核对 6 位确认码",
+        "已配对设备照常自动重连",
+        "Windows 本机控制通道新增随机令牌认证",
+    ], 950, at0=0.85, step=0.14, size=29, gap=64)
     return el
+
+
+def privacy_card():
+    img = card(459, 242, radius=30)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((24, 24, 92, 92), radius=22, fill=(46, 139, 128, 30))
+    d.rounded_rectangle((44, 50, 72, 76), radius=7, fill=TEAL_D)
+    d.arc((42, 34, 74, 64), 180, 360, fill=TEAL_D, width=5)
+    d.text((110, 28), "隐私政策", font=font(29, True), fill=INK)
+    d.text((110, 70), "应用内离线内置", font=font(24, True), fill=TEAL_D)
+    d.text((26, 122), "Android · 桌面端", font=font(23), fill=MUTED)
+    d.text((26, 164), "WebView 关闭脚本与文件访问", font=font(21), fill=MUTED)
+    d.text((26, 196), "只允许打开站点内链接", font=font(21), fill=MUTED)
+    return img
+
+
+def sticker_card():
+    img = card(459, 242, radius=30)
+    d = ImageDraw.Draw(img)
+    pet = Image.open(os.path.join(ROOT, "shared/pet/stickers/cute.png")).convert("RGBA")
+    pet = pet.resize((108, 108), Image.LANCZOS)
+    img.alpha_composite(pet, (24, 22))
+    d.text((146, 30), "自有表情", font=font(29, True), fill=INK)
+    d.text((146, 72), "画质与 GIF 提升", font=font(24, True), fill=TEAL_D)
+    d.text((26, 150), "小欧贴纸与表情更清晰", font=font(22), fill=MUTED)
+    d.text((26, 186), "微信发送完整、更清楚", font=font(22), fill=MUTED)
+    return img
 
 
 def build_s5():
     el = []
-    eyebrow(el, "04", "连接更放心")
-    title(el, "看不见的地方，", "也补上了。")
-    sh = card(936, 178, radius=30)
-    d = ImageDraw.Draw(sh)
-    d.rounded_rectangle((26, 48, 108, 130), radius=22, fill=(46, 139, 128, 30))
-    d.line([(47, 88), (62, 104), (88, 70)], fill=TEAL_D, width=8, joint="curve")
-    d.text((132, 34), "配对与连接加固", font=font(32, True), fill=INK)
-    d.text((132, 84), "校验设备公钥、限制异常弹窗与高频请求，", font=font(25), fill=MUTED)
-    d.text((132, 122), "防止冒名设备打扰。", font=font(25), fill=MUTED)
-    el.append((sh, 72, 600, 0.4))
+    eyebrow(el, "04", "隐私与日常体验")
+    title(el, "隐私看得见，", "表情更清楚。")
+    el.append((privacy_card(), 72, 600, 0.35))
+    el.append((sticker_card(), 549, 600, 0.50))
     bullets(el, [
-        "256 KiB 文本即使包含特殊字符，也能正常收发",
-        "重复的传输编号不会覆盖正在进行中的任务",
-        "两台设备同时连接时，稳定保留一条会话，不来回抖动",
-        "传输卡住会自动超时，不再永久占住队列",
-    ], 870, at0=0.85, step=0.15, size=30, gap=72)
+        "Android 与桌面内置离线隐私政策页面",
+        "WebView 关闭脚本、文件访问并限制站内导航",
+        "自有表情与小欧贴纸画质、GIF 质量提升",
+        "Windows 剪贴板多格式写入修复",
+    ], 900, at0=0.80, step=0.14, size=28, gap=62)
     return el
 
 
 def fix_card(title_s, lines):
-    img = card(459, 260, radius=28)
+    img = card(459, 232, radius=28)
     d = ImageDraw.Draw(img)
-    d.text((24, 26), title_s, font=font(27, True), fill=TEAL_D)
+    d.text((24, 24), title_s, font=font(28, True), fill=TEAL_D)
     for i, line in enumerate(lines):
-        d.text((24, 88 + i * 42), line, font=font(25), fill=INK2)
+        d.text((24, 86 + i * 44), line, font=font(25), fill=INK2)
     return img
 
 
 def build_s6():
     el = []
-    eyebrow(el, "05", "各端细节修复")
-    title(el, "你遇到的小毛病，", "一个个修掉。")
+    eyebrow(el, "05", "细节修复")
+    title(el, "小毛病，", "一个个修掉。")
     cards = [
-        ("Android", ["文本长度提示按真实字节计算；", "导出词库失败不再清空剪贴板；", "自定义短语加载时不再误清空。"]),
-        ("鸿蒙", ["关闭剪贴板开关后，不再被远端", "文本写入系统剪贴板。"]),
-        ("iOS / macOS", ["点接收后立即显示传输中，不再重复", "弹按钮或误点失败；iOS 新增传输", "总开关，关闭即停。"]),
-        ("桌面端", ["剪贴板与文本发送统一按真实", "字节上限校验，和内核口径一致。"]),
+        ("五笔 86 键帽", ["26 键键面完整显示多字根", "纯五笔预览按字根组合"]),
+        ("皮肤面板", ["语言、布局、对比度修正", "动态皮肤背景断层修复"]),
+        ("自有表情", ["贴纸与 GIF 更清晰", "微信发送更清楚"]),
+        ("剪贴板", ["Windows 多格式写入修复", "复制内容更完整"]),
     ]
-    positions = [(72, 600), (549, 600), (72, 884), (549, 884)]
+    positions = [(72, 604), (549, 604), (72, 868), (549, 868)]
     for i, ((t, ls), (x, y)) in enumerate(zip(cards, positions)):
-        el.append((fix_card(t, ls), x, y, 0.4 + i * 0.2))
+        el.append((fix_card(t, ls), x, y, 0.4 + i * 0.18))
     return el
 
 
@@ -345,11 +347,12 @@ def build_s7():
     el = []
     pet = Image.open(os.path.join(ROOT, "shared/pet/stickers/cute.png")).convert("RGBA").resize((340, 340), Image.LANCZOS)
     el.append((pet, (W - 340) // 2, 280, 0.10))
-    eyebrow(el, None, "小欧输入法 · v1.31.21", 660)
-    el.append((txt("输入更顺手，", 88, INK, bold=True), (W - txt("输入更顺手，", 88, INK, True).width) // 2, 720, 0.45))
-    t2 = txt("传输更安心。", 88, TEAL_D, bold=True)
-    el.append((t2, (W - t2.width) // 2, 822, 0.53))
-    chips = [pill(s) for s in ("五笔字根", "一对多配对", "默认接收", "安全加固")]
+    eyebrow(el, None, "小欧输入法 · v1.31.22", 660)
+    l1 = txt("打得更全，", 88, INK, bold=True)
+    el.append((l1, (W - l1.width) // 2, 720, 0.45))
+    l2 = txt("连得更安心。", 88, TEAL_D, bold=True)
+    el.append((l2, (W - l2.width) // 2, 822, 0.53))
+    chips = [pill(s, px=26, padx=24) for s in ("地名词库", "全端中英", "安全连接", "表情更清晰")]
     gap = 14
     total = sum(c.width for c in chips) + gap * (len(chips) - 1)
     row = Image.new("RGBA", (total, max(c.height for c in chips)), (0, 0, 0, 0))
@@ -388,7 +391,7 @@ def make_header():
     d.rounded_rectangle((72, 52, 122, 102), radius=15, fill=TEAL + (255,))
     d.text((97, 76), "O", font=font(30, True), fill=WHITE, anchor="mm")
     d.text((138, 77), "小欧输入法", font=font(30, True), fill=INK, anchor="lm")
-    d.text((1008, 78), "UPDATE · v1.31.21", font=font(20, True, True), fill=MUTED2, anchor="rm")
+    d.text((1008, 78), "UPDATE · v1.31.22", font=font(20, True, True), fill=MUTED2, anchor="rm")
     return img
 
 

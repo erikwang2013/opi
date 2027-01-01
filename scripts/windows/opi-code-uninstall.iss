@@ -142,6 +142,7 @@ end;
 function InitializeUninstall(): Boolean;
 begin
   DeleteUserData := CmdLineParamExists('/DELETEUSERDATA');
+  PurgeAllData := DeleteUserData;
   // 2027-01-01: 自定义短语、学习词频、设置、词库与语音引擎属于用户数据（安装目录 data
   // 或旧 %LOCALAPPDATA%\opi，升级不删除）。交互式卸载先问是否保留；静默卸载默认保留，
   // 只有 /DELETEUSERDATA 才彻底清除。

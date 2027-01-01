@@ -73,7 +73,7 @@
     <ul>
       <li><strong>Android / 鸿蒙：</strong>卸载应用或在系统设置中清除应用数据。</li>
       <li><strong>iOS：</strong>删除 App 即删除键盘扩展容器内的数据；不开启「允许完全访问」也能正常打字。</li>
-      <li><strong>Windows / Linux / macOS：</strong>删除本机配置文件与用户词文件，或卸载应用。Windows 交互式卸载会询问是否保留安装目录 <code>data</code> 下的自定义短语/学习词频（静默卸载默认保留，可用 <code>/DELETEUSERDATA</code> 一并删除；选择“否”或传入该参数也会清理用户目录下的模型与引擎（是/否对话框，不是勾选框））。</li>
+      <li><strong>Windows / Linux / macOS：</strong>删除本机配置文件与用户词文件，或卸载应用。Windows 自定义短语/学习词频按用户隔离存放在 <code>&lt;install&gt;\data\u-&lt;hash&gt;</code>（旧版根级 JSON 在升级时迁移并删除）；交互式卸载会询问是否保留用户数据，选“是”保留，选“否”只删除当前用户的 <code>u-&lt;hash&gt;</code>（静默卸载默认保留）；传入 <code>/DELETEUSERDATA</code> 会清除 <code>data</code> 下全部用户数据并清理当前用户目录下的模型/引擎等（是/否对话框，不是勾选框）。</li>
     </ul>
 
     <h2>3. 联网行为</h2>

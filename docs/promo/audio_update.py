@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthesize the 32s soundtrack for the 9:16 v1.31.21 update video (stdlib only)."""
+"""Synthesize the 32s soundtrack for the 9:16 v1.31.22 update video (stdlib only)."""
 import math
 import os
 import wave

@@ -7,8 +7,8 @@
 //!
 //! · Linux = `$XDG_DATA_HOME/opi/`（缺省 `~/.local/share/opi/`；读侧
 //!   `fcitx5-opi/src/custom_phrases.rs`）
-//! · Windows = `%LOCALAPPDATA%\opi\`
-//!   （读侧 `tsf-opi/src/custom_phrases.rs`，由 `dict_path::dicts_dir` 的父目录推导）
+//! · Windows = `<install>\data\u-<hash>`（按用户隔离；旧版回退 `%LOCALAPPDATA%\opi\`）
+//!   （读侧 `tsf-opi/src/custom_phrases.rs`，由 `dict_path::data_root_from_dicts` 推导）
 //!
 //! 路径推导是**纯函数**（环境量当参数传），单测钉住两条路径 —— 写错 = 设置窗看着
 //! 保存成功、输入法永远读不到，静默失效。
@@ -26,6 +26,7 @@ package xyz.erik.opi.candidate
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import java.security.MessageDigest
 
 /** 文件名（与 Rust 两轨、Android 宿主逐字一致）。 */
 const val CUSTOM_PHRASES_FILE_NAME = "custom_phrases.json"
@@ -49,17 +50,42 @@ data class CustomPhraseState(
  * 宿主文件路径（**纯函数**：环境量都当参数传）。空串环境量等同未设置 —— 与
  * `dictsDirFor` / `settingsPathFor` / Rust `xdg_data_dir` 同口径。
  */
+/** Windows 当前用户身份（与 Rust `dict_path::user_data_dir_name` 同一口径）。 */
+internal fun currentInstallUserIdentity(): String? =
+    System.getenv("USERPROFILE") ?: System.getenv("USERNAME")
+
+/** 用户身份 → 稳定子目录名（SHA-256 前 16 hex；与 Rust 测试向量一致）。 */
+internal fun installUserKey(identity: String?): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+        .digest((identity ?: "").toByteArray(Charsets.UTF_8))
+    val hex = digest.joinToString("") { "%02x".format(it) }
+    return "u-" + hex.take(16)
+}
+
 /**
- * Windows 安装目录下的用户数据目录 `<install>\data`（安装器创建并给用户写权限）。
- * 2027-01-01 起自定义短语/学习词频/下载的语英引擎落这里，升级同一安装目录不删；
- * 目录不存在（旧安装/开发态）→ 回退 `%LOCALAPPDATA%\opi`。
+ * Windows 安装目录下的原始 data 根 `<install>\data`（安装器初始化并按用户收紧 ACL）。
+ * 目录不存在（旧安装/开发态）→ null，回退 `%LOCALAPPDATA%\opi`。
  */
-internal fun installDataDirFor(windows: Boolean, appPath: String?): Path? {
+internal fun installDataBaseDirFor(windows: Boolean, appPath: String?): Path? {
     if (!windows) return null
     val exe = appPath?.takeIf { it.isNotEmpty() } ?: return null
     val dir = runCatching { Paths.get(exe).parent }.getOrNull() ?: return null
     val data = dir.resolve("data")
     return data.takeIf { Files.isDirectory(it) }
+}
+
+/**
+ * Windows 安装目录下按用户隔离的数据目录 `<install>\data\u-<hash>`。
+ * 2027-01-01 起自定义短语/学习词频落这里，升级同一安装目录不删；目录本身在首次保存时
+ * 创建，由安装器收紧后的 ACL 决定「每用户只能访问自己的子目录」。
+ */
+internal fun installDataDirFor(
+    windows: Boolean,
+    appPath: String?,
+    userIdentity: String? = currentInstallUserIdentity(),
+): Path? {
+    val base = installDataBaseDirFor(windows, appPath) ?: return null
+    return base.resolve(installUserKey(userIdentity))
 }
 
 private fun phrasesPathFor(
@@ -111,6 +137,14 @@ private fun hostPath(fileName: String): Path = phrasesPathFor(
     installDataDir = installDataDirFor(isWindows(), System.getProperty("jpackage.app-path")),
 )
 
+/** v1.31.24 的安装目录根文件（升级迁移读取回退；新写入落在按用户子目录）。 */
+private fun legacyInstallPath(fileName: String, path: Path): Path? {
+    if (!isWindows()) return null
+    val base = installDataBaseDirFor(true, System.getProperty("jpackage.app-path")) ?: return null
+    val old = base.resolve(fileName)
+    return old.takeIf { it != path && Files.isRegularFile(it) }
+}
+
 private fun legacyHostPath(fileName: String): Path = phrasesPathFor(
     fileName,
     windows = isWindows(),
@@ -131,13 +165,20 @@ fun englishCustomPhrasesPath(): Path = hostPath(CUSTOM_PHRASES_EN_FILE_NAME)
  * 同一姿态）。
  */
 fun loadCustomPhrases(path: Path = customPhrasesPath()): CustomPhraseState {
-    // 升级迁移：新位置（安装目录 data）没有文件时读旧 %LOCALAPPDATA%\opi 那份；
-    // 下次保存会原子写到新位置，之后就走新文件。
-    val legacy = if (path == customPhrasesPath() || path == englishCustomPhrasesPath()) {
-        val name = path.fileName.toString()
+    // 升级迁移：新位置（按用户子目录）没有文件时依次读 v1.31.24 安装目录根文件、
+    // 旧 %LOCALAPPDATA%\opi 那份；下次保存会原子写到新位置，之后就走新文件。
+    val isDefault = path == customPhrasesPath() || path == englishCustomPhrasesPath()
+    val name = path.fileName.toString()
+    val legacyInstall = if (isDefault) legacyInstallPath(name, path) else null
+    val legacy = if (isDefault) {
         legacyHostPath(name).takeIf { it != path && Files.isRegularFile(it) }
     } else null
-    val source = if (Files.isRegularFile(path) || legacy == null) path else legacy
+    val source = when {
+        Files.isRegularFile(path) -> path
+        legacyInstall != null -> legacyInstall
+        legacy != null -> legacy
+        else -> path
+    }
     val text = try {
         if (Files.size(source) > MAX_HOST_FILE_BYTES) {
             backupUnreadable(source)

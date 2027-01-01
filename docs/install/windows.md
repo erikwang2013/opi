@@ -5,10 +5,14 @@
 
 > ### 2027-01-01 更新注记
 >
-> - **用户数据跨升级保留**：自定义短语与学习词频优先写入安装目录
->   `<install>\data`（安装器创建并给 Users 修改权限；升级同目录不删）；旧版
->   `%LOCALAPPDATA%\opi` 的数据首次读取自动沿用。卸载时交互式询问是否保留用户数据
->   （静默卸载默认保留；`/DELETEUSERDATA` 彻底清除）。
+> - **用户数据跨升级保留**：自定义短语与学习词频写入安装目录
+>   `<install>\data\u-<hash>`（按当前 Windows 用户隔离；安装器收紧 `data` ACL：
+>   SYSTEM/Administrators/CREATOR OWNER 完整控制，Users 仅可创建自己的子目录，
+>   不能读写或删除其他用户目录）；升级同一安装目录不删；旧版安装在 `data` 根的
+>   JSON 由安装器迁移到当前用户目录并删除，旧版 `%LOCALAPPDATA%\opi` 的数据首次
+>   读取自动沿用。卸载时交互式询问是否保留用户数据
+>   （静默卸载默认保留；交互式选“否”只删当前用户的 `u-<hash>`，`/DELETEUSERDATA` 才清除全部
+>   用户的 data；安装器在 ACL 收紧失败时会中止安装，避免静默退回到共享可写）。
 > - **TSF 学习词频落盘**：`opi_user_words.json`（与 fcitx5/Android/macOS 同名同 schema），
 >   提交/失活时落盘，重启与升级后自动恢复。
 > - **语音引擎与模型不再随包内置**：三档一致，首次安装/升级后打开设置会提示是否下载语音引擎
@@ -24,7 +28,7 @@
 > ### v1.26.0 功能注记（2026-10-26）
 >
 > - **学习加权/撤销与英文频次**是引擎语义，TSF 直接继承（空格 +1、显式选词 +2、同输入改选撤销）。
-> - **用户词仍是内存态**：本版没有把 fcitx5/macOS 的 `opi_user_words.json` 接到 TSF；进程重启后学习丢失。
+> - **用户词仍是内存态**：本版没有把 fcitx5/macOS 的 `opi_user_words.json` 接到 TSF；进程重启后学习丢失。（历史状态；2027-01-01 起已落盘到安装目录用户数据区并跨升级保留，见上方更新注记。）
 > - **外部词库**：`%LOCALAPPDATA%\opi\dicts\*.tsv` 走 `load_extra_dict`，无 8 MiB / 20 万条限制；完整 34–39 MiB 词库可直接放。
 > - **未接**：括号自动配对只在 Android/iOS/鸿蒙；Windows 桌面端没有光标回移。9/14 键按键类池 2048，26 键全量池 9216。
 
@@ -534,7 +538,7 @@ C:\Program Files\opi\unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
   会把用户键盘列表条目一起删掉，而 `RegisterProfile` 不会重新加回，升级用户会
   发现输入法从列表消失。DLL 已缺失时 `UnregisterTsf` 提前返回，上面的注册表
   兜底仍会执行。`usPostUninstall` 再清一次 trash 并删除空目录。
-  **用户数据默认保留**：安装目录 `<install>\data`（自定义短语、学习词频等）与 `%LOCALAPPDATA%\opi`（设置、词库、语音引擎与模型等）
+  **用户数据默认保留**：安装目录 `<install>\data\u-<hash>`（按用户隔离的自定义短语、学习词频等）与 `%LOCALAPPDATA%\opi`（设置、词库、语音引擎与模型等）
   与旧 `%LOCALAPPDATA%\opi`（`settings.ini`、`dicts\`）都是用户数据，不是安装残留；
   交互式卸载会询问是否保留（默认保留），静默卸载也默认保留；需要全清时用
   `unins000.exe /VERYSILENT /DELETEUSERDATA`（静默脚本/干净机器）。
@@ -1353,6 +1357,8 @@ trigger **≤32 个 ASCII 字母**（`CustomPhraseCodec` 与 `engine-core/src/cu
 默认关），开启后已配对设备的入站传输直接保存到接收目录；跨设备自动配对支持一对多
 （新设备上线自动与多台设备互信）；文件分块限速上限提升至 2 GiB/s（突发 4 GiB），
 实际吞吐由局域网与设备性能决定。 **2026-12-31（v1.31.21）**：撤销设备持久生效；入站传输不截断已有 `.part`、不覆盖同名文件（自动追加 ` (1)`）；桌面剪贴板/传输文本长度统一按 UTF-8 字节预检；配对应答校验静态公钥指纹并按来源 IP 限流。
+
+**2027-01-01（v1.31.25）**：用户数据改为 `<install>\data\u-<hash>` 按用户隔离；安装器收紧 `data` ACL（SYSTEM/Administrators/CREATOR OWNER 完整控制，Users 仅 RX+AD），`icacls` 失败时中止安装；v1.31.24 根级 `data\*.json` 自动迁移到当前用户目录并删除，交互式卸载“否”只删当前用户目录，`/DELETEUSERDATA` 才清除全部用户数据；智能联想小表重建并去除跨词/数字噪声。
 
 **2027-01-01（v1.31.24）**：TSF 候选通道升级为 `\\.\pipe\opi-v3` 认证管道（基于 `%LOCALAPPDATA%\opi\control.token` 与双向随机 nonce 的 SHA-256 挑战应答），保留 `\\.\pipe\opi-v2` 兼容 v1.31.23 旧 DLL，停止监听更早的 `\\.\pipe\opi`；提权运行的 TSF 设置页改为使用资源管理器令牌降权启动；完整包不再内置语音模型（与普通包同为全量词库轻量产物，三档安装包均低于 100 MB）；安装/卸载与用户数据保留逻辑保持。
 

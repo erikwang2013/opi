@@ -19,7 +19,7 @@
 ; best-effort and can never roll back the install.
 ;
 ; Build (CI or local, on Windows; ISCC is the Inno Setup 6 compiler):
-;   ISCC.exe /DAppVersion=1.31.24 ^
+;   ISCC.exe /DAppVersion=1.31.25 ^
 ;            /DAppImageDir=C:\path\to\build\compose\binaries\main\app\opi ^
 ;            /DOutputDir=C:\path\to\dist scripts\windows\opi.iss
 ;
@@ -129,8 +129,7 @@ Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\runtime"
 
 [Dirs]
-; 自定义短语/学习词频放安装目录 data（语音引擎与模型在 %LOCALAPPDATA%\opi\models）；
-; 给 Users 修改权限方便用户写入，升级同目录不删，卸载时由下方提示决定保留/删除。
+; 用户数据目录（安装后由 HardenUserDataDir 收紧为按用户隔离；升级不删）。
 Name: "{app}\data"; Permissions: users-modify
 
 [Files]
@@ -238,7 +237,7 @@ const
 var
   // Set by /DELETEUSERDATA. Uninstall keeps %LOCALAPPDATA%\opi by default
   // (settings + imported dictionaries are user data, not install residue).
-  DeleteUserData: Boolean;
+  DeleteUserData, PurgeAllData: Boolean;
 
 function CmdLineParamExists(const Name: String): Boolean;
 var
@@ -409,6 +408,7 @@ end;
 #include "opi-code-explorer.iss"
 #include "opi-code-tsf-restart.iss"
 #include "opi-code-uninstall.iss"
+#include "opi-code-data.iss"
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
@@ -445,6 +445,7 @@ begin
     RestartExplorerAfterInstall();
     // Finish page lists the hosts we deliberately did NOT kill (close and reopen).
     RecordTsfHolders();
+    if not HardenUserDataDir() then RaiseException('opi: failed to harden user data directory ACL (icacls); installation aborted');
   end;
 end;
 
@@ -472,10 +473,9 @@ begin
     // full purge for scripted/clean-machine use.
     if DeleteUserData then
       PurgeUserData();
-    // 安装目录 data（自定义短语/学习词频）同样按用户选择处理：保留时不动，
-    // 选删除或 /DELETEUSERDATA 时一并清掉（[UninstallDelete] 不再递归删 {app}）。
+    // 安装目录 data：普通卸载只删当前用户 u-<hash>；/DELETEUSERDATA 才清全部。
     if DeleteUserData then
-      DelTree(ExpandConstant('{app}\data'), True, True, True);
+      RemoveInstallUserData(PurgeAllData);
   end;
   if CurUninstallStep = usPostUninstall then
   begin

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
 
-// ⚠️ 草案 · 从未编译 · 未验证
+// ⚠️ 草案 · 已由 Apple CI 编译 · 从未上机运行
 //
 // OpiKeyboardPanel.swift —— 自绘虚拟键盘（非激活浮动 NSPanel）。
 //

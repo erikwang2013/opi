@@ -96,7 +96,7 @@ impl Engine {
             .take(3)
             .cloned()
             .collect();
-        let selected: Vec<String> = a.iter().chain(b.iter()).map(|(t, _)| t.clone()).collect();
+        let mut selected: Vec<String> = a.iter().chain(b.iter()).map(|(t, _)| t.clone()).collect();
 
         // 非前缀类：assoc 小表已按 (rank desc, len asc, bytes asc) 排序。
         let mut c: Vec<(String, u32)> = Vec::new();
@@ -111,6 +111,7 @@ impl Engine {
             {
                 continue;
             }
+            selected.push(suffix.clone());
             c.push((suffix, rank));
         }
 

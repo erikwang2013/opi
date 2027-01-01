@@ -151,4 +151,17 @@ class CustomPhraseStoreTest {
         assertEquals(CustomPhraseState(), loadEnglishCustomPhrases(en))
         assertEquals(cnState, loadCustomPhrases(cn))
     }
+
+    @Test
+    fun `windows install data dir is scoped per user`() {
+        assertEquals("u-e3b0c44298fc1c14", installUserKey(null))
+        assertEquals("u-95934ac1477e4bb9", installUserKey("C:\\Users\\u"))
+        val root = Files.createTempDirectory("opi-install-data")
+        val data = Files.createDirectories(root.resolve("data"))
+        val exe = root.resolve("opi.exe")
+        val scoped = installDataDirFor(true, exe.toString(), "C:\\Users\\u")
+        assertEquals(data.resolve("u-95934ac1477e4bb9"), scoped)
+        assertEquals(null, installDataDirFor(false, exe.toString(), "C:\\Users\\u"))
+        Files.deleteIfExists(data); Files.deleteIfExists(root)
+    }
 }

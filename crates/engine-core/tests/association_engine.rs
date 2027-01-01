@@ -139,3 +139,19 @@ fn assoc_suffix_with_prefix_relation_is_skipped() {
         "「晚上好」与「晚上」前缀相关，跳过"
     );
 }
+
+#[test]
+fn semantic_suffixes_with_prefix_relation_to_each_other_keep_first_only() {
+    let d = AssocDict::new()
+        .word("jintian", "今天", 900)
+        .suffix("今天", &[("回家", 90), ("回家吧", 80), ("吃饭", 70)]);
+    let mut e = Engine::new(Box::new(d), SymbolEngine::builtin(), true);
+    type_str(&mut e, "jintian");
+    assert_eq!(e.select(0), "今天");
+    let got: Vec<String> = e.candidates(8).into_iter().map(|c| c.text).collect();
+    assert_eq!(
+        got,
+        vec!["回家", "吃饭"],
+        "语义后缀之间也要按前缀关系去重（回家吧与回家只能留第一条）"
+    );
+}
