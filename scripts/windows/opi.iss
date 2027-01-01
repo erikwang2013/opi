@@ -80,7 +80,7 @@ AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}
 AppUpdatesURL={#AppURL}
 DefaultDirName={autopf}\opi
-DisableDirPage=yes ; 交互固定在 Program Files（/DIR= 仍可用于静默安装）
+DisableDirPage=yes
 DefaultGroupName=opi
 DisableProgramGroupPage=yes
 DisableWelcomePage=yes
