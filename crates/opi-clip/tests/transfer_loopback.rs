@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 同机双实例文件传输：配对 → offer → 接受 → 分块 → 完整性校验 → 落盘，

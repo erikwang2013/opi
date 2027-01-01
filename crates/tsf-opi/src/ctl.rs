@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! Windows 状态栏/设置 → TSF 的**控制面**（平台中立部分）。

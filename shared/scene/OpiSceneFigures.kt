@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 动态背景里的**角色**：猫、兔子、小人、气球。全部是比例几何（`s` = 角色尺度），

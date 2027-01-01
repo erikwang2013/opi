@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 符号页的「表情」页（2026-10-12 用户裁决：设置与大页面都要能选符号、表情）。

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! C ABI 入口面（B3）：data_dir 词库初始化出口 + 符号浏览一族（2026-10-10）。

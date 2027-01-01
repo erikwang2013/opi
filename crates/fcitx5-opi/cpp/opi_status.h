@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // 状态区的「设置」项：外层入口之一（2026-10-09 用户裁决「外层……没有设置入口」）。

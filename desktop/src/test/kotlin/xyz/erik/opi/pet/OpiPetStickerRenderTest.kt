@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 小欧**透明底贴纸**的生成入口兼门禁（2026-10-18，「自有」表情页插入图片）。

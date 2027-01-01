@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 跨设备传输运行时的 ArkTS 侧：复用 ClipSync 的唯一 opi-clip 句柄（端口 45888

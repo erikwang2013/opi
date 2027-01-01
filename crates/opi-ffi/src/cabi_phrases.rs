@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! C ABI 出口的**自定义短语**一组（2026-10-23，从 `cabi.rs` 拆出的同套先例：

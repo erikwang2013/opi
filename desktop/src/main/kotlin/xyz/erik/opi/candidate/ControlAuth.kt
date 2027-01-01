@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 本机控制管道的共享令牌：候选窗进程生成，状态栏/设置进程读取；防同机其他用户

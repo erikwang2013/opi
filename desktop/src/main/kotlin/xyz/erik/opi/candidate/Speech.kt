@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 语音输入宿主（2026-11-02）：Java Sound 采集 → JNA → `libopi_asr`。
@@ -46,7 +46,8 @@ internal class SpeechHostImpl {
         Thread({
             while (true) {
                 val cmd = try {
-                    commands.poll(50, TimeUnit.MILLISECONDS)
+                    // 识别/录音中缩短轮询间隔，事件与上屏更及时；空闲时阻塞等命令。
+                    commands.poll(if (runtime.busy()) 10L else 200L, TimeUnit.MILLISECONDS)
                 } catch (_: InterruptedException) {
                     break
                 }
@@ -307,6 +308,8 @@ internal class SpeechHostImpl {
             s.deadlineMs = System.currentTimeMillis() + 60_000L
         }
 
+        internal fun busy(): Boolean = session != null
+
         fun poll() {
             val h = loaded ?: return
             val s = session ?: return
@@ -416,7 +419,7 @@ internal class SpeechHostImpl {
                 if (rc == -5 && tries < 50) {
                     tries++
                     try {
-                        Thread.sleep(10L)
+                        Thread.sleep(5L)
                     } catch (_: InterruptedException) {
                         return
                     }

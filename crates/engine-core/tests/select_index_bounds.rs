@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **选词下标的边界**：两个入口（页内 / 全局）各自的越界判据，以及它们与候选表的口径。

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 设置/关于页翻译表（从 I18n.ets 拆出守 500 行门禁；同步 shared/i18n/en-zh.tsv）。
@@ -79,7 +79,7 @@ Voice results return through a tagged clipboard by default; the keyboard needs F
 The keyboard does not need Full Access to type; password fields are forced by the system to use the built-in keyboard.\t键盘不需要「允许完全访问」即可打字；密码输入框由系统强制使用内置键盘。
 Opi Input Method (opi) v\t小欧输入法（opi）v
  · Back to basics, a multi-platform input method for everyone.\t · 回归本质、人人可用的多端输入法。
-Code is MIT licensed; dictionary data is licensed separately from the code. © 2026 erik.xyz\t代码按 MIT 许可；词库数据与代码分开授权。© 2026 erik.xyz
+Code is MIT licensed; dictionary data is licensed separately from the code. © 2026-2027 erik.xyz\t代码按 MIT 许可；词库数据与代码分开授权。© 2026-2027 erik.xyz
 Open People Input · open, pure, cross-platform\tOpen People Input · 开放、纯粹、跨端
 Back to basics: an offline input method for everyone\t回归本质、人人可用的离线输入法
 Stopped\t未启动

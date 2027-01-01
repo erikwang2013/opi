@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 「候选字号」门禁（2026-10-14）：三档映射、classicui.conf 的**只动 Font** 合并、

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // ⚠️ 草案 · **CI 已真编译**（apple.yml 的 iOS job）· **从未上机运行**
@@ -23,7 +23,6 @@ import UIKit
 @objc(KeyboardViewController)
 final class KeyboardViewController: UIInputViewController {
     // MARK: - 状态
-
     // ⚠️ 下面几个成员与 `refresh` / `insert` 是 internal：`KeyboardHardware.swift`
     // 要用；改回 `private` 会编译不过（跨文件扩展）。
     let engine = OpiEngine()
@@ -41,7 +40,8 @@ final class KeyboardViewController: UIInputViewController {
     var markedResidueCleared = false // 2026-10-26：旧版 marked text 只清一次，别每键 unmark
     /// 自我插入时间戳（2026-10-27）：窗口内不收联想，阈值见 `KeyboardAssociation.swift`。
     var lastSelfInsertAt: TimeInterval = 0
-
+    /// 五笔长按选根：buffer 下标 → 选定字根（只影响纯五笔预览；清空/换方案自动失效）。
+    var wubiRootOverrides: [Int: String] = [:]
     /// 皮肤与键盘模式（2026-10-20）：启动时从扩展自己的 UserDefaults 读，
     /// 切换后即写回（Android `ImePreferences` 的等价物，但没有设置 App）。
     /// internal：`KeyboardTheme.swift` 里的 `applyTheme` 扩展要读。

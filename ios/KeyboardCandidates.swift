@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 候选刷新 / 选词 / 钉读音 / 平铺收拢（2026-10-21）。
@@ -72,9 +72,13 @@ extension KeyboardViewController {
         if shown.isEmpty, !layout.wantsReadings {
             shown = buffer
         }
-        // 纯五笔：码串换成主字根组合（混输可能是拼音，原样显示）；Android `ComposingBar` 同款。
+        // 纯五笔：码串换成字根组合（长按选根优先）；混输/其余方案原样显示。
         if engine.scheme() == .wubi && engine.wubiStyle() == 0 {
-            shown = wubiRootsText(shown)
+            let n = buffer.count
+            wubiRootOverrides = wubiRootOverrides.filter { $0.key < n }
+            shown = wubiRootsText(shown, rootOverrides: wubiRootOverrides)
+        } else if !wubiRootOverrides.isEmpty {
+            wubiRootOverrides = [:]
         }
         layout.setComposingText(shown)
         syncMarkedText()

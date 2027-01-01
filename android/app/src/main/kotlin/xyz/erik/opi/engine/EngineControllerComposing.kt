@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 组合串一族（**扩展函数**：500 行门禁从 EngineController.kt 搬出，本仓同惯例）。

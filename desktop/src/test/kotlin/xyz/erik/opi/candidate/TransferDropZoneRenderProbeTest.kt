@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 传输拖拽入口的离屏渲染探针（2026-12-31）：虚线框必须在画布上真的画出来。

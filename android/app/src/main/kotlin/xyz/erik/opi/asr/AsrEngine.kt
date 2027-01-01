@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.asr
@@ -29,6 +29,10 @@ internal object AsrEngine {
     /** 下载前的展示值（压缩包约 8 MB）；真实大小以 version.json 为准。 */
     const val APPROX_BYTES = 8_000_000L
 
+    /** 引擎目录格式版本：2 = libopi_asr.so 带 SONAME（修 Android 链接器找不到已加载库）。 */
+    const val ENGINE_FORMAT = 2
+    private const val FORMAT_FILE = ".format"
+
     /**
      * 引擎只有 64 位库。`SUPPORTED_ABIS` 是**设备**能力，不代表当前进程是 64 位：
      * 基础/普通包带 armeabi-v7a，32 位进程若按设备列表下载 arm64 库，`System.load`
@@ -56,7 +60,14 @@ internal object AsrEngine {
 
     fun ready(context: Context): Boolean {
         val dir = root(context) ?: return false
+        val format = runCatching { File(dir, FORMAT_FILE).readText().trim().toInt() }.getOrDefault(0)
+        if (format != ENGINE_FORMAT) return false
         return LIBS.all { File(dir, it).length() > 0L }
+    }
+
+    /** 解压完成后写入格式标记；旧版无标记的引擎目录按未下载处理，引导重新下载。 */
+    fun writeFormat(dir: File) {
+        File(dir, FORMAT_FILE).writeText(ENGINE_FORMAT.toString())
     }
 
     /** 下载目录里的 .so 必须带执行位；旧版本下载的文件没有，加载前也要补。 */

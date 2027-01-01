@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.settings
@@ -38,6 +38,8 @@ class ImePreferencesTest {
         // 引擎侧 `Engine` 初值同步为 0）。
         assertEquals(false, p.fuzzy)
         assertEquals(true, p.jianpin)
+        // 中文标点开关缺省开 = 引擎缺省（2027-01-02 接线：设置页/键盘内面板可关）。
+        assertEquals(true, p.chinesePunct)
         // 「表情中显示自有」缺省关 = 「自有」子页隐藏（2026-10-20 用户裁决）。
         assertEquals(false, p.showOwn)
         // 跨设备剪贴板缺省关（2026-11-01）：不监听、不联网，用户打开才起服务。
@@ -73,6 +75,7 @@ class ImePreferencesTest {
         p.learn = false
         p.fuzzy = false
         p.jianpin = true
+        p.chinesePunct = false
         p.showOwn = true
         p.clipEnabled = true
         p.transferEnabled = true
@@ -88,6 +91,7 @@ class ImePreferencesTest {
         assertEquals(false, q.learn)
         assertEquals(false, q.fuzzy)
         assertEquals(true, q.jianpin)
+        assertEquals(false, q.chinesePunct)
         assertEquals(true, q.showOwn)
         assertEquals(true, q.clipEnabled)
         assertEquals(true, q.transferEnabled)

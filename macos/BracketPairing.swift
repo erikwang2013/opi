@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 括号自动配对（macOS/IMK 宿主）。表与行为契约的唯一规范：`shared/brackets/README.md`

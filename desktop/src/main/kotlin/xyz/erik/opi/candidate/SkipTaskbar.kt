@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 不进任务栏/菜单栏：把状态栏/虚拟键盘/符号页这类**漂浮小窗**从任务栏、窗口列表里摘掉

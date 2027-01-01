@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 自定义短语的**宿主文件**读取（2026-10-24）：Windows 侧。
@@ -93,13 +93,19 @@ pub fn english_path_from_dicts_dir(dicts_dir: &Path) -> PathBuf {
 }
 
 /// 按导入词库目录读中文套宿主文件（三处生产调用方的统一入口）。
-/// 数据根优先安装目录 `data`（跨升级保留）；新位置缺失时回退旧版
-/// `%LOCALAPPDATA%\opi` 读取（自动沿用旧短语，下次保存写新位置）。
+/// 数据根 = `%LOCALAPPDATA%\opi`；新位置缺失时依次回退 v1.31.25 的安装目录
+/// `u-<hash>` 与 v1.31.24 的安装目录根文件读取（下次保存写回新位置）。
 pub fn load(dicts_dir: &Path) -> PhraseState {
     let root = crate::dict_path::data_root_from_dicts(dicts_dir);
     let path = root.join(FILE_NAME);
     if path.is_file() {
         return load_file(&path);
+    }
+    if let Some(base) = crate::dict_path::legacy_install_user_data_root_from_dicts(dicts_dir) {
+        let old = base.join(FILE_NAME);
+        if old != path && old.is_file() {
+            return load_file(&old);
+        }
     }
     if let Some(base) = crate::dict_path::legacy_install_data_root_from_dicts(dicts_dir) {
         let old = base.join(FILE_NAME);
@@ -120,6 +126,12 @@ pub fn load_english(dicts_dir: &Path) -> PhraseState {
     let path = root.join(EN_FILE_NAME);
     if path.is_file() {
         return load_file(&path);
+    }
+    if let Some(base) = crate::dict_path::legacy_install_user_data_root_from_dicts(dicts_dir) {
+        let old = base.join(EN_FILE_NAME);
+        if old != path && old.is_file() {
+            return load_file(&old);
+        }
     }
     if let Some(base) = crate::dict_path::legacy_install_data_root_from_dicts(dicts_dir) {
         let old = base.join(EN_FILE_NAME);

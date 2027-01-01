@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 9 键拼音行（`display_buffer`）的显示语义（2026-10-23 从 `scheme_keys.rs` 拆出：

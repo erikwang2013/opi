@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 书房/灶台/猫群主题的道具：窗、书架、书桌、摊开的书、台灯、灶台、锅、蒸汽、

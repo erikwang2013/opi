@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 表情页「自有」子页：12 张小欧形态的图片网格（Android `PetStickerPanel` 的镜像，

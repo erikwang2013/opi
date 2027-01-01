@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! ini 合并写（2026-10-31 从 Settings.kt 拆出：加 Background= 后那边 511 行撞

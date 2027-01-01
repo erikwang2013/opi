@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 
 """`gen_emoji_kaomoji.py` 的选取/分类规则表（纯数据，无逻辑）。

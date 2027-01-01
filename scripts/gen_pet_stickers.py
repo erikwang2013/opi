@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 """小欧表情**贴纸**生成器（PNG + 动画 GIF + 移动端内嵌数据）。
 
@@ -212,7 +212,7 @@ def embedded_swift(forms, pngs, gifs) -> dict[Path, bytes]:
         f'"{swift_base64_literal(gifs[gif_name(file)])}",'
         for _, _, file in forms
     ]
-    images = f'''// SPDX-FileCopyrightText: 2026 erik.xyz
+    images = f'''// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // **生成文件 —— 别手改。** 源：shared/pet/stickers/*.png
@@ -237,7 +237,7 @@ enum PetStickerImages {{
     }}
 }}
 '''
-    gif_file = f'''// SPDX-FileCopyrightText: 2026 erik.xyz
+    gif_file = f'''// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // **生成文件 —— 别手改。** 源：shared/pet/stickers-gif/*.gif
@@ -311,7 +311,7 @@ def embedded_harmony(forms, pngs, gifs) -> bytes:
         f"'{swift_base64_literal(gifs[gif_name(file)])}',"
         for _, _, file in forms
     )
-    return f'''// SPDX-FileCopyrightText: 2026 erik.xyz
+    return f'''// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // **生成文件 —— 别手改。** 源：shared/pet/stickers/*.png + stickers-gif/*.gif

@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 """OPI 皮肤调色板（fcitx5 classicui 主题的唯一数据源）。
 

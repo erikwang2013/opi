@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.engine
@@ -40,6 +40,7 @@ class FakeEngine : OpiEngineApi {
     /** 「属性设置」的两个新开关（真引擎：fuzzyEnabled()/jianpinEnabled()）。 */
     var fuzzyOn = true
     var jianpinOn = true
+    var chinesePunctOn = true
 
     /** 键 → 引擎要上屏的文本（真引擎：标点键有文本、字母/数字键没有）。 */
     var inputResults = mutableMapOf<String, String>()
@@ -273,6 +274,12 @@ class FakeEngine : OpiEngineApi {
     }
 
     override fun jianpinEnabled(): Boolean = jianpinOn
+
+    override fun chinesePunct(): Boolean = chinesePunctOn
+
+    override fun setChinesePunct(on: Boolean) {
+        chinesePunctOn = on
+    }
 
     override fun setLearner(enabled: Boolean) {
         learnerOn = enabled

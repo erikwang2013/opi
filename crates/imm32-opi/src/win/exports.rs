@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `.ime` 导出（从 win.rs 拆出守 500 行）：每个入口 catch_unwind，panic 不逃过 FFI。

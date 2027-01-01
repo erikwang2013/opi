@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **高频词库 · 真库组**（2026-11-08）：`data/raw/high_freq.tsv` 走**导入词库**

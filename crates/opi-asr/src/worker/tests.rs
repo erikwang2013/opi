@@ -65,7 +65,7 @@ fn worker() -> Worker {
     };
     let mut worker = Worker::new(
         cfg,
-        Arc::new(Mutex::new(VecDeque::new())),
+        Arc::new(EventQueue::new()),
         Arc::new(Mutex::new(None)),
         Arc::new(AtomicBool::new(false)),
     );
@@ -80,7 +80,7 @@ fn worker() -> Worker {
 }
 
 fn events(worker: &Worker) -> Vec<AsrEvent> {
-    lock(&worker.events).iter().cloned().collect()
+    super::event_queue::queued_events(&worker.events)
 }
 
 #[test]

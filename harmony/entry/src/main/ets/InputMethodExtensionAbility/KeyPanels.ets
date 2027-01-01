@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 输入模式各自的键面（Android keyboard/ 下同名文件的镜像，2026-10-24 参考图改版）：

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 
 """符号面板的**人工表** —— 生成器 scripts/gen_symbols.py 的数据侧，非独立脚本。

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **五笔**的引擎侧（2026-10-14，M4 计划 3b）：输入风格、候选装配（纯五笔 / 拼音混输）、

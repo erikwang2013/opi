@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // ⚠️ 草案 · **CI 已真编译**（apple.yml 的 iOS job，2026-10-15）· **从未上机运行**
@@ -30,6 +30,8 @@ protocol KeyboardLayoutDelegate: AnyObject {
     func keyboardLayout(_ layout: KeyboardLayout, didSelectCandidateAt index: Int)
     /// 功能键按下。
     func keyboardLayout(_ layout: KeyboardLayout, didTapFunction name: KeyboardFunctionKey)
+    /// 五笔长按选根：root=所选字根、letter=该键字母（进编码组合，不直提上屏）。
+    func keyboardLayout(_ layout: KeyboardLayout, didSelectWubiRoot root: String, letter: String)
     /// 表情页搜索框的内容变了（**原始文本、未去空白**）。防抖与去空白在控制器里
     /// （对齐 Android：`searchText` 实时上报、`searchQuery` 防抖 250ms 后生效）。
     func keyboardLayout(_ layout: KeyboardLayout, didSearchEmoji query: String)

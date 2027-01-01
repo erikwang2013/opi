@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **键码空间**的边界：三套「特殊键」编码与「可打印 = 码点」那一段必须互不撞号。

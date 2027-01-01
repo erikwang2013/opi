@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.asr
@@ -71,6 +71,7 @@ internal object AsrNative {
     external fun finish(handle: Long): Int
     external fun cancel(handle: Long): Int
     external fun pollEvent(handle: Long, buf: ByteArray): Int
+    external fun waitEvent(handle: Long, buf: ByteArray, timeoutMs: Int): Int
     external fun lastError(handle: Long, buf: ByteArray): Int
     external fun maxEventBytes(): Int
 }

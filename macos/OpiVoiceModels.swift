@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // OpiVoiceModels.swift —— 语音模型的目录、校验与逐文件下载（2026-11-02）。

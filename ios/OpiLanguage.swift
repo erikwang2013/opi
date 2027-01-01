@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 设置/关于页的中英语言层（2026-11-02）。只翻译这两类页面，键面与候选保持原样。

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 设置窗「词库」页（2026-10-14，M3 的 2c **桌面半边**）：目录推导 + 列表/计数/导入/

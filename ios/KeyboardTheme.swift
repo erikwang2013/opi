@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 皮肤与键盘模式（2026-10-20）。参照实现是 Android `keyboard/Palette.kt` +

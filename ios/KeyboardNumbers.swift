@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 数字层（123）的两条专门逻辑（2026-10-23 从 `KeyboardViewController.swift` 搬出，

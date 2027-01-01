@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 背景主题的**共用道具**：松树、蘑菇、萤火虫、蜜蜂、向日葵、浇水壶、月亮、

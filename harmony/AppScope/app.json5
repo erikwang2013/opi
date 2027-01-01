@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "xyz.erik.opi",
     "vendor": "erik",
-    "versionCode": 13125,
-    "versionName": "1.31.25",
+    "versionCode": 13126,
+    "versionName": "1.31.26",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }

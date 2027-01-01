@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! Shift 轻按判定（平台中立，镜像 fcitx5 轨 C++ 的 `OpiShiftToggle`）。

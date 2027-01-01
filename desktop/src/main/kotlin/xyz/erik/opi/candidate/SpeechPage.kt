@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 设置 → 语音（2026-11-02）：总开关（默认开）、语言路由（auto/zh/en）与两个

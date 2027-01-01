@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 #
 # 部署静态站点（site/ → 远端目录）。先校验本地发布清单/体积/哈希，再分两次 rsync：

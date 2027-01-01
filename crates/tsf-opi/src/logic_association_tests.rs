@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 联想态的 TSF 逻辑层语义（2026-10-27，Spec §5，镜像 fcitx5 轨

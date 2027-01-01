@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! UDP 组播/广播发现。Beacon 固定 32 字节，只含弱身份与连接参数，不含剪贴板内容。

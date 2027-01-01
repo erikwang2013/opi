@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 符号面板覆盖面 + `SymbolEngine::builtin()` 装载开销（`--nocapture` 打印）。

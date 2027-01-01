@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 长按 ⌫ 的连续删除计时器（从 KeyboardController 拆出：那个文件已在上限边上，

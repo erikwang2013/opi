@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! TSF 键事件 → 引擎键码/键状态（Windows 目标专属，从 `tsf.rs` 拆出守 500 行）。

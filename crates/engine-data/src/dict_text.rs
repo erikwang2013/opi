@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! rime 文本解析器（dict.yaml / 项目 tsv → 条目）+ 导入词库的装载（M3 2a，2026-10-14）。

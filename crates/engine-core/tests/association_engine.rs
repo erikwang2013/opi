@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 提交后联想（Task 5）：状态、生成配比与候选注入。
@@ -153,5 +153,55 @@ fn semantic_suffixes_with_prefix_relation_to_each_other_keep_first_only() {
         got,
         vec!["回家", "吃饭"],
         "语义后缀之间也要按前缀关系去重（回家吧与回家只能留第一条）"
+    );
+}
+
+#[test]
+fn association_cache_reuses_root_and_separates_traditional() {
+    let mut e = engine();
+    type_str(&mut e, "jintian");
+    assert_eq!(e.select(0), "今天");
+    let first: Vec<String> = e.candidates(8).into_iter().map(|c| c.text).collect();
+    assert!(e.dismiss_association());
+    type_str(&mut e, "jintian");
+    assert_eq!(e.select(0), "今天");
+    let second: Vec<String> = e.candidates(8).into_iter().map(|c| c.text).collect();
+    assert_eq!(first, second, "同根重复提交命中缓存，结果不变");
+
+    let trad = AssocDict::new()
+        .word("jintian", "今天", 900)
+        .suffix("今天", &[("吃飯", 90)]);
+    e.set_trad_dict(Some(Box::new(trad)));
+    e.switch_mode(Mode::Traditional);
+    type_str(&mut e, "jintian");
+    assert_eq!(e.select(0), "今天");
+    let got: Vec<String> = e.candidates(8).into_iter().map(|c| c.text).collect();
+    assert_eq!(got, vec!["吃飯"], "繁体模式不得命中简体缓存");
+}
+
+#[test]
+fn replacing_traditional_dict_clears_association_cache() {
+    let mut e = engine();
+    let trad_a = AssocDict::new()
+        .word("jintian", "今天", 900)
+        .suffix("今天", &[("甲", 90)]);
+    let trad_b = AssocDict::new()
+        .word("jintian", "今天", 900)
+        .suffix("今天", &[("乙", 90)]);
+    e.set_trad_dict(Some(Box::new(trad_a)));
+    e.switch_mode(Mode::Traditional);
+    type_str(&mut e, "jintian");
+    assert_eq!(e.select(0), "今天");
+    let first: Vec<String> = e.candidates(8).into_iter().map(|c| c.text).collect();
+    assert_eq!(first, vec!["甲"]);
+
+    e.set_trad_dict(Some(Box::new(trad_b)));
+    type_str(&mut e, "jintian");
+    assert_eq!(e.select(0), "今天");
+    let next: Vec<String> = e.candidates(8).into_iter().map(|c| c.text).collect();
+    assert_eq!(
+        next,
+        vec!["乙"],
+        "换词典后必须清空联想缓存，不得复用旧词典结果"
     );
 }

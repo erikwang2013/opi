@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 键盘动态背景的 Android 接线（2026-10-30；2026-11-01 用户订正）：插画是**整页

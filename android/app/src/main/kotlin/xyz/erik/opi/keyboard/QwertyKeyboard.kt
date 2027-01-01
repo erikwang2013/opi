@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.keyboard
@@ -396,9 +396,11 @@ internal fun qwertyAlternatives(ch: String, pinyin: Boolean): List<KeyAlternativ
 /** 26 键弹层默认选中「符号」这一行。 */
 internal const val QWERTY_ALTERNATIVE_DEFAULT = 1
 
-/** 五笔态长按/上滑弹层：该键全部字根，选中即原样上屏（2027-01-01 用户要求）。 */
+/** 五笔态长按/上滑弹层：该键全部字根；选中进入字根组合匹配（不直接上屏）。 */
 internal fun wubiRootAlternatives(ch: String): List<KeyAlternative> =
-    wubiAllRoots(ch).map { KeyAlternative(it, it, direct = true) }
+    wubiAllRoots(ch).map {
+        KeyAlternative(it, ch.lowercase(), direct = false, wubiRoot = true)
+    }
 
 /** 五笔 26 键的键面字（ads.jpg）：第三行最左「拼」、底行空格键「五笔」；其余态不变。 */
 internal fun qwertyLeadLabel(wubi: Boolean): String = if (wubi) "Pin" else SHIFT_LABEL

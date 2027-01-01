@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.asr
@@ -38,10 +38,10 @@ import java.util.concurrent.Executors
 internal object AsrRuntime {
     private const val TAG = AsrNative.TAG
     private const val SAMPLE_RATE = 16_000
-    private const val CHUNK_BYTES = 3_200 // 100ms PCM16 mono
+    private const val CHUNK_BYTES = 1_600 // 50ms PCM16 mono（降低逐段上屏延迟）
     private const val FEED_RETRY_MS = 45_000L
     private const val FINISH_TIMEOUT_MS = 120_000L
-    private const val POLL_MS = 30L
+    private const val POLL_WAIT_MS = 200
     private const val FALLBACK_EVENT_BYTES = 64 * 1024
 
     private enum class Request { IDLE, RUN, STOP, CANCEL }
@@ -292,7 +292,8 @@ internal object AsrRuntime {
             .put("verify_models", true)
             // 连续听写：VAD 最长 3 秒收一段，segment 事件逐段上屏；final 只收尾。
             .put("max_segment_ms", 3000)
-            .put("num_threads", 2)
+            // 语音解码按 CPU 核数自适应（2–4 线程），高端机更快、低端机不过载。
+            .put("num_threads", Runtime.getRuntime().availableProcessors().coerceIn(2, 4))
             .toString()
         val created = AsrNative.create(config)
         if (created == 0L) {
@@ -356,7 +357,7 @@ internal object AsrRuntime {
             if (SystemClock.elapsedRealtime() > deadline) {
                 throw AsrFailure("Audio processing cannot keep up; shorten the recording")
             }
-            Thread.sleep(20)
+            Thread.sleep(5)
         }
     }
 
@@ -365,7 +366,7 @@ internal object AsrRuntime {
         if (rc != 0) throw AsrFailure(nativeMessage(rc))
         val deadline = SystemClock.elapsedRealtime() + FINISH_TIMEOUT_MS
         while (generation.isCurrent(gen) && request != Request.CANCEL) {
-            when (val e = drain(gen)) {
+            when (val e = waitNext(gen, POLL_WAIT_MS)) {
                 is Polled.Final -> {
                     complete(gen, e.text)
                     return
@@ -376,7 +377,6 @@ internal object AsrRuntime {
             if (SystemClock.elapsedRealtime() > deadline) {
                 throw AsrFailure("Recognition timed out; please retry")
             }
-            Thread.sleep(POLL_MS)
         }
     }
 
@@ -401,40 +401,55 @@ internal object AsrRuntime {
         }
     }
 
-    private fun drain(gen: Int): Polled {
-        val buf = eventBuf ?: ByteArray(
-            AsrNative.maxEventBytes().coerceAtLeast(FALLBACK_EVENT_BYTES),
-        ).also { eventBuf = it }
-        while (true) {
-            val n = AsrNative.pollEvent(handle, buf)
-            if (n == 0) return Polled.None
-            if (n < 0) return Polled.Error("Event read failed ($n)")
-            val event = try {
-                JSONObject(String(buf, 0, n, Charsets.UTF_8))
-            } catch (e: Exception) {
-                return Polled.Error("Failed to parse event")
-            }
-            when (event.optString("type")) {
-                "level" -> post(gen, AsrEvent.Level(event.optDouble("rms_db", -60.0).toFloat()))
-                "segment" -> {
-                    val text = asrCommitText(event.optString("text"))
-                    if (text != null) {
-                        segmentsSeen++
-                        main.post {
-                            if (generation.isCurrent(gen)) {
-                                runCatching { commit?.invoke(text) }
-                                    .onFailure { Log.w(TAG, "segment commit failed", it) }
-                            }
+    private fun eventBuffer(): ByteArray = eventBuf ?: ByteArray(
+        AsrNative.maxEventBytes().coerceAtLeast(FALLBACK_EVENT_BYTES),
+    ).also { eventBuf = it }
+
+    /** 解析并投递一条事件；null = 已处理的非终止事件，可继续读。 */
+    private fun handleEvent(gen: Int, buf: ByteArray, n: Int): Polled? {
+        if (n < 0) return Polled.Error("Event read failed ($n)")
+        val event = try {
+            JSONObject(String(buf, 0, n, Charsets.UTF_8))
+        } catch (e: Exception) {
+            return Polled.Error("Failed to parse event")
+        }
+        return when (event.optString("type")) {
+            "level" -> { post(gen, AsrEvent.Level(event.optDouble("rms_db", -60.0).toFloat())); null }
+            "segment" -> {
+                val text = asrCommitText(event.optString("text"))
+                if (text != null) {
+                    segmentsSeen++
+                    main.post {
+                        if (generation.isCurrent(gen)) {
+                            runCatching { commit?.invoke(text) }
+                                .onFailure { Log.w(TAG, "segment commit failed", it) }
                         }
                     }
                 }
-                "final" -> return Polled.Final(event.optString("text"))
-                "error" -> return Polled.Error(
-                    event.optString("message").ifEmpty { event.optString("code") },
-                )
-                else -> Unit // segment 只用于候选预览；最终文本走 final。
+                null
             }
+            "final" -> Polled.Final(event.optString("text"))
+            "error" -> Polled.Error(event.optString("message").ifEmpty { event.optString("code") })
+            else -> null
         }
+    }
+
+    private fun drain(gen: Int): Polled {
+        val buf = eventBuffer()
+        while (true) {
+            val n = AsrNative.pollEvent(handle, buf)
+            if (n == 0) return Polled.None
+            val e = handleEvent(gen, buf, n) ?: continue
+            return e
+        }
+    }
+
+    /** 阻塞等事件（条件变量唤醒）替代固定 sleep 轮询。 */
+    private fun waitNext(gen: Int, timeoutMs: Int): Polled {
+        val buf = eventBuffer()
+        val n = AsrNative.waitEvent(handle, buf, timeoutMs)
+        if (n == 0) return Polled.None
+        return handleEvent(gen, buf, n) ?: Polled.None
     }
 
     @Suppress("DEPRECATION")

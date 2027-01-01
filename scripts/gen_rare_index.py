@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 """生成生僻字键盘的**部首/笔画索引表**（Unihan kRSUnicode + kTotalStrokes）。
 

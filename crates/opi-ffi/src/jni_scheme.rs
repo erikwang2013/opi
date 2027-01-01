@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! JNI 出口的**词典装载（luna / trad / stroke）+ 输入方案**一组（从 `jni.rs` 拆出：

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 顶部两行（对齐 Android ImeScreen 的「拼音行 + 候选/工具条共用槽」）：
@@ -19,7 +19,7 @@ import { t } from './I18n';
 import { PanelView } from './KeyboardModes';
 import { OpiPet, PetMood, petMood, petStripSelection } from './OpiPet';
 import { Palette, paletteFor, sceneBarBg } from './Palette';
-import { wubiRootsText } from './WubiRoots';
+import { clearWubiRoots, wubiRootOverrides, wubiRootsText } from './WubiRoots';
 import { stickerDataUri } from './PetStickerImages';
 
 const PET_SIZE_IN_BAR: number = 30;
@@ -120,10 +120,14 @@ export struct TopBar {
         raw = this.readings.length > 0 ? this.readings[0] : '';
       }
     }
-    // 纯五笔：码串换成主字根组合（混输可能是拼音，原样显示）；Android ComposingBar 同款。
+    // 纯五笔：码串换成字根组合（长按选根优先）；混输/其余方案原样显示。
     const pureWubi: boolean = this.layout >= 0 && this.layout < INPUT_MODES.length
       && INPUT_MODES[this.layout].scheme === OpiScheme.Wubi && wubiStyle() === 0;
-    return pureWubi ? wubiRootsText(raw) : raw;
+    if (!pureWubi) {
+      clearWubiRoots();
+      return raw;
+    }
+    return wubiRootsText(raw, wubiRootOverrides(raw.length));
   }
 
   /** 槽位是否算「输入中」（Android `composingRowActive`）：数字缓冲/候选也算，

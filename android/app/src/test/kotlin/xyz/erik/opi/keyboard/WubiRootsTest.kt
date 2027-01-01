@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.keyboard
@@ -41,7 +41,9 @@ class WubiRootsTest {
         assertEquals("金钅勺儿夕犭勹鱼氏", wubiAllRoots("Q").joinToString(""))
         val alts = wubiRootAlternatives("q")
         assertEquals(wubiAllRoots("q"), alts.map { it.label })
-        assertTrue("选字根应直接上屏", alts.all { it.direct })
+        assertTrue("选字根应进入编码组合（不是直提上屏）", alts.all { !it.direct })
+        assertTrue("字根项必须带 wubiRoot 标记", alts.all { it.wubiRoot })
+        assertTrue("字根项提交的是该键字母", alts.all { it.value == "q" })
         assertTrue(wubiAllRoots("z").isEmpty())
     }
 
@@ -51,6 +53,10 @@ class WubiRootsTest {
         assertEquals("人 金 女 子", wubiRootsText("wqvb"))
         assertEquals("人 金 女 子", wubiRootsText("WQVB"))
         assertEquals("人 z", wubiRootsText("wz"))
+        // 长按选根覆盖主字根：只影响该位置显示；不属于该键的覆盖忽略。
+        assertEquals("人 勺 女 子", wubiRootsText("wqvb", mapOf(1 to "勺")))
+        assertEquals("人 金 女 子", wubiRootsText("wqvb", mapOf(1 to "人")))
+        assertEquals("人 金 女 子", wubiRootsText("wqvb", mapOf(9 to "勺")))
     }
 
     @Test
@@ -67,6 +73,7 @@ class WubiRootsTest {
     @Test
     fun composingPreviewShowsRootsOnlyForPureWubi() {
         assertEquals("人 金 女 子", composingPreviewText("wqvb", InputScheme.WUBI, 0))
+        assertEquals("人 勺 女 子", composingPreviewText("wqvb", InputScheme.WUBI, 0, mapOf(1 to "勺")))
         // 混输可能是拼音，原样显示；其它方案不受影响。
         assertEquals("wqvb", composingPreviewText("wqvb", InputScheme.WUBI, 1))
         assertEquals("ni'hao", composingPreviewText("ni'hao", InputScheme.FULL, 0))

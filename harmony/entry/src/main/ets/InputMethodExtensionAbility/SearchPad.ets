@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 搜索叠盘（Android ImeScreen 搜索态在面板下方叠的 QwertyKeyboard，96vp = 4 行）。

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 剪贴板适配器的去重/回声/降级门禁（注入读写 lambda，不碰真剪贴板）。

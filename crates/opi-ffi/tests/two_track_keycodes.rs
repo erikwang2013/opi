@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 两轨的**常量级**不变量：键状态位、特殊键码、以及唯一一处合法重叠（裸 0x20）。

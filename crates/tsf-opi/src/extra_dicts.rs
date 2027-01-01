@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **导入词库装载**（M3 2c，2026-10-14）：扫 `%LOCALAPPDATA%\opi\dicts` 的 `*.tsv`，

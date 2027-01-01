@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.engine
@@ -91,6 +91,12 @@ interface OpiEngineApi {
 
     /** 逐对写侧（[EngineController.setFuzzyPairs] 与偏好恢复共用）。 */
     fun setFuzzyPairs(mask: Int)
+
+    /** 中文标点开关读侧（设置项；未装载 → false 哨兵）。 */
+    fun chinesePunct(): Boolean = false
+
+    /** 中文标点开关写侧（设置项；与 `OpiEngine.toggleChinesePunct` 同一档）。 */
+    fun setChinesePunct(on: Boolean) {}
 
     /** 简拼开关读侧（同上）。 */
     fun jianpinEnabled(): Boolean

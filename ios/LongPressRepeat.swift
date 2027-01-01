@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 按住连续退格（2026-10-23）。此前长按 ⌫ 是**一次性**清组合（`clearComposingInput`），

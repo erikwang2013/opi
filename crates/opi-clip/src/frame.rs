@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! TCP 外层分帧：4 字节大端长度 + payload；明文 preamble 与 Noise 消息共用。

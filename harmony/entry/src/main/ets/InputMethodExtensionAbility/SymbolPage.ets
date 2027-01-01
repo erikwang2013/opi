@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 符号页 + 生僻字面板（Android `keyboard/SymbolPage.kt` / `RarePanel.kt` 的镜像）。

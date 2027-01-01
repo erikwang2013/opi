@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // opi-ctl 的进程级契约测试：拿一个**假 dbus-send** 挡在 PATH 前面，

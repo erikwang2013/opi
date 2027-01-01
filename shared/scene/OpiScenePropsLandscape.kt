@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 山川/大海/池塘/迷雾主题的道具：山脊、太阳、海浪、帆船、灯塔、贝壳、荷花、

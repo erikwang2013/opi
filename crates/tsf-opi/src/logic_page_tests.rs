@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 组字中的 `-` / `=` 翻页 —— 与 `crates/fcitx5-opi/src/input_method_page_tests.rs`

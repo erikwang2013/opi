@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // ⚠️ 草案 · **CI 已真编译**（apple.yml 的 iOS job，2026-10-15）· **从未上机运行**
@@ -166,11 +166,14 @@ struct KeyPopupItem {
     let value: String
     /// true = 直接原样上屏（大写/数字/符号）；false = 进引擎（小写字母，含 9 键单字母类）。
     let direct: Bool
+    /// 五笔长按字根项：label=字根、value=键字母；选中进编码组合，不直提上屏。
+    let wubiRoot: Bool
 
-    init(_ label: String, value: String? = nil, direct: Bool = false) {
+    init(_ label: String, value: String? = nil, direct: Bool = false, wubiRoot: Bool = false) {
         self.label = label
         self.value = value ?? label
         self.direct = direct
+        self.wubiRoot = wubiRoot
     }
 }
 

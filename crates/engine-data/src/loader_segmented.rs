@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 分词输入（含 `'`）的按键类区间查询（2026-10-26 从 `loader.rs` 拆出：那边加

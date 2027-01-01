@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 候选排序不变量（`rank_and_pick`）—— 每条都对应一个已知会退回的缺陷形态：

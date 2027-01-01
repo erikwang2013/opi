@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 「本机字体画不画得出这个字形」—— 符号页/表情页**渲染前**的过滤判据（2026-10-13）。

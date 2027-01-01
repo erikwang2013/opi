@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! JNI 出口的**词库导入**一组（M3，2026-10-14；与 C ABI 侧的 `cabi_dict.rs` 同主题、

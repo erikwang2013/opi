@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.settings
@@ -56,8 +56,7 @@ class AndroidPrefStore(context: Context) : PrefStore {
  *     开关的**当前值**，恢复时设置页与服务各读一次。
  *
  * 枚举一律按 **name** 持久化（序数会随枚举增删漂）。未知值/损坏 → 回默认，不抛
- * （与设置页读侧同一条容错约定）。**中文标点开关不在内**：设置页没有它的开关，
- * 默认开是引擎行为。
+ * （与设置页读侧同一条容错约定）。中文标点开关同样持久化（默认开 = 引擎行为）。
  */
 class ImePreferences(private val store: PrefStore) {
 
@@ -117,6 +116,11 @@ class ImePreferences(private val store: PrefStore) {
     var jianpin: Boolean
         get() = store.getBoolean(KEY_JIANPIN, true)
         set(v) = store.put(KEY_JIANPIN, v)
+
+    /** 中文标点开关（默认开 = 引擎缺省；设置页与键盘内面板共用，见 [applyEngineSwitches]）。 */
+    var chinesePunct: Boolean
+        get() = store.getBoolean(KEY_CHINESE_PUNCT, true)
+        set(v) = store.put(KEY_CHINESE_PUNCT, v)
 
     /**
      * 英文**专业模式**（2026-10-19 用户裁决）：键面 `pro`，默认 false = 普通模式
@@ -287,6 +291,7 @@ class ImePreferences(private val store: PrefStore) {
             jianpin = jianpin,
             correction = correction,
             shuangpinLayout = shuangpinLayoutIndexOf(shuangpinLayout),
+            chinesePunct = chinesePunct,
         )
         // 联想开关没有引擎出口：宿主侧的进程级 gate，服务与设置页两个控制器共享。
         AssociationGate.enabled = association
@@ -306,6 +311,7 @@ class ImePreferences(private val store: PrefStore) {
         const val KEY_FUZZY = "engine_fuzzy"
         const val KEY_FUZZY_PAIRS = "engine_fuzzy_pairs"
         const val KEY_JIANPIN = "engine_jianpin"
+        const val KEY_CHINESE_PUNCT = "engine_chinese_punct"
         const val KEY_ENGLISH_PRO = "english_pro"
         const val KEY_CORRECTION = "engine_correction"
         const val KEY_SHOW_OWN = "pet_show_own"

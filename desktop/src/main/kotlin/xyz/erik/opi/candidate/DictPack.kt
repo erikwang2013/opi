@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.candidate
@@ -28,8 +28,8 @@ internal object DictPack {
     val FALLBACK: String
         get() = "https://github.com/erikwang2013/opi/releases/download/v$OPI_VERSION/" +
             "opi-dicts.zip"
-    const val BYTES = 20_830_340L
-    const val SHA256 = "052d2a3a827fb1804bbded4db94f3cb3da40b2a75b996c3da55f70338dd41af3"
+    const val BYTES = 21_123_176L
+    const val SHA256 = "66e50be58076562751f152002d75cf4934dae68f00771e269a01a205b1c0e82b"
 
     val FILES = listOf(
         "luna.opid", "trad.opid", "stroke.opid", "wubi86.opid", "wubi98.opid",
@@ -53,19 +53,32 @@ internal object DictPack {
     /** 用户目录里已装（基础包下载后）。 */
     fun installed(): Boolean = FILES.all { Files.isRegularFile(installRoot().resolve(it)) }
 
-    /** 普通/完整包随安装包或系统包提供（Windows app 目录 / Linux /usr/share/opi）。 */
-    fun packaged(): Boolean {
+    /** 随包词库的候选目录（纯函数，顺序即优先级；单测钉住 XDG 顺位）。 */
+    internal fun packagedCandidates(
+        appPath: String? = System.getProperty("jpackage.app-path"),
+        xdgDataHome: String? = System.getenv("XDG_DATA_HOME"),
+        xdgDataDirs: String? = System.getenv("XDG_DATA_DIRS"),
+        userHome: String? = System.getProperty("user.home"),
+    ): List<Path> {
         val candidates = mutableListOf<Path>()
-        System.getProperty("jpackage.app-path")?.let {
+        appPath?.let {
             runCatching { Paths.get(it).parent }.getOrNull()?.let { p -> candidates.add(p) }
         }
-        val xdg = System.getenv("XDG_DATA_HOME")?.takeIf { it.isNotEmpty() }
-            ?: Paths.get(System.getProperty("user.home") ?: ".", ".local", "share").toString()
+        val xdg = xdgDataHome?.takeIf { it.isNotEmpty() }
+            ?: Paths.get(userHome ?: ".", ".local", "share").toString()
         candidates.add(Paths.get(xdg, "opi"))
+        // Nix 等把随包数据装在 profile 的 share/：XDG_DATA_DIRS 就是这类目录的查找路径。
+        xdgDataDirs?.split(':')?.forEach { dir ->
+            if (dir.isNotEmpty()) candidates.add(Paths.get(dir, "opi"))
+        }
         candidates.add(Paths.get("/usr/share/opi"))
         candidates.add(Paths.get("/usr/local/share/opi"))
-        return candidates.any { Files.isRegularFile(it.resolve("trad.opid")) }
+        return candidates
     }
+
+    /** 普通/完整包随安装包或系统包提供（Windows app 目录 / Linux /usr/share/opi / XDG profile）。 */
+    fun packaged(): Boolean =
+        packagedCandidates().any { Files.isRegularFile(it.resolve("trad.opid")) }
 
     fun download() {
         if (!running.compareAndSet(false, true)) return

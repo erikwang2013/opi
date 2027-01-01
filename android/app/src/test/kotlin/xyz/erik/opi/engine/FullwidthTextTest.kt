@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 全角宽档的门禁（用户裁决 2026-10-12「字母、数字也要」+「Android 补入口」）：

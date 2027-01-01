@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 状态栏统一键大小（2026-10-19 用户裁决）：配置落盘与 `BarMetrics` 的单一系数。

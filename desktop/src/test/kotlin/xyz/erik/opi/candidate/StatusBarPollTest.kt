@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 状态栏轮询节奏的纯逻辑门禁（2026-11-03）：切回 opi 必须尽快出现，读失败必须快重试。

@@ -1,16 +1,16 @@
-<!-- SPDX-FileCopyrightText: 2026 erik.xyz -->
+<!-- SPDX-FileCopyrightText: 2026-2027 erik.xyz -->
 <!-- SPDX-License-Identifier: MIT -->
 
 # 各端安装教程 —— 索引
 
-> **文档版本（2027-01-01，v1.31.25）**：动态皮肤是整页连续插画（按键/候选栏/工具条/
-> 面板只压半透明主题色）；候选词会按词名反查补符号/颜文字；跨设备剪贴板已接线
-> （六端默认关闭，能力边界见下方「跨设备剪贴板」）。语音输入已发布：Android / Windows / Linux / macOS /
+> **文档版本（2027-01-02，v1.31.26）**：新增 Nix / NixOS 源码构建包（fcitx5 插件 + 桌面应用，见 [`nix.md`](nix.md)）；Android 修复下载的语音引擎因缺 SONAME 导致的「语音输入未就绪」，旧引擎目录自动失效并引导重新下载；五笔长按选字根改为进入编码组合匹配（不直接上屏，Android/iOS/鸿蒙）；拼音主词库补齐 2 字村名/社区名与区划短名；Windows 用户数据改回 `%LOCALAPPDATA%\opi`（旧 `<install>\data\u-<hash>` 只读回退），TSF 点选候选立即上屏，fcitx5 插件未加载时设置页给出提示。语音输入已发布：Android / Windows / Linux / macOS /
 > 鸿蒙支持本地中英文识别（鸿蒙真机未验收），iOS 通过宿主 App 使用系统本地语音识别；
 > 安装包分完整/普通/基础三档（完整包/普通包同为全部词库；三档均不内置语音模型，模型首次使用前按需下载）；
 > Android / Windows / Linux 桌面端语音引擎不内置，首次启动/打开设置提示按需下载；macOS / 鸿蒙安装包内置
-> 语音引擎、模型按需下载；iOS 使用系统本地语音。Windows 自定义短语与学习词频存入安装目录
-> `<install>\data` 下按用户隔离的子目录（`u-<hash>`），语音引擎与模型存入 `%LOCALAPPDATA%\opi\models`，均跨升级保留。
+> 语音引擎、模型按需下载；iOS 使用系统本地语音。Windows 自定义短语、学习词频、设置与语音引擎/模型均存入
+> 用户私有目录 `%LOCALAPPDATA%\opi`，跨升级保留（旧版 `<install>\data` 仅作只读迁移回退）。
+
+> **v1.31.26（2027-01-02）**：新增 Nix / NixOS 源码构建包（`flake.nix`、`packages.x86_64-linux.opi`、`overlays.default`、`programs.opi` 模块；fcitx5 插件 + 桌面应用 + `opi-ctl`，界面与功能对齐 Linux 包）；Android 修复下载的语音引擎因 `libopi_asr.so` 缺 SONAME 在 Android 11+ 无法加载（提示「语音输入未就绪」而设置页显示已就绪），引擎目录加格式标记使旧下载自动失效并引导重新下载；五笔长按选字根改为进入编码组合匹配（不直接上屏，Android/iOS/鸿蒙）；拼音主词库扩至约 142 万条，补齐 2 字村名/社区名（岗厦/水围/皇岗/西丽等）与区划短名（词库包约 21.1 MB）；Windows 用户数据改回 `%LOCALAPPDATA%\opi`（旧 `<install>\data` 只读回退），安装器 data ACL 收紧，TSF 点选候选立即上屏；fcitx5 插件未加载时设置页给出提示；Android 设置新增「中文标点」开关；修复替换繁体词库后联想缓存未清；版权年份更新为 2026-2027。Android versionCode 137、鸿蒙 versionCode 13126。
 
 > **v1.31.25（2027-01-01）**：智能联想小表按词边界最长匹配重建（过滤合成数字串与跨词碎片，修复繁体表 rank 全为 0；luna 15,027 对/8,000 根，trad 901 对/727 根），运行时语义后缀增加前缀去重；词库包更新为 20.83 MB。Windows 用户数据按 `<install>\data\u-<hash>` 隔离，安装器收紧 ACL 且失败时中止，v1.31.24 根级 JSON 自动迁移到当前用户并删除，交互式卸载只删当前用户目录（`/DELETEUSERDATA` 清全部用户）；网站移除重复完整包下载卡片、应用内更新页对相同产物去重；发布清单校验现有 Release 资产 SHA-256；鸿蒙 workflow 改手动触发避免 runner 离线时 pending。Android versionCode 136、鸿蒙 versionCode 13125。
 
@@ -107,6 +107,7 @@
 | 平台 | 适用情形 | 教程 |
 |---|---|---|
 | **Linux**（fcitx5 插件） | 想在自己桌面上真用起来。**目前唯一有 CI 在真 fcitx5 上验过「装完会不会被加载」**的一端，并产出 `.deb` / `.rpm` | [`linux.md`](linux.md) |
+| **Linux（Nix / NixOS）** | 用 flake 从源码构建（fcitx5 插件 + 桌面应用 + `opi-ctl`），NixOS 可启用 `programs.opi` 模块；界面与功能对齐 Linux 的 deb/rpm 包。flake check/build/启动/模块 eval 已验证，真实 NixOS 图形会话未端到端验证 | [`nix.md`](nix.md) |
 | **Android**（原生 IME） | 有 Android SDK + NDK 和一台设备 / 模拟器。正文多数条目是【实测】；早前「`assembleDebug` 本机失败（缺 Dart SDK）」已订正（2026-10-11）——debug/release 均可构建，**分发口径是 `assembleRelease`**（debug 的 Rust 未优化，见该篇 §2.3） | [`android.md`](android.md) |
 | **Windows**（TSF 插件 + IMM32 兼容输入法） | 想在 Windows 上趟这一端。CI 已构建用户入口 **EXE 安装器** `opi-<版本>-windows-x64-setup.exe`（默认装到 `C:\Program Files\opi`，TSF 注册失败不回滚），安装器同时注册独立的 IMM32 兼容输入法与键盘布局；并用容器做静默安装/卸载冒烟；后处理 MSI 仅为内部证据。**安装/打字/候选窗/中英文/状态栏已在 Windows 10 Home 真机验收（2026-10-21）；Windows 10 Pro / Enterprise 与 Win11 待真机验收；交互式向导与语言栏图标仍未验收；仅 Win10 1607+/11 x64** | [`windows.md`](windows.md) |
 | **iOS**（键盘扩展） | 有 macOS + Xcode、想接着往下做。CI 已真编译 Swift，并产出**宿主 App + unsigned IPA**；Release / 站点也附 `opi-<版本>-ios-unsigned.ipa`，签名与真机运行未验证 | [`ios.md`](ios.md) |

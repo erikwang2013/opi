@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **分词回退一族**（2026-10-14 从 `candidates.rs` 拆出 —— 那边加候选三档后 558 行，

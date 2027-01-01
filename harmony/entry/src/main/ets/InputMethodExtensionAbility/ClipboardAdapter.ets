@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 系统剪贴板 ⇄ opi-clip 内核。只处理纯文本；图片/文件/URI 一律忽略。

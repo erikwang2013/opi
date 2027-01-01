@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 语音上屏的目标窗口。点话筒也会把状态栏激活成前台（用户看到的「点一下话筒」），

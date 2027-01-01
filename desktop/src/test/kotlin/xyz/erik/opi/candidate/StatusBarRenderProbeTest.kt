@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 状态栏按钮**面**的像素门禁（2026-10-14，本批的主要价值）：用户这一轮的裁决是**视觉的**

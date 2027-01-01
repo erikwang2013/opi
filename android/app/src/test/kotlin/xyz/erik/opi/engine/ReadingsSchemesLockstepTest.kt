@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 候选读数的方案/模式守卫**锁步门禁**（2026-10-28）：Kotlin 侧 `needsCandidateReadings`

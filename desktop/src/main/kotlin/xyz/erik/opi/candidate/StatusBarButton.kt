@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 状态栏的一枚按钮（2026-10-30 从 StatusBar.kt 拆出：那边加「错落溢出」窗口几何

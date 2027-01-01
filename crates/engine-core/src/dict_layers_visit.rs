@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 导入层的 `visit_entries`（2026-10-18 从 `dict_layers.rs` 拆出：加每键预算与可抢占

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 符号窗的键盘交还（Linux/X11）：点搜索框时记住当时获得焦点的 X 窗口，点符号

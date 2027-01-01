@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 线协议**字段契约**：`PipeServer.handleLine` ↔ `crates/tsf-opi/src/candidate_io.rs`

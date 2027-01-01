@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 输入即得表情（2026-10-18 用户需求「增加输入可匹配表情」）：拼音/英文缓冲是某个

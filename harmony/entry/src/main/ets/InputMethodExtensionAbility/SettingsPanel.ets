@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 键盘内设置页（2026-10-22，工具条「关于」前的齿轮）：对齐 Android SettingsScreen

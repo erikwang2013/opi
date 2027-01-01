@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 """opi_e2e.py 的 `modes` 变体：B0/B5 —— 桌面两端模式切换的步骤与断言。
 

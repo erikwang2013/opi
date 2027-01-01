@@ -347,8 +347,9 @@ Payload/Opi.app/
   （`ModeKeySymbols.letterSpec`，`popupDefaultIndex = 1`）。**五笔**：键面同拼音 26，
   第三行最左换成「拼」（`.selectInputMode(.pinyin26)` → 既有 `InputModeApply.applyInputMode`，
   不是只改 UI）、空格键面写「五笔」（发送仍是空格）；字母键头顶显示该键字根
-  （`ModeKeySymbols.wubiKeyRoots`，每键最多 4 个，无数字角标），纯五笔输入预览在 `KeyboardCandidates.refresh`
-  中按主字根组合显示（`wubiRootsText`），混输保留原缓冲。
+  （`ModeKeySymbols.wubiKeyRoots`，每键最多 4 个，无数字角标）；长按字母键弹层列出该键全部字根，
+  选中后不直接上屏而是记录所选字根（`wubiRootOverrides`）并发送该字母进入编码组合匹配，
+  纯五笔输入预览在 `KeyboardCandidates.refresh` 中按所选/主字根组合显示（`wubiRootsText`），混输保留原缓冲。
 - **9 键读数（2026-10-24 修复）**：`KeyboardCandidates.refresh` 先读
   `engine.displayBuffer()`；为空且 `layout.wantsReadings` 时用 `readings.first` 兜底，
   仍空就**留空**，绝不回退 `buffer` 的数字串（`hou` → `468` 的成因）。非读数方案
@@ -399,6 +400,8 @@ appex 的 `scenes/`）；选中后**整页背景**铺该主题插画、配色取
 
 > **2027-01-01（v1.31.24）**：语音确认弹窗「取消」不再开始录音、「继续」才开始；剪贴板兼容副本仅保存在内存；界面文案补全英文源键；补齐发布来源校验与体积门禁。
 
+> **2027-01-02（v1.31.26）**：五笔长按选字根改为进入编码组合匹配（不直接上屏），预览按所选字根显示；拼音主词库补齐 2 字村名/社区名与区划短名；版权年份更新为 2026-2027。
+>
 > **2027-01-01（v1.31.23）**：拼音主词库新增全国村级地名、自然地理、景区名胜、历史古称/别称、神话传说与常用人名/影视/游戏/体育赛事词条并改用 v2 紧凑压缩，繁体/笔画/五笔码表改用 v2/v3 格式、词库体积缩小约三成；五笔字母键长按可选择该键全部字根。
 
 > **2026-12-31（v1.31.22）**：拼音主词库新增全国地名与机构词条；全端界面文案统一英文源键并经 `shared/i18n/en-zh.tsv` 按中英文切换；五笔键帽字根、皮肤修复与自有表情画质提升；跨设备自动连接不再自动信任未知设备（新设备须两端核对 6 位确认码，已配对设备自动重连）。
@@ -435,7 +438,7 @@ appex 的 `scenes/`）；选中后**整页背景**铺该主题插画、配色取
 | L1 | **符号面板只拿得到 common 块** | `KeyboardViewController` 调的是 `layout.setSymbols(engine.commonSymbols())`，而 `commonSymbols()` 只遍历 `opi_symbol_blocks()` —— 那个出口**只回 common 块**，当前数据表里只有 CJK 符号块是 common ⇒ **非 common 块里的条目（含 emoji）在 iOS 上够不到**。缺口在 UI 上**没有症状**（面板照样有内容，只是少）。`searchSymbols(keyword:)`（包装 `opi_search_symbols`）现在只被**表情搜索**调用（`KeyboardViewController.runEmojiSearch`），符号面板本身仍只拿 common 块。**别把「表情能搜全表」读成「符号面板能拿到全部符号」。** |
 | L2 | **用户词不与宿主 App 同步** | 扩展侧已持久化到扩展容器（`UserWordsStore`，重启保留），但未接 App Group，宿主 App 里做的词库管理看不到键盘攒的词；与宿主同步仍需共享容器。 |
 | L3 | **无障碍未接** | 每个键都没有 `accessibilityLabel`（⇧ / ⌫ / 回车 / 🌐 这类符号键尤其需要），VoiceOver 读不出来。已知缺口。 |
-| L4 | **键盘高度是拍的** | `viewWillAppear` 里写死 264pt（`priority = .defaultHigh`），**没按内容算、没处理旋转**。真机上要改。 |
+| L4 | **键盘高度：动态计算已接，真机未验** | 2026-10-23 起高度不再写死：`KeyboardResponsive.swift` 的 `preferredKeyboardHeight` 按屏幕高度封顶（横屏 60%、上限 340pt），`viewWillLayoutSubviews` 随旋转/分屏更新约束，`compact` 降档同步字号。**iPhone SE / 横屏 / iPad 分屏仍未上机验证**。 |
 | L5 | **⇧ 三态高亮 UI 未接** | 出口（`opi_shift_state`）与 Swift 包装（`OpiEngine.shiftState()`）都已就绪，**UI 没读**。所以也仍然没有会漂移的镜像。 |
 | L6 | **外接键盘那一路风险最高** | `UIKey` / `UIKeyboardHIDUsage` 的成员名只做过**文档核对**（修掉一个：真名是 `.keyboardDeleteOrBackspace`，不是 `.keyboardBackspace`）。⏳ 2026-10-09：这一节**已过编译器**（CI 真编，见 §4.5）—— 但**运行时**从未接过硬件键盘，风险仍在（`ios/README.md` 的原建议：先整节注释掉、纯软键盘跑通后再单独接，作为「万一运行时炸」的退路仍然有效）。 |
 | L7 | **REPEAT 位在 iOS 侧是预防性的** | `UIKeyModifierFlags` 里有没有 autorepeat 信号属于**记忆级**证据，未核对。`modifierStates(_:)` 里已写明「哪天真找到就加在这里，别在调用处手搓一个位」。 |

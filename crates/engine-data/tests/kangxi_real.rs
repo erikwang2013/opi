@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **康熙字典词库 · 真库组**（2026-10-16 用户裁决「把 shunshi-kangxi-core 中康熙字典

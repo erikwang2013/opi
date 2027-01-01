@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 集成测试的共享夹具（2026-10-14，M4 3b：`wubi.rs` 加完「自动上屏开关 + 拼音进入

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! Shift 轻按切中英的 **TSF 胶水三拍**（从 `tsf.rs` 拆出守 500 行）。

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 状态栏「错落溢出」窗口几何的门禁（2026-10-30）：边距/窗口尺寸/岛屿锚点/

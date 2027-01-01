@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 「词库」页的**离屏渲染烟测**（2026-10-14，lead 追补）：本机无 X，真窗观感拿不到，

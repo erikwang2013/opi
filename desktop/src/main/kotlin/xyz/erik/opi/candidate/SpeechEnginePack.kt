@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 语音引擎组件（2026-11-01 用户裁决；2027-01-01 改为**不随任何安装包内置**）：

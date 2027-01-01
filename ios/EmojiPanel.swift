@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // ⚠️ 草案：2026-10-15 CI 编译过；10-18 布局与 10-21 `showOwn` 改动未编译、未上机。

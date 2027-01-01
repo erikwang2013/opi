@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `HostMap` 的主机测试：多 HIMC 隔离、生命周期清理、候选窗归属、上限淘汰。

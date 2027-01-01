@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 文档写入：提交文本真正落进文档的唯一实现（从 `state.rs` 拆出守 500 行，2026-10-28）。

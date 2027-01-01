@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 #
 # 构建期把鸿蒙随包资产从 Android 资产目录复制到 rawfile（复制品不入库，见 .gitignore）。

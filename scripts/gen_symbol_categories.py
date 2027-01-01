@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 """生成「符号大全」的类目数据，**一份内容、两处落点**（逐字节相同，同一次运行写出）：
 

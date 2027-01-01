@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 语言栏按钮的图标载具：把入库的 `.ico` 字节解析成 RT_ICON 形态的 DIB 条目。

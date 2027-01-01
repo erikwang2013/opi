@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // opi-ctl 的 mode（模式循环，2026-10-14）契约测试 —— 从 `opi_ctl_cli.rs` 拆出来的

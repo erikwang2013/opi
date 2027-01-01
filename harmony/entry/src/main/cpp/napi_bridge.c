@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // N-API 薄壳：JS 字符串 ⇄ UTF-16 搬运、模块注册、释放 Rust 返回的 OpiString。

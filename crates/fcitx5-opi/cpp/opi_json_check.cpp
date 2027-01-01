@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // opi_fcitx5.cpp 里 parseJsonStringArray 的对照检查 —— **手工 harness，不进 CI**。

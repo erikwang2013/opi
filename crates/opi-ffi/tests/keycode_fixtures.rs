@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 第五道门禁的**自检**：把值改坏必须红、写法不同但值相同必须绿、认不出来必须报错。

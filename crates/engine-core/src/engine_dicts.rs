@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 词典换装一族（2026-10-14 从 `engine.rs` 拆出 —— 加导入词库层后那里越了 500 行
@@ -43,6 +43,7 @@ impl Engine {
     /// 算的话，后装的 stroke 若词频更高，boost 会悄悄偏小 —— 学习者压不过静态词。
     pub fn set_trad_dict(&mut self, dict: Option<Box<dyn Dictionary>>) {
         self.dismiss_association(); // 换词典 = 联想态结束（候选集合会变）
+        self.association_cache.clear();
         self.trad_dict = dict;
         self.recompute_user_boost();
     }
@@ -62,6 +63,7 @@ impl Engine {
     /// 静默改变「精确加成」的档位）。
     pub fn set_stroke_dict(&mut self, dict: Option<Box<dyn Dictionary>>) {
         self.dismiss_association(); // 换词典 = 联想态结束（候选集合会变）
+        self.association_cache.clear();
         self.stroke_dict = dict;
         self.recompute_user_boost();
     }
@@ -72,6 +74,7 @@ impl Engine {
     /// 之后怎么装配，缓冲里的码按新表重解）。
     pub fn set_wubi_dict(&mut self, dict: Option<Box<dyn Dictionary>>) {
         self.dismiss_association(); // 换词典 = 联想态结束（候选集合会变）
+        self.association_cache.clear();
         self.wubi_dict = dict;
         self.recompute_user_boost();
     }
@@ -90,6 +93,7 @@ impl Engine {
     /// `rank_and_pick` 管线；导入层只叠主库（繁体模式仍查 trad 库，裁决 3）。
     pub fn set_extra_dicts(&mut self, dicts: Vec<(String, InMemoryDictionary)>) {
         self.dismiss_association(); // 换导入层 = 联想态结束（候选集合会变）
+        self.association_cache.clear();
         self.dict.set_extras(dicts);
         self.recompute_user_boost();
     }
@@ -104,6 +108,7 @@ impl Engine {
     /// `None` = 不设限，缺省 = `dict_layers::IMPORT_SCAN_BUDGET`（20ms，代数见那里）。
     /// **不重算 boost** —— 预算与词频表无关。
     pub fn set_import_scan_budget(&mut self, budget: Option<std::time::Duration>) {
+        self.association_cache.clear();
         self.dict.set_import_scan_budget(budget);
     }
 }

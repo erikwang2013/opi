@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.keyboard
@@ -54,6 +54,13 @@ internal fun wubiAllRoots(letter: String): List<String> =
         WUBI86_ALL_ROOTS[ch.lowercaseChar()]?.map { it.toString() }
     } ?: emptyList()
 
-/** 把五笔码串逐键换成主字根并用空格分隔（输入预览用）；认不得的字符原样保留。 */
-internal fun wubiRootsText(code: String): String =
-    code.map { wubiRootFor(it) ?: it.toString() }.joinToString(" ")
+/**
+ * 把五笔码串逐键换成字根并用空格分隔（输入预览用）；认不得的字符原样保留。
+ * [rootOverrides] = 长按选根记录（buffer 下标 → 字根）：只在该位置字母确属此键时生效。
+ */
+internal fun wubiRootsText(code: String, rootOverrides: Map<Int, String> = emptyMap()): String =
+    code.mapIndexed { index, ch ->
+        rootOverrides[index]?.takeIf { it in wubiAllRoots(ch.toString()) }
+            ?: wubiRootFor(ch)
+            ?: ch.toString()
+    }.joinToString(" ")

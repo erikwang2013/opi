@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 小欧十二形态的**离屏渲染门禁**（2026-10-17 六形态 + 2026-10-18 追加撒娇、卖萌、

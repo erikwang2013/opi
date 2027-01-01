@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 简拼（声母缩写）门禁：`nh` → 你好、`zg` → 中国 的**缩写一侧**。

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 话筒图标（从 BarGlyphs.kt 拆出守 500 行门禁；2026-11-02 用户要求「符号按钮后加话筒」）。

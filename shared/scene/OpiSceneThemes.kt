@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 第一批四套背景里的另外三套（田园的原画在 `OpiScene.kt` 的`drawMeadow*`）：

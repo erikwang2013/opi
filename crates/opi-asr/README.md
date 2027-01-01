@@ -100,6 +100,7 @@ int          opi_asr_feed_pcm(void *handle, const uint8_t *data, int32_t len);
 int          opi_asr_finish(void *handle);
 int          opi_asr_cancel(void *handle);
 int          opi_asr_poll_event(void *handle, char *buf, int32_t cap);
+int          opi_asr_wait_event(void *handle, char *buf, int32_t cap, int32_t timeout_ms);
 int          opi_asr_last_error(void *handle, char *buf, int32_t cap);
 int          opi_asr_max_event_bytes(void);                // 65536
 char        *opi_asr_verify_model(const char *dir, const char *manifest_json);
@@ -110,7 +111,9 @@ Return codes: `0` ok; `-1` argument; `-2` config; `-3` model; `-4` state;
 `-5` busy (feed queue full); `-6` I/O; `-7` runtime unavailable (built without
 `sherpa`); `-8` buffer too small (event/error is kept).
 
-* `poll_event` is non-blocking: `>0` JSON length, `0` empty. Buffer is
+* `poll_event` is non-blocking: `>0` JSON length, `0` empty. `wait_event`
+  blocks up to `timeout_ms` (0 = poll) on a condition variable and wakes as soon
+  as an event is queued, so hosts no longer need 30 ms polling sleeps. Buffer is
   NUL-terminated. Allocate `opi_asr_max_event_bytes()`.
 * `feed_pcm` is non-blocking and accepts any even/odd byte split across calls
   (PCM16 LE; a trailing odd byte is buffered). Max 256 KiB per call, 32 queued

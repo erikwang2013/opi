@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 防抖调度（2026-10-31 从 ImeState.kt 拆出：加背景主题后那边 509 行撞 500 行

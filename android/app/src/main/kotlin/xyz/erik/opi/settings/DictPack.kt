@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.settings
@@ -39,8 +39,8 @@ internal object DictPack {
     val FALLBACK: String
         get() = "https://github.com/erikwang2013/opi/releases/download/v${BuildConfig.VERSION_NAME}/" +
             "opi-dicts.zip"
-    const val BYTES = 20_830_340L
-    const val SHA256 = "052d2a3a827fb1804bbded4db94f3cb3da40b2a75b996c3da55f70338dd41af3"
+    const val BYTES = 21_123_176L
+    const val SHA256 = "66e50be58076562751f152002d75cf4934dae68f00771e269a01a205b1c0e82b"
 
     /** 解压后落点（全部在 filesDir 根，与 EngineLoader 的 FILE_NAME 一致）。 */
     val FILES = listOf(

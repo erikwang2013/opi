@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **五笔旋钮一族**的 JNI 出口（M4 第二波，2026-10-14；与 `cabi_wubi.rs` 镜像 ——

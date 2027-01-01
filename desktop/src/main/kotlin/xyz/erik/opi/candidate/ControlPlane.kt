@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! Windows 控制面：状态栏/设置进程 ⇄ **候选窗进程**（broker）⇄ TSF。

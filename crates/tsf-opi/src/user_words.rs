@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! TSF 轨用户词（学习结果）落盘（2027-01-01 补：Windows 此前只在内存里学习）。
@@ -30,10 +30,14 @@ pub fn legacy_path_from_dicts_dir(dicts_dir: &Path) -> PathBuf {
 /// 读文件 → JSON；新位置缺失时回退旧位置；缺失或损坏返回 None（不删文件）。
 pub fn load_json(dicts_dir: &Path) -> Option<String> {
     let path = path_from_dicts_dir(dicts_dir);
+    let legacy_scoped = crate::dict_path::legacy_install_user_data_root_from_dicts(dicts_dir)
+        .map(|base| base.join(FILE_NAME));
     let legacy_install = crate::dict_path::legacy_install_data_root_from_dicts(dicts_dir)
         .map(|base| base.join(FILE_NAME));
     let path = if path.is_file() {
         path
+    } else if let Some(old) = legacy_scoped.filter(|old| old.is_file()) {
+        old
     } else if let Some(old) = legacy_install.filter(|old| old.is_file()) {
         old
     } else {

@@ -1,7 +1,7 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
-use crate::candidates::DEFAULT_TOP_N;
+use crate::candidates::{Candidate, DEFAULT_TOP_N};
 use crate::composer::{Composer, KeyEffect, Mode};
 use crate::dict_layers::LayeredDictionary;
 use crate::dictionary::Dictionary;
@@ -49,9 +49,9 @@ pub struct Engine {
     pub(crate) learner: Learner,
     /// 最近一次候选提交的锚点（误选撤销用；语义与清链时机见 engine_learning.rs 头）。
     pub(crate) last_commit: crate::engine_learning::LastCommit,
-    /// 提交后联想（2026-10-27，见 engine_association.rs）：只在拼音/繁体、缓冲空、
-    /// 无逐字片段时可见；提交时算好，显示路径只克隆。
+    /// 提交后联想（见 engine_association.rs）：拼音/繁体、缓冲空、无逐字片段时可见；提交时算好，显示路径只克隆。
     pub(crate) association: Option<crate::engine_association::Association>,
+    pub(crate) association_cache: std::collections::HashMap<(bool, String), Vec<Candidate>>, // 最近 64 个根；换词典清空
     /// 用户词频权重，按词典最大静态词频动态缩放（一次选词即压过所有静态词）。
     pub(crate) user_boost: u64, // pub(crate)：engine_shuangpin.rs 的合并排名要用
     /// 钉读音（9 键左列点一行拼音：**不确认**，候选收窄到该读音 —— 2026-10-09
@@ -105,8 +105,7 @@ pub struct Engine {
     pub(crate) correction: bool, // 拼音纠错开关（写读侧见 engine_user_words.rs）
     /// 双拼布局索引（`shuangpin_tables::SHUANGPIN_TABLES` 的下标；越界钳到 0）。
     pub(crate) shuangpin_layout: usize,
-    /// 简拼开关。默认 `true` = 既有行为。
-    pub(crate) jianpin: bool, // pub(crate)：engine_user_words.rs 的开关一族要用
+    pub(crate) jianpin: bool, // 简拼开关，默认 true；pub(crate)：engine_user_words.rs 的开关一族要用
     /// 自定义短语（见 custom_phrases.rs）：中英两套独立、只存内存（宿主落盘）。
     pub(crate) custom_phrases: crate::custom_phrases::CustomPhrases,
     pub(crate) custom_phrases_en: crate::custom_phrases::CustomPhrases,
@@ -141,6 +140,7 @@ impl Engine {
             learner: Learner::new(learner_enabled),
             last_commit: Default::default(),
             association: None,
+            association_cache: Default::default(),
             user_boost: 0, // 占位：紧随其后的 recompute_user_boost 定型（唯一算法处）
             scheme_readings: std::cell::RefCell::new((String::new(), Vec::new())),
             pinned_reading: None,

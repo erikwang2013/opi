@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `settings.rs` 的主机单测（Linux 可跑 —— 正是把它从 Windows 胶水里搬出来的理由）。

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 键盘/状态栏的动态插画背景（2026-10-30 用户裁决：纯色底换成卡通动物、花草、

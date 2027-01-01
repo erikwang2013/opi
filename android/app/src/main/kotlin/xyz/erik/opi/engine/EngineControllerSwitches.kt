@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.engine
@@ -16,12 +16,14 @@ internal fun EngineController.applySwitches(
         jianpin: Boolean,
         correction: Boolean,
         shuangpinLayout: Int,
+        chinesePunct: Boolean,
     ) {
         api.setLearner(learn)
         if (useFuzzyPairs) api.setFuzzyPairs(fuzzyPairs) else api.setFuzzy(fuzzy)
         api.setJianpin(jianpin)
         api.setCorrection(correction)
         api.setShuangpinLayout(shuangpinLayout)
+        api.setChinesePunct(chinesePunct)
         refresh()
     }
 

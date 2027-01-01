@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! COM 服务器面（Windows 目标专属）：类工厂 + 四个 `Dll*` 导出 + 注册/注销。

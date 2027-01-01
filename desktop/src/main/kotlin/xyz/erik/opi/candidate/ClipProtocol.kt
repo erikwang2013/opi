@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 跨设备剪贴板的**纯逻辑**层：事件解析 / UI 状态归约 / 控制面快照编解码。

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! IMM32 候选窗（从 win.rs 拆出守 500 行）：无激活顶层窗口 + GDI 绘制。

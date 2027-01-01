@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! Windows 控制面的**纯协议层**门禁（ControlPlane.kt）：请求字节、应答解析、broker

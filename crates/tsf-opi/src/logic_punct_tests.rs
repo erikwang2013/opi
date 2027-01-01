@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 引擎层标点表在本轨**路由层**的落点（`#[path]` 引入 logic_input_method.rs，保持各文件 <500 行）。

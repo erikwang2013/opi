@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 空缓冲/英文模式的回车直通（从 KeyboardController.ets 拆出守 500 行门禁）：

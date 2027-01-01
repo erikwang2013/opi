@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 面板装配（2026-10-20 从 `KeyboardLayout.swift` 机械搬出 + 新增三面板）。

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 可打印键「按下/抬起同判」的回归测试（`#[path]` 引入 logic_input_method.rs，保持各文件 <500 行）。

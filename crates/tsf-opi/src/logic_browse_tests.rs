@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 符号浏览（「符号大全」）的宿主键路由门禁（lead 裁决 2026-10-10 的条件 ①②③）。

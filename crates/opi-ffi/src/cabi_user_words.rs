@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! C ABI 出口的**学习 / 用户词**一组（从 `cabi.rs` 拆出：那个文件有 500 行硬门禁，

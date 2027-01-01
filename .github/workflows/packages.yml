@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 name: Packages
 
@@ -78,15 +78,16 @@ on:
       # 免得附到某个看起来对的 tag 上。
       tag:
         description: '要附产物的 release tag（留空 = 只出 artifact，不碰任何 release）'
-      manifest_ref:
-        description: 'site/version.json 所在分支/tag（main 不带站点，默认 dev）'
-        default: 'dev'
-        type: string
         required: false
         type: string
         # 显式写出默认值，别让 `if: inputs.tag != ''` 押在「未提供的可选输入会取什么值」
         # 这条我没核实过的规则上。有了它，没填 ⇒ 确定是空串 ⇒ 那一步确定跳过。
         default: ''
+      manifest_ref:
+        description: 'site/version.json 所在分支/tag（main 不带站点，默认 dev）'
+        required: false
+        default: 'dev'
+        type: string
       tier:
         description: '安装包档位（三档均不内置语音模型，语音引擎与模型按需下载）'
         type: choice
@@ -456,9 +457,17 @@ jobs:
             arch="amd64"; [ "$ext" = rpm ] && arch="x86_64"
             cp -f "$f" "dist/opi-$V-linux-$arch$suffix.$ext"
           done
-          # 上传前核对这些文件与 tag 内 version.json 条目一致（仅校验本次要传的文件）。
-          gh api "repos/$GITHUB_REPOSITORY/contents/site/version.json?ref=$MANIFEST_REF" --jq .content \
-            | base64 -d > /tmp/tag-version.json
+          # 上传前核对这些文件与发布清单条目一致（仅校验本次要传的文件）。
+          # 清单优先取 tag 内（tag 自包含）；main 发布树不带 site/ 时回退 manifest_ref。
+          if [ -n "$TAG" ] && gh api "repos/$GITHUB_REPOSITORY/contents/site/version.json?ref=$TAG" \
+              --jq .content 2>/dev/null | base64 -d > /tmp/tag-version.json 2>/dev/null \
+              && [ -s /tmp/tag-version.json ]; then
+            echo "manifest from tag $TAG"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/contents/site/version.json?ref=$MANIFEST_REF" --jq .content \
+              | base64 -d > /tmp/tag-version.json
+            echo "manifest from $MANIFEST_REF"
+          fi
           python3 - "$V" <<'PY'
           import hashlib, json, sys
           from pathlib import Path

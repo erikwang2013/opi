@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **声母缩写整串匹配**（2026-10-22，用户「所有端输入增加匹配成语、歇后语、短语、俚语」）。

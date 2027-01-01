@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **引擎未装载**时调全部 C 导出的行为。**条数不写死**（写死的数会随下次扩容漂）：

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 「跨设备传输」设置页：设备/配对状态 + 文件、文件夹、媒体、文本、剪贴板发送。

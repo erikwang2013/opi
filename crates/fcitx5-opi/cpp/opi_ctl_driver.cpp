@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // W1「直接确认」+ opi-ctl 动作分发驱动 —— **手工 harness，不进 CI**（CI 上没有

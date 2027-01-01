@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 颜文字数据（2026-10-18）：`data/raw/kaomoji.tsv`（`颜文字<TAB>分类`）的解析与读取。

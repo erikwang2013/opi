@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // libfcitx5_opi.so（crates/fcitx5-opi/src/lib.rs 的 #[no_mangle] 出口）的 C 面：

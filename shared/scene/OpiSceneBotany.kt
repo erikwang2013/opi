@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 插画里的**花草树木**：花茎、花丛、花枝、花藤、树冠、灌木、花箱与接地阴影。

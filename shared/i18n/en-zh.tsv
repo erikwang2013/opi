@@ -342,7 +342,7 @@ iOS does not allow keyboard extensions to use the microphone, so the opi keyboar
 (engine bundled with the app; same version)	（引擎随 App 打包，版本同上）
 Engine	引擎
 (they differ; please report it)	（两者不一致，请报告）
-© 2026 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code	© 2026 erik.xyz · 代码按 MIT 许可（全文见仓库 LICENSE）；词库数据与代码分开授权
+© 2026-2027 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code	© 2026-2027 erik.xyz · 代码按 MIT 许可（全文见仓库 LICENSE）；词库数据与代码分开授权
 Emoji data	表情数据
 Emoji from OpenMoji (CC BY-SA 4.0); kaomoji from rime_kaomoji_dict (MIT); opi stickers/icons are proprietary project assets and require a license for commercial use	Emoji 取自 OpenMoji（CC BY-SA 4.0）；颜文字取自 rime_kaomoji_dict（MIT）；小欧贴纸/图标为项目专有资产，商业使用需授权
 Links	链接
@@ -1016,7 +1016,7 @@ These switches are stored in the config file (Linux = fcitx5 addon config, Windo
 22 categories, 12×6 per page, swipe left/right to page; tapping inserts the symbol into the focused field	22 类目、12×6 一页、左右滑动翻页；点一下就把符号插进当前输入框
 Common OpenMoji groups (smileys/people/animals/plants/…/symbols); tap the category bar to jump, tap an emoji to insert	OpenMoji 常用分组（笑脸/人物/动物/植物/…/符号）；点分类条跳组，点表情上屏
 Inserting requires a focused input field in the current app (Linux via fcitx5, Windows via TSF); when nothing is focused, the page shows the failure reason.	上屏要求当前应用里有焦点输入框（Linux 经 fcitx5，Windows 经 TSF）；When nothing is focused, the page shows the failure reason.
-The emoji table is shared with the engine (data/raw/emoji.tsv, copied at build time); symbol tables are in /usr/share/opi/.	表情表与引擎同一份（data/raw/emoji.tsv，构建期拷进程序）；符号表见 /usr/share/opi/。
+The emoji table is shared with the engine (data/raw/emoji.tsv, copied at build time); symbol tables are in the system data directory (e.g. /usr/share/opi/ or the XDG data directories).	表情表与引擎同一份（data/raw/emoji.tsv，构建期拷进程序）；符号表见系统数据目录（如 /usr/share/opi/ 或 XDG 数据目录）。
 This window lists only switches the engine actually supports (Common / Keys / Appearance / Status bar / Symbols & emoji / Dictionaries). Search, cloud dictionaries, and key customization will be added once the engine supports them.	本窗只列引擎真的支持的开关（常用 / 按键 / 外观 / 状态栏 / 符号与表情 / 词库）。搜索、云词库、按键自定义那些页要等引擎支持了再加。
 Emoji data OpenMoji (CC BY-SA 4.0) · Kaomoji rime_kaomoji_dict (MIT) · Opi stickers/icons are proprietary project assets; commercial use requires a license	表情数据 OpenMoji（CC BY-SA 4.0）· 颜文字 rime_kaomoji_dict（MIT）· 小欧贴纸/图标为项目专有资产，商业使用需授权
 Current version: v	当前版本：v
@@ -1677,7 +1677,7 @@ Voice results return through a tagged clipboard by default; the keyboard needs F
 The keyboard does not need Full Access to type; password fields are forced by the system to use the built-in keyboard.	键盘不需要「允许完全访问」即可打字；密码输入框由系统强制使用内置键盘。
 Opi Input Method (opi) v	小欧输入法（opi）v
  · Back to basics, a multi-platform input method for everyone.	 · 回归本质、人人可用的多端输入法。
-Code is MIT licensed; dictionary data is licensed separately from the code. © 2026 erik.xyz	代码按 MIT 许可；词库数据与代码分开授权。© 2026 erik.xyz
+Code is MIT licensed; dictionary data is licensed separately from the code. © 2026-2027 erik.xyz	代码按 MIT 许可；词库数据与代码分开授权。© 2026-2027 erik.xyz
 Open People Input · open, pure, cross-platform	Open People Input · 开放、纯粹、跨端
 Back to basics: an offline input method for everyone	回归本质、人人可用的离线输入法
 Stopped	未启动
@@ -2419,3 +2419,4 @@ An app opened Opi's voice input. Confirm to start recording.	有应用打开了�
 Continue	继续
 Speech engine path is not a regular directory	语音引擎路径不是普通目录
 Speech engine directory escapes the user data directory	语音引擎目录逃逸了用户数据目录
+OPI is not loaded in fcitx5. Restart fcitx5 (or log out and back in), then add 小欧输入法 to the fcitx5 input method group. Typing will not work until you do this.	fcitx5 中没有加载 OPI 插件。请重启 fcitx5（或注销重登），然后在 fcitx5 输入法设置里把「小欧输入法」加入输入法组；在此之前打字不会生效。

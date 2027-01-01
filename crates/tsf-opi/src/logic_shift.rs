@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! ⇧ 键：大小写三态 + 中英切换的语义本体（`logic` 的子模块，从 `logic.rs` 与

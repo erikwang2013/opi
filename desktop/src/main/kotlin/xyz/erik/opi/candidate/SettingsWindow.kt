@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 「属性设置」窗口（Compose 自绘；配色沿用项目色 —— 宣纸白底、青、朱砂）。
@@ -187,6 +187,7 @@ fun SettingsWindow() {
     // 发现新版本在内容区顶部出一条可关闭的横幅。网络失败静默（不打扰输入）。
     var update by remember { mutableStateOf<UpdateCheck?>(null) }
     var updateChecking by remember { mutableStateOf(false) }
+    var addonMissing by remember { mutableStateOf(false) }
     // 按**版本号**记「已关闭」：关掉 1.21.1 的横幅后，同一会话里手动检测出 1.22.0
     // 仍应再弹一次（旧布尔会永久压住后续版本的横幅，review 2026-10-22）。
     var dismissedUpdate by remember { mutableStateOf<String?>(null) }
@@ -205,6 +206,7 @@ fun SettingsWindow() {
         statusBarGuard("settings window start status bar") {
             withContext(Dispatchers.IO) { ensureStatusBarRunning(s.statusbar) }?.let { status = it }
         }
+        addonMissing = probeAddonMissing()
         // 内置词库首启种子已挪到 `main()`（2026-11-08）：候选窗/状态栏进程不打开
         // 设置也要用到高频词库；种子函数本身仍是 Dicts.kt 的 seedBundledDict。
     }
@@ -306,6 +308,7 @@ fun SettingsWindow() {
     Row(Modifier.fillMaxSize().sceneBackdrop(s.background, Paper, Ink, Teal, 0.42f)) {
         NavColumn(tab) { tab = it }
         Column(Modifier.weight(1f).fillMaxHeight()) {
+            if (addonMissing) AddonMissingBanner { addonMissing = false }
             // 新版本横幅（2026-10-22 用户裁决）：只在检测到更新时出现，可关闭；
             // 不挡任何页 —— 它在这条右栏的顶部，页面在它下面滚动。
             (update as? UpdateCheck.Available)?.let { available ->
@@ -488,7 +491,7 @@ private fun NavColumn(selected: SettingsTab, onSelect: (SettingsTab) -> Unit) {
             // OPI_VERSION 是构建时生成的（build.gradle.kts 的 opiAppVersion）——
             // 此前这里写死过 "1.4.0"，到 1.6.0 就成了假话，单一来源才不会再漂。
             Text("Back to basics: a multi-platform input method for everyone", fontSize = 10.sp, color = Muted)
-            Text("v$OPI_VERSION · © 2026 erik.xyz", fontSize = 10.sp, color = Muted)
+            Text("v$OPI_VERSION · © 2026-2027 erik.xyz", fontSize = 10.sp, color = Muted)
         }
     }
 }

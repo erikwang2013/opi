@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 顶部**宠物条**（2026-10-23 用户报障「iOS 键盘顶部没有随机多形态的项目宠物」）。

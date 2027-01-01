@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 组合串进字段的两个助手（2026-10-13 从 `OpiImeService.kt` **搬出** —— 那边撞 500 行

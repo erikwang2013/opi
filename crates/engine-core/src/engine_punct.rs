@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 标点表 / 全角一族（2026-10-09 从 `engine.rs` 拆出 —— 那里加「输入方案」后

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 秋色/冬雪/迷雾/菜地主题的道具：圆冠树、南瓜、落叶、雪人、枯树、雪花、

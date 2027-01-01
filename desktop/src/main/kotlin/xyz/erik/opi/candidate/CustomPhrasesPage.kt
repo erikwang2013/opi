@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 设置窗「高级 → 自定义短语 / 英文自定义短语」页（2026-10-24）：启用开关 /

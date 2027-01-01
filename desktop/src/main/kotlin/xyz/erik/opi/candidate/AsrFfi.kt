@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `libopi_asr` 的 C ABI 薄壳（JNA）。真源 = `crates/opi-asr/src/ffi.rs`。

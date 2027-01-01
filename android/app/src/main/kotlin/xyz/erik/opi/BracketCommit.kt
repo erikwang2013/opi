@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 括号配对的**宿主编**（2026-10-26 从 `OpiImeService.kt` 拆出守 500 行门禁）。

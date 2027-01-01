@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // opi_panel_driver / 后续驱动程序共用的测试器具（2026-10-09 从 opi_panel_driver.cpp

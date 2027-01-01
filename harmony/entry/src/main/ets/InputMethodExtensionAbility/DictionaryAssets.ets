@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 词库随包：把 HAP 的 rawfile 词库拷进扩展沙箱（`ctx.filesDir`），返回**绝对路径**。

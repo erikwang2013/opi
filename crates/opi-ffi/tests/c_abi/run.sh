@@ -1,5 +1,5 @@
 #!/bin/bash
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 #
 # 真 C 消费者验证：拿 **macos/OpiFFI.h** 当声明面，用 clang 编一个 C 程序，

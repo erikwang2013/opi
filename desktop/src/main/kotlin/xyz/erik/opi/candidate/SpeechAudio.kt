@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! Java Sound 采集（从 Speech.kt 拆出，500 行门禁）：最终输出 16 kHz / 16 bit /

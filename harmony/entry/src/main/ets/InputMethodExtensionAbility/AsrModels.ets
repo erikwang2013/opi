@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 语音模型目录与固定校验值（对齐 Android AsrModels.kt 的 SenseVoice + VAD 子集）。

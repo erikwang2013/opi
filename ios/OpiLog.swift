@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 运行期面包屑（2026-10-23）。用户报「点英文键 / 面板返回后跳到系统键盘」，

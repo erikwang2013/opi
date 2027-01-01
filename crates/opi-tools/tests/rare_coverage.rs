@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 生僻字（CJK 扩展 A/B）覆盖门禁 —— 项目缘起第一条的正面回答。

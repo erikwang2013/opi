@@ -1,4 +1,4 @@
-<!-- SPDX-FileCopyrightText: 2026 erik.xyz -->
+<!-- SPDX-FileCopyrightText: 2026-2027 erik.xyz -->
 <!-- SPDX-License-Identifier: MIT -->
 
 # Android 端（原生 IME）编译 / 打包 / 安装 / 使用
@@ -703,6 +703,8 @@ emoji 列**不动** —— 它管单键候选反馈（搜索路），与浏览�
     + 宿主传的 `onSwitchToPinyin`）、空格键面「五笔」（`qwertySpaceLabel`，动作仍是空格）；
     字母键上方改为该键**字根**（`keyboard/WubiRoots.kt` 的 86 表，每键最多 4 个代表字根），没有数字角标/符号提示。
     纯五笔键入时顶部预览把码串换成主字根组合（`wq` → `人 金`）；混输仍显示原缓冲。
+    长按字母键弹层列出该键**全部字根**，选中后**不直接上屏**：记录所选字根并发送该字母进入编码组合匹配，
+    顶部预览按所选字根显示（`EngineController.wubiRootOverrides` / `wubiRootsText`）；缓冲清空或离开纯五笔自动清除覆盖。
 - **9 键读数（2026-10-24 修复）**：用户报障「输入 `hou` 顶部显示 `468`」。
   `EngineController.refresh` 在 9 键下若 `displayBuffer()` 为空，用**候选读音首条**兜底
   （`candidateReadings.firstOrNull()`），仍空则留空；`ime/ComposingBar.kt` 同步去掉数字
@@ -830,6 +832,8 @@ JSON）。`OpiImeService.onCreateInputView` 每次建视图时把两套整表重
   不再逐次点接。
 
 **2026-12-31（v1.31.21）**：文本上限统一按 UTF-8 字节校验（修复约 10 万汉字被假报“已发送”），导出用户词失败不再用空串覆盖剪贴板并提示成功；自定义短语页加载完成前禁用写操作并用互斥串行化保存；撤销设备持久生效，入站传输不截断已有 `.part`、不覆盖同名文件，配对应答校验静态公钥指纹并按来源 IP 限流。
+
+**2027-01-02（v1.31.26）**：新增 Nix / NixOS 源码构建包（flake + `programs.opi` 模块，与 Linux 包同界面功能）；修复下载的语音引擎在 Android 11+ 因 `libopi_asr.so` 缺 SONAME 导致链接器找不到已加载库（提示「语音输入未就绪」而设置页显示已就绪）：构建补 SONAME，引擎目录写入格式标记，旧下载自动失效并按未下载引导重新下载；五笔长按选字根改为进入编码组合匹配（不直接上屏），预览按所选字根显示；拼音主词库补齐 2 字村名/社区名与区划短名；设置页新增「中文标点」开关；修复智能联想在替换繁体词库后沿用旧缓存；设置/关于页文案与符号路径同步。Android versionCode 137。
 
 **2027-01-01（v1.31.25）**：重建智能联想语义小表（词边界最长匹配、过滤数字/地名碎片、繁体表 rank 修复），运行时语义后缀前缀去重；随包词库更新（词库下载包约 20.83 MB）；网站下载区移除重复完整包卡片、应用内更新页对 full/normal 相同产物只显示普通包；发布清单校验现有 Release 资产摘要。Android versionCode 136。
 

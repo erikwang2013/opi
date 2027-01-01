@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // opi.iss 的 [Code] 片段：卸载时清理 TSF 官方 API 不管的每用户注册表残留。

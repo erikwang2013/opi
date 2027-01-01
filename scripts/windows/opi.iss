@@ -1,4 +1,4 @@
-﻿; SPDX-FileCopyrightText: 2026 erik.xyz
+﻿; SPDX-FileCopyrightText: 2026-2027 erik.xyz
 ; SPDX-License-Identifier: MIT
 ;
 ; User-facing Windows installer for opi (2026-10-20).
@@ -19,7 +19,7 @@
 ; best-effort and can never roll back the install.
 ;
 ; Build (CI or local, on Windows; ISCC is the Inno Setup 6 compiler):
-;   ISCC.exe /DAppVersion=1.31.25 ^
+;   ISCC.exe /DAppVersion=1.31.26 ^
 ;            /DAppImageDir=C:\path\to\build\compose\binaries\main\app\opi ^
 ;            /DOutputDir=C:\path\to\dist scripts\windows\opi.iss
 ;
@@ -129,7 +129,7 @@ Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\runtime"
 
 [Dirs]
-; 用户数据目录（安装后由 HardenUserDataDir 收紧为按用户隔离；升级不删）。
+; 旧版迁移数据（只读回退；新写入 %LOCALAPPDATA%\opi）；HardenUserDataDir 收紧 data ACL。
 Name: "{app}\data"; Permissions: users-modify
 
 [Files]
@@ -473,7 +473,7 @@ begin
     // full purge for scripted/clean-machine use.
     if DeleteUserData then
       PurgeUserData();
-    // 安装目录 data：普通卸载只删当前用户 u-<hash>；/DELETEUSERDATA 才清全部。
+    // 旧版安装目录 data（u-<hash> 迁移回退）：普通卸载只删当前用户，/DELETEUSERDATA 才清全部。
     if DeleteUserData then
       RemoveInstallUserData(PurgeAllData);
   end;

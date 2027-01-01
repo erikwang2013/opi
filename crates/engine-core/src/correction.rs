@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 拼音**纠错**（typo 容错；2026-10-13 用户裁决「拼音纠错（混合参与排序）」）。

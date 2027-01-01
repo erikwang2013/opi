@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-identifier: MIT
 
 // opi-asr 的 N-API 薄壳（与 napi_bridge.c 同一个 libopiime.so）。

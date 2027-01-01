@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.settings
@@ -37,7 +37,7 @@ import xyz.erik.opi.BuildConfig
  * · 简介 —— `README.md` 的「🎯 项目定位」段与二级标题（两句都逐字抄，去掉 markdown 加粗）；
  * · 版本 —— `android/app/build.gradle.kts` 的 `versionName`，经 `BuildConfig.VERSION_NAME`
  *   读到（**不写死字面量**，理由见 [AboutSectionTest] 的头注）；
- * · 版权 —— README「📄 许可证」段 + 各源文件 SPDX 头的 `2026 erik.xyz`；
+ * · 版权 —— README「📄 许可证」段 + 各源文件 SPDX 头的 `2026-2027 erik.xyz`；
  *   2026-10-15 用户裁决「合并：只留关于节」⇒ 设置页尾那行独立的版权行（2026-10-09
  *   裁决加的）已删，**版权只在本节出现**；这里是它唯一的落点。
  * · 项目地址 —— `scripts/nfpm.yaml` 的 `homepage`（README 里**没有**仓库地址）；
@@ -120,7 +120,7 @@ internal fun AboutSection(toast: (String) -> Unit) {
     ListItem(
         headlineContent = { Text("Copyright") },
         supportingContent = {
-            Text("© 2026 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code")
+            Text("© 2026-2027 erik.xyz · code under the MIT license (full text in the repository LICENSE); dictionary data is licensed separately from the code")
         },
     )
     ListItem(

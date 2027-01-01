@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 开源致谢（2026-11-02 用户裁决「所有关于页面增加开源致谢」）。条目与 Android/iOS/

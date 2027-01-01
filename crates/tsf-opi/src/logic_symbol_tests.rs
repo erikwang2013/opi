@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `Mode::Symbol` 的键路由（`#[path]` 引入 logic_input_method.rs，保持各文件 <500 行）。

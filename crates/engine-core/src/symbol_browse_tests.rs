@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `symbol_browse` 的解析与两级状态机（`#[path]` 引入 symbol_browse.rs，保持各文件 <500 行）。

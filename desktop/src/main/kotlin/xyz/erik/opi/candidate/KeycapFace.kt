@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 白底圆角键帽（2026-10-19 用户按设计图裁决）：英文专业键（en+pro）与 MODE 的

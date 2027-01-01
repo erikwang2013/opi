@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 共享内存状态：HLC/LWW、去重、哈希抑制、分片重组、发现表、会话表、事件队列。

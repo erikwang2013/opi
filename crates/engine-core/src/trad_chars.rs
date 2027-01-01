@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 「繁体专属字」表（`data/raw/trad_chars.tsv`，`scripts/gen_trad_chars.py` 生成）+

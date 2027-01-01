@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 状态栏 1s 轮询的「连续读不到 ⇒ 回中性」判定门禁（纯函数，无 UI/进程/JNA）。

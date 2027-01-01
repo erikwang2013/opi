@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 词库解析：环境变量 → DLL 同目录 → `%LOCALAPPDATA%\opi\` → 内置回退词库。
@@ -332,22 +332,26 @@ pub fn load_trad(
     }
 }
 
-// ---------- 用户数据根目录（2027-01-01）----------
+// ---------- 用户数据根目录（2027-01-01；2027-01-02 安全修订）----------
 //
-// 自定义短语 / 学习词频 / （下载的）语音引擎要跨升级保留：Windows 安装器在同一安装
-// 目录建 `<install>\data`，并把该目录收紧为「每用户只能创建自己的子目录」；实际文件
-// 落在 `<install>\data\u-<hash>`（按当前用户身份隔离）。TSF DLL 位于
-// `<install>\app\tsf_opi.dll`：若 `<install>\data` 已存在就优先用它，否则回退旧的
-// `%LOCALAPPDATA%\opi`。首次解析后缓存（安装目录在进程内不变）；Linux 主机测试不调用
-// remember，沿用旧路径。
+// 自定义短语 / 学习词频跨升级保留。**写入位置 = `%LOCALAPPDATA%\opi`**（Windows 自带的
+// 按用户目录：每个账户的 ACL 天然隔离，别的本地用户无法预建/读取）；TSF DLL 位于
+// `<install>\app\tsf_opi.dll`，首次解析后缓存（进程内不变）。
+//
+// v1.31.25 曾把写入位置放在 `<install>\data\u-<hash>`，但安装器只能给 data 根授
+// `Users:(RX,AD)`（允许任意用户建子目录），同机用户可以抢先创建别人的可预测子目录
+// 读取/污染其数据。现在 `u-<hash>` 与 v1.31.24 根文件只作为**只读回退**：新位置没有
+// 文件时依次读旧按用户目录、旧根目录；下次保存写回 `%LOCALAPPDATA%\opi`。
 
 use std::sync::OnceLock;
 
 static USER_DATA_ROOT: OnceLock<PathBuf> = OnceLock::new();
+static LEGACY_INSTALL_USER_ROOT: OnceLock<Option<PathBuf>> = OnceLock::new();
 static INSTALL_DATA_ROOT: OnceLock<Option<PathBuf>> = OnceLock::new();
 
-/// 用户身份（Windows 下优先 `USERPROFILE`，其次 `USERNAME`）→ 稳定子目录名。
-/// 与桌面端 `CustomPhraseStore.kt::installUserKey` 逐字节同源（SHA-256 前 16 hex）。
+/// 用户身份（Windows 下优先 `USERPROFILE`，其次 `USERNAME`）→ 旧版按用户子目录名
+/// `u-<hash>`。与桌面端 `CustomPhraseStore.kt::installUserKey` 逐字节同源（SHA-256 前
+/// 16 hex）；新写入不再使用该目录，只用于升级回退。
 pub fn user_data_dir_name(identity: Option<&OsStr>) -> String {
     use sha2::{Digest, Sha256};
     let raw = identity
@@ -357,29 +361,35 @@ pub fn user_data_dir_name(identity: Option<&OsStr>) -> String {
     format!("u-{}", hex::encode(&digest[..8]))
 }
 
-/// 由 `dll_dir` / `local_app_data` / 用户身份推导 (用户数据根, 安装目录 data 根)。
-/// 纯函数，测试可核；Linux 主机不调用 remember 时仍走旧 `%LOCALAPPDATA%\opi`。
+/// 由 `dll_dir` / `local_app_data` / 用户身份推导 (用户数据根, 旧按用户目录, 旧根目录)。
+/// 纯函数，测试可核；`dll_dir` 只用于推出旧版 `<install>\data`（升级只读回退）。
 pub fn resolve_data_roots(
     local_app_data: Option<&OsStr>,
     dll_dir: Option<&Path>,
     user_identity: Option<&OsStr>,
-) -> (PathBuf, Option<PathBuf>) {
-    if let Some(dir) = dll_dir {
-        // <install>\app -> <install>\data
-        if let Some(install) = dir.parent() {
-            let data = install.join("data");
-            if data.is_dir() {
-                let scoped = data.join(user_data_dir_name(user_identity));
-                return (scoped, Some(data));
-            }
-        }
-    }
-    let fallback = local_app_data
+) -> (PathBuf, Option<PathBuf>, Option<PathBuf>) {
+    let root = local_app_data
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .unwrap_or_default()
         .join("opi");
-    (fallback, None)
+    let (legacy_user, legacy_base) = match dll_dir {
+        // <install>\app -> <install>\data
+        Some(dir) => match dir.parent() {
+            Some(install) => {
+                let data = install.join("data");
+                if data.is_dir() {
+                    let scoped = data.join(user_data_dir_name(user_identity));
+                    (Some(scoped), Some(data))
+                } else {
+                    (None, None)
+                }
+            }
+            None => (None, None),
+        },
+        None => (None, None),
+    };
+    (root, legacy_user, legacy_base)
 }
 
 /// 由 `dll_dir` / `local_app_data` / 用户身份推导用户数据根目录（纯函数，测试可核）。
@@ -397,18 +407,24 @@ pub fn remember_data_root(
     dll_dir: Option<&Path>,
     user_identity: Option<&OsStr>,
 ) {
-    let (root, install) = resolve_data_roots(local_app_data, dll_dir, user_identity);
+    let (root, legacy_user, install) = resolve_data_roots(local_app_data, dll_dir, user_identity);
     let _ = USER_DATA_ROOT.get_or_init(|| root);
+    let _ = LEGACY_INSTALL_USER_ROOT.get_or_init(|| legacy_user);
     let _ = INSTALL_DATA_ROOT.get_or_init(|| install);
 }
 
-/// 用户数据根目录：优先已记住的安装目录 data 下的按用户子目录，否则回退到
-/// `dicts_dir` 的父目录（`%LOCALAPPDATA%\opi`）。`dicts_dir` 为 `<root>/dicts`。
+/// 用户数据根目录：已记住的 `%LOCALAPPDATA%\opi`，否则 `dicts_dir` 的父目录。
+/// `dicts_dir` 为 `<root>/dicts`。
 pub fn data_root_from_dicts(dicts_dir: &Path) -> PathBuf {
     if let Some(root) = USER_DATA_ROOT.get() {
         return root.clone();
     }
     dicts_dir.parent().unwrap_or(dicts_dir).to_path_buf()
+}
+
+/// v1.31.25 的安装目录按用户子目录 `<install>\data\u-<hash>`（只读回退用）。
+pub fn legacy_install_user_data_root_from_dicts(_dicts_dir: &Path) -> Option<PathBuf> {
+    LEGACY_INSTALL_USER_ROOT.get().cloned().flatten()
 }
 
 /// v1.31.24 的安装目录 data 根（未按用户隔离的旧位置）；升级迁移读取回退用。

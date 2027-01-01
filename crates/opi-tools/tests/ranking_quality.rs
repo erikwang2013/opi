@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 排序质量门禁（spec 2026-08-15 验收偏差 #4）：拼音候选的首位必须是真实高频字，

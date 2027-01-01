@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 平铺候选面板（2026-10-21）。语义对齐 Android `ime/CandidateTiledView.kt`：

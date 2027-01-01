@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 // 已过 API 19 的 hvigor CompileArkTS（2026-10-20）· 真机未验证
 // 输入法会话的唯一持有者：面板窗口 / InputClient / 引擎路由 / AppStorage 推送。
@@ -26,6 +26,7 @@ import * as AsrVoice from './AsrVoice';
 import { ensureLanguage } from './I18n';
 import { englishDirect, shiftStates } from './KeyState';
 import { sendEnterToEditor } from './EnterKey';
+import { clearWubiRoots } from './WubiRoots';
 
 export class KeyboardController {
   private static instance: KeyboardController = new KeyboardController();
@@ -488,6 +489,9 @@ export class KeyboardController {
 
   /** 把引擎状态推给 UI（StatePublish：AppStorage 契约 + 平铺自动收拢）。UI 不直接调引擎。 */
   publish(): void {
+    if (OpiEngine.buffer().length === 0) {
+      clearWubiRoots();
+    }
     publishState();
   }
 }

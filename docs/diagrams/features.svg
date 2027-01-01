@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- SPDX-FileCopyrightText: 2026 erik.xyz | SPDX-License-Identifier: MIT -->
+<!-- SPDX-FileCopyrightText: 2026-2027 erik.xyz | SPDX-License-Identifier: MIT -->
 <!--
   OPI 功能设计图：上排五种输入模式（按键如何被路由），
   下排六大功能域（引擎对外提供的全部能力）。

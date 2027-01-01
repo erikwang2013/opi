@@ -1,4 +1,4 @@
-/* SPDX-FileCopyrightText: 2026 erik.xyz
+/* SPDX-FileCopyrightText: 2026-2027 erik.xyz
  * SPDX-License-Identifier: MIT
  *
  * [16] opi-clip 的 C ABI：真调全部 16 个导出（consumer.c 的 #include 片段，

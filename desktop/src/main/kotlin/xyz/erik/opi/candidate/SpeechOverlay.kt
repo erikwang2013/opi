@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 录音/识别浮层（2026-11-02）。独立 Window（与提示窗/状态栏同一条理由：Compose

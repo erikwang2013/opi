@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 package xyz.erik.opi.ime
@@ -452,7 +452,12 @@ private fun KeyboardArea(
                     // 五笔 26 键（ads.jpg）：最左「拼」切拼音 26、空格键面「五笔」。
                     wubi = state.inputMode == InputMode.WUBI,
                     onSwitchToPinyin = { state.selectInputMode(InputMode.PINYIN26) },
-                    onAlternative = { a -> if (a.direct) router.commitText(a.value) else router.handleKey(a.value) },
+                    onAlternative = { a ->
+                        if (a.direct) router.commitText(a.value) else {
+                            if (a.wubiRoot) controller.recordWubiRoot(a.label)
+                            router.handleKey(a.value)
+                        }
+                    },
                     onModeLongPress = state::openInputMode,
                 )
             }

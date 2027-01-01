@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 设置窗「清空用户词」（2026-10-23）：引擎学习记忆 + 本地缓存文件，两处一起清。
@@ -63,13 +63,12 @@ internal fun userWordsFile(
     Paths.get(base, "opi", "opi_user_words.json")
 }
 
-/** 真实环境下的缓存文件路径。 */
+/** 真实环境下的缓存文件路径（Windows 固定用 `%LOCALAPPDATA%\opi`，见 CustomPhraseStore 头注）。 */
 internal fun userWordsPath(): Path = userWordsFile(
     windows = isWindows(),
     xdgDataHome = System.getenv("XDG_DATA_HOME"),
     home = System.getenv("HOME"),
     localAppData = System.getenv("LOCALAPPDATA"),
-    installDataDir = installDataDirFor(isWindows(), System.getProperty("jpackage.app-path")),
 )
 
 /** 旧版用户词路径（升级迁移时一并清理/保留判断）。 */
@@ -80,9 +79,16 @@ internal fun legacyUserWordsPath(): Path = userWordsFile(
     localAppData = System.getenv("LOCALAPPDATA"),
 )
 
-/** v1.31.24 安装目录根下的用户词文件（按用户子目录升级迁移时要一并清理/回退）。 */
+/** v1.31.24 安装目录根下的用户词文件（升级迁移读取回退/清理用）。 */
 internal fun legacyInstallUserWordsPath(): Path? {
     val base = installDataBaseDirFor(true, System.getProperty("jpackage.app-path")) ?: return null
+    return base.resolve("opi_user_words.json")
+}
+
+/** v1.31.25 安装目录按用户子目录下的用户词文件（只读迁移回退/清理用）。 */
+internal fun legacyScopedInstallUserWordsPath(): Path? {
+    val base = legacyInstallUserDataDirFor(true, System.getProperty("jpackage.app-path"))
+        ?: return null
     return base.resolve("opi_user_words.json")
 }
 
@@ -132,7 +138,8 @@ fun clearUserWords(timeoutMs: Long = 3000): String {
     val current = userWordsPath()
     val legacy = legacyUserWordsPath()
     val legacyInstall = legacyInstallUserWordsPath()
-    val cacheErr = listOf(current, legacy, legacyInstall)
+    val legacyScoped = legacyScopedInstallUserWordsPath()
+    val cacheErr = listOf(current, legacy, legacyInstall, legacyScoped)
         .filterNotNull()
         .distinct()
         .firstNotNullOfOrNull { deleteUserWordsCache(it) }

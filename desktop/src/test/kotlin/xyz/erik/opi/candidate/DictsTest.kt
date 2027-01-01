@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 「词库」页的门禁（纯 JVM，无 UI、无 JNA；全部跑在临时目录里的**真文件**上）。
@@ -284,5 +284,28 @@ class DictsTest {
         assertEquals("失败后不留临时文件", emptyList<String>(), Files.list(dir).use { s ->
             s.map { it.fileName.toString() }.filter { it.endsWith(".tmp") }.toList()
         })
+    }
+
+    @Test
+    fun `packaged dictionary candidates include XDG data dirs`() {
+        val cands = DictPack.packagedCandidates(
+            appPath = null,
+            xdgDataHome = null,
+            xdgDataDirs = ":/run/current-system/sw/share:/usr/share:",
+            userHome = "/home/u",
+        )
+        assertEquals(java.nio.file.Paths.get("/home/u", ".local", "share", "opi"), cands[0])
+        assertTrue(cands.contains(java.nio.file.Paths.get("/run/current-system/sw/share", "opi")))
+        assertTrue(cands.contains(java.nio.file.Paths.get("/usr/share", "opi")))
+        // 空条目跳过，不造出相对路径 "opi"。
+        assertFalse(cands.contains(java.nio.file.Paths.get("opi")))
+        // jpackage app-path 的父目录仍是第一优先级（Windows app 目录随包词库）。
+        val withApp = DictPack.packagedCandidates(
+            appPath = "/opt/opi/bin/opi",
+            xdgDataHome = "/x",
+            xdgDataDirs = null,
+            userHome = "/home/u",
+        )
+        assertEquals(java.nio.file.Paths.get("/opt/opi/bin"), withApp[0])
     }
 }

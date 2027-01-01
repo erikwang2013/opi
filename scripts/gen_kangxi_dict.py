@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 
 """生成「康熙字典」词库 TSV（2026-10-16 用户裁决：「把 shunshi-kangxi-core 中康熙字典

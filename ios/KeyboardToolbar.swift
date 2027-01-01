@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 顶部工具条（2026-10-20）：对齐 Android `ime/ImeToolbar.kt` 的**空闲态**。

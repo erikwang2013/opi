@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 
 import re
@@ -84,12 +84,13 @@ class PackagingGuardTest(unittest.TestCase):
     def test_windows_data_dir_is_per_user_and_acl_hardened(self):
         acl = self.read("scripts/windows/opi-code-data.iss")
         self.assertIn("/inheritance:r", acl)
-        self.assertIn("*S-1-5-32-545:(RX,AD)", acl)
-        self.assertIn("*S-1-3-0:(OI)(CI)F", acl)
+        # Users 只读：不得再授予创建子目录（AD），否则可抢先创建别人的 u-<hash>。
+        self.assertIn("*S-1-5-32-545:(RX)", acl)
+        self.assertNotIn("(RX,AD)", acl)
+        self.assertNotIn("MigrateLegacyUserData", acl)
         self.assertIn("hardened data dir (icacls=0)", acl)
         self.assertIn("DeleteCurrentUserInstallData", acl)
         self.assertIn("GetSHA256OfUnicodeString", acl)
-        self.assertIn("MigrateLegacyUserData", acl)
         unins = self.read("scripts/windows/opi-code-uninstall.iss")
         self.assertIn("PurgeAllData := DeleteUserData", unins)
         iss = self.read("scripts/windows/opi.iss")
@@ -99,9 +100,14 @@ class PackagingGuardTest(unittest.TestCase):
         rust = self.read("crates/tsf-opi/src/dict_path.rs")
         self.assertIn("user_data_dir_name", rust)
         self.assertIn("legacy_install_data_root_from_dicts", rust)
+        self.assertIn("legacy_install_user_data_root_from_dicts", rust)
+        # 新写入根是用户私有的 LOCALAPPDATA\opi（旧安装目录只作只读回退）。
+        self.assertIn('join("opi")', rust)
         kotlin = self.read("desktop/src/main/kotlin/xyz/erik/opi/candidate/CustomPhraseStore.kt")
         self.assertIn("installUserKey", kotlin)
         self.assertIn("installDataBaseDirFor", kotlin)
+        self.assertIn("legacyInstallUserDataDirFor", kotlin)
+        self.assertNotIn("installDataDir = installDataDirFor", kotlin)
 
     def test_site_download_has_no_duplicate_full_card(self):
         if not (ROOT / "site/index.html").is_file():
@@ -138,6 +144,20 @@ class PackagingGuardTest(unittest.TestCase):
         self.assertIn('rm -rf "$RAW"', s)
         self.assertNotIn("OPI_SHERPA_OHOS_DIR", s)
         self.assertIn("sha256sum -c -", s)
+
+    def test_nix_gradle_artifacts_manifest_is_safe(self):
+        import json
+        items = json.loads(self.read("nix/gradle-artifacts.json"))
+        self.assertGreater(len(items), 0)
+        seen = set()
+        for it in items:
+            path = it["path"]
+            self.assertTrue(path.startswith(("org/", "com/", "net/", "javax/", "androidx/", "junit/")), path)
+            self.assertNotIn("..", Path(path).parts, path)
+            self.assertNotIn(path, seen, f"duplicate artifact path: {path}")
+            seen.add(path)
+            self.assertIn(it["repo"], ("google", "gradle-plugin"), path)
+            self.assertRegex(it["hash"], r"^sha256-[A-Za-z0-9+/]{43}=$", path)
 
 
 class AssetCopyGuardTest(unittest.TestCase):

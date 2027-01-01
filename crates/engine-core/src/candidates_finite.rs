@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **有限窗口的精确前缀**（2026-10-25 首击尖峰；2026-11-02 性能项 6 扩到多字符宽前缀）。

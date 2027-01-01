@@ -251,3 +251,17 @@ boost 提上来）；**有学习词或 `limit == usize::MAX`** 时仍留满 9216
 - **TSF / Apple / 鸿蒙**：本机不可运行（无 Windows / 无 macOS / 鸿蒙无设备或模拟器；
   鸿蒙工程与 release 构建 2026-10-20 已通，见 `docs/install/harmony.md` §8）——
   引擎层与上述同源可推断，**宿主层未验证**，如实记。
+
+
+## 2027-01-01 联想与语音热路径
+
+- **联想构建**（`engine_association.rs`）：前缀续接从 `BTreeMap` + 全量排序改为
+  `HashMap` 去重 + 两档 `select_nth_unstable_by` 局部 Top-K（只排序入选项）；`Engine`
+  增加按 `(模式是否为繁体, 根)` 的最近 64 根结果缓存，换词典/导入层/扫描预算时清空。
+  语义与排序键（权重降序、字节升序）保持不变，覆盖测试含缓存复用与繁体/简体隔离。
+- **语音事件**：`opi-asr` 事件队列改为有界 `VecDeque` + `Condvar`，新增
+  `opi_asr_wait_event(handle, buf, cap, timeout_ms)`（0 等同 poll）；Android 识别收尾
+  从 30 ms `sleep` 轮询改为条件变量等待，录音块 100 ms→50 ms；桌面忙时事件轮询
+  50 ms→10 ms；macOS 事件定时器 100 ms→20 ms；Harmony 读取块 100 ms→50 ms、轮询
+  30 ms→10 ms。Android/桌面/macOS 的 ASR `num_threads` 按 CPU 核数在 2–4 自适应。
+  未切换流式模型、量化模型或硬件加速后端（需模型产物与真机验证）。

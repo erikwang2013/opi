@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 插画资产生成器（2026-10-31）：把 19 套场景按各自默认皮肤渲成高清 PNG，

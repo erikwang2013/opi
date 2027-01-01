@@ -1,0 +1,1532 @@
+[
+ {
+  "path": "androidx/annotation/annotation-jvm/1.9.1/annotation-jvm-1.9.1.jar",
+  "repo": "google",
+  "hash": "sha256-HjQ5F+vye6lv5NxSscrX/TK3OPvGNVu2zVs7MF1yEtA="
+ },
+ {
+  "path": "androidx/annotation/annotation-jvm/1.9.1/annotation-jvm-1.9.1.module",
+  "repo": "google",
+  "hash": "sha256-A/tlkXfIYY5HQlklwRvJHzhHA+omwmW+myXNeSkrURw="
+ },
+ {
+  "path": "androidx/annotation/annotation-jvm/1.9.1/annotation-jvm-1.9.1.pom",
+  "repo": "google",
+  "hash": "sha256-ibmcIY1gAZMWtQqreYFnB7whaWyJagMOGxrgOJYby44="
+ },
+ {
+  "path": "androidx/annotation/annotation/1.9.1/annotation-1.9.1.module",
+  "repo": "google",
+  "hash": "sha256-8gSwW3KKl1YXGLxxYkLkfGKcAIWoDudPylPU1ji8vj8="
+ },
+ {
+  "path": "androidx/annotation/annotation/1.9.1/annotation-1.9.1.pom",
+  "repo": "google",
+  "hash": "sha256-xzOIHC4X1ffIZhzAKpFZyxYLeyCUon1ZORbIfT4lBjY="
+ },
+ {
+  "path": "androidx/arch/core/core-common/2.2.0/core-common-2.2.0.jar",
+  "repo": "google",
+  "hash": "sha256-ZTCKBrHADuGGy54ZMhOD8EO5k4E/FSLEf0o+MwO9ukE="
+ },
+ {
+  "path": "androidx/arch/core/core-common/2.2.0/core-common-2.2.0.module",
+  "repo": "google",
+  "hash": "sha256-7fQgDP3C2UYjIlLJnl3LnGG7kJ61RQsmE9HU/cl0uYE="
+ },
+ {
+  "path": "androidx/arch/core/core-common/2.2.0/core-common-2.2.0.pom",
+  "repo": "google",
+  "hash": "sha256-HhfUr41kJb4qafivTWVKh+BFYlmp7vFUKGm8sCNUfig="
+ },
+ {
+  "path": "androidx/collection/collection-jvm/1.5.0/collection-jvm-1.5.0.jar",
+  "repo": "google",
+  "hash": "sha256-cLNZJOS6vN/6N9Dlde4DnFai2XEjNCYkxItgMjNwQ0E="
+ },
+ {
+  "path": "androidx/collection/collection-jvm/1.5.0/collection-jvm-1.5.0.module",
+  "repo": "google",
+  "hash": "sha256-3eheKSUJIxtUcbsJG1dQmdT0MWHrKB6HOFA4oBYQcuY="
+ },
+ {
+  "path": "androidx/collection/collection-jvm/1.5.0/collection-jvm-1.5.0.pom",
+  "repo": "google",
+  "hash": "sha256-EcQVhk00AvYdQm5nIQFY3OGwRoBBJSaplPGCPs08s4g="
+ },
+ {
+  "path": "androidx/collection/collection/1.5.0/collection-1.5.0.module",
+  "repo": "google",
+  "hash": "sha256-v+t72E8/fdp71ztnCdSh9h9aN/hDcouuCKBn49+aCu8="
+ },
+ {
+  "path": "androidx/collection/collection/1.5.0/collection-1.5.0.pom",
+  "repo": "google",
+  "hash": "sha256-LWXI0LNtS0+q3ESv+breI9hx1xWe7fKz8C2AKzS3elc="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-annotation-jvm/1.11.2/runtime-annotation-jvm-1.11.2.jar",
+  "repo": "google",
+  "hash": "sha256-4oaoUgcJ173GZIHCcmYMKo0msSdA92ECVDzkVwQ3A5Y="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-annotation-jvm/1.11.2/runtime-annotation-jvm-1.11.2.module",
+  "repo": "google",
+  "hash": "sha256-mAOREpmtfxBJH7AM7QZ3H0dLv7UNLLk0sExeV79pFZA="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-annotation-jvm/1.11.2/runtime-annotation-jvm-1.11.2.pom",
+  "repo": "google",
+  "hash": "sha256-Wn8tmNFKL4YHDqKdhJDiYpn0jwhQtpG3lU0293kQ5T8="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-annotation/1.11.2/runtime-annotation-1.11.2.module",
+  "repo": "google",
+  "hash": "sha256-NhSpP6QePns7dSfjf64wXhswojyyKF+s428wXbuC9Fk="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-annotation/1.11.2/runtime-annotation-1.11.2.pom",
+  "repo": "google",
+  "hash": "sha256-Smd2+thKJeT9sP3AaLiAilcuXMDpvscSsilMHjmsCTY="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-desktop/1.11.2/runtime-desktop-1.11.2.jar",
+  "repo": "google",
+  "hash": "sha256-aVUa7o+SEUkhgW89mqpmBiEE2yKO1XEKZmb3rb36/jw="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-desktop/1.11.2/runtime-desktop-1.11.2.module",
+  "repo": "google",
+  "hash": "sha256-b5bQGrIJuGKdS8crPLYqzT/hKshtjg/0349RsopLKkQ="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-desktop/1.11.2/runtime-desktop-1.11.2.pom",
+  "repo": "google",
+  "hash": "sha256-EtXDwmN11h2Sv/Bn09S8gJ5H3KE/I9H2BuVUcBJ80Do="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-retain-desktop/1.11.2/runtime-retain-desktop-1.11.2.jar",
+  "repo": "google",
+  "hash": "sha256-m35ip98zPDPv+eGm1sJQik2P5LekN3gHVTj+PaS8RIU="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-retain-desktop/1.11.2/runtime-retain-desktop-1.11.2.module",
+  "repo": "google",
+  "hash": "sha256-jnF2lFlOIuU+IBhrzSS9g6J/QcAQP1sr3LPsRXNCQn0="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-retain-desktop/1.11.2/runtime-retain-desktop-1.11.2.pom",
+  "repo": "google",
+  "hash": "sha256-x7EjehNSlhZPkgt+FUwmSyv9rQVSVQBDdhV4cA6jNdA="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-retain/1.11.2/runtime-retain-1.11.2.module",
+  "repo": "google",
+  "hash": "sha256-zetoCiKgEn2QY9hj1syYoi6BIXIeGHCZYdU9EpytGHI="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-retain/1.11.2/runtime-retain-1.11.2.pom",
+  "repo": "google",
+  "hash": "sha256-H9Opc9dmUGpvO9tc80BY7xISKV3219XNeSPWtkXPoZw="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-saveable-desktop/1.11.2/runtime-saveable-desktop-1.11.2.jar",
+  "repo": "google",
+  "hash": "sha256-saF+bCJt67Qsoif1gEWdnZ3qYtQqqOaF71bNfOdwsaE="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-saveable-desktop/1.11.2/runtime-saveable-desktop-1.11.2.module",
+  "repo": "google",
+  "hash": "sha256-qRjbULEcx/dEJhf9My0a3Ut72bIqIOpMfYHfAeZNe1g="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-saveable-desktop/1.11.2/runtime-saveable-desktop-1.11.2.pom",
+  "repo": "google",
+  "hash": "sha256-nUKDfFDNQ3n/5QKT55cT1APh4+73w4HEES6XX24TtDk="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-saveable/1.11.2/runtime-saveable-1.11.2.module",
+  "repo": "google",
+  "hash": "sha256-L0uS8+cbpnQ5rVI2sge9WWYmzNVb7nDYEfLU1+CApk0="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime-saveable/1.11.2/runtime-saveable-1.11.2.pom",
+  "repo": "google",
+  "hash": "sha256-70hZYCbjOYhPNdacUpiMQqyWb0vINRa/X3zyEyh8oic="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime/1.11.2/runtime-1.11.2.module",
+  "repo": "google",
+  "hash": "sha256-aLriuaUArmOAm45H/xSZcnvBSkJASOBVMum55WOqoG0="
+ },
+ {
+  "path": "androidx/compose/runtime/runtime/1.11.2/runtime-1.11.2.pom",
+  "repo": "google",
+  "hash": "sha256-Zqsry2Myf6uC84jtBvgW/CIyfhdSEaibFIPN5CmLgAo="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-common-jvm/2.9.4/lifecycle-common-jvm-2.9.4.jar",
+  "repo": "google",
+  "hash": "sha256-N9ibIQHwdKxsJgkX2rsYVgdkXuIAqjAYx8W95w7c8YQ="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-common-jvm/2.9.4/lifecycle-common-jvm-2.9.4.module",
+  "repo": "google",
+  "hash": "sha256-HRg385QrM+owqiMB/c6iY5QIoP1v1DaMIkePqBU6678="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-common-jvm/2.9.4/lifecycle-common-jvm-2.9.4.pom",
+  "repo": "google",
+  "hash": "sha256-MXNemVOq7qtOB/z/pMarNRn5CzMcSx2oFz35EWB9OQY="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-common/2.9.4/lifecycle-common-2.9.4.module",
+  "repo": "google",
+  "hash": "sha256-xXi9dV6kbXp3gRMJo1OVOOLX+4agX8KtgcZV7Pff96Q="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-common/2.9.4/lifecycle-common-2.9.4.pom",
+  "repo": "google",
+  "hash": "sha256-DjoMh5jSb0kjhVCj3E1r1GXUm4K8t1nKPEY6MWAOchw="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-runtime-compose-desktop/2.9.4/lifecycle-runtime-compose-desktop-2.9.4.jar",
+  "repo": "google",
+  "hash": "sha256-0lwIPfk9pxihh2oyk70V99x6gR6ZhzWUO85ZBoOleDU="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-runtime-compose-desktop/2.9.4/lifecycle-runtime-compose-desktop-2.9.4.module",
+  "repo": "google",
+  "hash": "sha256-xANG1Q0gglWZKxsFPINcljYxhBtw34tvxp8kUpmI3MU="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-runtime-compose-desktop/2.9.4/lifecycle-runtime-compose-desktop-2.9.4.pom",
+  "repo": "google",
+  "hash": "sha256-EHpGt+Pp/+28BWd4Ler5/3ZztYgdDFX72Bsv49r9CHQ="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-runtime-compose/2.9.4/lifecycle-runtime-compose-2.9.4.module",
+  "repo": "google",
+  "hash": "sha256-J9hk9AyjC5Z7hdqsa5F7va6mN9Y+EjlIyVBFwhvlhIM="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-runtime-compose/2.9.4/lifecycle-runtime-compose-2.9.4.pom",
+  "repo": "google",
+  "hash": "sha256-DvP7KPibgLkMeK1ro0UWTVWQiJ7jRZsCfyZpWTYpFXU="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-runtime-desktop/2.9.4/lifecycle-runtime-desktop-2.9.4.jar",
+  "repo": "google",
+  "hash": "sha256-L7SfdtECF5L7NZ4KkkbBUJ8vW1VfCkZZHSTVjetovVw="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-runtime-desktop/2.9.4/lifecycle-runtime-desktop-2.9.4.module",
+  "repo": "google",
+  "hash": "sha256-+VLq6Qa8BiePYEGvs8EzPp1rAL5DeIV7zWahulg2eQk="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-runtime-desktop/2.9.4/lifecycle-runtime-desktop-2.9.4.pom",
+  "repo": "google",
+  "hash": "sha256-+yriSTRTAzy/Kzp0qh36Z8/bwYmlTRkJg9/RVQLQtuc="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-runtime/2.9.4/lifecycle-runtime-2.9.4.module",
+  "repo": "google",
+  "hash": "sha256-3LxbW1BmboQlinS/2OUUkYxZOk/87wwDWFYqAvvYDFg="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-runtime/2.9.4/lifecycle-runtime-2.9.4.pom",
+  "repo": "google",
+  "hash": "sha256-1helGd2zajCCE/W5r5kWOwo6NznOA4G2yND6aBRhOgg="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-viewmodel-desktop/2.9.4/lifecycle-viewmodel-desktop-2.9.4.jar",
+  "repo": "google",
+  "hash": "sha256-mPgWvmhpQHyH1GBYdW+XeA+mxs9hrNupchb0E3Ma8V0="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-viewmodel-desktop/2.9.4/lifecycle-viewmodel-desktop-2.9.4.module",
+  "repo": "google",
+  "hash": "sha256-73aG2pDJWnP0A+vKyHzwbNdR5JGecf4gqRFFm8tIT1s="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-viewmodel-desktop/2.9.4/lifecycle-viewmodel-desktop-2.9.4.pom",
+  "repo": "google",
+  "hash": "sha256-sLwaHSilS9d4oSYQRI0o/tYDh3gfHNWa+r40sdA0XSs="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-viewmodel-savedstate-desktop/2.9.4/lifecycle-viewmodel-savedstate-desktop-2.9.4.jar",
+  "repo": "google",
+  "hash": "sha256-PgtE4lFOr91pONVFfZ9G5HhQd8RdO0NktcI8TcuT79M="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-viewmodel-savedstate-desktop/2.9.4/lifecycle-viewmodel-savedstate-desktop-2.9.4.module",
+  "repo": "google",
+  "hash": "sha256-Zz9dNS3D2hsaNY5aMO9+FjIZs6HXA27hjJNQxT8F8rE="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-viewmodel-savedstate-desktop/2.9.4/lifecycle-viewmodel-savedstate-desktop-2.9.4.pom",
+  "repo": "google",
+  "hash": "sha256-MV7u84MhWBlbUY4+zOEEWkqSmexIP1YYh2BuVf9qHLk="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-viewmodel-savedstate/2.9.4/lifecycle-viewmodel-savedstate-2.9.4.module",
+  "repo": "google",
+  "hash": "sha256-Q4nMoKmoAace/664j4nwoD2Zwivgk8U5qcD5w5YpVBY="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-viewmodel-savedstate/2.9.4/lifecycle-viewmodel-savedstate-2.9.4.pom",
+  "repo": "google",
+  "hash": "sha256-aRK1XHRcV57G/L6wBl1aF9i18G3QpYeIA31B5A21AgI="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-viewmodel/2.9.4/lifecycle-viewmodel-2.9.4.module",
+  "repo": "google",
+  "hash": "sha256-lk1p1rh3KW6Lead7uCbvX7GGrsqnoaf/d2+yJQyZMAY="
+ },
+ {
+  "path": "androidx/lifecycle/lifecycle-viewmodel/2.9.4/lifecycle-viewmodel-2.9.4.pom",
+  "repo": "google",
+  "hash": "sha256-BU22+S2SMBA7OsqLDavMDWPeJuRA/5jrWxmiVV0+sDc="
+ },
+ {
+  "path": "androidx/navigationevent/navigationevent-desktop/1.0.1/navigationevent-desktop-1.0.1.jar",
+  "repo": "google",
+  "hash": "sha256-Q97rV3T9c3+pReCaR/k7bxpQjRf6yPO2XxyGPn99BmA="
+ },
+ {
+  "path": "androidx/navigationevent/navigationevent-desktop/1.0.1/navigationevent-desktop-1.0.1.module",
+  "repo": "google",
+  "hash": "sha256-kJ46U7h2B1HXmu9YZfS/SRoWCV2eGvvfueSKxovR/Gg="
+ },
+ {
+  "path": "androidx/navigationevent/navigationevent-desktop/1.0.1/navigationevent-desktop-1.0.1.pom",
+  "repo": "google",
+  "hash": "sha256-MluouGydEyyXeA53cbo8k51iLIfAxYcHlen0OCmd93E="
+ },
+ {
+  "path": "androidx/navigationevent/navigationevent/1.0.1/navigationevent-1.0.1.module",
+  "repo": "google",
+  "hash": "sha256-NrRI1xJsSW2bEryrKNzWguxI7IP6x+VizS5LZSeB7xE="
+ },
+ {
+  "path": "androidx/navigationevent/navigationevent/1.0.1/navigationevent-1.0.1.pom",
+  "repo": "google",
+  "hash": "sha256-h9uD3BBM9BeKnov3Wy44nbkXa1iDoTuNeiqEEGkG99k="
+ },
+ {
+  "path": "androidx/savedstate/savedstate-compose-desktop/1.4.0/savedstate-compose-desktop-1.4.0.jar",
+  "repo": "google",
+  "hash": "sha256-wCqYsMKzXN3iRcC/5uf/RTx7bQal64aB0lt/VLh06kg="
+ },
+ {
+  "path": "androidx/savedstate/savedstate-compose-desktop/1.4.0/savedstate-compose-desktop-1.4.0.module",
+  "repo": "google",
+  "hash": "sha256-gI/3I6FTrM4WBImlvEtYyh1wM/6EqQYPUtF9sifqpM0="
+ },
+ {
+  "path": "androidx/savedstate/savedstate-compose-desktop/1.4.0/savedstate-compose-desktop-1.4.0.pom",
+  "repo": "google",
+  "hash": "sha256-U+fXiRm8heHIjh5rDinQrjvGaT16jsVzGnJQRMdhdGE="
+ },
+ {
+  "path": "androidx/savedstate/savedstate-compose/1.4.0/savedstate-compose-1.4.0.module",
+  "repo": "google",
+  "hash": "sha256-cnUhGQGgfuOXPkCjRV6K0SlV0dI03CSJ+Ghvz8gguKg="
+ },
+ {
+  "path": "androidx/savedstate/savedstate-compose/1.4.0/savedstate-compose-1.4.0.pom",
+  "repo": "google",
+  "hash": "sha256-sV9HtCWFRCybap1BavwweCxp2/mldgosNxdfACTw0X4="
+ },
+ {
+  "path": "androidx/savedstate/savedstate-desktop/1.4.0/savedstate-desktop-1.4.0.jar",
+  "repo": "google",
+  "hash": "sha256-6WXtegEb6DonGsfYIkmndjaEee46KweUjDRFtR1kCFY="
+ },
+ {
+  "path": "androidx/savedstate/savedstate-desktop/1.4.0/savedstate-desktop-1.4.0.module",
+  "repo": "google",
+  "hash": "sha256-5z8s+IGOzjR9i13/mQ0Ntjmn37j8yF7uyyYYOD9+zvc="
+ },
+ {
+  "path": "androidx/savedstate/savedstate-desktop/1.4.0/savedstate-desktop-1.4.0.pom",
+  "repo": "google",
+  "hash": "sha256-jxFKQnNTWta9y+0Zhs/dmNlV6804oyqP7k7n3I4hH14="
+ },
+ {
+  "path": "androidx/savedstate/savedstate/1.4.0/savedstate-1.4.0.module",
+  "repo": "google",
+  "hash": "sha256-oPKsWgdgY/DIE891pG37eAvVpaLIZ3JAvKhVFVTaj9I="
+ },
+ {
+  "path": "androidx/savedstate/savedstate/1.4.0/savedstate-1.4.0.pom",
+  "repo": "google",
+  "hash": "sha256-0raKLQzHbyPOvG1Oqbvy1j+1Nv/ZTgVRStnabF9TBJI="
+ },
+ {
+  "path": "com/google/code/gson/gson-parent/2.11.0/gson-parent-2.11.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-issfO3Km8CaRasBzW62aqwKT1Sftt7NlMn3vE6k2e3o="
+ },
+ {
+  "path": "com/google/code/gson/gson/2.11.0/gson-2.11.0.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-V5KNblpu3rKr03cKj5W6RNzkXzsjt6ncKzCcWBVSp4s="
+ },
+ {
+  "path": "com/google/code/gson/gson/2.11.0/gson-2.11.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-wOVHvqmYiI5uJcWIapDnYicryItSdTQ90sBd7Wyi42A="
+ },
+ {
+  "path": "com/google/errorprone/error_prone_annotations/2.27.0/error_prone_annotations-2.27.0.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-JMkjNyxY410LnxagKJKbua7cd1IYZ8J08r0HNd9bofU="
+ },
+ {
+  "path": "com/google/errorprone/error_prone_annotations/2.27.0/error_prone_annotations-2.27.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-TKWjXWEjXhZUmsNG0eNFUc3w/ifoSqV+A8vrJV6k5do="
+ },
+ {
+  "path": "com/google/errorprone/error_prone_parent/2.27.0/error_prone_parent-2.27.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-+oGCnQSVWd9pJ/nJpv1rvQn4tQ5tRzaucsgwC2w9dlQ="
+ },
+ {
+  "path": "net/java/dev/jna/jna-platform/5.6.0/jna-platform-5.6.0.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-ns6ovysbOZY5OdGLcEZO72DFCP7Ygg+dyroMNVGOq/c="
+ },
+ {
+  "path": "net/java/dev/jna/jna-platform/5.6.0/jna-platform-5.6.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-G+s1y0GE5skGp+Murr2FLdPaCiY5YumRNKuUWDI5Tig="
+ },
+ {
+  "path": "net/java/dev/jna/jna/5.6.0/jna-5.6.0.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-VVfiNaiqL5dm1dxgnWeUjyqIMsLXls6p7x1svgs7fq8="
+ },
+ {
+  "path": "net/java/dev/jna/jna/5.6.0/jna-5.6.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-X+gbAlWXjyRhbTexBgi3lJil8wc+HZsgONhzaoMfJgg="
+ },
+ {
+  "path": "org/jetbrains/androidx/lifecycle/lifecycle-common/2.9.6/lifecycle-common-2.9.6.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-gF5FIbAzeYEISMesMUzzyVT8jS3zSlsJEcRW1Djc2iY="
+ },
+ {
+  "path": "org/jetbrains/androidx/lifecycle/lifecycle-common/2.9.6/lifecycle-common-2.9.6.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-0yUq74s29h2gYJD4T+URQCGCA0Tq0dZAw3NXohkYVBk="
+ },
+ {
+  "path": "org/jetbrains/androidx/lifecycle/lifecycle-runtime-compose-desktop/2.9.6/lifecycle-runtime-compose-desktop-2.9.6.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-McPEtt6jjweMRoKd7ixDq7or+HV7fuig9mDzEhc2SJg="
+ },
+ {
+  "path": "org/jetbrains/androidx/lifecycle/lifecycle-runtime-compose-desktop/2.9.6/lifecycle-runtime-compose-desktop-2.9.6.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-h4v4qGH7h4NN834eunP946WSEV/A17pm6iPhkVcoMx4="
+ },
+ {
+  "path": "org/jetbrains/androidx/lifecycle/lifecycle-runtime-compose-desktop/2.9.6/lifecycle-runtime-compose-desktop-2.9.6.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-LUvR/bTef5L9Bdav5YWZCJOLzBXsisNrKfafL1C+1fs="
+ },
+ {
+  "path": "org/jetbrains/androidx/lifecycle/lifecycle-runtime-compose/2.9.6/lifecycle-runtime-compose-2.9.6.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-gAMMZAio8gsZVXh+GmE8tp8Fh26vW5GF++FZSAwPZyE="
+ },
+ {
+  "path": "org/jetbrains/androidx/lifecycle/lifecycle-runtime-compose/2.9.6/lifecycle-runtime-compose-2.9.6.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-OFjDsK0gsHhobakHitFk7MbF5Y8wlvLS5vpmznPHg98="
+ },
+ {
+  "path": "org/jetbrains/androidx/lifecycle/lifecycle-runtime/2.9.6/lifecycle-runtime-2.9.6.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-LSN78RA5ccVpZ6GVMbwI8QBuSZOoQxmpL04V+w+Qyhs="
+ },
+ {
+  "path": "org/jetbrains/androidx/lifecycle/lifecycle-runtime/2.9.6/lifecycle-runtime-2.9.6.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-8ju8dgqLqe3xr4gbY7h84LcUMFl8DhLtXq9YJ2DTjnw="
+ },
+ {
+  "path": "org/jetbrains/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.9.6/lifecycle-viewmodel-savedstate-2.9.6.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-rQ264j3Z3KujqV0dCCwb+0xASxe7kySQ9ASayTgl3E8="
+ },
+ {
+  "path": "org/jetbrains/androidx/lifecycle/lifecycle-viewmodel-savedstate/2.9.6/lifecycle-viewmodel-savedstate-2.9.6.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-hC0AC7vnoGloZw6B/tCSr3gLhtbjCLaqGo+QwjsrZ2w="
+ },
+ {
+  "path": "org/jetbrains/androidx/lifecycle/lifecycle-viewmodel/2.9.6/lifecycle-viewmodel-2.9.6.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-JMv8NlN1knXknL9Wl748L+fEpqHByk+CWAWk82EbYJU="
+ },
+ {
+  "path": "org/jetbrains/androidx/lifecycle/lifecycle-viewmodel/2.9.6/lifecycle-viewmodel-2.9.6.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-oJpT4rFQ+ZKfyN33sZ0qhl1K8TRGnYFx5aiFhEA/zsM="
+ },
+ {
+  "path": "org/jetbrains/androidx/savedstate/savedstate-compose-desktop/1.3.6/savedstate-compose-desktop-1.3.6.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-Dz0EXF/X4TAatsOM0HeAZ7BITPOaysEjO+cacjpqgHU="
+ },
+ {
+  "path": "org/jetbrains/androidx/savedstate/savedstate-compose-desktop/1.3.6/savedstate-compose-desktop-1.3.6.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-krjcB5kBhmwbUgx1DDHghRtQSZUkfa3yu1HPcLgO9pg="
+ },
+ {
+  "path": "org/jetbrains/androidx/savedstate/savedstate-compose-desktop/1.3.6/savedstate-compose-desktop-1.3.6.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-RJsKGtrBUXq3EzFIQN2vUqy/hz6shWCDsuLSGBPP0J8="
+ },
+ {
+  "path": "org/jetbrains/androidx/savedstate/savedstate-compose/1.3.6/savedstate-compose-1.3.6.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-r8PlvURgTqnKYQwjQFoJa0CJ1izTRnl9M5/14sig5bQ="
+ },
+ {
+  "path": "org/jetbrains/androidx/savedstate/savedstate-compose/1.3.6/savedstate-compose-1.3.6.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-uUeSNGwy0j9Md1UYlfi80RSbtbgPuncxu60qoR07zIc="
+ },
+ {
+  "path": "org/jetbrains/androidx/savedstate/savedstate/1.3.6/savedstate-1.3.6.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-5Z+aDYcs4zt44W18XqY2lgRuYXKTSozo1Cdyawd5GTQ="
+ },
+ {
+  "path": "org/jetbrains/androidx/savedstate/savedstate/1.3.6/savedstate-1.3.6.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-+01/UV0FOzQ9G+gAao4Ehw3SFbi1L89/DJvIv+7WgMY="
+ },
+ {
+  "path": "org/jetbrains/annotations/13.0/annotations-13.0.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-rOKhDcji1f00kl7KwD5JiLLA+FFlDJS4zvSbob0RFHg="
+ },
+ {
+  "path": "org/jetbrains/annotations/13.0/annotations-13.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-llrrK+3/NpgZvd4b96CzuJuCR91pyIuGN112Fju4w5c="
+ },
+ {
+  "path": "org/jetbrains/annotations/23.0.0/annotations-23.0.0.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-ew8ZckCCy/y8ZuWr6iubySzwih6hHhkZM+1DgB6zzQU="
+ },
+ {
+  "path": "org/jetbrains/annotations/23.0.0/annotations-23.0.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-yUkPZVEyMo3yz7z990P1P8ORbWwdEENxdabKbjpndxw="
+ },
+ {
+  "path": "org/jetbrains/compose/animation/animation-core-desktop/1.11.1/animation-core-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-Gzr40gYnsBEB2Cf3LibbrczI0hLA/8DAL/Km/JZ6bKg="
+ },
+ {
+  "path": "org/jetbrains/compose/animation/animation-core-desktop/1.11.1/animation-core-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-RcYWgKu7S0Pjeu6AGADn+McNYQVsbhHNOAZhSiMEHmQ="
+ },
+ {
+  "path": "org/jetbrains/compose/animation/animation-core-desktop/1.11.1/animation-core-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-z3Gjr4mGYDoAyTVLm3Ql8zAfGfm4Q2C4xPsQCQ4NXW8="
+ },
+ {
+  "path": "org/jetbrains/compose/animation/animation-core/1.11.1/animation-core-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-PNhXR4ESEdkz69mwnAZ47QoTdEJUTUWXfH+0y7xpYeg="
+ },
+ {
+  "path": "org/jetbrains/compose/animation/animation-core/1.11.1/animation-core-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-WZd8s6w6nSmzcDTmf7HB0OpggME41inpqaQ3XzlBvio="
+ },
+ {
+  "path": "org/jetbrains/compose/animation/animation-desktop/1.11.1/animation-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-u0HGxVCkccaMURhcO7BFhIKk6APuB0vyFa3Igy4gB+E="
+ },
+ {
+  "path": "org/jetbrains/compose/animation/animation-desktop/1.11.1/animation-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-Xspxyb3gALsU4gUE5VfMPUzoVZdEpiowMTTdCyImKsU="
+ },
+ {
+  "path": "org/jetbrains/compose/animation/animation-desktop/1.11.1/animation-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-1cmnfoKnK6vZ+nAcHGdj76d5LFvxdIo2QCT9r8ooOXo="
+ },
+ {
+  "path": "org/jetbrains/compose/animation/animation/1.11.1/animation-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-hddIC1HSPOPPHTVqZMIzXWdXZxVOXvlsfzLq+o8OsIs="
+ },
+ {
+  "path": "org/jetbrains/compose/animation/animation/1.11.1/animation-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-d50b/Qi0HKFp+g7M4fRQthYgM7eAZ0vlgRfhgBxRqz0="
+ },
+ {
+  "path": "org/jetbrains/compose/compose-gradle-plugin/1.11.1/compose-gradle-plugin-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-KRzvx3f9pVcTDJ16sDKBZMoKsIjGbC57FZqw6qKIrsY="
+ },
+ {
+  "path": "org/jetbrains/compose/compose-gradle-plugin/1.11.1/compose-gradle-plugin-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-8VV8YwUm/rIdzGEkFMWpgMMOn31PNacb58BSrOY89XY="
+ },
+ {
+  "path": "org/jetbrains/compose/compose-gradle-plugin/1.11.1/compose-gradle-plugin-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-49/8LDUcBxl5Q6zvSP/6/SuCFnuKY7VdOseRj7oykVU="
+ },
+ {
+  "path": "org/jetbrains/compose/desktop/desktop-jvm-linux-x64/1.11.1/desktop-jvm-linux-x64-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-H9Q2XorYZZKgFLJ/TF0JdLiY5dVwjf2tFwon3D74u2A="
+ },
+ {
+  "path": "org/jetbrains/compose/desktop/desktop-jvm/1.11.1/desktop-jvm-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-nz0iHhrM1sfGSsKg18gFNTe8f0lZLETXK3ZkNN/OdEA="
+ },
+ {
+  "path": "org/jetbrains/compose/desktop/desktop-jvm/1.11.1/desktop-jvm-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-L1zMciy73iVgOeMSEsAm9zGL5IU9/MnF3U4fwtxgOMU="
+ },
+ {
+  "path": "org/jetbrains/compose/desktop/desktop-jvm/1.11.1/desktop-jvm-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-lfOCogMYZh6K4DpAdHjqUKaRYI0nQtOnEPxqeR7O1yk="
+ },
+ {
+  "path": "org/jetbrains/compose/desktop/desktop/1.11.1/desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-91Hc17faBt+lcbSQJQ5+johwxpmegVieo4OjjrWb300="
+ },
+ {
+  "path": "org/jetbrains/compose/desktop/desktop/1.11.1/desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-DTBaW5mD5ygF1YrGVHuDn4SkwIbC5cN2JvBQgz0rwD8="
+ },
+ {
+  "path": "org/jetbrains/compose/foundation/foundation-desktop/1.11.1/foundation-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-MmAWU2N+R8xEL6d8nl3ZWlV6BTOlMEulIAzHLFZfB0o="
+ },
+ {
+  "path": "org/jetbrains/compose/foundation/foundation-desktop/1.11.1/foundation-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-MYn6H3Eb30h5ewnt7DbxxEYDG21s/HiULXJY3wFH7bI="
+ },
+ {
+  "path": "org/jetbrains/compose/foundation/foundation-desktop/1.11.1/foundation-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-OkA9BQm/hR0p7LqSdJW1wmn+sQCYXBcfdjWF7uIAtWk="
+ },
+ {
+  "path": "org/jetbrains/compose/foundation/foundation-layout-desktop/1.11.1/foundation-layout-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-15kptFUh3/DHfTGEQSAHs7lpV1XIsZM9X/nk8ek/oTE="
+ },
+ {
+  "path": "org/jetbrains/compose/foundation/foundation-layout-desktop/1.11.1/foundation-layout-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-0o6VTq2HvE4cIg0Tm8FJVUHBjdEWbK9U7cj+Au/OeVk="
+ },
+ {
+  "path": "org/jetbrains/compose/foundation/foundation-layout-desktop/1.11.1/foundation-layout-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-eQO2y+HHwzMm1B+6pWm5G60IKPCTeQNArkzQERkqhe0="
+ },
+ {
+  "path": "org/jetbrains/compose/foundation/foundation-layout/1.11.1/foundation-layout-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-QuPM5CdYs9tRHynzfhhoD0wsPKbY/Zr/Pbar2Z7BJQk="
+ },
+ {
+  "path": "org/jetbrains/compose/foundation/foundation-layout/1.11.1/foundation-layout-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-1EJsKsBwAIzN/MPV/NGtBbC9xMu9+ysFRVWDnQHV9Kc="
+ },
+ {
+  "path": "org/jetbrains/compose/foundation/foundation/1.11.1/foundation-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-6/fS6fGq7hC1sUyJpTPIB/Di9YJl5mZlD3cq4eEM7JM="
+ },
+ {
+  "path": "org/jetbrains/compose/foundation/foundation/1.11.1/foundation-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-M7AOmYx1WEw3v5OSfg45iXySV2LBNVoDl3T6+4Ly7dA="
+ },
+ {
+  "path": "org/jetbrains/compose/hot-reload/hot-reload-gradle-plugin/1.1.1/hot-reload-gradle-plugin-1.1.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-Gx2p4PClpE9oJvQUqcCR5f/YK+NKLAo/UDSGynxAQXQ="
+ },
+ {
+  "path": "org/jetbrains/compose/hot-reload/hot-reload-gradle-plugin/1.1.1/hot-reload-gradle-plugin-1.1.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-FMU/Ofu8S8kOqbZy9jqNE2vHEksU/TngLYFTfo1V4dQ="
+ },
+ {
+  "path": "org/jetbrains/compose/hot-reload/hot-reload-gradle-plugin/1.1.1/hot-reload-gradle-plugin-1.1.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-HzNyUqXvicvUGpsVOsmRRdK54K4u0mbGgEj0BUH8oGM="
+ },
+ {
+  "path": "org/jetbrains/compose/material/material-desktop/1.11.1/material-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-/NiBITYov1Cx4niSXbiS9VLCO9Y7x+25m5aHkMngl/g="
+ },
+ {
+  "path": "org/jetbrains/compose/material/material-desktop/1.11.1/material-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-eP9qdfrxc7Vef3T7jy78/lUf/yqcARZd4d7jXtkuPNw="
+ },
+ {
+  "path": "org/jetbrains/compose/material/material-desktop/1.11.1/material-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-FHmRJK0j4aKzEb8bcDUhns561uU2w89JMnwMmc11fYk="
+ },
+ {
+  "path": "org/jetbrains/compose/material/material-ripple-desktop/1.11.1/material-ripple-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-4k7Qp0BDhQjMg+s8sH3FXYOwouJfIz9I/8KgeCpy4Ac="
+ },
+ {
+  "path": "org/jetbrains/compose/material/material-ripple-desktop/1.11.1/material-ripple-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-VIlnE1bPlsJY+xLEmuYL33TtHYW3CxLpv+1ASkVLKhA="
+ },
+ {
+  "path": "org/jetbrains/compose/material/material-ripple-desktop/1.11.1/material-ripple-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-9B1CZZeqEaa2HiYVkhzylupzSobj1mQnKTuAGzWMOZs="
+ },
+ {
+  "path": "org/jetbrains/compose/material/material-ripple/1.11.1/material-ripple-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-4cXp8ji+k3PPrs17nYPvvpU/zFzheZYrr6PyIAWJIlg="
+ },
+ {
+  "path": "org/jetbrains/compose/material/material-ripple/1.11.1/material-ripple-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-8S2WkwTwAJJVQoC6ah+0rpuZ9LAa5FjpI12aIEXXrJc="
+ },
+ {
+  "path": "org/jetbrains/compose/material/material/1.11.1/material-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-zRVOaYXpFUjuCLjIQBdJk3lFDotRHstXL1n4rMJASeQ="
+ },
+ {
+  "path": "org/jetbrains/compose/material/material/1.11.1/material-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-L9p0J+ElR+kEUII0E6WGjo3SMSvmROY6pjPtojWn8WI="
+ },
+ {
+  "path": "org/jetbrains/compose/org.jetbrains.compose.gradle.plugin/1.11.1/org.jetbrains.compose.gradle.plugin-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-BDHnXOXrZMFiotrlbiw3S3rNVFZaUsH0lNEZ2QI0IT8="
+ },
+ {
+  "path": "org/jetbrains/compose/runtime/runtime-desktop/1.11.1/runtime-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-vOssUG5CCZNL4BrA9FMysMEreIbuANw5DHu9+/WPQhc="
+ },
+ {
+  "path": "org/jetbrains/compose/runtime/runtime-desktop/1.11.1/runtime-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-IqGKlVggz4zIxmQPUf2+feRncV6suiXMU4aIPZQrzWo="
+ },
+ {
+  "path": "org/jetbrains/compose/runtime/runtime-desktop/1.11.1/runtime-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-+B5PSD8GxVjXclg/KNig9bPrpZZw7phPluQOEf7lmOk="
+ },
+ {
+  "path": "org/jetbrains/compose/runtime/runtime-saveable-desktop/1.11.1/runtime-saveable-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-dpbBXdI94BQNgVDxEV9Z0qIRMx47qiQ/QYR0R36Ylxw="
+ },
+ {
+  "path": "org/jetbrains/compose/runtime/runtime-saveable-desktop/1.11.1/runtime-saveable-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-nT3r1HAKUl7E4JspOOwX/mkw+AccE0/FTVqmiOkHB5Q="
+ },
+ {
+  "path": "org/jetbrains/compose/runtime/runtime-saveable-desktop/1.11.1/runtime-saveable-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-90MTqloWvsPZAbjYKYHNKgci/dwqxqji5Psne/hTTOI="
+ },
+ {
+  "path": "org/jetbrains/compose/runtime/runtime-saveable/1.11.1/runtime-saveable-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-cG31drzu1+6WQLpyHHWZwitc5Il23mW+vYXFaSfGtaU="
+ },
+ {
+  "path": "org/jetbrains/compose/runtime/runtime-saveable/1.11.1/runtime-saveable-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-oE+rRUIsu/z5rnu8/DT4dIpbIev067rua1NAOQE5TnY="
+ },
+ {
+  "path": "org/jetbrains/compose/runtime/runtime/1.11.1/runtime-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-K16b4y2ouXH+yhrdU/OfXGb/rKuBCzFfXmJzPe2wEF4="
+ },
+ {
+  "path": "org/jetbrains/compose/runtime/runtime/1.11.1/runtime-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-ZiHJEdYlb9Em5YpDnSjnIWnD+XYJ2CGOeUbirgCf+Us="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-backhandler-desktop/1.11.1/ui-backhandler-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-AH+5qD+kBbi/4d2+/vPdkp3qK+QpU+ZRDORvhf9jXjA="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-backhandler-desktop/1.11.1/ui-backhandler-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-0QGxD3yuXegOFJdTyNg7lRaSLm79BCJaM5wJvdrEVGk="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-backhandler-desktop/1.11.1/ui-backhandler-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-KopUqbkj11gjfd/ZXm57NxJ2gIYDJOWN0gjlqGGH+5Q="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-backhandler/1.11.1/ui-backhandler-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-TDymAUhUKkHYT5IkioExCUqgXOad7SLB4KkL5kIbGt4="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-backhandler/1.11.1/ui-backhandler-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-ro3VqyhA7HVN3PsFy4H4erLHf/NkFkA+7MWWr1PwDXQ="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-desktop/1.11.1/ui-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-RC1KLw2VBURTtoGRME3KmVJn5y/Ny7wKY5l7/03N+Uk="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-desktop/1.11.1/ui-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-J26MT45zVFyDgdA1SQcvu7hsO5j0fzqS5N3mO3hwGt4="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-desktop/1.11.1/ui-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-OBBx4nN56euSbGNATHbtIm+4+CEQ+PJkMANFYkzQwtQ="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-geometry-desktop/1.11.1/ui-geometry-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-rW1VV1cnCKzuvxqmJsWQDo/OYfBAptXZcbGtylhpq4w="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-geometry-desktop/1.11.1/ui-geometry-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-nkZ3Rd+KER895SD6pftnlFFEdTCrmbak58QnyEww0ig="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-geometry-desktop/1.11.1/ui-geometry-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-4TnWipls4mpydKoJrfPl9yGtjse0gnVzz7N6Bn8rMAs="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-geometry/1.11.1/ui-geometry-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-8frXRcmYYY5Tgm+iSVfYjhwKFueCs/ctNxYAA78MerQ="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-geometry/1.11.1/ui-geometry-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-uhc2rmi4+mQZMdUpkwXoPRCpzn0cZOWIbUyfou+AJEU="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-graphics-desktop/1.11.1/ui-graphics-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-x9diDHjw5kBS8fKN9UqWmzbPSRjnlltWaHWFVWk0blk="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-graphics-desktop/1.11.1/ui-graphics-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-eMKnTI0R9NfIxAE9ksmqkhML4wYloE7VvyK7UkziRcM="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-graphics-desktop/1.11.1/ui-graphics-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-sbg9CWCygnJssIXQPwsmx2CvmcQ1mgeuiIqmAOwZ+8U="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-graphics/1.11.1/ui-graphics-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-26V/jt8uDPbelpKYFQXGi+Tnj+7yhS7c2s/JFfs68Sc="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-graphics/1.11.1/ui-graphics-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-d6XkNSQTllS293GgVBAofQEc7sjnq3roZCcE/Up5L2o="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-text-desktop/1.11.1/ui-text-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-wajOseh1xvG7LmfsqHePwEAn3WGPMaafiGNoy9017uw="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-text-desktop/1.11.1/ui-text-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-9scak1ko0uAWzsZveE52qtzUKhnXaKyBrXpFUXSgt1I="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-text-desktop/1.11.1/ui-text-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-hcEWmHvTA0hEYx1kLTP9goNcuZqc7J2bZ94s4wNDQNE="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-text/1.11.1/ui-text-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-YymeOu/iaYtpeI/e/NDyz6C41ybk/Uxw0119qvexek0="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-text/1.11.1/ui-text-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-LoyJ7XELS9uTjWgqHFaY+ubFVMleMoRCAchw1mAEpNQ="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-tooling-preview-desktop/1.11.1/ui-tooling-preview-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-YNOpE+VQpAdiSNYhBc0Ki1xsgHzwnF3nLLr0KI3FKpA="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-tooling-preview-desktop/1.11.1/ui-tooling-preview-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-EtH9xNyF1SIYoD3GzD4QHchll8+PW9APQvBYmUqHVXE="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-tooling-preview-desktop/1.11.1/ui-tooling-preview-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-tTgw2EyCDGaI3pFSDEL2l3dQ00gqJKLfOQWS86F3/9A="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-tooling-preview/1.11.1/ui-tooling-preview-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-eI6dM0RECTpSX6AYmyTJak3yVxX5NhV11yxzuVAyttI="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-tooling-preview/1.11.1/ui-tooling-preview-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-n+vWaCE0Zl/E6ucbMa3AtpZcHO6nOaBH1PoovUdi06o="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-unit-desktop/1.11.1/ui-unit-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-nJGGiwvZZ9ZPcm7cMZyJXjWYcaRO9+ddxp/wytRqwNo="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-unit-desktop/1.11.1/ui-unit-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-mmIUrNREcxfb9da5Xj7DopDK15Gca8W7p/n2ETT/LzY="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-unit-desktop/1.11.1/ui-unit-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-QWbnNxm2rjaMRwE8mTjZ032FOOmST2YhsxRj92gg83s="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-unit/1.11.1/ui-unit-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-zR8anUPkHHrlt9gVAEbd4BPjxlayx62fol4c3gI2gLg="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-unit/1.11.1/ui-unit-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-4CbxFkMTGn+jwtZzTgP4JX4+NS6eHxJpxDUh80EwiWs="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-util-desktop/1.11.1/ui-util-desktop-1.11.1.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-c9BJMKkfuaIETywZjsbj8dphaWzLWaKI0f8KFbqwju0="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-util-desktop/1.11.1/ui-util-desktop-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-Y/eRvdSFrp2hu+mhKs192NlJRUi3rSxih7OCfgh99yM="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-util-desktop/1.11.1/ui-util-desktop-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-x1kLUwQm1IyRQ+KYivDfHuWzWuIPm5kjrILdiJw4L8w="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-util/1.11.1/ui-util-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-j488kSfdGBmN9aMoBH7vbum/UU9aMNo9MD8D52ryrQg="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui-util/1.11.1/ui-util-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-adivGuv/w0tIRdaGyLuam1IJwDhhDFDDeBO6Az5dJhg="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui/1.11.1/ui-1.11.1.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-jOjNcE6cjIFg87/k3Ks2hqSNJUzQTMoyBHDn6HKifdI="
+ },
+ {
+  "path": "org/jetbrains/compose/ui/ui/1.11.1/ui-1.11.1.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-XcGk1dMXvlIA7gRZYzaxb75Jl8MDNPwhzxvfn0xDETw="
+ },
+ {
+  "path": "org/jetbrains/kotlin/abi-tools-api/2.3.20/abi-tools-api-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-U2hfV4OwSQaDiY11Wrrk1Bi26DugYTSFiv3ctZRYmek="
+ },
+ {
+  "path": "org/jetbrains/kotlin/abi-tools-api/2.3.20/abi-tools-api-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-qIbJ/X8rlmlFf+wCHxnc8V8EY+DbS9rVOuGBJTZsxvk="
+ },
+ {
+  "path": "org/jetbrains/kotlin/compose-compiler-gradle-plugin/2.3.20/compose-compiler-gradle-plugin-2.3.20-gradle813.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-uorcNOd4GO6tWS9F0HI65wRLiJ3dKRM1uM5WlzJz+MU="
+ },
+ {
+  "path": "org/jetbrains/kotlin/compose-compiler-gradle-plugin/2.3.20/compose-compiler-gradle-plugin-2.3.20.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-Y5Gw9rToKtEcP8OVsgW/pWPwJ5xZhkQNijKr+OVrvUM="
+ },
+ {
+  "path": "org/jetbrains/kotlin/compose-compiler-gradle-plugin/2.3.20/compose-compiler-gradle-plugin-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-HmmEj1U2qp5Gtlmdt9p+V0L+O4Ag53y9h+t2qLr4Bfg="
+ },
+ {
+  "path": "org/jetbrains/kotlin/fus-statistics-gradle-plugin/2.3.20/fus-statistics-gradle-plugin-2.3.20-gradle813.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-pPEKPw6l3dH1VaT3BuCep/VSs8hSK7EAY2HdMG4152o="
+ },
+ {
+  "path": "org/jetbrains/kotlin/fus-statistics-gradle-plugin/2.3.20/fus-statistics-gradle-plugin-2.3.20.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-bNjWSw5lN3kE8wb2qFja/ZMcQTUkD4RMk9UpTumP6Dk="
+ },
+ {
+  "path": "org/jetbrains/kotlin/fus-statistics-gradle-plugin/2.3.20/fus-statistics-gradle-plugin-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-SgpFTor25QOv5ngwoYVjubaA3u67GhcGoNe0S8UHQKE="
+ },
+ {
+  "path": "org/jetbrains/kotlin/jvm/org.jetbrains.kotlin.jvm.gradle.plugin/2.3.20/org.jetbrains.kotlin.jvm.gradle.plugin-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-OVGM+ut/cxup+D2UpCkwR/U6Th+1KpF1cFddfYzWs04="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-build-statistics/2.3.20/kotlin-build-statistics-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-ptJ7PINhdlLdBlYG+Yz1nPviY/jCDr5OvVpvJonrDU8="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-build-statistics/2.3.20/kotlin-build-statistics-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-nQqNf/FyPV1y00ldVVc9jTxrd3TWHYBXlxT3nCQmX48="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-build-tools-api/2.3.20/kotlin-build-tools-api-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-IvGrIjhUuUkJn2slnO9UHVtYo2Q9+aScRXfGPEFuhDs="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-build-tools-api/2.3.20/kotlin-build-tools-api-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-G14LLDaQXcL1XgpLeBKuY+MSXe/PaG0sD0kPg7c9nV4="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-build-tools-compat/2.3.20/kotlin-build-tools-compat-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-RMMHtO3UysUflgqBNBEtZkyTB2cAzaXoZulNmkKWNA4="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-build-tools-compat/2.3.20/kotlin-build-tools-compat-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-rpC+JesEdhCNlo6+Mqjd9SXhQIhYj6BUc9sSgVoPG3Q="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-build-tools-cri-impl/2.3.20/kotlin-build-tools-cri-impl-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-VOztYw8oEkzP4uRk5srMKB5SiopQqJclchVUyWk1SP4="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-build-tools-cri-impl/2.3.20/kotlin-build-tools-cri-impl-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-5zeMZYHvXw4stA46TOxR0rlj5iVkWpK2fqCVJa+XxMM="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-build-tools-impl/2.3.20/kotlin-build-tools-impl-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-loG8IWSovZ9t30wIXPSoNrktJ1BmZ9c7q59thVM2yRA="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-build-tools-impl/2.3.20/kotlin-build-tools-impl-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-gswavl5j0/5nV+eXKE8F25r9fq3D6D0ROcOlW2TUstU="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-compiler-embeddable/2.3.20/kotlin-compiler-embeddable-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-l2+YnQtfXYDo6KitS3PaC/wn/dllufo4Nisr557MEzc="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-compiler-embeddable/2.3.20/kotlin-compiler-embeddable-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-DDWu7jcvB1FOvtN7lAe44RgdFCd1UTnlzudxnKBf5+g="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-compiler-runner/2.3.20/kotlin-compiler-runner-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-wGnzCkA75wyBUviqnyXsy6GI7q1UJjrgKvFEIUN6Igg="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-compiler-runner/2.3.20/kotlin-compiler-runner-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-jYTqDt1gs4vOpWLeUXgVKiZxqaAFPWcPkxRSs9sBMig="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-compose-compiler-plugin-embeddable/2.3.20/kotlin-compose-compiler-plugin-embeddable-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-4QJMVC8dAh4XDNBA5OFzDy/XbOjtdvyeNJaYjKZDouA="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-compose-compiler-plugin-embeddable/2.3.20/kotlin-compose-compiler-plugin-embeddable-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-gLWbmriq8DTFN+Jl6P+k7O/ggxPMhtcI7jexMSq9mEA="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-daemon-client/2.3.20/kotlin-daemon-client-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-xxp8G+j7/wTgr0XJ7oy3ph2JU7ymuL8iWlcZxyWpC0Q="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-daemon-client/2.3.20/kotlin-daemon-client-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-nnyLgHJBF/cqrOZfa+SNg224/Dl1OtlR8ruQhi1+cIA="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-daemon-embeddable/2.3.20/kotlin-daemon-embeddable-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-iHC6uEC4CHyWxN3AYIi0rt9RMcQIrzZ0MGME8flq8/Q="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-daemon-embeddable/2.3.20/kotlin-daemon-embeddable-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-YVQOWzoywLEZYkSWZZJMbNdVTqmu4IVb2OT1t/YQoKs="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugin-annotations/2.3.20/kotlin-gradle-plugin-annotations-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-4WYu10cyK2P2HU+t2Zq3gQTEXq8JwRp4mGJBXoHBjcQ="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugin-annotations/2.3.20/kotlin-gradle-plugin-annotations-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-aP+Cf8E1DZPw1nM2jAZHm2K31eXDBlipWM+TBmgx6Nk="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.3.20/kotlin-gradle-plugin-api-2.3.20-gradle813.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-ybwX32m/OZB8WXweGb7EtHnHWqx1+/1jIeNEW0lxLog="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.3.20/kotlin-gradle-plugin-api-2.3.20.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-04UBEP9ajrcP7S1Xi0X7B+vESvaika5M88eUMMZRKLo="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugin-api/2.3.20/kotlin-gradle-plugin-api-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-AdVSITSRyFPVb4frdIEwON+e4dhekIaqN70GY7JJb4g="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugin-idea-proto/2.3.20/kotlin-gradle-plugin-idea-proto-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-5Cicv5/0lAfwQd3GM24bV3pspM8r4dKjEzgnHBPu0+0="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugin-idea-proto/2.3.20/kotlin-gradle-plugin-idea-proto-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-9veHObqf4nEunwyeW8T16TcZzP6pW0fC9JslC+F2NX4="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugin-idea/2.3.20/kotlin-gradle-plugin-idea-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-lS5zlI4qINOYwmuHprtwzPZkGPuvFSfDUVsYjqnUvWA="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugin-idea/2.3.20/kotlin-gradle-plugin-idea-2.3.20.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-b7XZcwCl5Vmv1Nn/msA1bE2Wb31pS2Yvrhaf2HQhUx4="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugin-idea/2.3.20/kotlin-gradle-plugin-idea-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-WROHIVGNgqND99wvCRK3BJjT7vM2PJ66wiCssPyTjsw="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.20/kotlin-gradle-plugin-2.3.20-gradle813.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-RuFu4mWU9ID+y5LJbarjdTDoNQJreON+8yUelX8D9vs="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.20/kotlin-gradle-plugin-2.3.20.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-lVUmc7gbNXitmy86/xRUtjzoBsb9SrfGBJIx6GQKtHE="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugin/2.3.20/kotlin-gradle-plugin-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-EcMjwt2KgE6fWOBHwsAYZLKgHcDYEys2PApDEiFbwJs="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.20/kotlin-gradle-plugins-bom-2.3.20.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-+CvXZF0MPv609PZVIKPGWz6MMCsIMyIDegABuHsC6ZA="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-gradle-plugins-bom/2.3.20/kotlin-gradle-plugins-bom-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-3WuRkZfhMv5x3axw9vxdj65/Und6/YN7FN6HG4wKVAA="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-klib-commonizer-api/2.3.20/kotlin-klib-commonizer-api-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-vpN3SFQS0A8B54KZyzC+SAJZHCcwNCtuva/AiU91J0M="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-klib-commonizer-api/2.3.20/kotlin-klib-commonizer-api-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-IbFbpb1i0h1Ta7egyMtnQ1cfwPQwklSKQjWybyodIgs="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-native-utils/2.3.20/kotlin-native-utils-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-QxnCdkeV773/K3julUVRV9evC5FVaYuqG6Uqar46vy0="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-native-utils/2.3.20/kotlin-native-utils-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-LAp+ADViCIXUN+fxJidEdbpYqiJC+1279D+R8gyvpwg="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-MnesECrheq0QpVq+x1/1aWyNEJeQOWQ0tJbnUIeFQgM="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-V5BVJCdKAK4CiqzMJyg/a8WSWpNKBGwcxdBsjuTW1ak="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-script-runtime/2.3.20/kotlin-script-runtime-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-b8232m5lz4zEPlqrq5S9zEiCXnkzaG+KG/aU64j44A4="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-script-runtime/2.3.20/kotlin-script-runtime-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-ZgmWdnA6CB/ZrEMTlmWIPlwUUCC2QHWd4FOdiRb/JH8="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-scripting-common/2.3.20/kotlin-scripting-common-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-tMI52HsjvhgvBb9Xz16B+V1wv370qYnrmLczicbryJ8="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-scripting-common/2.3.20/kotlin-scripting-common-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-h+/vFa4RjxNDUmPrEJcAZGD7qDlph340uKcvDjPIOsk="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-scripting-compiler-embeddable/2.3.20/kotlin-scripting-compiler-embeddable-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-vVX49hvUHOxSllbC1HeEvLpawmDpT0FWwnLDFJZu71k="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-scripting-compiler-embeddable/2.3.20/kotlin-scripting-compiler-embeddable-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-1l8YaBd9zkuKkv+93bVrFzH5+66IyOcw7XvLcAy7soo="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.3.20/kotlin-scripting-compiler-impl-embeddable-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-gG/WOzvOxea17rGghD1qsJTVV4aoRl5HSiQ5KVocCiU="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.3.20/kotlin-scripting-compiler-impl-embeddable-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-xKkTo4XzTjKlbyBd8XoI3U4RfDBsV+XkfcXUlSPw6+E="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-scripting-jvm/2.3.20/kotlin-scripting-jvm-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-cEfOA1P0kSXDx0Z5LU92wyZde3L+YmlLfuwHW7oCUow="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-scripting-jvm/2.3.20/kotlin-scripting-jvm-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-B8Ba4tHs4K4e1mAQ7TGNnN3LNYcEbGM8GGvRTM8EYdU="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-stdlib/2.3.20/kotlin-stdlib-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-CuElBKUEDrrzdwOQhINCDRpWJN0dk/NXZl+Md8hIoB4="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-stdlib/2.3.20/kotlin-stdlib-2.3.20.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-9Os0T8TR46KK4WwIbsPkL1I3O0ZtQwgYL7OG45LA76M="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-stdlib/2.3.20/kotlin-stdlib-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-yDwC2afi6VRzBJHDPC8dwDwnZi4ntWbsK0TS0Bhjm5g="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-tooling-core/2.3.20/kotlin-tooling-core-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-NnFCeBKZvA+RIMHe7A5ik0oa+ep/AaqpxaU1TcXY19k="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-tooling-core/2.3.20/kotlin-tooling-core-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-R+Ou/SS1vmLYB7bLzXnFW4P5S1XP4Y79xuM84RvxkOQ="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-util-io/2.3.20/kotlin-util-io-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-DnbnRx6RxT6mjS0k7x8p+1kqxfuw0dEPqpFkMO/z2so="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-util-io/2.3.20/kotlin-util-io-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-lcKKgo/B8eWeZWOCR6ZPdm2B2LWfbY3r7y0YoMwyH4k="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-util-klib-metadata/2.3.20/kotlin-util-klib-metadata-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-qJlOC8poRt+xn0WMTMFdexN3nKGw2fNIgLX/LCorc7M="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-util-klib-metadata/2.3.20/kotlin-util-klib-metadata-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-jxApEHGu+rvY5m/5r3dDojiB1pxqryjhNhbMDpW9F7c="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-util-klib/2.3.20/kotlin-util-klib-2.3.20.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-lWK407egS+uisUwFZx5xOFnqVLvAohB+ZbK88nP6hEg="
+ },
+ {
+  "path": "org/jetbrains/kotlin/kotlin-util-klib/2.3.20/kotlin-util-klib-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-WlhMPMK6O0HR5c1+eiCDV2wbjDl6ebuBY2dtjvew6hc="
+ },
+ {
+  "path": "org/jetbrains/kotlin/plugin/compose/org.jetbrains.kotlin.plugin.compose.gradle.plugin/2.3.20/org.jetbrains.kotlin.plugin.compose.gradle.plugin-2.3.20.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-iv27B5ZPDDZooUbuTYyQ2rnVZzf6dic0jOdXtoau3BM="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/atomicfu-jvm/0.28.0/atomicfu-jvm-0.28.0.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-OVduxGuDQS/3opCdJMzLupBADpH5qmeyUDCbwIcuz1I="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/atomicfu-jvm/0.28.0/atomicfu-jvm-0.28.0.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-NLYjr5wlyn8uUkBvEElcRub0EINdegWMYLo2kj1oljU="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/atomicfu-jvm/0.28.0/atomicfu-jvm-0.28.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-3X+tXV1LIcqdsHiHULCZe6HbaILe2G5SEvXIP8UfrOw="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/atomicfu/0.28.0/atomicfu-0.28.0.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-U1VoySkaPadwXEtAU16s7fhrJI31cKxSZpyQfUu4VYs="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/atomicfu/0.28.0/atomicfu-0.28.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-yboB7z5omdQs8HDVm6OdVy/FhjvylscpqZciwGR99so="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.8.0/kotlinx-coroutines-bom-1.8.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-Ejnp2+E5fNWXE0KVayURvDrOe2QYQuQ3KgiNz6i5rVU="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.9.0/kotlinx-coroutines-bom-1.9.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-vqVRHpAB8sWTq1CA3xMbIZq14ghcxZec5YPqzUlG/Xg="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-mGCQahk3SQv187BtLw4Q70UeZblbJp8i2vaKPR9QZcU="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-/2oi2kAECTh1HbCuIRd+dlF9vxJqdnlvVCZye/dsEig="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-pWM6vVNGfOuRYi2B8umCCAh3FF4LduG3V4hxVDSIXQs="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.9.0/kotlinx-coroutines-core-jvm-1.9.0.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-rYnCiSI15nDyItgZyz2BGIFDyxmgW1nfmImuQmn1xwo="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.9.0/kotlinx-coroutines-core-jvm-1.9.0.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-syGomeQNPONFcHqiz9qZg60NzGn+p0qbi/kGoWwc+Kk="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.9.0/kotlinx-coroutines-core-jvm-1.9.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-GcSImUGzqgmL1XzGTwL5razGVNVxoSqVbeS1uxSMZJk="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-coroutines-core/1.9.0/kotlinx-coroutines-core-1.9.0.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-rVNANKlTtOEsvuuHTGat+LHKFN8V/g0uZUeqNOht/so="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-coroutines-core/1.9.0/kotlinx-coroutines-core-1.9.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-dw8nk9BeKwJ7nHmZOOwdLU7xQc5YGceAwyw5lcrbCkc="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-serialization-bom/1.7.3/kotlinx-serialization-bom-1.7.3.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-QiakkcW1nOkJ9ztlqpiUQZHI3Kw4JWN8a+EGnmtYmkY="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.7.3/kotlinx-serialization-core-jvm-1.7.3.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-8K3eRYZBREdThc9Kp+C3/rJ/Yfz5RyZl7ZjMlxsGses="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.7.3/kotlinx-serialization-core-jvm-1.7.3.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-c7tMAnk/h8Ke9kvqS6AlgHb01Mlj/NpjPRJI7yS0tO8="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.7.3/kotlinx-serialization-core-jvm-1.7.3.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-c09fdJII3QvvPZjKpZTPkiKv3w/uW2hDNHqP5k4kBCc="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-serialization-core/1.7.3/kotlinx-serialization-core-1.7.3.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-OdCabgLfKzJVhECmTGKPnGBfroxPYJAyF5gzTIIXfmQ="
+ },
+ {
+  "path": "org/jetbrains/kotlinx/kotlinx-serialization-core/1.7.3/kotlinx-serialization-core-1.7.3.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-MdERd2ua93fKFnED8tYfvuqjLa5t1mNZBrdtgni6VzA="
+ },
+ {
+  "path": "org/jetbrains/runtime/jbr-api/1.5.0/jbr-api-1.5.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-/jziiqT0Ga0GcErRyoIzTQ6HFmfKWxE8UVfnUXzhMh4="
+ },
+ {
+  "path": "org/jetbrains/runtime/jbr-api/1.9.0/jbr-api-1.9.0.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-fjcoTjO1swTuYXTcqpLblJslfMTImRyoZefa9RE9gnk="
+ },
+ {
+  "path": "org/jetbrains/runtime/jbr-api/1.9.0/jbr-api-1.9.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-M7lsUL7ccqirVffzfSN8X+MwugWvMRZHeKGpgP1N3E8="
+ },
+ {
+  "path": "org/jetbrains/skiko/skiko-awt-runtime-linux-x64/0.144.6/skiko-awt-runtime-linux-x64-0.144.6.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-PtFr43PMu6f73Kms13R/8u09RBdkrAcKogaCyEdkpnE="
+ },
+ {
+  "path": "org/jetbrains/skiko/skiko-awt-runtime-linux-x64/0.144.6/skiko-awt-runtime-linux-x64-0.144.6.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-QnxTZkt/qBWscS6xKF/ZNrz2mxJE2vs0gqxm3+iSJhU="
+ },
+ {
+  "path": "org/jetbrains/skiko/skiko-awt/0.144.6/skiko-awt-0.144.6.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-V0IBIu0B/vBc20lBV2yY6mIlxSXzc4DCFqPARrK1Up0="
+ },
+ {
+  "path": "org/jetbrains/skiko/skiko-awt/0.144.6/skiko-awt-0.144.6.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-+HxTqxf2SfK4U8c7UkTsyUMSimXTCRczRV5j3HXt1Gw="
+ },
+ {
+  "path": "org/jetbrains/skiko/skiko-awt/0.144.6/skiko-awt-0.144.6.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-hYumSDgVeq/Oe0lvNq3HPyLLjfk4W4Rw3G6UYp7Ckos="
+ },
+ {
+  "path": "org/jetbrains/skiko/skiko/0.144.6/skiko-0.144.6.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-WERq+5TVVDcMFmDrn7aM1G0X3jlfrSyClHcXvU8H0q0="
+ },
+ {
+  "path": "org/jetbrains/skiko/skiko/0.144.6/skiko-0.144.6.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-VMhrNiyMumSLoJ0bRgaqgamX1hK+dnMVKeqMWkA4xzE="
+ },
+ {
+  "path": "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar",
+  "repo": "gradle-plugin",
+  "hash": "sha256-H61ua+dVd4Hk0zcp1Jrhzcj92m/kd7sMxozjUer9+6s="
+ },
+ {
+  "path": "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.module",
+  "repo": "gradle-plugin",
+  "hash": "sha256-0wfKd6VOGKwe8artTlu+AUvS9J8p4dL4E+R8J4KDGVs="
+ },
+ {
+  "path": "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom",
+  "repo": "gradle-plugin",
+  "hash": "sha256-zauSmjuVIR9D0gkMXi0N/oRllg43i8MrNYQdqzJEM6Y="
+ }
+]

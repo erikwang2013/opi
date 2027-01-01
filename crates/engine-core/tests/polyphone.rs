@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **多音字补读音**纠偏层门禁（2026-10-15 用户报障「为何单独打『么』候选词没有？」）。

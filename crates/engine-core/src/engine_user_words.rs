@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 用户词与开关一族（2026-10-11 从 `engine.rs` 拆出 —— 9 键无候选修复在那里又加了

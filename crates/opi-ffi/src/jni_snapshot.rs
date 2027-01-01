@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **状态快照**出口（2026-11-02，性能项 1+2）：Android 每次 `refresh` 原先要打约 13 次

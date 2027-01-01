@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **9 键多字组合 · 真库组**（2026-10-23）—— 与 `opi-tools/tests/composition_real.rs`

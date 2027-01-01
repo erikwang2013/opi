@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- SPDX-FileCopyrightText: 2026 erik.xyz -->
+<!-- SPDX-FileCopyrightText: 2026-2027 erik.xyz -->
 <!-- SPDX-License-Identifier: MIT -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
@@ -32,9 +32,9 @@
     <string>XPC!</string>
     <key>CFBundleShortVersionString</key>
     <!-- 与 workspace 版本对齐（Cargo.toml [workspace.package] version）。 -->
-    <string>1.31.25</string>
+    <string>1.31.26</string>
     <key>CFBundleVersion</key>
-    <string>39</string>
+    <string>40</string>
     <!-- 手写 bundle 没有 Xcode 的构建设置注入，这两个键要显式写；
          package-ios.sh 会把 MinimumOSVersion 覆盖成脚本里的 IOS_MIN。 -->
     <key>CFBundleSupportedPlatforms</key>

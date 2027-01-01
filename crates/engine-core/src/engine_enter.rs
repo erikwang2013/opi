@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **回车一族**（2026-10-14 接线）—— 单独成文件：`engine_wubi.rs`（481 行）与

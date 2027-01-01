@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 跨设备剪贴板运行时不 (opi-clip 的 ArkTS 侧)。只在输入会话可见时运行，默认关闭。

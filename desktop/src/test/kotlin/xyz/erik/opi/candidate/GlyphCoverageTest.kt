@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 字形覆盖判据的门禁（2026-10-13）：**规则本身** —— 多码位一律放行、只有单码位问字体、

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 设置窗的**各页内容**（壳见 SettingsWindow.kt；2026-10-12 用户裁决「布局和功能参考
@@ -48,6 +48,35 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 // ---------- 常用 ----------
+
+/** Linux 首装提示：fcitx5 未加载 OPI 插件（未重启或未加入输入法组）时显示。 */
+@Composable
+internal fun AddonMissingBanner(onDismiss: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 4.dp)
+            .background(Color(0xFFFFF3F1)).border(1.dp, Color(0xFFD9534F))
+            .padding(10.dp),
+    ) {
+        Text(
+            "OPI is not loaded in fcitx5. Restart fcitx5 (or log out and back in), then add 小欧输入法 to the fcitx5 input method group. Typing will not work until you do this.",
+            fontSize = 12.sp, color = Color(0xFF8B1E1E),
+        )
+        Text(
+            "Close",
+            modifier = Modifier.clickable(onClick = onDismiss).padding(top = 6.dp),
+            fontSize = 12.sp, color = Teal, fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+/** 探测 fcitx5 是否加载了 OPI 插件（Linux；Windows 恒 false）。 */
+internal suspend fun probeAddonMissing(): Boolean {
+    if (isWindows()) return false
+    val st = statusBarGuard("settings window probe fcitx5 addon") {
+        withContext(Dispatchers.IO) { readImeStateOrNull(1500L) }
+    }
+    return st == null
+}
 
 @Composable
 internal fun CommonPage(s: OpSettings, apply: (OpSettings) -> Unit, status: (String) -> Unit) {
@@ -330,7 +359,7 @@ internal fun SymbolsPage(onOpenSymbols: () -> Unit, onOpenEmoji: () -> Unit) {
         fontSize = 12.sp, color = Muted,
     )
     Text(
-        "The emoji table is shared with the engine (data/raw/emoji.tsv, copied at build time); symbol tables are in /usr/share/opi/.",
+        "The emoji table is shared with the engine (data/raw/emoji.tsv, copied at build time); symbol tables are in the system data directory (e.g. /usr/share/opi/ or the XDG data directories).",
         fontSize = 12.sp, color = Muted,
     )
 }
@@ -405,7 +434,7 @@ internal fun AboutPage(
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Code MIT licensed · open source", fontSize = 12.sp, color = Muted)
         // 版权行（2026-10-09 用户裁决「页面增加版权」）。
-        Text("© 2026 erik.xyz", fontSize = 12.sp, color = Muted)
+        Text("© 2026-2027 erik.xyz", fontSize = 12.sp, color = Muted)
     }
     Spacer(Modifier.height(6.dp))
     Text(

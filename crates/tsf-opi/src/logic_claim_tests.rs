@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! `claim_on_test` 的回归：它决定 TSF 的 `OnTestKeyDown` 答不答 TRUE，而 TRUE

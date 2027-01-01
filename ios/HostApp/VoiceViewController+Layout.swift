@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 语音页的滚动容器与卡片排版，从 VoiceViewController.swift 拆出（500 行门禁）。

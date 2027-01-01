@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! ⇧ 轻按判定：三拍与 fcitx5 轨的 `OpiShiftToggle`、TSF 轨的 `shift_tap.rs`

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 // 26 键的字母层与功能行（2026-10-24 从 `InputModes.swift` 拆出：那边 482 行顶着

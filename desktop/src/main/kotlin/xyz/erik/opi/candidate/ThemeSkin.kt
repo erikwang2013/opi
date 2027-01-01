@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 动态主题 ↔ 配色皮肤（2026-10-31 用户裁决：动态背景就是皮肤，不再单列一套

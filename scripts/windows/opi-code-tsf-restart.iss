@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 //
 // 安装完成后自动重启仍加载旧 tsf_opi.dll 的 GUI 程序（2026-11-06 用户要求：

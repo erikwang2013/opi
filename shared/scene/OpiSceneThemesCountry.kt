@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 乡村与狗群主题。乡村=农舍/风车/庄稼垄/栅栏/农夫;狗群=多只不同毛色的狗 +

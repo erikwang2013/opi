@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 """生成五笔 86 / 98 码表（M4 计划 3a，2026-10-14；裁决：86 + 98 入库，新世纪 06 不做）。
 

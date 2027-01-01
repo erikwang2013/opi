@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 「属性设置」**旋钮族**的 C 出口（2026-10-13 从 `cabi.rs` 拆出：加拼音纠错一批后

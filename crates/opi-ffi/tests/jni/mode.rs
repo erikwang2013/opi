@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! **值契约**：`opi_switch_mode` / `opi_mode` 传递的那几个整数 ↔ 两侧的名字。

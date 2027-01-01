@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 erik.xyz
+// SPDX-FileCopyrightText: 2026-2027 erik.xyz
 // SPDX-License-Identifier: MIT
 
 //! 书房/灶台/猫群主题。书房=书架/窗/书桌/台灯/摊开的书；灶台=灶眼/锅/蒸汽/
