@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
 
-// ⚠️ 草案 · 从未编译 · 未验证
+// ⚠️ 草案 · 已由 Apple CI 编译 · 从未上机运行
 //
 // OpiSettings.swift —— 属性设置的**引擎读写面 + 落盘**。
 //

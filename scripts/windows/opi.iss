@@ -129,8 +129,7 @@ Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\runtime"
 
 [Dirs]
-; 自定义短语/学习词频放安装目录 data（语音引擎与模型在 %LOCALAPPDATA%\opi\models）；
-; 给 Users 修改权限方便用户写入，升级同目录不删，卸载时由下方提示决定保留/删除。
+; 用户数据目录（安装后由 HardenUserDataDir 收紧为按用户隔离；升级不删）。
 Name: "{app}\data"; Permissions: users-modify
 
 [Files]
@@ -409,6 +408,7 @@ end;
 #include "opi-code-explorer.iss"
 #include "opi-code-tsf-restart.iss"
 #include "opi-code-uninstall.iss"
+#include "opi-code-data.iss"
 
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
@@ -444,7 +444,7 @@ begin
     // sign-out. First installs and silent installs never touch the shell.
     RestartExplorerAfterInstall();
     // Finish page lists the hosts we deliberately did NOT kill (close and reopen).
-    RecordTsfHolders();
+    RecordTsfHolders(); HardenUserDataDir();
   end;
 end;
 

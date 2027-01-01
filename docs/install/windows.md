@@ -5,8 +5,10 @@
 
 > ### 2027-01-01 更新注记
 >
-> - **用户数据跨升级保留**：自定义短语与学习词频优先写入安装目录
->   `<install>\data`（安装器创建并给 Users 修改权限；升级同目录不删）；旧版
+> - **用户数据跨升级保留**：自定义短语与学习词频写入安装目录
+>   `<install>\data\u-<hash>`（按当前 Windows 用户隔离；安装器收紧 `data` ACL：
+>   SYSTEM/Administrators/CREATOR OWNER 完整控制，Users 仅可创建自己的子目录，
+>   不能读写或删除其他用户目录）；升级同一安装目录不删；旧版安装在 `data` 根或
 >   `%LOCALAPPDATA%\opi` 的数据首次读取自动沿用。卸载时交互式询问是否保留用户数据
 >   （静默卸载默认保留；`/DELETEUSERDATA` 彻底清除）。
 > - **TSF 学习词频落盘**：`opi_user_words.json`（与 fcitx5/Android/macOS 同名同 schema），
@@ -24,7 +26,7 @@
 > ### v1.26.0 功能注记（2026-10-26）
 >
 > - **学习加权/撤销与英文频次**是引擎语义，TSF 直接继承（空格 +1、显式选词 +2、同输入改选撤销）。
-> - **用户词仍是内存态**：本版没有把 fcitx5/macOS 的 `opi_user_words.json` 接到 TSF；进程重启后学习丢失。
+> - **用户词仍是内存态**：本版没有把 fcitx5/macOS 的 `opi_user_words.json` 接到 TSF；进程重启后学习丢失。（历史状态；2027-01-01 起已落盘到安装目录用户数据区并跨升级保留，见上方更新注记。）
 > - **外部词库**：`%LOCALAPPDATA%\opi\dicts\*.tsv` 走 `load_extra_dict`，无 8 MiB / 20 万条限制；完整 34–39 MiB 词库可直接放。
 > - **未接**：括号自动配对只在 Android/iOS/鸿蒙；Windows 桌面端没有光标回移。9/14 键按键类池 2048，26 键全量池 9216。
 
@@ -534,7 +536,7 @@ C:\Program Files\opi\unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
   会把用户键盘列表条目一起删掉，而 `RegisterProfile` 不会重新加回，升级用户会
   发现输入法从列表消失。DLL 已缺失时 `UnregisterTsf` 提前返回，上面的注册表
   兜底仍会执行。`usPostUninstall` 再清一次 trash 并删除空目录。
-  **用户数据默认保留**：安装目录 `<install>\data`（自定义短语、学习词频等）与 `%LOCALAPPDATA%\opi`（设置、词库、语音引擎与模型等）
+  **用户数据默认保留**：安装目录 `<install>\data\u-<hash>`（按用户隔离的自定义短语、学习词频等）与 `%LOCALAPPDATA%\opi`（设置、词库、语音引擎与模型等）
   与旧 `%LOCALAPPDATA%\opi`（`settings.ini`、`dicts\`）都是用户数据，不是安装残留；
   交互式卸载会询问是否保留（默认保留），静默卸载也默认保留；需要全清时用
   `unins000.exe /VERYSILENT /DELETEUSERDATA`（静默脚本/干净机器）。

@@ -101,6 +101,12 @@ pub fn load(dicts_dir: &Path) -> PhraseState {
     if path.is_file() {
         return load_file(&path);
     }
+    if let Some(base) = crate::dict_path::legacy_install_data_root_from_dicts(dicts_dir) {
+        let old = base.join(FILE_NAME);
+        if old != path && old.is_file() {
+            return load_file(&old);
+        }
+    }
     let legacy = path_from_dicts_dir(dicts_dir);
     if legacy != path && legacy.is_file() {
         return load_file(&legacy);
@@ -114,6 +120,12 @@ pub fn load_english(dicts_dir: &Path) -> PhraseState {
     let path = root.join(EN_FILE_NAME);
     if path.is_file() {
         return load_file(&path);
+    }
+    if let Some(base) = crate::dict_path::legacy_install_data_root_from_dicts(dicts_dir) {
+        let old = base.join(EN_FILE_NAME);
+        if old != path && old.is_file() {
+            return load_file(&old);
+        }
     }
     let legacy = english_path_from_dicts_dir(dicts_dir);
     if legacy != path && legacy.is_file() {

@@ -335,44 +335,85 @@ pub fn load_trad(
 // ---------- 用户数据根目录（2027-01-01）----------
 //
 // 自定义短语 / 学习词频 / （下载的）语音引擎要跨升级保留：Windows 安装器在同一安装
-// 目录建 `<install>\data` 并只给用户写权限。TSF DLL 位于 `<install>\app\tsf_opi.dll`：
-// 若 `<install>\data` 已存在就优先用它，否则回退旧的 `%LOCALAPPDATA%\opi`。
-// 首次解析后缓存（安装目录在进程内不变）；Linux 主机测试不调用 remember，沿用旧路径。
+// 目录建 `<install>\data`，并把该目录收紧为「每用户只能创建自己的子目录」；实际文件
+// 落在 `<install>\data\u-<hash>`（按当前用户身份隔离）。TSF DLL 位于
+// `<install>\app\tsf_opi.dll`：若 `<install>\data` 已存在就优先用它，否则回退旧的
+// `%LOCALAPPDATA%\opi`。首次解析后缓存（安装目录在进程内不变）；Linux 主机测试不调用
+// remember，沿用旧路径。
 
 use std::sync::OnceLock;
 
 static USER_DATA_ROOT: OnceLock<PathBuf> = OnceLock::new();
+static INSTALL_DATA_ROOT: OnceLock<Option<PathBuf>> = OnceLock::new();
 
-/// 由 `dll_dir` / `local_app_data` 推导用户数据根目录（纯函数，测试可核）。
-pub fn resolve_data_root(local_app_data: Option<&OsStr>, dll_dir: Option<&Path>) -> PathBuf {
+/// 用户身份（Windows 下优先 `USERPROFILE`，其次 `USERNAME`）→ 稳定子目录名。
+/// 与桌面端 `CustomPhraseStore.kt::installUserKey` 逐字节同源（SHA-256 前 16 hex）。
+pub fn user_data_dir_name(identity: Option<&OsStr>) -> String {
+    use sha2::{Digest, Sha256};
+    let raw = identity
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let digest = Sha256::digest(raw.as_bytes());
+    format!("u-{}", hex::encode(&digest[..8]))
+}
+
+/// 由 `dll_dir` / `local_app_data` / 用户身份推导 (用户数据根, 安装目录 data 根)。
+/// 纯函数，测试可核；Linux 主机不调用 remember 时仍走旧 `%LOCALAPPDATA%\opi`。
+pub fn resolve_data_roots(
+    local_app_data: Option<&OsStr>,
+    dll_dir: Option<&Path>,
+    user_identity: Option<&OsStr>,
+) -> (PathBuf, Option<PathBuf>) {
     if let Some(dir) = dll_dir {
         // <install>\app -> <install>\data
         if let Some(install) = dir.parent() {
             let data = install.join("data");
             if data.is_dir() {
-                return data;
+                let scoped = data.join(user_data_dir_name(user_identity));
+                return (scoped, Some(data));
             }
         }
     }
-    local_app_data
+    let fallback = local_app_data
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .unwrap_or_default()
-        .join("opi")
+        .join("opi");
+    (fallback, None)
+}
+
+/// 由 `dll_dir` / `local_app_data` / 用户身份推导用户数据根目录（纯函数，测试可核）。
+pub fn resolve_data_root(
+    local_app_data: Option<&OsStr>,
+    dll_dir: Option<&Path>,
+    user_identity: Option<&OsStr>,
+) -> PathBuf {
+    resolve_data_roots(local_app_data, dll_dir, user_identity).0
 }
 
 /// 进程内记住用户数据根目录（`com_server` 创建时调一次；幂等）。
-pub fn remember_data_root(local_app_data: Option<&OsStr>, dll_dir: Option<&Path>) {
-    let _ = USER_DATA_ROOT.get_or_init(|| resolve_data_root(local_app_data, dll_dir));
+pub fn remember_data_root(
+    local_app_data: Option<&OsStr>,
+    dll_dir: Option<&Path>,
+    user_identity: Option<&OsStr>,
+) {
+    let (root, install) = resolve_data_roots(local_app_data, dll_dir, user_identity);
+    let _ = USER_DATA_ROOT.get_or_init(|| root);
+    let _ = INSTALL_DATA_ROOT.get_or_init(|| install);
 }
 
-/// 用户数据根目录：优先已记住的安装目录 data，否则回退到 `dicts_dir` 的父目录
-/// （`%LOCALAPPDATA%\opi`）。`dicts_dir` 为 `<root>/dicts`。
+/// 用户数据根目录：优先已记住的安装目录 data 下的按用户子目录，否则回退到
+/// `dicts_dir` 的父目录（`%LOCALAPPDATA%\opi`）。`dicts_dir` 为 `<root>/dicts`。
 pub fn data_root_from_dicts(dicts_dir: &Path) -> PathBuf {
     if let Some(root) = USER_DATA_ROOT.get() {
         return root.clone();
     }
     dicts_dir.parent().unwrap_or(dicts_dir).to_path_buf()
+}
+
+/// v1.31.24 的安装目录 data 根（未按用户隔离的旧位置）；升级迁移读取回退用。
+pub fn legacy_install_data_root_from_dicts(_dicts_dir: &Path) -> Option<PathBuf> {
+    INSTALL_DATA_ROOT.get().cloned().flatten()
 }
 
 /// 旧版用户数据根目录（升级迁移的读取回退）：始终是 `dicts_dir` 的父目录。

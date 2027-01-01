@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
 
-// ⚠️ 草案 · 从未编译 · 未验证
+// ⚠️ 草案 · 已由 Apple CI 编译链接 · 从未上机运行
 //
 // 本文件在 Linux 上编写。**Swift 侧一行都没编译过**；本头文件自身过了
 // `clang -fsyntax-only`（C 与 C++ 两种模式），但**从未被链接、从未进入任何真实构建**。

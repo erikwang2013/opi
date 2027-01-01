@@ -31,6 +31,13 @@ private val SHA256_RE = Regex("""^[0-9a-fA-F]{64}$""")
 /** 一个可直下的更新包；[sha256] 缺省 = 站点没给校验值。 */
 internal data class UpdatePackage(val url: String, val sha256: String?, val size: Long?)
 
+/**
+ * `full` 与 `normal` 完全相同时只展示 `normal`，避免更新页出现两个指向同一文件的入口；
+ * 旧版清单里 full 若仍是不同产物则原样保留。
+ */
+internal fun distinctFull(full: UpdatePackage?, normal: UpdatePackage?): UpdatePackage? =
+    if (full == normal) null else full
+
 /** `version.json` 解析结果（Android 取 `packages.android`，桌面取各自平台键）。 */
 internal data class RemoteRelease(
     val version: String,

@@ -45,8 +45,8 @@ internal fun UpdateDownloadControls(
     val state by UpdateDownloader.state.collectAsState()
     LaunchedEffect(Unit) { UpdateDownloader.resume(context) }
     val busy = state is DownloadState.Running || state is DownloadState.Verifying
-    val full = update.full
     val normal = update.normal
+    val full = distinctFull(update.full, normal)
     val basic = update.basic
     val hot = update.hot
     if (full == null && normal == null && basic == null && hot == null) {

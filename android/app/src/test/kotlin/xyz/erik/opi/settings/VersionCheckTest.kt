@@ -119,4 +119,14 @@ class VersionCheckTest {
         assertFalse(isNewerVersion("1.22.0", "1.22.0"))
         assertTrue(isNewerVersion("1.22.1", "1.22.0"))
     }
+
+    @Test
+    fun duplicateFullAliasIsNotShownTwice() {
+        val pkg = UpdatePackage("https://opi.erik.xyz/download/x.apk", "a".repeat(64), 123)
+        assertNull("full 与 normal 同一产物时只留 normal", distinctFull(pkg, pkg))
+        val older = UpdatePackage("https://opi.erik.xyz/download/x-full.apk", "b".repeat(64), 456)
+        assertEquals(older, distinctFull(older, pkg))
+        assertNull("normal 单独存在时 full 不重复展示", distinctFull(null, pkg))
+        
+    }
 }

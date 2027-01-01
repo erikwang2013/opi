@@ -35,8 +35,8 @@ internal fun UpdateDownloadSection(
 ) {
     val state = downloader.state
     val busy = state is DownloadState.Running || state is DownloadState.Verifying
-    val full = available.full
     val normal = available.normal
+    val full = distinctFull(available.full, normal)
     val basic = available.basic
     val hot = available.hot
     var note by remember { mutableStateOf("") }

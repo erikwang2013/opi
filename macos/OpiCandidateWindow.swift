@@ -4,7 +4,7 @@
 // 候选窗单例（2026-10-28 从 `InputController.swift` 搬来 —— 那边接括号配对后
 // 要留行数；与 `InputControllerAssociation.swift` 同一先例）。
 //
-// ⚠️ 草案 · 从未编译 · 未验证（同 `InputController.swift` 头注）。
+// ⚠️ 草案 · 已由 Apple CI 编译 · 从未上机运行（同 `InputController.swift` 头注）。
 
 import AppKit
 import InputMethodKit

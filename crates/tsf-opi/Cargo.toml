@@ -15,14 +15,14 @@ engine-core = { path = "../engine-core" }
 engine-data = { path = "../engine-data" }
 # 控制面（ctl.rs）是平台中立的，Linux 门禁也要解析/生成同一批 NDJSON 行。
 serde_json = "1"
+sha2 = "0.10"
+hex = "0.4"
 
 # C2：windows crate（0.62）仅 Windows 目标需要。E0 已验证 0.62.2 可解析；
 # 但 windows-future（windows 0.62 的无条件依赖）无法在 Linux 主机编译，
 # 故用 target 作用域依赖 + lib.rs 的 cfg(target_os="windows") 模块双重隔离，
 # 保证 Linux 主机 `cargo test --workspace` 不触碰 windows 依赖。
 [target.'cfg(target_os = "windows")'.dependencies]
-sha2 = "0.10"
-hex = "0.4"
 windows = { version = "0.62", default-features = false, features = [
     "Win32_Foundation",
     "Win32_Security", # C3：CreateFileW 在 0.62 中经 Win32_Security 门控
