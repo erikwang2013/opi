@@ -989,8 +989,12 @@ jobs:
           if grep -Eq '^[[:space:]]*Type:[[:space:]]*filesandordirs;[[:space:]]*Name:[[:space:]]*"\{app\}"' <<<"$iss_code"; then
             echo "::error::卸载不得整棵递归删除 {app}（会误删用户数据 data）"; exit 1
           fi
-          grep -Fq "DelTree(ExpandConstant('{app}\\data')" <<<"$uninst_block" || {
-            echo "::error::卸载入口必须在用户选择删除时清理 {app}\\data"; exit 1; }
+          grep -Fq 'RemoveInstallUserData(PurgeAllData);' <<<"$uninst_block" || {
+            echo "::error::卸载入口必须按用户选择清理安装目录 data（RemoveInstallUserData）"; exit 1; }
+          grep -Fq "DelTree(ExpandConstant('{app}\\data')" scripts/windows/opi-code-data.iss || {
+            echo "::error::/DELETEUSERDATA 全量清理必须在 opi-code-data.iss 里执行"; exit 1; }
+          grep -Fq 'DeleteCurrentUserInstallData();' scripts/windows/opi-code-data.iss || {
+            echo "::error::普通卸载必须只删除当前用户的 data 目录"; exit 1; }
           if grep -Eq '^[[:space:]]*Source:.*Flags:.*uninsrestartdelete' <<<"$iss_code"; then
             echo "::error::不得用 uninsrestartdelete（卸载会请求重启）"; exit 1
           fi
