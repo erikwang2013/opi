@@ -1596,7 +1596,9 @@ version = "1.31.23"
 dependencies = [
  "engine-core",
  "engine-data",
+ "hex",
  "serde_json",
+ "sha2",
  "windows",
  "windows-core",
 ]

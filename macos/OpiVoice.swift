@@ -85,7 +85,8 @@ final class OpiVoice {
                 return OpiText.t("Voice input unavailable: ") + OpiText.t(lastError) + OpiText.t("; click to retry")
             }
             if OpiVoiceModels.readyRoot(OpiVoice.engine) == nil {
-                let mb = Int(OpiVoice.engine.files.reduce(Int64(0)) { $0 + $1.size } + OpiVoiceModels.vad.size) / (1024 * 1024)
+                let bytes = OpiVoice.engine.files.reduce(Int64(0)) { $0 + $1.size } + OpiVoiceModels.vad.size
+                let mb = Int((bytes + 1024 * 1024 - 1) / (1024 * 1024))
                 return OpiText.t("Voice input: click to download the model and enable (about ") + "\(mb)" + OpiText.t(" MB, on-device)")
             }
             return OpiText.t("Voice input: click to start recording")

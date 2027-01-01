@@ -4,9 +4,9 @@
   "packages": {
     "windows-x64": {
       "full": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/full/opi-1.31.23-windows-x64-full-setup.exe",
-        "size": 457382969,
-        "sha256": "67b5002eb32efaee09649367ae94aecc9e8eed39b9c934ece41c8c24b657f261"
+        "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-windows-x64-setup.exe",
+        "size": 68498343,
+        "sha256": "c72f19a5bfebf8660647968aeaa0868725cd40e9b0c659491cb67f0ec1f93414"
       },
       "normal": {
         "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-windows-x64-setup.exe",
@@ -21,9 +21,9 @@
     },
     "linux-amd64": {
       "full": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/full/opi-1.31.23-linux-amd64-full.deb",
-        "size": 479940174,
-        "sha256": "4ced2261439293226caa079d6ed8c35017a7a52a666d3cd1b6dae0f87961f0a9"
+        "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-linux-amd64.deb",
+        "size": 91235128,
+        "sha256": "15b6473d32473318423e7c0265d2bfb6a40c2fd92068d8d5d92f925cef6eceb8"
       },
       "normal": {
         "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-linux-amd64.deb",
@@ -38,9 +38,9 @@
     },
     "linux-x86_64": {
       "full": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/full/opi-1.31.23-linux-x86_64-full.rpm",
-        "size": 479989766,
-        "sha256": "e554ae6ae272abfad8036a1668497a1d6d7a7c838442669de222a73973dbf061"
+        "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-linux-x86_64.rpm",
+        "size": 91258980,
+        "sha256": "cec1fc19bd48c972d2b10a82ea784ef26f3d1708037d10f4f7c3a7908bd47add"
       },
       "normal": {
         "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-linux-x86_64.rpm",
@@ -55,9 +55,9 @@
     },
     "android": {
       "full": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/full/opi-1.31.23-android-universal-full.apk",
-        "size": 432446623,
-        "sha256": "0d0dcdbeabe5583492a20a7c85a93fd25289de0623315af0c4936aab2b061b59"
+        "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-android-universal.apk",
+        "size": 44349171,
+        "sha256": "03602e1c0a2ed096b1728426db9ace6754049966dc667a67bb85c3215c5ee3c3"
       },
       "normal": {
         "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-android-universal.apk",

@@ -80,7 +80,7 @@ overrides:
     depends:
       - fcitx5 (>= 5.0)
       - libc6 (>= 2.34)
-      # 语音运行时（sherpa-onnx c-api / onnxruntime）需要 libstdc++.so.6。
+      # fcitx5 C++ 胶水与 Rust 引擎需要 libstdc++.so.6。
       - libstdc++6 (>= 6)
   rpm:
     depends:

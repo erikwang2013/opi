@@ -224,7 +224,7 @@ Server returned \t服务器返回
 Version information has no valid version number\t版本信息缺少有效版本号
 Current version unknown\t当前版本号未知
 If Windows cannot find devices, check that the installer's program-scoped firewall rule is enabled.\tWindows 若发现不到设备，请确认安装器添加的程序级防火墙规则未被禁用。
-· The Windows installer adds a program-scoped inbound rule for opi.exe on all network types.\t· Windows 安装器会为 opi.exe 添加覆盖全部网络类型的程序入站规则。
+· The Windows installer adds a program-scoped inbound rule for opi.exe on private/domain networks only.\t· Windows 安装器会为 opi.exe 添加仅在专用/域网络生效的程序入站规则。
 If it still cannot connect, check in Windows Security that the rule is enabled.\t若仍连不上，请到 Windows 安全中心确认该规则未被禁用。
 Chinese\t中文短语
 English\t英文短语

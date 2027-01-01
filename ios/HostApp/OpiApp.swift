@@ -62,11 +62,26 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
     private func showVoice(autoStart: Bool) {
         guard let nav = window?.rootViewController as? UINavigationController else { return }
-        // 从键盘再次进入时重建页面，保证这次仍会自动开始录音。
-        if nav.topViewController is VoiceViewController {
-            nav.popViewController(animated: false)
+        func push() {
+            // 从键盘再次进入时重建页面，保证这次仍会自动开始录音。
+            if nav.topViewController is VoiceViewController {
+                nav.popViewController(animated: false)
+            }
+            nav.pushViewController(VoiceViewController(autoStart: autoStart), animated: true)
         }
-        nav.pushViewController(VoiceViewController(autoStart: autoStart), animated: true)
+        // 自定义 URL scheme 任何 App/网页都能打开：自动录音必须先经用户确认。
+        if !autoStart {
+            push()
+            return
+        }
+        let alert = UIAlertController(
+            title: HostText.t("Start voice recording?"),
+            message: HostText.t("An app opened Opi's voice input. Confirm to start recording."),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: HostText.t("Cancel"), style: .cancel) { _ in push() })
+        alert.addAction(UIAlertAction(title: HostText.t("Continue"), style: .default) { _ in push() })
+        nav.present(alert, animated: true)
     }
 
     private func showTransfer() {

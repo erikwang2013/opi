@@ -17,7 +17,7 @@ internal fun asrConfigJson(root: Path, language: SpeechLanguage): String = build
     append(",\"language\":").append(jsonString(language.value))
     // 连续听写：VAD 每 3 秒强制收一段，segment 事件随时上屏；最后 final 不再重复整段。
     append(",\"max_segment_ms\":3000")
-    append(",\"num_threads\":2,\"verify_models\":false}")
+    append(",\"num_threads\":2,\"verify_models\":true}")
 }
 
 /**

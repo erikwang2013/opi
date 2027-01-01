@@ -248,7 +248,7 @@ export async function installBundled(ctx: common.Context): Promise<boolean> {
     setPhase(ModelPhase.Missing, '');
     return false;
   }
-  setPhase(ModelPhase.Installing, 'Preparing bundled speech model…');
+  setPhase(ModelPhase.Installing, t('Preparing bundled speech model…'));
   doneBytes = 0;
   try {
     const dir: string = root(ctx);

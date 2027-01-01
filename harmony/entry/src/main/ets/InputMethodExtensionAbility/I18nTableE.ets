@@ -311,7 +311,7 @@ Speech model not downloaded\t语音模型未下载
 Voice input not ready\t语音输入未就绪
 Microphone permission needed\t需要麦克风权限
 Voice input failed\t语音输入失败
-First use loads about 228 MB of on-device model\t首次使用需加载约 228 MB 本地模型
+First use loads about 230 MB of on-device model\t首次使用需加载约 230 MB 本地模型
 Commits a segment every 3 seconds; tap “Stop” to finish, Cancel discards\t每 3 秒自动上屏一段；点“停止”结束，取消不会上屏
 On-device offline recognition, please wait\t本地离线识别，请稍候
 Download in Settings (recommended on Wi-Fi, private folder, SHA-256 verified)\t前往设置下载（建议 Wi-Fi，私有目录，校验 SHA-256）

@@ -34,13 +34,19 @@ permissions:
   contents: write
   actions: read
 
+concurrency:
+  group: attach-release-${{ inputs.tag || inputs.version }}
+  cancel-in-progress: false
+
 jobs:
   attach:
     timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: 下载并归位 1.31.0 artifacts
+        with:
+          persist-credentials: false
+      - name: 下载并归位 v${{ inputs.version }} artifacts
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -73,10 +79,20 @@ jobs:
           while IFS=$'\t' read -r id name created sha run_id expired; do
             [ "$sha" = "$tag_sha" ] || continue
             [ "$expired" != "true" ] || continue
-            # 只接受成功的构建 run：失败 run 可能只产出了部分 artifact。
-            run_ok="$(gh api "repos/$REPO/actions/runs/$run_id" --jq '.status == "completed" and .conclusion == "success"' 2>/dev/null || echo false)"
-            if [ "$run_ok" != "true" ]; then
-              echo "::warning::跳过来自未成功 run $run_id 的 artifact $name"
+            # 只接受可信来源的构建 run：成功、push/workflow_dispatch、同仓库、
+            # 且来自预期的发布工作流（防 PR/分支 run 产物覆盖 tag 资产）。
+            run_meta="$(gh api "repos/$REPO/actions/runs/$run_id" \
+              --jq '[.status, .conclusion, .event, (.head_repository.full_name // ""), (.path // "")] | @tsv' 2>/dev/null || true)"
+            IFS=$'\t' read -r r_status r_concl r_event r_repo r_path <<<"$run_meta"
+            r_path="${r_path%%@*}"
+            case "$r_path" in
+              .github/workflows/android-release.yml|.github/workflows/windows.yml|.github/workflows/packages.yml|.github/workflows/apple.yml|.github/workflows/harmony.yml) ;;
+              *) echo "::warning::跳过来自非发布工作流 ($r_path) 的 artifact $name"; continue ;;
+            esac
+            if [ "$r_status" != "completed" ] || [ "$r_concl" != "success" ] \
+              || { [ "$r_event" != "push" ] && [ "$r_event" != "workflow_dispatch" ]; } \
+              || [ "$r_repo" != "$REPO" ]; then
+              echo "::warning::跳过来自未成功/不可信 run $run_id 的 artifact $name"
               continue
             fi
             case "$name" in

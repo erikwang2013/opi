@@ -5,7 +5,7 @@
 
 > ### 2027-01-01 更新注记
 >
-> - **用户数据跨升级保留**：自定义短语、学习词频、语音引擎优先写入安装目录
+> - **用户数据跨升级保留**：自定义短语与学习词频优先写入安装目录
 >   `<install>\data`（安装器创建并给 Users 修改权限；升级同目录不删）；旧版
 >   `%LOCALAPPDATA%\opi` 的数据首次读取自动沿用。卸载时交互式询问是否保留用户数据
 >   （静默卸载默认保留；`/DELETEUSERDATA` 彻底清除）。
@@ -13,7 +13,7 @@
 >   提交/失活时落盘，重启与升级后自动恢复。
 > - **语音引擎与模型不再随包内置**：三档一致，首次安装/升级后打开设置会提示是否下载语音引擎
 >   （约 8MB），选「暂不」本版本不再打扰；模型（SenseVoice/Whisper）在设置页按需下载，
->   不再打进完整包（完整包保持 <100MB）；下载的引擎与模型保存在用户数据中，升级不删。
+>   不再打进任何档位（安装包保持 <100MB）；引擎与模型保存在 `%LOCALAPPDATA%\opi\models`（升级不删；不从安装目录加载，避免 Program Files 下可写目录的 DLL 劫持）。
 > - **词库压缩与扩展**：主词库/繁体库 v2 源词库组合编码、笔画/五笔码表 v3 去偏移紧凑格式，
 >   英文词表压缩为 `en_words.pack`；新增全国村级地名、自然地理、景区名胜、历史古称、神话传说、
 >   常用人名/影视/游戏/体育赛事等词层（整套词库缩小约 30%）；五笔字母键长按可选该键全部字根
@@ -530,7 +530,7 @@ C:\Program Files\opi\unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
   会把用户键盘列表条目一起删掉，而 `RegisterProfile` 不会重新加回，升级用户会
   发现输入法从列表消失。DLL 已缺失时 `UnregisterTsf` 提前返回，上面的注册表
   兜底仍会执行。`usPostUninstall` 再清一次 trash 并删除空目录。
-  **用户数据默认保留**：安装目录 `<install>\data`（自定义短语、学习词频、语音引擎等）
+  **用户数据默认保留**：安装目录 `<install>\data`（自定义短语、学习词频等）与 `%LOCALAPPDATA%\opi`（设置、词库、语音引擎与模型等）
   与旧 `%LOCALAPPDATA%\opi`（`settings.ini`、`dicts\`）都是用户数据，不是安装残留；
   交互式卸载会询问是否保留（默认保留），静默卸载也默认保留；需要全清时用
   `unins000.exe /VERYSILENT /DELETEUSERDATA`（静默脚本/干净机器）。
@@ -646,7 +646,7 @@ C:\Program Files\opi\unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 
 **注册失败会当场可见（2026-10-21）**：交互安装时，`regsvr32` 非 0 或 HKLM 语言
 profile 键没写出来，完成前会弹窗（日志路径 + 重试指引）；静默安装只写日志。
-固定日志：`%ProgramData%\opi\tsf-register.log`（每次注册前清空；记录致命与降级步骤的
+固定日志：`%ProgramFiles%\opi\tsf-register.log`（每次注册前清空；记录致命与降级步骤的
 HRESULT），与 Inno 安装日志里的 `opi: regsvr32 ... exit code <n>` 行配合看。
 `scripts/windows/diagnose-tsf.ps1` 会读这份日志。
 
@@ -865,7 +865,7 @@ CI 的 `msi-postprocess` job 现在独立断言这两点（PE machine 必须是 
 - DLL **在本机只验证到「随 jpackage app-image 落位」**（Linux 同布局）；Windows 真机上的
   `regsvr32` 与宿主加载**从未发生**（§3.1 仍保留手工注册命令作为核对/回退）；
 - 「文本插入真的落进文档」**从未验证**（§5.3、§6.1 #5）；
-- .msi **未签名**：装的时候 Windows 会有来源警告（SmartScreen），这是现状不是故障；
+- EXE / MSI **均未签名**：装的时候 Windows 会有来源警告（SmartScreen），这是现状不是故障；
 - Windows 上**没有人装过、跑过**这两个产物 —— §6 里所有【未验证】条目都不因这次打包而消失。
 
 **一条 Windows 侧硬约束（踩出来的，写在这里省一次排查）**：`description` / `vendor` /
@@ -1362,9 +1362,8 @@ trigger **≤32 个 ASCII 字母**（`CustomPhraseCodec` 与 `engine-core/src/cu
   后连上会自动按新地址重建。
 - **发现兜底**：组播 + 受限广播 + 子网定向广播 + 本机所在 /24 逐机单播探测；前缀
   不是 /24（/16、/22 家宽）也照样扫本机 /24，不再直接放弃。
-- **防火墙**：安装器会为 `opi.exe` 添加**覆盖全部网络类型**的程序入站规则，卸载时
-  删除。只看专用/域网络时，被 Windows 判成「公用」的 Wi‑Fi 收不到发现报文，表现
-  就是一台设备都没有。规则只放行该程序，不写端口/协议。
+- **防火墙**：安装器会为 `opi.exe` 添加**仅在专用/域网络**生效的程序入站规则，卸载时
+  删除（公用网络不放行，避免在不可信 Wi‑Fi 暴露本地监听）。规则只放行该程序，不写端口/协议。
 - **支持面**：与安装器 `MinVersion=10.0.14393` 一致，只有 Windows 10 1607+ / 11 x64。
 - **验证**：桌面 JVM 单测（适配器 / 协议 / 设置 / 网卡选择）通过；双容器真实网络
   冒烟（发现 → SAS 配对 → 文本传输）通过。**两台真机的配对与同步【未验证】**。
@@ -1372,8 +1371,7 @@ trigger **≤32 个 ASCII 字母**（`CustomPhraseCodec` 与 `engine-core/src/cu
 **语音输入（2026-11-01）**：话筒按钮位于「简」键前；点击开始录音，再点停止并识别；
 设置「语音」页可开关、下载模型。引擎跟随输入模式：中文/繁体 SenseVoice，**英文 Pro**
 Whisper（普通英文 SenseVoice），默认中文引擎；录音时暂停播放器，停止后恢复。音频
-16 kHz 单声道经 Java Sound 采集，交给 jar 内 `opi_asr.dll` 本地识别，不落盘、不上传。语音引擎与模型均不随包（三档一致），在设置页按需下载（SenseVoice 约 239 MB、Whisper 约 358 MB
-+ VAD），下载后逐文件 SHA-256 校验。**验证**：桌面 JVM 单测与 ASR 真实 wav 通过；
+16 kHz 单声道经 Java Sound 采集，交给 `%LOCALAPPDATA%\opi\models\engine` 下按需下载的 `opi_asr.dll` 本地识别，不落盘、不上传。语音引擎与模型均不随包（三档一致），在设置页按需下载（SenseVoice 约 230 MB、Whisper 约 359 MB，均含 VAD），下载后逐文件 SHA-256 校验。**验证**：桌面 JVM 单测与 ASR 真实 wav 通过；
 真机麦克风、长句/噪声与安装包运行仍【未验证】。
 
 **Chrome 地址栏（2026-11-01 反馈）**：Chrome 的 Omnibox 走浏览器 UI 的语言配置（常见为 en-US），

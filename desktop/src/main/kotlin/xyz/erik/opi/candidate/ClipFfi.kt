@@ -157,11 +157,13 @@ internal fun ffiCandidates(
             out += root.resolve(sub).resolve(name).toString()
         }
     }
-    // 开发/测试：仓库根的 target/release（Gradle 测试的 CWD = desktop/）。
-    out += Paths.get(userDir).resolve("../target/release/$name").normalize().toString()
-    out += Paths.get(userDir).resolve("target/release/$name").normalize().toString()
-    // 系统搜索路径的最后一条（Windows 的 jna 会补 .dll，Linux 补 lib 前缀）。
-    out += "opi_ffi"
+    // 开发/测试（无 jpackage.app-path）：仓库根的 target/release；已打包时不搜
+    // CWD / 系统库名，避免被同名库劫持。
+    if (appPath.isNullOrBlank()) {
+        out += Paths.get(userDir).resolve("../target/release/$name").normalize().toString()
+        out += Paths.get(userDir).resolve("target/release/$name").normalize().toString()
+        out += "opi_ffi"
+    }
     return out.toList()
 }
 

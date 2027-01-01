@@ -128,36 +128,6 @@ class SpeechTest {
     }
 
     @Test
-    fun `bundled models extract with a generated manifest`() {
-        // 只在完整包（资源里有 /asr）下跑；普通包跳过。
-        org.junit.Assume.assumeTrue("非完整包，无内置模型", bundledJar())
-        val root = Files.createTempDirectory("opi-speech-bundled").toFile()
-        try {
-            val result = ensureBundledModels(root.toPath(), SpeechEngine.SENSEVOICE)
-            assertEquals(ModelPrep.Ready, result)
-            assertTrue(modelReady(SpeechEngine.SENSEVOICE, root.toPath()))
-            // 关键回归：JAR 里没有 manifest.json，必须由代码生成。
-            assertTrue(Files.isRegularFile(SENSEVOICE_MODEL.engine.dir(root.toPath()).resolve("manifest.json")))
-        } finally {
-            root.deleteRecursively()
-        }
-    }
-
-    @Test
-    fun `bundled model extraction is cancellable`() {
-        org.junit.Assume.assumeTrue("非完整包，无内置模型", bundledJar())
-        val root = Files.createTempDirectory("opi-speech-cancel").toFile()
-        try {
-            val result = ensureBundledModels(
-                root.toPath(), SpeechEngine.SENSEVOICE, isCancelled = { true },
-            )
-            assertEquals(ModelPrep.Cancelled, result)
-        } finally {
-            root.deleteRecursively()
-        }
-    }
-
-    @Test
     fun `manifest json matches the rust schema`() {
         val obj = parseLine(manifestJson(SENSEVOICE_MODEL.files))
             ?: error("manifest 不是 JSON：${manifestJson(SENSEVOICE_MODEL.files)}")
@@ -268,8 +238,8 @@ class SpeechTest {
         assertEquals("vad/silero_vad.onnx", (cfg["vad_model"] as JVal.JStr).v)
         assertEquals("en", (cfg["language"] as JVal.JStr).v)
         assertEquals(2L, (cfg["num_threads"] as JVal.JNum).v)
-        // 下载时已逐文件校验 SHA-256；每次加载别再全量哈希 239/358MB。
-        assertEquals(JVal.JBool(false), cfg["verify_models"])
+        // 加载前逐文件校验 SHA-256（与界面承诺一致）。
+        assertEquals(JVal.JBool(true), cfg["verify_models"])
         // 连续听写：VAD 每 3 秒收一段，segment 事件随段上屏。
         assertEquals(3000L, (cfg["max_segment_ms"] as JVal.JNum).v)
         assertEquals("zh", (parseLine(asrConfigJson(root, SpeechLanguage.ZH))!!["language"] as JVal.JStr).v)

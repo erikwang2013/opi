@@ -25,7 +25,7 @@ final class VoiceViewController: UIViewController {
     let statusLabel = UILabel()
     let detailLabel = UILabel()
     let micButton = UIButton(type: .system)
-    let languageControl = UISegmentedControl(items: [HostText.t("Auto"), HostText.t("Chinese"), "English"])
+    let languageControl = UISegmentedControl(items: [HostText.t("Auto"), HostText.t("Chinese"), HostText.t("English")])
     let resultView = UITextView()
 
     private var recording = false

@@ -22,7 +22,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# 基础包只含 app 代码（2026-11-03 用户裁决）：拼音主词库也在这里下载。
+# 基础包含 app 代码与拼音主词库 luna.opid；扩展词库（繁体/笔画/五笔等）在此按需下载。
 DICT_FILES = ["luna.opid", "trad.opid", "stroke.opid", "wubi86.opid", "wubi98.opid",
               "rare_index.tsv", "kangxi.tsv"]
 MODEL_PACKS = ["sensevoice", "whisper-small.en", "vad"]
@@ -54,11 +54,38 @@ def copy_file(src: Path, dst: Path) -> None:
 
 def stage_models(models: Path, out: Path) -> None:
     root = out / "asr-bundle" / "asr"
+    # 清空旧暂存，避免上一次构建残留的文件被打进模型包。
+    if root.exists():
+        shutil.rmtree(root)
     for pack in MODEL_PACKS:
         src = models / pack
+        if src.is_dir() and src.is_symlink():
+            raise SystemExit(f"模型目录不能是符号链接：{src}")
         if not src.is_dir():
             raise SystemExit(f"缺少模型目录：{src}")
+        manifest = src / "manifest.json"
+        if not manifest.is_file() or manifest.is_symlink():
+            raise SystemExit(f"缺少模型清单：{manifest}")
+        try:
+            listed = json.loads(manifest.read_text(encoding="utf-8")).get("files", [])
+        except (OSError, json.JSONDecodeError) as exc:
+            raise SystemExit(f"模型清单损坏 {manifest}：{exc}") from exc
+        for item in listed:
+            rel = item.get("path") if isinstance(item, dict) else None
+            if not isinstance(rel, str) or not rel or rel.startswith("/") or ".." in Path(rel).parts:
+                raise SystemExit(f"模型清单路径不安全 {manifest}: {rel!r}")
+            f = src / rel
+            if f.is_symlink() or not f.is_file():
+                raise SystemExit(f"模型文件缺失或为符号链接：{f}")
+            if isinstance(item.get("size"), int) and f.stat().st_size != item["size"]:
+                raise SystemExit(f"模型大小不符 {f}：{f.stat().st_size} ≠ {item['size']}")
+            if isinstance(item.get("sha256"), str) and len(item["sha256"]) == 64:
+                got = sha256_file(f)
+                if got != item["sha256"].lower():
+                    raise SystemExit(f"模型 SHA-256 不符 {f}：{got} ≠ {item['sha256']}")
         for f in src.iterdir():
+            if f.is_symlink():
+                raise SystemExit(f"模型目录不能含符号链接：{f}")
             if f.is_file() and not f.name.endswith(".aria2"):
                 copy_file(f, root / pack / f.name)
     (root / "LICENSES.md").write_text(LICENSE, encoding="utf-8")
@@ -93,12 +120,16 @@ def build_asr_zip(out: Path) -> Path:
     return dst
 
 
-def sha256(path: Path) -> str:
+def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def sha256(path: Path) -> str:
+    return sha256_file(path)
 
 
 def main() -> None:

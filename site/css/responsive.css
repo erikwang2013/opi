@@ -126,13 +126,13 @@
   .form-card { padding: 7px 5px 9px; border-radius: 12px; }
   .form-card img { max-width: 74px; }
   .form-card strong { font-size: .76rem; }
-  .form-card small { font-size: .6rem; }
+  .form-card small { font-size: .72rem; }
   .forms-note { font-size: .67rem; }
   .release-item a { grid-template-columns: 5.4rem 4.2rem minmax(0, 1fr) 1rem; gap: 8px; padding-block: 12px; }
   .release-latest a { grid-template-columns: 5.4rem 4.2rem minmax(0, 1fr) 1rem; gap: 8px; padding: 14px 12px; }
   .release-version { font-size: .74rem; }
   .release-latest .release-version { font-size: .86rem; }
-  .release-date { font-size: .56rem; }
+  .release-date { font-size: .74rem; }
   .release-note { font-size: .7rem; }
   .release-latest .release-note { font-size: .76rem; }
   .download-card { min-height: 150px; padding: 14px; border-radius: 16px; }
@@ -152,7 +152,7 @@
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
   .footer-brand { grid-column: 1 / -1; }
   .footer-meta { grid-column: 1 / -1; }
-  .footer-info { font-size: .6rem; }
+  .footer-info { font-size: .72rem; }
   .footer-bottom { margin-top: 26px; font-size: .61rem; }
   .back-to-top { right: max(12px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); }
   .memory-overlay { padding: 12px; }
@@ -254,7 +254,7 @@
   .memory-forms-entry { padding: 12px 14px 14px; }
   .memory-forms-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .memory-forms-pet img { width: 40px; height: 40px; }
-  .memory-forms-pet figcaption { font-size: .52rem; }
+  .memory-forms-pet figcaption { font-size: .72rem; }
   .memory-intro-skip { right: 12px; bottom: 10px; min-height: 36px; padding: 6px 10px; font-size: .6rem; }
 }
 

@@ -13,8 +13,8 @@ import java.io.File
 import java.util.Locale
 
 /**
- * 语音引擎原生库（2026-11-01 用户裁决）：只有完整包随 APK 提供；普通包/基础包
- * 在「设置 → 语音」按需下载。库来自本站稳定组件目录，逐个文件大小 + SHA-256
+ * 语音引擎原生库：三档都不随 APK 提供（2027-01-01 起完整包也按需下载），
+ * 在「设置 → 语音」下载。库来自本站稳定组件目录，逐个文件大小 + SHA-256
  * 由 `version.json` 的 `components.asr-engine-android-<abi>` 给出。
  */
 internal object AsrEngine {
@@ -113,7 +113,7 @@ internal object AsrEngine {
 
     fun componentKey(): String? = spec()?.let { "asr-engine-android-${it.abi}" }
 
-    fun mb(bytes: Long): String = String.format(Locale.ROOT, "%.0f MB", bytes / 1048576.0)
+    fun mb(bytes: Long): String = "${(bytes + 1_048_575L) / 1_048_576L} MB"
 
     /**
      * 从官网清单取组件地址/大小/SHA-256。清单不可用时**不猜**地址 —— 没有校验值

@@ -233,6 +233,17 @@ fun SettingsWindow() {
             }
         }
     }
+    // 弹窗发起的引擎下载在本页底部如实反馈完成/失败（进度仍在语音页）。
+    val engineDownloadState = SpeechEnginePack.state
+    LaunchedEffect(engineDownloadState) {
+        status = when (engineDownloadState) {
+            is SpeechEnginePack.State.Running -> UiLang.t("Downloading speech engine…")
+            SpeechEnginePack.State.Done -> UiLang.t("Speech engine downloaded")
+            is SpeechEnginePack.State.Failed ->
+                UiLang.t("Download failed: ") + UiLang.t(engineDownloadState.message)
+            SpeechEnginePack.State.Idle -> status
+        }
+    }
     // 用户裁决（2026-10-22）：打开设置时自动检测一次；发现新版本走顶部横幅。
     LaunchedEffect(Unit) { triggerUpdateCheck() }
     LaunchedEffect(Unit) {
@@ -386,7 +397,7 @@ fun SettingsWindow() {
                 TextButton(onClick = {
                     enginePrompt = false
                     SpeechEnginePack.download()
-                    status = "Downloading speech engine…"
+                    status = UiLang.t("Downloading speech engine…")
                 }) { Text("Download") }
             },
             dismissButton = {

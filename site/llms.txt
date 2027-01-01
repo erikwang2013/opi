@@ -1,0 +1,27 @@
+# opi · 小欧输入法
+
+> 小欧输入法（opi）是开源、离线、无广告的六端中文输入法：一份 Rust 引擎，Android / Windows / Linux / iOS / macOS / 鸿蒙原生客户端，支持拼音、双拼、五笔、笔画、简繁与 9/14/26 键。
+
+> opi (Open People Input) is an open, offline, ad-free Chinese input method: one Rust engine, native clients for Android, Windows, Linux, iOS, macOS and HarmonyOS, with Pinyin, Shuangpin, Wubi, stroke, Simplified/Traditional and 9/14/26-key layouts.
+
+- URL: https://opi.erik.xyz/
+- Languages: zh-CN, en
+- Author: erik (https://erik.xyz)
+- Sitemap: https://opi.erik.xyz/sitemap.xml
+
+## 中文页面
+
+- [opi · 小欧输入法 — 把输入，还给输入本身](https://opi.erik.xyz/): 小欧输入法（opi）是开源、离线、无广告的六端中文输入法：一份 Rust 引擎，Android / Windows / Linux / iOS / macOS / 鸿蒙原生客户端，支持拼音、双拼、五笔、笔画、简繁与 9/14/26 键。
+- [隐私政策 — opi 小欧输入法](https://opi.erik.xyz/privacy/): 小欧输入法（opi）隐私政策：不收集、不上传个人信息；没有账号体系，无需注销；联网仅限版本检测（打开设置/关于/键盘时自动或手动）、更新下载、可选的局域网传输（文本/剪贴板/文件/文件夹/媒体）与可选的语音引擎/模型下载；网站首页加载访问计数器。联系 erik@erik.xyz。
+- [词库许可与导入 — opi 小欧输入法](https://opi.erik.xyz/dictionaries/): 小欧输入法（opi）词库许可：内置简体、繁体、笔画、五笔、康熙与生僻字索引的许可证；外部词库 CustomPinyinDictionary（CC BY-SA 4.0）与 rime-wanxiang（CC BY 4.0）的署名、改动说明与导入限制。
+- [开源致谢 · 小欧输入法](https://opi.erik.xyz/credits/): 小欧输入法（opi）使用的开源词库、引擎、框架、表情与跨设备传输项目致谢。
+- [视觉资产许可 — opi 小欧输入法](https://opi.erik.xyz/assets-license/): 小欧输入法（opi）视觉资产许可：小欧形象、贴纸、应用图标与展示图是项目专有资产；个人非商业使用与商业授权范围；第三方表情、颜文字与词库的例外。
+- [下载小欧输入法](https://opi.erik.xyz/download/)
+
+## English pages
+
+- [opi · Open People Input — input, back to input.](https://opi.erik.xyz/en/): opi (Open People Input) is an open, offline, ad-free Chinese input method: one Rust engine, native clients for Android, Windows, Linux, iOS, macOS and HarmonyOS, with Pinyin, Shuangpin, Wubi, stroke, Simplified/Traditional and 9/14/26-key layouts.
+- [Privacy Policy — opi · Open People Input](https://opi.erik.xyz/en/privacy/): opi privacy policy: no personal data collected or uploaded, no accounts so no deletion process. Network access is limited to update checks, user-initiated downloads, optional LAN transfer (text/clipboard/files/folders/media) and optional voice-engine/model downloads; the home page loads a visitor counter. Contact erik@erik.xyz.
+- [Dictionary licenses and imports — opi](https://opi.erik.xyz/en/dictionaries/): opi dictionary licenses: built-in Simplified, Traditional, stroke, Wubi, Kangxi and rare-character dictionaries; external CustomPinyinDictionary (CC BY-SA 4.0) and rime-wanxiang (CC BY 4.0) attribution and import limits.
+- [Open-source credits · opi](https://opi.erik.xyz/en/credits/): Open-source dictionaries, engines, frameworks, emoji and LAN transfer projects used by opi.
+- [Visual asset license — opi](https://opi.erik.xyz/en/assets-license/): opi visual asset license: the Opi character, stickers, app icons and showcase images are proprietary project assets; personal non-commercial use and commercial licensing; exceptions for third-party emoji, kaomoji and dictionaries.

@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.security.MessageDigest
 
 internal enum class UpdatePackageKind(val id: String, val label: String) {
@@ -63,6 +64,10 @@ internal sealed interface DownloadState {
         val uri: Uri,
         /** null = 清单没给校验值（如实显示，不冒充校验通过）。 */
         val shaOk: Boolean?,
+        /** 安装前再次校验用；缺省 = 不做（旧状态/恢复路径不放行）。 */
+        val sha256: String? = null,
+        val expectedSize: Long? = null,
+        val downloadId: Long = -1L,
     ) : DownloadState
 
     data class Failed(val kind: UpdatePackageKind, val version: String, val reason: String) : DownloadState
@@ -204,8 +209,33 @@ internal object UpdateDownloader {
         _state.value = DownloadState.Idle
     }
 
-    /** 点「安装/打开」：APK 交给系统安装器，zip 等交给能接的应用。返回 null = 已拉起。 */
-    fun open(context: Context, done: DownloadState.Done): String? {
+    /**
+     * 点「安装/打开」：先对公共 Downloads 里的文件**重新**做一次大小 + SHA-256 校验
+     * （签名为公开社区密钥，校验后到安装前的窗口不能留给其他应用替换文件），通过才交给
+     * 系统安装器/打开器。返回 null = 已拉起。
+     */
+    suspend fun open(context: Context, done: DownloadState.Done): String? {
+        val expectedSha = done.sha256
+        if (done.shaOk != true || expectedSha == null) {
+            val msg = UiLang.t("SHA-256 verification failed; downloaded file deleted")
+            _state.value = DownloadState.Failed(done.kind, done.version, msg)
+            return msg
+        }
+        val measured = withContext(Dispatchers.IO) {
+            runCatching {
+                context.contentResolver.openInputStream(done.uri)?.use { readSizeAndSha(it, true) }
+            }.getOrNull()
+        }
+        val ok = measured != null &&
+            measured.second?.equals(expectedSha, ignoreCase = true) == true &&
+            (done.expectedSize == null || measured.first == done.expectedSize)
+        if (!ok) {
+            if (done.downloadId >= 0) runCatching { downloadManager(context).remove(done.downloadId) }
+            clearPrefs(context)
+            val msg = UiLang.t("SHA-256 verification failed; downloaded file deleted")
+            _state.value = DownloadState.Failed(done.kind, done.version, msg)
+            return msg
+        }
         val intent = Intent(Intent.ACTION_VIEW).apply {
             setDataAndType(done.uri, mimeOf(done.fileName))
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -322,7 +352,10 @@ internal object UpdateDownloader {
             return
         }
         // 保留任务 id/prefs 供 Done 后的「取消」清理；点安装/打开成功时再清。
-        _state.value = DownloadState.Done(kind, version, fileName, uri, shaOk)
+        _state.value = DownloadState.Done(
+            kind, version, fileName, uri, shaOk,
+            sha256 = sha, expectedSize = size, downloadId = id,
+        )
     }
 
     /** 读下载流：返回 (字节数, SHA-256 或 null)；关闭由调用方的 `use` 负责。 */

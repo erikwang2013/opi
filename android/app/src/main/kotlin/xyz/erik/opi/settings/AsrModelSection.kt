@@ -70,9 +70,9 @@ internal fun AsrModelSection(prefs: ImePreferences) {
                     when {
                         AsrEngine.bundled() -> "Bundled"
                         engineReady -> UiLang.t("Downloaded · about ") +
-                            "${AsrEngine.mb(AsrEngine.APPROX_BYTES)}" + " MB"
+                            AsrEngine.mb(AsrEngine.APPROX_BYTES)
                         else -> UiLang.t("Not downloaded · about ") +
-                            "${AsrEngine.mb(AsrEngine.APPROX_BYTES)}" + " MB" +
+                            AsrEngine.mb(AsrEngine.APPROX_BYTES) +
                             UiLang.t(" · Wi-Fi recommended")
                     },
                 )
@@ -94,8 +94,16 @@ internal fun AsrModelSection(prefs: ImePreferences) {
                 }
                 if (engineFailed != null) {
                     Text(
-                        UiLang.t("Download failed: ") + UiLang.t(engineFailed.message),
+                        UiLang.t(engineFailed.message),
                         color = MaterialTheme.colorScheme.error,
+                        fontSize = 12.sp,
+                    )
+                }
+                if (!engineReady && engineRunning == null) {
+                    Text(
+                        UiLang.t("Download the speech engine first (about ") +
+                            "${AsrEngine.APPROX_BYTES / 1_048_576}" +
+                            UiLang.t(" MB), then the models."),
                         fontSize = 12.sp,
                     )
                 }
@@ -124,10 +132,10 @@ internal fun AsrModelSection(prefs: ImePreferences) {
                 Column {
                     Text(
                         when {
-                            ready -> UiLang.t("Ready · ") + "${AsrModels.mb(pack.bytes)}" + " MB"
+                            ready -> UiLang.t("Ready · ") + AsrModels.mb(pack.bytes + AsrModels.VAD_BYTES)
                             bundled -> UiLang.t("Bundled · prepared automatically on first long-press of Space")
                             else -> UiLang.t("Not downloaded · about ") +
-                                "${AsrModels.mb(pack.bytes + AsrModels.VAD_BYTES)}" + " MB" +
+                                AsrModels.mb(pack.bytes + AsrModels.VAD_BYTES) +
                                 UiLang.t(" · Wi-Fi recommended")
                         },
                     )
@@ -151,7 +159,7 @@ internal fun AsrModelSection(prefs: ImePreferences) {
                     }
                     if (failed != null) {
                         Text(
-                            UiLang.t("Download failed: ") + UiLang.t(failed.message),
+                            UiLang.t(failed.message),
                             color = MaterialTheme.colorScheme.error,
                             fontSize = 12.sp,
                         )
@@ -164,7 +172,7 @@ internal fun AsrModelSection(prefs: ImePreferences) {
                     bundled -> Text("Bundled")
                     else -> TextButton(
                         onClick = { AsrModelDownloader.download(context, pack.id) },
-                        enabled = !busy,
+                        enabled = !busy && engineReady,
                     ) { Text(if (running != null) "Downloading" else "Download") }
                 }
             },

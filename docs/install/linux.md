@@ -197,7 +197,7 @@ sudo cmake --install build-fcitx5
 | `/usr/share/fcitx5/addon/opi_fcitx5.conf` | addon 元数据 + 门槛 | `Type::PkgData + "addon/…"` |
 | `/usr/share/fcitx5/inputmethod/opi.conf` | 输入法条目 | `Type::PkgData + "inputmethod/…"` |
 | `/usr/share/opi/luna.opid` | 简体词库 | `Type::Data + "opi/luna.opid"` |
-| `/usr/share/opi/trad.opid` | 繁体词库（2026-10-09 起；2026-10-18 起 139,355 条，含现代词层与康熙差集） | `Type::Data + "opi/trad.opid"` |
+| `/usr/share/opi/trad.opid` | 繁体词库（2026-10-09 起；现 139,362 条，含现代词层与康熙差集） | `Type::Data + "opi/trad.opid"` |
 | `/usr/share/opi/symbol_categories.tsv` | 符号大全类目数据（22 类目；与 Android 资产同源同字节） | `Type::Data + "opi/symbol_categories.tsv"` |
 | `/usr/share/opi/wubi86.opid` | 五笔 86 码表（2026-10-14 起；LGPL-3.0，与 luna 同族） | `Type::Data + "opi/wubi86.opid"` |
 | `/usr/share/opi/kangxi.tsv` | 康熙字典词库（2026-10-16 起；MIT；**首次配置生效时种进词库目录一次**，之后走 DisabledDicts 那套导入契约）。2026-10-18 起缺的 (字,读音) 也已并入 `luna.opid`/`trad.opid`（删导入词库后仍可打） | `Type::Data + "opi/kangxi.tsv"`（首启种子的源） |
@@ -832,9 +832,9 @@ Linux 上 = `--settings` 的设置窗（无参数启动也是它）。**v1.6.0 �
   Wayland 降级与防火墙路径仍【未验证】。
 - **语音输入（2026-11-01）**：话筒按钮位于「简」键前；英文 Pro 才用 Whisper，中文/
   繁体与普通英文用 SenseVoice，默认中文引擎。录音时 `playerctl pause` 暂停播放器，
-  停止后恢复。音频 16 kHz 单声道经 Java Sound 采集，交给同目录 `libopi_asr.so` 本地
-  识别，不落盘、不上传；语音引擎与模型均不随包（三档一致），从官方源优先、
-  本站兜底下载（约 239/358 MB + VAD），下载完成自动启用，升级保留。**验证**：JVM 单测与
+  停止后恢复。音频 16 kHz 单声道经 Java Sound 采集，交给用户数据目录
+  `~/.local/share/opi/models/engine` 下按需下载的 `libopi_asr.so` 本地识别，不落盘、不上传；
+  语音引擎与模型均不随包（三档一致），从官方源优先、本站兜底下载（约 230/359 MB，均含 VAD），下载完成自动启用，升级保留。**验证**：JVM 单测与
   ASR 真实 wav 通过；真机麦克风/长句/噪声未验证。
 - 版本号是**单一来源**：`desktop/build.gradle.kts` 的 `opiAppVersion` 同时喂给
   jpackage 包版本与窗口标题（构建时生成 `Version.kt`）。此前窗口里写死过一份，

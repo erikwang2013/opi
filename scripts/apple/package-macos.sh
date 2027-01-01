@@ -140,8 +140,18 @@ while [ "$idx" -lt "${#asr_fw_libs[@]}" ]; do
              target/aarch64-apple-darwin/release/deps target/x86_64-apple-darwin/release/deps; do
       [ -f "$d/$name" ] && { src="$d/$name"; break; }
     done
-    # sherpa-rs 把 osx-universal2 共享包放在下载缓存里，不一定复制进 target。
-    [ -n "$src" ] || src="$(find "$HOME/Library/Caches/sherpa-rs" -type f -name "$name" 2>/dev/null | head -1)"
+    # sherpa-rs 把 osx-universal2 共享包放在下载缓存里：只接受归档 SHA-256 校验通过的
+    # 缓存，避免把被替换/混淆的 dylib 打进安装包。
+    if [ -z "$src" ]; then
+      for cache_dir in "$HOME/Library/Caches/sherpa-rs"/*/*; do
+        archive="$cache_dir/sherpa-onnx-v1.12.9-osx-universal2-shared.tar.bz2"
+        [ -f "$archive" ] || continue
+        echo "e3f3596b84c65eef8939a8a45ced3d7c4ed857455ba5ae1148ce7a1c93ff9a3c  $archive" \
+          | shasum -a 256 -c - >/dev/null 2>&1 || continue
+        cand="$cache_dir/sherpa-onnx-v1.12.9-osx-universal2-shared/lib/$name"
+        [ -f "$cand" ] && { src="$cand"; break; }
+      done
+    fi
     [ -n "$src" ] || {
       echo "!! libopi_asr 的依赖 $dep 找不到对应动态库（先编 -p opi-asr）" >&2
       exit 1

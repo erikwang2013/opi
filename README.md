@@ -13,7 +13,7 @@
 | 平台 | 产物 | 安装 |
 |---|---|---|
 | Android | APK（完整 / 普通 / 基础） | 见 [Android 安装](docs/install/android.md) |
-| Windows | EXE（完整 / 普通 / 基础） | 见 [Windows 安装](docs/install/windows.md) |
+| Windows | EXE（完整 / 普通 / 基础，unsigned） | 见 [Windows 安装](docs/install/windows.md) |
 | Linux | DEB / RPM（完整 / 普通 / 基础） | 见 [Linux 安装](docs/install/linux.md) |
 | macOS | PKG（内测，unsigned） | 见 [macOS](docs/install/macos.md) |
 | iOS | IPA（内测，unsigned） | 见 [iOS](docs/install/ios.md) |
@@ -21,7 +21,7 @@
 
 安装包分三档：
 
-- **完整包 / 普通包**：全部词库随包；语音引擎与模型改为按需下载（不再内置 615MB 模型，安装包保持轻量；完整包保留为兼容档位）。
+- **完整包 / 普通包**：全部词库随包；语音引擎与模型按需下载（不再内置 615MB 模型，安装包低于 100MB；完整包保留为兼容档位，下载同一份轻量产物）。
 - **基础包**：app 代码 + 拼音主词库；语音引擎、模型与扩展词库在设置页按需下载。
 
 Linux 装完必须把 OPI 加进 fcitx5 输入法组，见 [Linux 安装 §4](docs/install/linux.md)。
@@ -35,7 +35,7 @@ Linux 装完必须把 OPI 加进 fcitx5 输入法组，见 [Linux 安装 §4](do
 - **跨设备传输**：局域网发现与加密会话，文件/文件夹/照片/文本/剪贴板；新设备需两端核对 6 位确认码，已配对设备自动重连，文件传输限速上限 2 GiB/s，设置提供「默认接收」开关；多设备可指定收发对象。
 - **五笔**：26 键键面显示每键字根（最多 4 个），长按字母键可选择该键全部字根，纯五笔输入预览按主字根组合显示（Android / iOS / 鸿蒙）。
 - **本地语音**：SenseVoice / Whisper 本机识别，音频不落盘、不上传；语音引擎与模型均不内置，首次安装/升级后提示按需下载。
-- **本地数据**：Windows 安装目录 `<install>\data` 保存自定义短语、学习词频与语音引擎，跨升级保留，卸载时可选择保留。
+- **本地数据**：Windows 安装目录 `<install>\data` 保存自定义短语与学习词频，跨升级保留，卸载时可选择保留；语音引擎与模型保存在用户私有目录 `%LOCALAPPDATA%\opi\models`，升级同样保留。
 - **小欧宠物与十二形态**：输入状态驱动小欧表情；移动端顶部还有笑、欢乐、哭、沮丧、惊恐、愤怒、撒娇、卖萌、讨好、敲打、捂脸、吐舌头十二形态轮播。
 - **可验证的性能**：引擎热路径、首帧与候选取回均有测试与预算，见 [性能记录](docs/performance.md)。
 

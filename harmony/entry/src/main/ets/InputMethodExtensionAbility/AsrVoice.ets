@@ -134,11 +134,7 @@ async function ensureModel(c: common.Context, user: boolean): Promise<number> {
   if (shuttingDown) {
     return 0;
   }
-  const ready: AsrEngine.EngineReady = await AsrEngine.ensure(c, user, (text: string) => {
-    if (user) {
-      setPhase(VoicePhase.Preparing, text);
-    }
-  });
+  const ready: AsrEngine.EngineReady = await AsrEngine.ensure(c, user);
   if (ready.handle === 0) {
     if (user && ready.error.length > 0) {
       failText(ready.error);
@@ -446,11 +442,6 @@ export function modelStatus(): AsrModels.ModelStatus | null {
   return c === null ? null : AsrModels.status(c);
 }
 
-export function modelBundled(): boolean {
-  const c = ctx;
-  return c !== null && AsrModels.hasBundled(c);
-}
-
 export function downloadModel(): void {
   const c = ctx;
   if (c !== null && enabled) {
@@ -458,15 +449,6 @@ export function downloadModel(): void {
       console.error(`[opi] model download error: ${e.message}`);
     });
   }
-}
-
-/** full 档内置模型安装失败后的重试（不改变开关）。 */
-export function retryPrepare(): void {
-  if (!enabled || ctx === null) {
-    return;
-  }
-  setPhase(VoicePhase.Ready, '');
-  prewarm();
 }
 
 /** 扩展销毁：取消会话，等会话/加载落定后由 AsrEngine 释放句柄。 */

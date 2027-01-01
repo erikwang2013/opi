@@ -4,6 +4,21 @@
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isEn = document.documentElement.lang.toLowerCase().startsWith('en');
+  const formsBase = isEn ? '../assets/pet/forms/' : 'assets/pet/forms/';
+  const memoryText = isEn ? {
+    formsTitle: "Opi's twelve moods · the story starts here",
+    skip: 'Skip · jump to versions',
+    pause: 'Pause',
+    resume: 'Resume',
+    count: (n, total) => `${n} / ${total}`,
+  } : {
+    formsTitle: '小欧的十二种形态 · 故事从这里开始',
+    skip: '跳过 · 直接看版本',
+    pause: '暂停',
+    resume: '继续',
+    count: (n, total) => `${n} / ${total}`,
+  };
 
   const memoryOverlay = $('#memory-overlay');
   const memoryViewport = $('#memory-viewport');
@@ -21,7 +36,14 @@
     'angry.webp', 'coquettish.webp', 'cute.webp', 'pleasing.webp', 'knocking.webp',
     'face-palm.webp', 'tongue-out.webp',
   ];
-  const memoryIntroForms = [
+  const memoryIntroForms = isEn ? [
+    ['idle.webp', 'Opi · Smile', '#F5A6B4'], ['waiting.webp', 'Opi · Joy', '#F27D9D'],
+    ['crying.webp', 'Opi · Cry', '#4E97E6'], ['puzzled.webp', 'Opi · Dejected', '#7E8C86'],
+    ['terrified.webp', 'Opi · Terrified', '#6FB2F0'], ['angry.webp', 'Opi · Angry', '#DD5138'],
+    ['coquettish.webp', 'Opi · Coquettish', '#F46F9B'], ['cute.webp', 'Opi · Cute', '#F2B84B'],
+    ['pleasing.webp', 'Opi · Pleasing', '#5FBF9F'], ['knocking.webp', 'Opi · Knocking', '#E8A13C'],
+    ['face-palm.webp', 'Opi · Face-palm', '#E06A4E'], ['tongue-out.webp', 'Opi · Tongue-out', '#EF5D8F'],
+  ] : [
     ['idle.webp', '小欧·笑', '#F5A6B4'], ['waiting.webp', '小欧·欢乐', '#F27D9D'],
     ['crying.webp', '小欧·哭', '#4E97E6'], ['puzzled.webp', '小欧·沮丧', '#7E8C86'],
     ['terrified.webp', '小欧·惊恐', '#6FB2F0'], ['angry.webp', '小欧·愤怒', '#DD5138'],
@@ -57,7 +79,7 @@
     entry.className = 'memory-forms-entry';
     const title = document.createElement('p');
     title.className = 'memory-forms-title';
-    title.textContent = '小欧的十二种形态 · 故事从这里开始';
+    title.textContent = memoryText.formsTitle;
     const grid = document.createElement('div');
     grid.className = 'memory-forms-grid';
     memoryIntroForms.forEach(([file, name, mood]) => {
@@ -65,7 +87,7 @@
       item.className = 'memory-forms-pet';
       item.style.setProperty('--mood', mood);
       const img = document.createElement('img');
-      img.src = `assets/pet/forms/${reduceMotion ? stillFile(file) : animFile(file)}`;
+      img.src = `${formsBase}${reduceMotion ? stillFile(file) : animFile(file)}`;
       img.width = 48;
       img.height = 48;
       img.alt = name;
@@ -110,7 +132,7 @@
         pet.setAttribute('aria-hidden', 'true');
         const img = document.createElement('img');
         const petFile = memoryPets[(index / 6 | 0) % memoryPets.length];
-        img.src = `assets/pet/forms/${reduceMotion ? stillFile(petFile) : animFile(petFile)}`;
+        img.src = `${formsBase}${reduceMotion ? stillFile(petFile) : animFile(petFile)}`;
         img.width = 54;
         img.height = 54;
         img.loading = 'lazy';
@@ -136,14 +158,14 @@
     img.decoding = 'async';
     // First frame is needed the moment the overlay opens; decode/cache it
     // during idle with the rest of the overlay skeleton.
-    img.src = `assets/pet/forms/${animFile(memoryIntroForms[0][0])}`;
+    img.src = `${formsBase}${animFile(memoryIntroForms[0][0])}`;
     const label = document.createElement('p');
     const count = document.createElement('span');
     single.append(img, label, count);
     const skip = document.createElement('button');
     skip.type = 'button';
     skip.className = 'memory-intro-skip';
-    skip.textContent = '跳过 · 直接看版本';
+    skip.textContent = memoryText.skip;
     skip.addEventListener('click', () => playMemory());
     memoryIntro.append(single, skip);
     memoryIntroSingle = single;
@@ -270,10 +292,10 @@
     const show = () => {
       const [file, label, mood] = memoryIntroForms[index];
       memoryIntro.style.setProperty('--intro-mood', mood);
-      memoryIntroImg.src = `assets/pet/forms/${animFile(file)}`;
+      memoryIntroImg.src = `${formsBase}${animFile(file)}`;
       memoryIntroImg.alt = label;
       memoryIntroLabel.textContent = label;
-      memoryIntroCount.textContent = `${index + 1} / ${memoryIntroForms.length}`;
+      memoryIntroCount.textContent = memoryText.count(index + 1, memoryIntroForms.length);
       memoryIntroImg.animate(
         [{ transform: introEntry(index) },
          { transform: 'scale(1.06) rotate(-3deg)', offset: .8 },
@@ -363,7 +385,7 @@
     memoryHoverPaused = false;
     memoryUserPaused = false;
     memoryPausedAt = 0;
-    if (memoryPauseButton) memoryPauseButton.textContent = '暂停';
+    if (memoryPauseButton) memoryPauseButton.textContent = memoryText.pause;
     memoryOverlay.hidden = false;
     document.body.classList.add('memory-open');
     let memoryWasSeen = false;
@@ -392,7 +414,7 @@
     memoryClose?.addEventListener('click', closeMemory);
     memoryPauseButton?.addEventListener('click', () => {
       memoryUserPaused = !memoryUserPaused;
-      memoryPauseButton.textContent = memoryUserPaused ? '继续' : '暂停';
+      memoryPauseButton.textContent = memoryUserPaused ? memoryText.resume : memoryText.pause;
       applyMemoryPause(memoryHoverPaused || memoryUserPaused);
     });
     memoryOverlay.addEventListener('click', (event) => { if (event.target === memoryOverlay) closeMemory(); });

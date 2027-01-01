@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 erik.xyz
 # SPDX-License-Identifier: MIT
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -52,9 +53,27 @@ class TagManifestTest(unittest.TestCase):
         self.assertNotEqual(res.returncode, 0)
         self.assertIn("大小", res.stderr)
 
-    def test_accepts_matching_manifest(self):
+    def test_rejects_wrong_digest(self):
         res = self.run_script(self.manifest(3, "a" * 64), {"app.bin": b"abc"})
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("sha256", res.stderr)
+
+    def test_accepts_matching_manifest(self):
+        res = self.run_script(self.manifest(3, hashlib.sha256(b"abc").hexdigest()), {"app.bin": b"abc"})
         self.assertEqual(res.returncode, 0, res.stderr)
+
+    def test_checks_all_components(self):
+        manifest = self.manifest(3, hashlib.sha256(b"abc").hexdigest())
+        manifest["components"] = {
+            "dicts": {
+                "url": "https://opi.erik.xyz/download/components/dicts/opi-dicts.zip",
+                "size": 3,
+                "sha256": "0" * 64,
+            }
+        }
+        res = self.run_script(manifest, {"app.bin": b"abc", "opi-dicts.zip": b"xyz"})
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("components.dicts", res.stderr)
 
 
 if __name__ == "__main__":

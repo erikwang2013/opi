@@ -301,9 +301,9 @@ internal object AsrRuntime {
             .put("models_dir", AsrModels.root(context).absolutePath)
             // Whisper 固定 en；默认包用 auto 让 SenseVoice 自己判中/英/粤。
             .put("language", if (whisper) "en" else "auto")
-            // 下载时已逐文件校验 SHA-256；这里只让加载器查大小，避免每次长按
-            // 对 239/358MB 重算哈希卡住 PREPARING。
-            .put("verify_models", false)
+            // 加载前逐文件做完整 SHA-256 校验（与界面承诺一致）；在工作线程上执行，
+            // 不阻塞 UI（首次加载因此可能多等约 1 秒）。
+            .put("verify_models", true)
             // 连续听写：VAD 最长 3 秒收一段，segment 事件逐段上屏；final 只收尾。
             .put("max_segment_ms", 3000)
             .put("num_threads", 2)

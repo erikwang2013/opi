@@ -215,6 +215,12 @@ impl CandidateClient {
                     unsafe { CloseHandle(handle.0) }.ok();
                     return None;
                 }
+                // 单向挑战应答（token 在用户私有 control.token）：先确认对端真的是本用户
+                // 的候选窗进程，认证通过前不发送任何按键/候选数据。
+                if !crate::candidate_auth::authenticate(handle) {
+                    unsafe { CloseHandle(handle.0) }.ok();
+                    return None;
+                }
                 Some(handle)
             }
             Err(_) => None, // 未启动/忙/不可重试：本次放弃

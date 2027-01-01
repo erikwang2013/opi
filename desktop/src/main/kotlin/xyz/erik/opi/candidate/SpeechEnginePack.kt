@@ -41,16 +41,12 @@ internal object SpeechEnginePack {
         }
 
     /**
-     * 引擎安装目录：Windows 有 `<install>\data` 时放安装目录（升级同一安装目录不删）；
-     * 否则回退用户模型目录下的 `engine/`（Linux/macOS 用户数据目录，升级同样保留）。
+     * 引擎安装目录：始终在用户私有模型目录 `engine/` 下（Windows `%LOCALAPPDATA%\opi\models\engine`，
+     * Linux/macOS `$XDG_DATA_HOME/opi/models/engine`）。**不放** `<install>\data`：Program Files
+     * 下对 Users 可写的目录不能作为原生 DLL 加载来源（本地 DLL 劫持）。用户私有目录同样跨升级保留，
+     * 卸载时随用户数据一并删除。
      */
-    fun root(): Path {
-        val install = installDataDirFor(windows, System.getProperty("jpackage.app-path"))
-        return (install ?: speechModelRoot()).resolve("engine")
-    }
-
-    /** 引擎与模型都不随安装包内置；这里恒为 false（保留旧调用点/文案分支）。 */
-    fun bundled(): Boolean = false
+    fun root(): Path = speechModelRoot().resolve("engine")
 
     /** 本版本是否已忽略「下载语音引擎」提示（选过 Not now 后不再打扰）。 */
     fun promptDismissed(): Boolean {
@@ -94,7 +90,7 @@ internal object SpeechEnginePack {
     private var running = false
 
     fun download() {
-        if (running || bundled() || ready()) return
+        if (running || ready()) return
         val key = key() ?: return
         val name = fileName() ?: return
         running = true

@@ -11,7 +11,7 @@
 >
 > `harmony/` 现在是完整的 hvigor 工程（工程根 = `harmony/`，模块 = `harmony/entry/`）。
 > 本机 Command Line Tools 5.1.1.820 / API 19 上实测 `hvigorw assembleHap` **成功**，
-> 产出 **unsigned HAP**（`entry-default-unsigned.hap`；debug 约 6.6 MB，release 约 6.4 MB）。
+> 产出 **unsigned HAP**（`entry-default-unsigned.hap`；早期仅扩展代码时 debug 约 6.6 MB / release 约 6.4 MB，现随词库与语音运行时约 59 MB，以站点下载页为准）。
 > 源码已迁到 `harmony/entry/src/main/{ets,resources,cpp}`；**下文出现的旧路径
 > （`harmony/ets/**`、`harmony/cpp/**`、`harmony/resources/**`）都是历史记录**，
 > 新旧对照表见 **§0**。

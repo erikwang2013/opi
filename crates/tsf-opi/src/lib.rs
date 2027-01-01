@@ -95,6 +95,10 @@ pub mod langbar_icon;
 #[cfg(target_os = "windows")]
 pub mod candidate_io;
 
+/// Windows 目标专属：候选管道（v2）握手认证，防本地进程抢占管道窃取按键/注入文本。
+#[cfg(target_os = "windows")]
+mod candidate_auth;
+
 /// Windows 目标专属：候选管道的句柄包装/断开/写帧（从 `candidate_io.rs` 拆出守 500 行）。
 #[cfg(target_os = "windows")]
 pub mod candidate_pipe;

@@ -3,8 +3,7 @@
 
 //! 语音模型目录、清单与下载（2026-11-02）。
 //!
-//! 普通/基础包不含模型：首次启用时由本文件下到用户私有目录；完整包把模型作为 JAR
-//! 资源随包，由 `SpeechModelPrep.kt` 在首次点击话筒时按需解压。落点与 Rust 侧
+//! 三档安装包都不含模型：首次启用语音前由本文件下载到用户私有目录。落点与 Rust 侧
 //! `AsrConfig` 的缺省相对路径一一对应：
 //! `models_dir/sensevoice`、`models_dir/whisper-small.en`、`models_dir/vad/silero_vad.onnx`。
 //!
@@ -153,28 +152,6 @@ internal fun speechModelRoot(): Path = speechModelRoot(
     home = System.getProperty("user.home"),
 )
 
-/** 应用镜像里随包的模型根（`<app>/asr`）；没有或未装全 → null。 */
-internal fun bundledModelRoot(): Path? {
-    val override = System.getProperty("opi.asr.models")?.takeIf { it.isNotEmpty() }
-        ?.let { Paths.get(it) }
-    if (override != null && Files.isDirectory(override)) return override
-    val appPath = System.getProperty("jpackage.app-path") ?: return null
-    val launchDir = runCatching { Paths.get(appPath).parent }.getOrNull() ?: return null
-    val candidates = listOfNotNull(
-        launchDir.resolve("asr"),
-        launchDir.resolve("app").resolve("asr"),
-        launchDir.parent?.resolve("lib")?.resolve("app")?.resolve("asr"),
-        launchDir.parent?.resolve("app")?.resolve("asr"),
-    )
-    return candidates.firstOrNull { Files.isDirectory(it) }
-}
-
-/** 该引擎实际可用的模型根：JAR 内置模型解压后走用户目录。 */
-internal fun modelRoot(engine: SpeechEngine, userRoot: Path = speechModelRoot()): Path {
-    val bundled = bundledModelRoot()
-    return if (bundled != null && modelReady(engine, bundled)) bundled else userRoot
-}
-
 internal fun SpeechEngine.dir(root: Path): Path = root.resolve(model().dirName)
 
 internal fun vadPath(root: Path): Path = root.resolve("vad").resolve(VAD_FILE.name)
@@ -196,8 +173,8 @@ internal fun fileMatches(path: Path, spec: ModelFileSpec): Boolean =
     runCatching { Files.isRegularFile(path) && Files.size(path) == spec.size }.getOrDefault(false)
 
 /**
- * 补写模型清单：Rust 的加载器**无条件**读 `manifest.json`（即使 `verify_models=false`），
- * 旧版本下载 / 完整包解压 / 手工拷贝可能只有模型文件。文件已按 [modelReady] 校验过大小
+ * 补写模型清单：Rust 的加载器**无条件**读 `manifest.json`，旧版本下载或手工拷贝
+ * 可能只有模型文件。文件已按 [modelReady] 校验过大小
  * ⇒ 用钉死的 size+sha256 生成同一份清单（与下载器逐字段同源，见 [manifestJson]）。
  * 写失败不在这里报：下一步加载会给出真实原因。
  */

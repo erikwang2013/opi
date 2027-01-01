@@ -347,7 +347,7 @@ internal fun ClipPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Strin
     Text("· Received files are saved to Downloads/opi by default; choose a folder or enter an absolute path under “Receive folder”; clipboard content is never recorded and the state file stores only devices and switches.", fontSize = 12.sp, color = Muted)
     if (isWindows()) {
         Text(
-            "· The Windows installer adds a program-scoped inbound firewall rule for opi.exe covering all network types (LAN discovery and encrypted sessions)." +
+            "· The Windows installer adds a program-scoped inbound firewall rule for opi.exe on private/domain networks only (LAN discovery and encrypted sessions)." +
                 UiLang.t("If it still cannot connect, check in Windows Security that the rule is enabled."),
             fontSize = 12.sp, color = Muted,
         )

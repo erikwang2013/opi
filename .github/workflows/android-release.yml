@@ -150,8 +150,8 @@ jobs:
             echo "::error::安装包不应内置语音模型（三档均按需下载）"; exit 1
           fi
           size=$(stat -c%s "$out")
-          if [ "$TIER" = full ] && [ "$size" -ge 100000000 ]; then
-            echo "::error::完整包超过 100MB（$size 字节）—— 检查是否误内置模型"; exit 1
+          if [ "$size" -ge 100000000 ]; then
+            echo "::error::$TIER 包超过 100MB（$size 字节）—— 检查是否误内置模型"; exit 1
           fi
           if [ "$TIER" = basic ]; then
             grep -qF "assets/luna.opid" <<<"$entries" || {

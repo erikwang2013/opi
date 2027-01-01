@@ -20,7 +20,7 @@ internal object AsrBundled {
     private const val ROOT = "asr"
     private const val VAD_ASSET = "$ROOT/vad/silero_vad.onnx"
 
-    /** 安装包是否带了这套模型（只查 asset 是否存在，不读 239/358MB 内容）。 */
+    /** 安装包是否带了这套模型（只查 asset 是否存在，不读 230/359MB 内容）。 */
     fun ready(context: Context, pack: AsrModelPack): Boolean = runCatching {
         val am = context.assets
         fun exists(path: String): Boolean = am.open(path).use { true }

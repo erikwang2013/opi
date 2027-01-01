@@ -103,6 +103,11 @@ internal class PipeServer(
     private val onClientChanged: (() -> Unit)? = null,
 ) {
 
+    /** PRIMARY 启动时确保令牌存在（ControlServer 复用同一文件；构造期不写盘，便于 Linux 测试）。 */
+    private val authToken: String? by lazy {
+        if (source == CandidateSource.PRIMARY) ensureControlToken() else null
+    }
+
     /**
      * 最近一次客户端的连接句柄（UI 点击 select/翻页用）。读写全部在 [connLock] 下 ——
      * 不用 `@Volatile`：裸 `@Volatile` 与 CloseHandle/CreateNamedPipeW 之间仍有窗口，
@@ -125,6 +130,7 @@ internal class PipeServer(
     private val ctlLock = Any()
 
     fun start() {
+        if (source == CandidateSource.PRIMARY) authToken
         thread(isDaemon = true, name = "opi-pipe-$source") { serveLoop() }
     }
 
@@ -149,6 +155,10 @@ internal class PipeServer(
                 }
                 pipe = created
                 if (!connect(created)) continue // 没连上：finally 关句柄，下一轮重建
+                if (source == CandidateSource.PRIMARY) {
+                    val token = authToken
+                    if (token == null || !pipeAuthServerHandshake(created, token)) continue
+                }
                 hadClient = true
                 synchronized(connLock) { lastClientPipe = created }
                 // 状态栏立刻补读（切换输入法/切回 opi 不再等 1s 轮询）。

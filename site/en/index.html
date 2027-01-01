@@ -269,7 +269,7 @@
           <p class="eyebrow">05 / RELEASES</p>
           <h2 id="releases-title">Every commit,<br><em>on the record.</em></h2>
           <p class="body">Versions use <code>vMAJOR.MINOR.PATCH</code>; the current release is <strong>v1.31.23</strong>. The newest note sits on top; this compact history links to GitHub. The full annotated log remains on the Chinese site.</p>
-          <div class="release-actions"><a class="btn btn-ghost" href="../#releases">Full Chinese log <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="https://github.com/erikwang2013/opi/releases" target="_blank" rel="noopener">GitHub releases <span aria-hidden="true">↗</span></a></div>
+          <div class="release-actions"><button class="btn btn-ghost memory-trigger" type="button" data-memory-open>Memories <span aria-hidden="true">↺</span></button><a class="btn btn-ghost" href="../#releases">Full Chinese log <span aria-hidden="true">↗</span></a><a class="btn btn-ghost" href="https://github.com/erikwang2013/opi/releases" target="_blank" rel="noopener">GitHub releases <span aria-hidden="true">↗</span></a></div>
         </div>
         <div class="release-board reveal">
           <article class="release-latest">
@@ -355,7 +355,7 @@
           <div class="download-card reveal">
             <span class="os-name">Normal <span class="rec-badge">Recommended</span></span>
             <span class="os-meta">All dictionaries; speech engine and models on demand</span>
-            <span class="os-note">Recommended. On first use, download the speech engine (about 8 MB) and SenseVoice (239 MB) or Whisper (358 MB) from Settings → Speech. Every file is SHA-256 verified and recognition stays offline.</span>
+            <span class="os-note">Recommended. On first use, download the speech engine (about 8 MB) and SenseVoice (230 MB) or Whisper (359 MB) from Settings → Speech. Every file is SHA-256 verified and recognition stays offline.</span>
             <a class="os-cta" href="../download/v1.31.23/normal/opi-1.31.23-android-universal.apk" data-os="android" download>Android <span class="pkg-size" data-size="android.normal">44 MB</span> · APK ↓</a>
             <a class="os-cta" href="../download/v1.31.23/normal/opi-1.31.23-windows-x64-setup.exe" data-os="windows" download>Windows <span class="pkg-size" data-size="windows-x64.normal">68 MB</span> · EXE ↓</a>
             <a class="os-cta" href="../download/v1.31.23/normal/opi-1.31.23-linux-amd64.deb" data-os="linux" download>Linux <span class="pkg-size" data-size="linux-amd64.normal">91 MB</span> · DEB ↓</a>
@@ -365,10 +365,10 @@
             <span class="os-name">Full</span>
             <span class="os-meta">All dictionaries; speech engine and models on demand (compatibility tier)</span>
             <span class="os-note">Same full dictionary set as Normal; the speech engine and models download on first launch/use, so the 615MB models are no longer bundled and the installer stays lightweight (under 100 MB). All Android tiers include arm64 / armeabi-v7a / x86_64.</span>
-            <a class="os-cta" href="../download/v1.31.23/full/opi-1.31.23-android-universal-full.apk" download>Android <span class="pkg-size" data-size="android.full">432 MB</span> · APK ↓</a>
-            <a class="os-cta" href="../download/v1.31.23/full/opi-1.31.23-windows-x64-full-setup.exe" download>Windows <span class="pkg-size" data-size="windows-x64.full">457 MB</span> · EXE ↓</a>
-            <a class="os-cta" href="../download/v1.31.23/full/opi-1.31.23-linux-amd64-full.deb" download>Linux <span class="pkg-size" data-size="linux-amd64.full">480 MB</span> · DEB ↓</a>
-            <a class="os-cta" href="../download/v1.31.23/full/opi-1.31.23-linux-x86_64-full.rpm" download>Linux RPM <span class="pkg-size" data-size="linux-x86_64.full">480 MB</span> ↓</a>
+            <a class="os-cta" href="../download/v1.31.23/normal/opi-1.31.23-android-universal.apk" download>Android <span class="pkg-size" data-size="android.full">44 MB</span> · APK ↓</a>
+            <a class="os-cta" href="../download/v1.31.23/normal/opi-1.31.23-windows-x64-setup.exe" download>Windows <span class="pkg-size" data-size="windows-x64.full">68 MB</span> · EXE ↓</a>
+            <a class="os-cta" href="../download/v1.31.23/normal/opi-1.31.23-linux-amd64.deb" download>Linux <span class="pkg-size" data-size="linux-amd64.full">91 MB</span> · DEB ↓</a>
+            <a class="os-cta" href="../download/v1.31.23/normal/opi-1.31.23-linux-x86_64.rpm" download>Linux RPM <span class="pkg-size" data-size="linux-x86_64.full">91 MB</span> ↓</a>
           </div>
           <div class="download-card reveal">
             <span class="os-name">Basic</span>
@@ -385,7 +385,7 @@
           <div class="download-card reveal">
             <span class="os-name">Speech models</span>
             <span class="os-meta">SenseVoice + Whisper + VAD</span>
-            <span class="os-note">The speech engine is downloaded on first use; normal/basic packages fetch model files individually in Settings. This archive is for manual model placement.</span>
+            <span class="os-note">The speech engine is downloaded on first use (all tiers); all tiers fetch model files individually in Settings. This archive is for manual model placement.</span>
             <a class="os-cta" href="../download/components/asr/opi-asr-models.zip" download>Model archive <span class="pkg-size" data-component="asr">388 MB</span> ↓</a>
           </div>
           <div class="download-card reveal">
@@ -480,6 +480,7 @@
     <p id="qr-title">Donation QR code</p>
   </dialog>
 
+  <div class="memory-overlay light-zone" id="memory-overlay" hidden><section class="memory-card" role="dialog" aria-modal="true" aria-labelledby="memory-title" aria-describedby="memory-sub"><header class="memory-head"><p class="eyebrow">OPI'S TIME MACHINE</p><h2 id="memory-title">From the first line of code,<br><em>to now.</em></h2><p id="memory-sub">Versions grow upward from the bottom while Opi's expressions grow alongside. Scrolling through time, keeping the company.</p></header><div class="memory-body"><div class="memory-viewport" id="memory-viewport" tabindex="0" role="region" aria-label="Version history scroll area"><ol class="memory-timeline" id="memory-timeline"></ol></div><div class="memory-intro" id="memory-intro" aria-hidden="true"></div></div><footer class="memory-foot"><span class="memory-hint">About 5 minutes · scroll to load · hover to pause</span><div class="memory-progress" aria-hidden="true"><span id="memory-progress"></span></div><button class="btn btn-ghost memory-pause" type="button" data-memory-pause>Pause</button><button class="btn btn-ghost" type="button" data-memory-close>Skip / close</button></footer></section></div>
   <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="i-engine" viewBox="0 0 24 24"><path d="M12 3 3 7.5 12 12l9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
@@ -492,5 +493,6 @@
   </svg>
 
   <script src="../js/site.js" defer></script>
+  <script src="../js/memory.js" defer></script>
 </body>
 </html>

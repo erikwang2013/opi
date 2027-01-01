@@ -130,9 +130,12 @@ var
 begin
   // Diagnostic-only file written by DllRegisterServer on failure/degraded
   // registration. It is not user data; drop it with the install.
-  Path := ExpandConstant('{commonappdata}\opi\tsf-register.log');
+  Path := ExpandConstant('{app}\tsf-register.log');
   if FileExists(Path) and (not DeleteFile(Path)) then
     Log('opi: could not remove registration log ' + Path);
+  Path := ExpandConstant('{commonappdata}\opi\tsf-register.log'); // 旧位置清理
+  if FileExists(Path) and (not DeleteFile(Path)) then
+    Log('opi: could not remove legacy registration log ' + Path);
 end;
 
 // 2027-01-01: 卸载时询问是否保留用户数据（函数主体从 opi.iss 移入以守 500 行门禁）。
@@ -145,7 +148,7 @@ begin
   if (not DeleteUserData) and (not UninstallSilent) then
   begin
     if MsgBox(
-      '是否保留本机用户数据（自定义短语、学习词频、设置、词库与语音引擎）？' + #13#10 +
+      '是否保留本机用户数据（自定义短语、学习词频、设置、词库、语音引擎与模型）？' + #13#10 +
       '选择“是”将保留，重新安装后可继续使用；选择“否”将一并删除。',
       mbConfirmation, MB_YESNO or MB_DEFBUTTON1) = IDNO then
       DeleteUserData := True;

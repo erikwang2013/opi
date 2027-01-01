@@ -40,7 +40,7 @@ jobs:
             exit 1
           }
           # 只浅取最新那一个 tag（本仓 tag 多，全取一遍等于把历史整棵树拉下来）。
-          tag="$(git ls-remote --tags --refs origin 'v[0-9]*' | sed 's#.*refs/tags/##' | sort -V | tail -n1)"
+          tag="$(git ls-remote --tags --refs origin 'v[0-9]*' | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)"
           [ -n "$tag" ] || { echo "::error::远端没有 v* tag —— 无法判断 versionCode 是否递增"; exit 1; }
           git fetch --depth=1 --no-tags origin "refs/tags/$tag:refs/tags/$tag"
           old="$(git show "$tag:android/app/build.gradle.kts" | sed -n 's/^ *versionCode = \([0-9][0-9]*\).*/\1/p')"
@@ -126,7 +126,7 @@ jobs:
       # 干净 runner 上它会 skip（reviewer 2026-10-28 指出）。后面的 C 消费者/JNI
       # smoke 复用同一份产物。
       - name: cargo build -p opi_ffi --release（供 c_abi_contract 符号门禁）
-        run: cargo build -p opi_ffi --release
+        run: cargo build -p opi_ffi --release --locked
 
       # rust-cache 会清掉 target 里不被依赖图引用的 .so；sherpa 的运行库因此可能
       # 只留在下载缓存里。测试前补回 deps，并给找不到库的坏缓存一次重建机会。
@@ -146,10 +146,10 @@ jobs:
       - name: cargo test --workspace --no-fail-fast
         run: |
           export LD_LIBRARY_PATH="$PWD/target/debug/deps:$PWD/target/debug${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-          cargo test --workspace --no-fail-fast
+          cargo test --workspace --no-fail-fast --locked
 
       - name: cargo clippy --workspace --all-targets -- -D warnings
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
       # ---- 两条**消费者/宿主侧**门禁，此前都不在 CI 里 ----
       #

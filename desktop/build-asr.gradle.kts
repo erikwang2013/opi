@@ -30,21 +30,7 @@ fun checkAsrLibs(dir: File) {
     }
 }
 
-val asrEngineBundled = false // 2027-01-01：三档都不内置引擎，首次安装/升级后提示是否下载
-
-if (asrEngineBundled) {
-    tasks.withType<org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask>()
-        .configureEach {
-            dependsOn(buildOpiAsr)
-            if (asrLibOverride.isPresent) {
-                checkAsrLibs(asrLibDir.get())
-            }
-            doFirst { checkAsrLibs(asrLibDir.get()) }
-            files.from(asrLibDir.map { d -> asrLibNames.map { File(d, it) } })
-        }
-}
-
-// 发布用组件：普通包/基础包从站点按需下载（大小 + SHA-256 在 version.json）。
+// 发布用组件：三档都从站点按需下载（大小 + SHA-256 在 version.json）。
 val asrEngineZipName =
     if (System.getProperty("os.name").lowercase().contains("win")) {
         "opi-asr-engine-windows-x64.zip"
@@ -56,6 +42,7 @@ tasks.register<org.gradle.api.tasks.bundling.Zip>("packageAsrEngine") {
     description = "打包语音引擎组件（供普通包/基础包按需下载）"
     dependsOn(buildOpiAsr)
     from(asrLibDir) { include(asrLibNames) }
+    from(layout.projectDirectory.file("asr-engine-LICENSES.md")) { rename { "LICENSES.md" } }
     archiveFileName.set(asrEngineZipName)
     destinationDirectory.set(layout.buildDirectory.dir("outputs/asr-engine"))
     isPreserveFileTimestamps = false

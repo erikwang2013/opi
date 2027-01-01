@@ -94,7 +94,7 @@ adb devices             → emulator-5554  device（x86_64，ro.build.version.sd
 | 资产 | 内容 | 生成器 |
 |---|---|---|
 | `luna.opid` | 简体词库 | `scripts/gen_luna_dict.py`（经 `opi-tools compile`） |
-| `trad.opid` | 繁体词库（139,355 条；2026-10-18 起含 `trad_modern.tsv` 现代词 42,304 条与康熙差集 622 条） | `scripts/gen_trad_dict.py` + `gen_trad_modern.py` + `gen_kangxi_extra.py` |
+| `trad.opid` | 繁体词库（139,362 条；2026-10-18 起含 `trad_modern.tsv` 现代词 42,304 条与康熙差集 622 条） | `scripts/gen_trad_dict.py` + `gen_trad_modern.py` + `gen_kangxi_extra.py` |
 | `stroke.opid` | 笔画词典（2026-10-09：笔画键盘 / 生僻字按笔画查字） | `scripts/gen_stroke_dict.py` |
 | `rare_index.tsv` | 部首+总笔画索引（生僻字面板） | `scripts/gen_rare_index.py` |
 | `wubi86.opid` / `wubi98.opid` | 五笔码表两张（2026-10-14，M4；**按方案二选一装载**，见 `EngineLoader.load` 尾段） | `scripts/gen_wubi_dict.py` |
@@ -835,7 +835,7 @@ JSON）。`OpiImeService.onCreateInputView` 每次建视图时把两套整表重
 
 **2026-12-31（v1.31.22）**：拼音主词库并入全国省市区乡镇地名与政府/政务/公共机构名称词库并重建联想表；界面文案统一英文源键并按中英文完整切换；隐私政策改为应用内离线页面，WebView 关闭脚本/文件访问并仅允许 `opi.erik.xyz` 链接；五笔 86 键帽完整字根、皮肤与自有表情优化。
 - **落盘**：身份/信任/配置在 `filesDir/clip`；`res/xml/backup_rules.xml` 与
-  `data_extraction_rules.xml` 已把该目录排除在云备份和换机迁移之外（同一身份出现在
+  应用已设 `android:allowBackup="false"`，不参与云备份和换机迁移（同一身份出现在
   两台设备会破坏实例 ID 与信任语义）。
 - **网络**：局域网发现与加密会话，具体端口由程序内部管理，界面与文档不公开。
   通知栏只有状态文案（不含内容）和「停止」动作，点它等于关掉开关并清偏好。
@@ -849,9 +849,9 @@ JSON）。`OpiImeService.onCreateInputView` 每次建视图时把两套整表重
 **英文 Pro** 用 Whisper（普通英文仍用 SenseVoice），默认中文引擎。语音引擎不再随
 APK 内置（三档一致）：首次安装/升级后打开设置会提示按需下载语音引擎（约 8 MB），
 选「暂不」本版本不再打扰，之后仍可在设置页下载；语音模型也不随包（三档一致），首次
-使用前在设置页下载（SenseVoice 约 239 MB、Whisper 约 358 MB，另加 Silero VAD），
+使用前在设置页下载（SenseVoice 约 230 MB、Whisper 约 359 MB，均含 Silero VAD），
 官方 Hugging Face 优先、本站组件目录兜底，逐文件 SHA-256 校验后写 `filesDir/asr`，
-下载完成自动启用，升级保留。**只打包 arm64-v8a / x86_64**（32 位 ABI 不显示
+下载完成自动启用，升级保留。**三档均打包 arm64-v8a / armeabi-v7a / x86_64**（语音引擎仅 64 位，32 位 ABI 不显示
 话筒入口）；`RECORD_AUDIO` 运行时权限由 `AsrPermissionActivity` 申请，拒绝时给可读
 提示。录音开始/结束与编辑器切换会做 generation 校验，避免把结果上屏到错误输入框。
 **验证**：Rust 单测/真实 wav、Android JVM 单测、release APK 不含语音引擎库（按需

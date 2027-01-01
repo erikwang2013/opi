@@ -22,17 +22,6 @@ on:
       - 'scripts/prepare_harmony_asr.sh'
       - 'scripts/prepare_harmony_dicts.sh'
       - '.github/workflows/harmony.yml'
-  pull_request:
-    paths:
-      - 'harmony/**'
-      - 'crates/**'
-      - 'shared/**'
-      - 'android/app/src/main/assets/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'scripts/prepare_harmony_asr.sh'
-      - 'scripts/prepare_harmony_dicts.sh'
-      - '.github/workflows/harmony.yml'
   workflow_dispatch:
     inputs:
       tier:
@@ -57,8 +46,8 @@ env:
 jobs:
   hap:
     name: assembleHap (unsigned, ${{ inputs.tier || 'normal' }})
-    # 自托管 runner 不跑 fork PR 的代码（PR 可改 harmony/** 与 prepare 脚本）。
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # 自托管 runner 只跑 push/workflow_dispatch，不执行 PR 分支代码。
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, linux, harmony]
     timeout-minutes: 60
     steps:
@@ -83,7 +72,7 @@ jobs:
       - name: Prepare dictionary rawfiles
         run: scripts/prepare_harmony_dicts.sh
 
-      - name: Build native ASR engine and models
+      - name: Build native ASR engine (no bundled models)
         run: |
           set -euo pipefail
           scripts/prepare_harmony_asr.sh "$VOICE_TIER"
@@ -113,6 +102,10 @@ jobs:
           done
           if unzip -l "$HAP" | grep -q 'resources/rawfile/asr/'; then
             echo "HAP must not bundle ASR models (all tiers download on demand)"; exit 1
+          fi
+          hap_size=$(stat -c%s "$HAP")
+          if [ "$hap_size" -ge 100000000 ]; then
+            echo "HAP exceeds 100MB ($hap_size bytes)"; exit 1
           fi
 
       - name: Upload unsigned HAP

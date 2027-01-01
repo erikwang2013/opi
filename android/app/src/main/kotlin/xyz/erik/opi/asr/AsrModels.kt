@@ -10,7 +10,7 @@ import java.util.Locale
 /**
  * 模型目录与固定校验值。模型**不进 APK**：下载到应用私有 `filesDir/asr`，
  * 下载时逐个文件校验 SHA-256 后再写 `manifest.json`（opi-asr 的加载器按它
- * 校验路径与大小；设备上不再重算 228/358MB 的哈希，见 AsrRuntime 的
+ * 校验路径与大小；加载前由 Rust 重算全量 SHA-256（verify_models=true），见 AsrRuntime 的
  * `verify_models=false`）。
  *
  * 文件与哈希取自 opi-asr 真机基准使用的模型（crates/opi-asr/tests/real_wav.rs 同一套）。
@@ -132,8 +132,8 @@ internal object AsrModels {
     fun vadReady(context: Context): Boolean = vadFile(context).length() == VAD_BYTES
 
     /**
-     * 需要 VAD + 清单 + 每个文件的存在与大小。完整 SHA 在下载时校验；
-     * 这里不做 239MB 哈希（主线程长按路径，不能卡 UI）。
+     * 需要 VAD + 清单 + 每个文件的存在与大小；加载前 Rust 仍会做完整 SHA-256
+     * 校验（verify_models=true，工作线程，不卡主线程）。
      */
     fun packReady(context: Context, pack: AsrModelPack): Boolean {
         if (!vadReady(context)) return false
@@ -178,5 +178,6 @@ internal object AsrModels {
     /** 原生库只打包 64 位（armeabi-v7a 内存风险）：设置页据此隐藏无意义的下载入口。 */
     fun abiSupported(): Boolean = AsrEngine.abi() != null
 
-    fun mb(bytes: Long): String = String.format(Locale.ROOT, "%.0f MB", bytes / 1048576.0)
+    /** 向上取整 MiB，含 VAD 时 SenseVoice≈230、Whisper≈359，与桌面/站点口径一致。 */
+    fun mb(bytes: Long): String = "${(bytes + 1_048_575L) / 1_048_576L} MB"
 }

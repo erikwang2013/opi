@@ -461,7 +461,7 @@ jobs:
           if ($env:TIER -eq 'basic' -and (Test-Path (Join-Path $app 'app\trad.opid'))) {
             throw "基础包不应带扩展词库 app\trad.opid（应改为设置内下载）"
           }
-          foreach ($f in @('app\opi_asr.dll', 'app\sherpa-onnx-c-api.dll', 'app\onnxruntime.dll')) {
+          foreach ($f in @('app\opi_asr.dll', 'app\sherpa-onnx-c-api.dll', 'app\sherpa-onnx-cxx-api.dll', 'app\onnxruntime.dll')) {
             if (Test-Path (Join-Path $app $f)) {
               throw "安装包不应内置语音引擎 $f（2027-01-01 起改为按需下载，首次启动提示）"
             }
@@ -484,7 +484,7 @@ jobs:
             'C:\Program Files\Inno Setup 6\ISCC.exe'
           ) | Where-Object { Test-Path $_ } | Select-Object -First 1
           if (-not $iscc) {
-            choco install innosetup -y --no-progress
+            choco install innosetup --version=6.7.1 -y --no-progress
             $iscc = @(
               'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
               'C:\Program Files\Inno Setup 6\ISCC.exe'
@@ -506,8 +506,8 @@ jobs:
             $setup = $renamed
           }
           $setupSize = (Get-Item $setup).Length
-          if ($env:TIER -eq 'full' -and $setupSize -ge 100MB) {
-            throw "完整包超过 100MB（$([math]::Round($setupSize / 1MB)) MB）—— 检查是否误内置模型"
+          if ($setupSize -ge 100000000) {
+            throw "$env:TIER 包超过 100MB（$setupSize 字节）—— 检查是否误内置模型"
           }
           Get-Item $setup | Format-List Name, Length
 

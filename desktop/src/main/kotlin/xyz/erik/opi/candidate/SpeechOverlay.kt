@@ -51,7 +51,7 @@ internal fun SpeechOverlay(
     if (ui.phase == SpeechPhase.IDLE) return
     val palette = skinColors(if (background != null) background.defaultSkin() else skin)
     val screen = remember { activeScreenBounds() }
-    // 首次加载 239/358 MB 模型可能几十秒：把等待时间显示出来，别像卡死。
+    // 首次加载 230/359 MB 模型可能几十秒：把等待时间显示出来，别像卡死。
     var loadingSeconds by remember { mutableStateOf(0) }
     LaunchedEffect(ui.phase) {
         loadingSeconds = 0

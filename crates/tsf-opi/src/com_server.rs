@@ -259,12 +259,16 @@ pub extern "system" fn DllRegisterServer() -> HRESULT {
     result.map_or_else(|e| e.code(), |()| S_OK)
 }
 
-/// 注册日志落点（`%ProgramData%\opi\tsf-register.log`）。
+/// 注册日志落点：安装目录根 `<install>\tsf-register.log`（Program Files 仅管理员可写，
+/// 避免 %ProgramData%\opi 被普通用户预建符号链接后由提权 regsvr32 写入）。
 fn register_log_path() -> std::path::PathBuf {
-    std::env::var_os("ProgramData")
-        .map_or_else(std::env::temp_dir, std::path::PathBuf::from)
-        .join("opi")
-        .join("tsf-register.log")
+    if let Ok(dll) = own_module_path() {
+        let dll = PathBuf::from(dll);
+        if let Some(install) = dll.parent().and_then(Path::parent) {
+            return install.join("tsf-register.log");
+        }
+    }
+    std::env::temp_dir().join("opi-tsf-register.log")
 }
 
 /// 记一行注册失败。**任何失败都不影响注册结果** —— 日志写不进去时静默放弃。

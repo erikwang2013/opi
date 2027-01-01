@@ -23,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -39,6 +41,7 @@ internal fun UpdateDownloadControls(
     onNote: (String) -> Unit,
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val state by UpdateDownloader.state.collectAsState()
     LaunchedEffect(Unit) { UpdateDownloader.resume(context) }
     val busy = state is DownloadState.Running || state is DownloadState.Verifying
@@ -59,6 +62,12 @@ internal fun UpdateDownloadControls(
     Column(Modifier.fillMaxWidth()) {
         if (full != null) DownloadLink("Download full installer", full, busy, accent, dim) {
             UpdateDownloader.start(context, UpdatePackageKind.FULL, full, update.version)
+        }
+        if (normal != null) DownloadLink("Download normal installer", normal, busy, accent, dim) {
+            UpdateDownloader.start(context, UpdatePackageKind.NORMAL, normal, update.version)
+        }
+        if (basic != null) DownloadLink("Download basic installer", basic, busy, accent, dim) {
+            UpdateDownloader.start(context, UpdatePackageKind.BASIC, basic, update.version)
         }
         if (hot != null) DownloadLink("Download hot update", hot, busy, accent, dim) {
             UpdateDownloader.start(context, UpdatePackageKind.HOT, hot, update.version)
@@ -111,7 +120,7 @@ internal fun UpdateDownloadControls(
                             if (s.fileName.endsWith(".apk", ignoreCase = true)) "Install" else "Open file",
                             fontSize = 12.sp, color = accent, fontWeight = FontWeight.Bold,
                             modifier = Modifier.clickable {
-                                UpdateDownloader.open(context, s)?.let(onNote)
+                                scope.launch { UpdateDownloader.open(context, s)?.let(onNote) }
                             }.padding(end = 16.dp),
                         )
                     }

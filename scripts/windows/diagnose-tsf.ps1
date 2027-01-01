@@ -316,11 +316,11 @@ if ($InstallLog -and (Test-Path -LiteralPath $InstallLog -PathType Leaf)) {
     Warn 'No install log supplied or found' 'Use: msiexec /i <msi> /l*v install.log, or opi-<version>-setup.exe /LOG=install-exe.log, then -InstallLog <file>'
 }
 
-Section 'TSF registration log (%ProgramData%\opi\tsf-register.log)'
+Section 'TSF registration log (<install>\tsf-register.log)'
 # 2026-10-21: DllRegisterServer writes fatal + degraded steps here (regsvr32 /s only
 # yields an exit code, and Inno's install log lives under %TEMP%). A bare
 # "DllRegisterServer:" line means the profile/category registration did not finish.
-$tsfLog = Join-Path $env:ProgramData 'opi\tsf-register.log'
+$tsfLog = Join-Path $env:ProgramFiles 'opi\tsf-register.log'
 if (Test-Path -LiteralPath $tsfLog -PathType Leaf) {
     Write-Host ("  log: {0}" -f $tsfLog)
     $lines = @(Get-Content -LiteralPath $tsfLog -ErrorAction SilentlyContinue)
