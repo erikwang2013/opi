@@ -79,9 +79,10 @@ internal object AsrModelDownloader {
     private fun install(context: Context, pack: AsrModelPack, total: Long) {
         var done = 0L
         val vad = AsrModels.vadFile(context)
-        if (AsrModels.vadReady(context)) {
+        if (AsrModels.vadReady(context) && fileSha256(vad).equals(AsrModels.VAD_SHA256, ignoreCase = true)) {
             done += AsrModels.VAD_BYTES
         } else {
+            vad.delete()
             downloadWithFallback(
                 AsrModels.vadUrls(), vad, AsrModels.VAD_BYTES, AsrModels.VAD_SHA256,
             ) { received -> publish(pack.id, done + received, total) }
@@ -91,11 +92,13 @@ internal object AsrModelDownloader {
         val dir = AsrModels.packDir(context, pack).apply { mkdirs() }
         for (f in pack.files) {
             val dest = File(dir, f.path)
-            // 已完成文件由本下载器原子写入且当时校验过；.part 不会命中这个尺寸。
-            if (dest.length() == f.bytes) {
+            // 断点续传不能只信长度：公共存储/中断残留可能同长不同内容，命中后仍要
+            // 重算 SHA-256，通过才跳过；否则删掉重下。
+            if (dest.length() == f.bytes && fileSha256(dest).equals(f.sha256, ignoreCase = true)) {
                 done += f.bytes
                 continue
             }
+            dest.delete()
             downloadWithFallback(listOfNotNull(f.url, f.fallback, f.mirror), dest, f.bytes, f.sha256) { received ->
                 publish(pack.id, done + received, total)
             }
@@ -104,6 +107,19 @@ internal object AsrModelDownloader {
         AsrModels.writeManifest(dir, pack)
         main.post { state = AsrDownloadState.Running(pack.id, total, total) }
     }
+
+    private fun fileSha256(file: File): String? = runCatching {
+        val md = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buf = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                md.update(buf, 0, n)
+            }
+        }
+        md.digest().joinToString("") { "%02x".format(it.toInt() and 0xFF) }
+    }.getOrNull()
 
     private fun publish(packId: String, received: Long, total: Long) {
         val now = SystemClock.elapsedRealtime()
@@ -150,7 +166,7 @@ internal object AsrModelDownloader {
         }
         try {
             val code = conn.responseCode
-            if (code !in 200..299) throw IOException("HTTP $code")
+            if (code !in 200..299) throw IOException("Server returned HTTP $code")
             val declared = conn.contentLength
             if (declared > 0 && declared.toLong() != expectedBytes) {
                 throw IOException("File size mismatch: server $declared, expected $expectedBytes")

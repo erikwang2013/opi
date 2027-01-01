@@ -19,7 +19,7 @@
 ; best-effort and can never roll back the install.
 ;
 ; Build (CI or local, on Windows; ISCC is the Inno Setup 6 compiler):
-;   ISCC.exe /DAppVersion=1.31.23 ^
+;   ISCC.exe /DAppVersion=1.31.24 ^
 ;            /DAppImageDir=C:\path\to\build\compose\binaries\main\app\opi ^
 ;            /DOutputDir=C:\path\to\dist scripts\windows\opi.iss
 ;
@@ -80,6 +80,7 @@ AppPublisherURL={#AppURL}
 AppSupportURL={#AppURL}
 AppUpdatesURL={#AppURL}
 DefaultDirName={autopf}\opi
+DisableDirPage=yes ; 交互固定在 Program Files（/DIR= 仍可用于静默安装）
 DefaultGroupName=opi
 DisableProgramGroupPage=yes
 DisableWelcomePage=yes
@@ -128,8 +129,8 @@ Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\runtime"
 
 [Dirs]
-; 2027-01-01：用户数据（自定义短语、学习词频、语音引擎）放安装目录 data；
-; 给 Users 修改权限，升级同目录不删，卸载时由下方提示决定保留/删除。
+; 自定义短语/学习词频放安装目录 data（语音引擎与模型在 %LOCALAPPDATA%\opi\models）；
+; 给 Users 修改权限方便用户写入，升级同目录不删，卸载时由下方提示决定保留/删除。
 Name: "{app}\data"; Permissions: users-modify
 
 [Files]
@@ -149,8 +150,8 @@ Name: "{app}\data"; Permissions: users-modify
 ; hit. If a file still cannot be moved, the install fails loudly; close the
 ; holding app and retry — never schedule a reboot. MoveLockedFile(True) handles
 ; the DLL and the dictionary before this line.
-; 语音运行时（opi_asr.dll / sherpa-onnx-*.dll / onnxruntime.dll）也在这个通配里，
-; 由 desktop/build.gradle.kts 的 buildOpiAsr 放进 app image，无需逐文件列。
+; 语音运行时（opi_asr.dll / sherpa-onnx-*.dll / onnxruntime.dll）不随包，
+; 由设置页按需下载到 %LOCALAPPDATA%\opi\models\engine，不在这里。
 Source: "{#AppImageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; IMM32 兼容输入法（2026-11-02）：IMM32 只从 System32 加载 .ime；文件随安装器
 ; 嵌入，卸载由 [Files] 记录 + [UninstallDelete] 兜底删除。注册表键在 [Registry] 删除。
@@ -162,8 +163,9 @@ Type: files; Name: "{sys}\opi_imm32.ime"
 ; Remove everything under {app}, including files the uninstall log did not record
 ; (logs, stale jars). A locked tsf_opi.dll is moved out of {app} before this runs
 ; (MoveLockedTsfDllOut); the directory is deleted now, without a reboot. 2027-01-01:
-; {app}\data is user data (custom phrases / learned words / speech engine) and is
+; {app}\data is user data (custom phrases / learned words) and is
 ; only removed when the user chooses not to keep user data (see Init prompt / [Code]).
+; Speech engine/models live in %LOCALAPPDATA%\opi\models (removed by PurgeUserData).
 Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\runtime"
 
@@ -207,15 +209,14 @@ Root: HKLM64; Subkey: "Software\opi"; ValueType: string; ValueName: "InstallDir"
 ; 已打开的应用关闭重开。静默安装不重启 Explorer。
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{tmp}\opi-restart-tsf.ps1"""; Flags: runhidden runasoriginaluser skipifsilent; StatusMsg: "正在重启占用旧版输入法的应用…"
 Filename: "{app}\app\launch-and-restart.cmd"; Description: "打开 opi（无需注销；新打开的应用生效，已打开的应用请关闭重开）"; Flags: postinstall nowait skipifsilent runasoriginaluser
-; 跨设备剪贴板防火墙规则（2026-11-02）：只放行 opi.exe，覆盖全部网络类型。
-; 只看专用/域网络时，被 Windows 判成「公用」的 Wi-Fi 收不到发现报文，用户
-; 会看到「一台设备都没有」。规则仍只放行该程序，不写端口/协议。
+; 跨设备剪贴板防火墙规则（2026-11-02）：只放行 opi.exe，且只在专用/域网络生效
+; （不在公用网络暴露本地发现/会话监听口）。规则只放行该程序，不写端口/协议。
 ; 先删后加，升级不会叠出重复规则；静默安装也执行（Flags 没有 skipifsilent）。
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""opi LAN discovery"""; Flags: runhidden
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""opi LAN sessions"""; Flags: runhidden
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""opi LAN clipboard"""; Flags: runhidden
 ; 单条程序级规则：不写具体端口/协议，端口由程序内部管理、界面不公开。
-Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""opi LAN clipboard"" dir=in action=allow program=""{app}\opi.exe"" profile=private,domain,public enable=yes"; Flags: runhidden
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""opi LAN clipboard"" dir=in action=allow program=""{app}\opi.exe"" profile=private,domain enable=yes"; Flags: runhidden
 
 [UninstallRun]
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""opi LAN discovery"""; Flags: runhidden
@@ -350,9 +351,9 @@ begin
     if ResultCode = 0 then
       Log('opi: regsvr32 succeeded but the CTF profile key is missing: ' + ProfileKey)
     else
-      Log('opi: TSF registration FAILED; details in %ProgramData%\opi\tsf-register.log');
+      Log('opi: TSF registration FAILED; details in <install>\tsf-register.log');
     if not WizardSilent then
-      MsgBox('小欧输入法注册失败（详见 %ProgramData%\opi\tsf-register.log）。' + #13#10 +
+      MsgBox('小欧输入法注册失败（详见安装目录下的 tsf-register.log）。' + #13#10 +
         '安装文件已就位，但输入法不会出现在键盘列表里。' + #13#10 + #13#10 +
         '请重启 Windows 后再运行一次安装程序；若仍失败，请把该日志发给开发者。',
         mbError, MB_OK);
@@ -471,7 +472,7 @@ begin
     // full purge for scripted/clean-machine use.
     if DeleteUserData then
       PurgeUserData();
-    // 安装目录 data（自定义短语/学习词频/语音引擎）同样按用户选择处理：保留时不动，
+    // 安装目录 data（自定义短语/学习词频）同样按用户选择处理：保留时不动，
     // 选删除或 /DELETEUSERDATA 时一并清掉（[UninstallDelete] 不再递归删 {app}）。
     if DeleteUserData then
       DelTree(ExpandConstant('{app}\data'), True, True, True);

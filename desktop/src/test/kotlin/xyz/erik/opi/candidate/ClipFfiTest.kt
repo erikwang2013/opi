@@ -31,8 +31,8 @@ class ClipFfiTest {
         val c = ffiCandidates(null, "/opt/opi/bin/opi", windows = false, userDir = "/work/desktop")
         assertTrue(c.contains("/opt/opi/lib/app/libopi_ffi.so"))
         assertTrue(c.contains("/opt/opi/bin/libopi_ffi.so"))
-        assertTrue(c.contains("/work/target/release/libopi_ffi.so"))
-        assertEquals("opi_ffi", c.last())
+        assertTrue("打包模式不含开发路径", c.none { it.contains("/work/target") })
+        assertTrue("打包模式不搜索系统库名", c.none { it == "opi_ffi" })
     }
 
     @Test

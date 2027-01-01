@@ -7,15 +7,15 @@
 //! 头注释互为镜像，改协议须同步两处）
 //!
 //! ```text
-//! 管道名：新版 `\\.\pipe\opi-v2`，旧版兼容 `\\.\pipe\opi`（两条都监听，
+//! 管道名：新版 `\\.\pipe\opi-v3`（认证），v1.31.23 兼容 `\\.\pipe\opi-v2`（两条都监听，
 //! 各单实例；字节流模式，'\n' 分帧，UTF-8）。**旧管道名永不改**，见
-//! PipeServer.kt 的 PRIMARY_PIPE_NAME / LEGACY_PIPE_NAME。
+//! PipeServer.kt 的 PRIMARY_PIPE_NAME / V2_COMPAT_PIPE_NAME。
 //! 角色：本窗口为 SERVER 监听管道；TSF 插件进程为 CLIENT（窗口启动后连接）。
 //! 单实例的共享方式：宿主失活（焦点切走/切换应用）时客户端主动断开
 //! （crates/tsf-opi/src/tsf.rs 的 Deactivate → TsfSink::disconnect），本侧
 //! serveLoop 的 finally 隐藏窗口并重建实例，下一个应用按键时再惰性连上。
-//! 2026-10-25 起升级前已打开的应用仍连旧管道：新版 DLL 走 v2，旧 DLL 走 opi，
-//! 两条互不抢占，覆盖安装后不必注销（旧应用重启一次即换到 v2）。
+//! 升级前已打开的应用仍连 v2：新版 DLL 走 v3（认证），旧 DLL 走 v2 兼容服务端，
+//! 两条互不抢占；更早的 `opi` 管道服务端已退役。
 //!
 //! TSF(CLIENT) → 本窗(SERVER)：
 //!   show      {"type":"show","buffer":"ni","candidates":["你","尼",...],
@@ -136,7 +136,7 @@ fun main(args: Array<String>) {
         }
     }
     // 候选窗（Windows 无 --statusbar/--settings）只能有一个实例：重复实例抢不到
-    // `opi-v2` 管道时会一直重试而不是退出，现场表现为多个 opi.exe 常驻。
+    // 单实例锁失败时会一直重试而不是退出，现场表现为多个 opi.exe 常驻。
     val candidate = isWindows() && "--statusbar" !in args && "--settings" !in args
     if (candidate && !acquireCandidateLock()) {
         println("[opi] another candidate window is already running; exiting")
@@ -195,8 +195,7 @@ private fun runApp(args: Array<String>) = application {
         LocalFontFamilyResolver provides remember { createFontFamilyResolver() },
     ) {
         val model = remember { CandidateModel() }
-        // 2026-10-25 热升级隔离：新版 DLL 连 opi-v2，升级前已打开的应用里的旧 DLL
-        // 仍连 opi。两条都服务：旧应用照常出候选，新应用不再被旧宿主占住管道。
+        // v3（认证）服务新版 DLL；v2 仅作 v1.31.23 旧 DLL 的过渡兼容，不再监听更早的 `opi`。
         val primary = remember {
             PipeServer(
                 model, PRIMARY_PIPE_NAME, CandidateSource.PRIMARY,
@@ -204,7 +203,7 @@ private fun runApp(args: Array<String>) = application {
             ).also { it.start() }
         }
         val legacy = remember {
-            PipeServer(model, LEGACY_PIPE_NAME, CandidateSource.LEGACY).also { it.start() }
+            PipeServer(model, V2_COMPAT_PIPE_NAME, CandidateSource.LEGACY).also { it.start() }
         }
         // 控制面只接 PRIMARY（旧 DLL 的 im= 不可信，状态栏据此隐藏而不是卡住）。
         remember { ControlServer(primary).also { it.start() } }
@@ -262,7 +261,7 @@ private fun runApp(args: Array<String>) = application {
         // 以省下 Skiko/D3D 的开销，但 2026-10-21 真机验证发现：Compose 1.11 的
         // `application` 在**没有任何 Window** 时会在 `Recomposer.close/join` 后直接返回
         // （反编译 Application_desktopKt$awaitApplication$2$1$2 确认），于是候选进程
-        // 启动即退出 —— `\\.\pipe\opi-v2` / `\\.\pipe\opi-control-v2` 都不存在，候选窗与
+        // 启动即退出 —— `\\.\pipe\opi-v3` / `\\.\pipe\opi-control-v2` 都不存在，候选窗与
         // 状态栏都拿不到 TSF 状态。**必须保留一个 Window 让 application 活着**；
         // 不可见时不绘制（见 Skiko Direct3DRedrawer.frameDispatcher 的 isShowing 分支）。
         Window(

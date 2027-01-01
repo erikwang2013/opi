@@ -78,7 +78,7 @@ internal class SpeechHostImpl {
         val languageChanged = next.language != config.language
         config = next
         if (wasEnabled && (!enabled || languageChanged)) commands.offer(SpeechCommand.Cancel)
-        // 开启语音/切换引擎时预加载：第一次点话筒不再现场读 239/358MB 模型。
+        // 开启语音/切换引擎时预加载：第一次点话筒不再现场读 230/359MB 模型。
         if (enabled && (!wasEnabled || languageChanged)) commands.offer(SpeechCommand.Warm)
     }
 
@@ -169,7 +169,7 @@ internal class SpeechHostImpl {
         }
 
 
-        /** 加载/复用引擎；warm 不触发完整包解压，避免启动时先把语音线程堵死。 */
+        /** 加载/复用引擎；warm 不触发下载，避免启动时先把语音线程堵死。 */
         private fun ensureEngine(
             engine: SpeechEngine,
             updateErrors: Boolean,
@@ -177,14 +177,14 @@ internal class SpeechHostImpl {
             language: SpeechLanguage = config.language,
         ): LoadedAsr? {
             val root = speechModelRoot()
-            // 先查引擎再查模型：普通/基础包最容易先下 239 MB 模型、最后才发现引擎
+            // 先查引擎再查模型：普通/基础包最容易先下 230 MB 模型、最后才发现引擎
             // 还没下，提示还只说“模型未下载”。引擎是前置依赖，错误顺序要一致。
-            if (!SpeechEnginePack.bundled() && !SpeechEnginePack.ready()) {
+            if (!SpeechEnginePack.ready()) {
                 if (updateErrors) {
                     fail(
                         if (SpeechEnginePack.supported()) {
                             "Speech engine not downloaded (about ${SpeechEnginePack.approxMb()} MB): " +
-                                "open Settings → Speech to download the engine, then the model"
+                                "open Settings → Speech to download the engine first, then the model"
                         } else {
                             "No speech engine component available on this platform"
                         },
@@ -194,27 +194,8 @@ internal class SpeechHostImpl {
             }
             if (!modelReady(engine, root)) {
                 if (!updateErrors) return null
-                if (!bundledJar()) {
-                    fail("Model ${engine.title} not downloaded (about ${engine.approxMb()} MB): open Settings → Speech to download")
-                    return null
-                }
-                val prep = ensureBundledModels(
-                    root, engine,
-                    onProgress = { done, total ->
-                        val pct = if (total <= 0) 0 else (done * 100 / total).toInt().coerceIn(0, 100)
-                        update(ui.copy(text = "Preparing bundled model… $pct%"))
-                    },
-                    isCancelled = { epoch != startEpoch },
-                )
-                when (prep) {
-                    ModelPrep.Cancelled -> return null
-                    is ModelPrep.Failed -> {
-                        fail(prep.message)
-                        return null
-                    }
-                    ModelPrep.Ready -> Unit
-                }
-                update(ui.copy(text = "Loading model…"))
+                fail("Model ${engine.title} not downloaded (about ${engine.approxMb()} MB): open Settings → Speech to download")
+                return null
             }
             // 文件齐全但清单缺失（旧版下载/解压）⇒ 补写；Rust 加载器无条件读它。
             ensureModelManifest(engine, root)

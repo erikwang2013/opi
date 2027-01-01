@@ -11,7 +11,7 @@
 >
 > `harmony/` 现在是完整的 hvigor 工程（工程根 = `harmony/`，模块 = `harmony/entry/`）。
 > 本机 Command Line Tools 5.1.1.820 / API 19 上实测 `hvigorw assembleHap` **成功**，
-> 产出 **unsigned HAP**（`entry-default-unsigned.hap`；debug 约 6.6 MB，release 约 6.4 MB）。
+> 产出 **unsigned HAP**（`entry-default-unsigned.hap`；早期仅扩展代码时 debug 约 6.6 MB / release 约 6.4 MB，现随词库与语音运行时约 59 MB，以站点下载页为准）。
 > 源码已迁到 `harmony/entry/src/main/{ets,resources,cpp}`；**下文出现的旧路径
 > （`harmony/ets/**`、`harmony/cpp/**`、`harmony/resources/**`）都是历史记录**，
 > 新旧对照表见 **§0**。
@@ -566,9 +566,11 @@ ArkTS 侧每一个 IME Kit 调用都是**凭记忆写的**，`harmony/README.md`
 
 ### 4.2 Rust 产物怎么进包
 
-**出的是 `.so` 一个，不是两个**：Rust 侧产**静态库** `libopi_ffi.a`（第 1 步），
-由 `CMakeLists.txt` 与 `napi_bridge.c` 一起链成 **`libopiime.so`**，
-HAP 里只装这一个原生库 —— 这也是选静态库而不是 `cdylib` 的理由（`harmony/README.md`「构建集成」）。
+Rust 侧产**静态库** `libopi_ffi.a`（第 1 步），由 `CMakeLists.txt` 与 `napi_bridge.c` 一起链成 **`libopiime.so`**；
+这是选静态库而不是 `cdylib` 的理由（`harmony/README.md`「构建集成」）。**语音运行时另行打进 HAP**：
+`scripts/prepare_harmony_asr.sh <normal|full>` 交叉编译 `libopi_asr.so` 并复制 `libsherpa-onnx-c-api.so`、
+`libonnxruntime.so`、`libc++_shared.so` 到 `entry/libs/arm64-v8a`；三档均不随包语音模型（`rawfile/asr` 被清空，
+模型在设置页按需下载）。构建 HAP 前必须先运行该脚本（以及 `scripts/prepare_harmony_dicts.sh`），否则 CMake 链接会失败。
 
 ### 4.3 体积
 
@@ -580,8 +582,8 @@ HAP 里只装这一个原生库 —— 这也是选静态库而不是 `cdylib` �
 ⚠️ 那三条 `target_link_options`（`--gc-sections` / `--allow-multiple-definition` / `-s`）
 被 GNU ld 接受，**但 OHOS 的 ld（lld）认不认没验** —— `CMakeLists.txt` 里原本就标了「凭记忆的兜底」。
 
-> **2026-10-20 体积大头变了**：release HAP 48 MB 里 **42 MB 是三张词库**
-> （`luna` 33.3 MB + `stroke` 5.4 MB + `wubi86` 3.2 MB），`.so` 只有 3.2 MB。
+> **2026-10-20 体积大头变了**：当时 release HAP 48 MB 里 **42 MB 是三张词库**
+> （`luna` 33.3 MB + `stroke` 5.4 MB + `wubi86` 3.2 MB），`.so` 只有 3.2 MB（现随语音运行时 HAP 约 59 MB，以站点下载页为准）。
 > 再压缩要从词库下手，不是 strip。
 
 ---
@@ -841,6 +843,8 @@ comm -23 \
 > 6 位确认码，不再自动信任未知设备），文件分块限速上限 2 GiB/s。
 >
 > **2026-12-31（v1.31.21）**：关闭跨设备剪贴板开关时不再把对端 `clipboard_received` 写入系统剪贴板；撤销设备持久生效，配对与入站传输落盘由共享内核加固（不覆盖同名文件、不截断已有 `.part`、配对防冒名与限流）。
+
+> **2027-01-01（v1.31.24）**：语音引擎内置、模型按需下载（HAP 约 59 MB，低于 100 MB）；移除内置模型残留分支与旧阶段枚举，补齐 `en_US` 字符串资源；HAP 本地构建通过；补齐发布来源校验与体积门禁。
 
 > **2027-01-01（v1.31.23）**：拼音主词库新增全国村级地名、自然地理、景区名胜、历史古称/别称、神话传说与常用人名/影视/游戏/体育赛事词条并改用 v2 紧凑压缩，繁体/笔画/五笔码表改用 v2/v3 格式、词库体积下降约三成；五笔字母键长按可选择该键全部字根。
 

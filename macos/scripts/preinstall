@@ -18,6 +18,31 @@
 # 其余部分的现状一致（见 macos/README.md 的「未验证」清单）。
 set -u
 
+# 旧完整包把模型放在 app bundle 的 Resources/asr。新包不再内置；升级时把旧模型
+# 复制到每个用户的 ~/Library/Application Support/opi/asr，避免用户重新下载数百 MB。
+OLD_ASR="/Library/Input Methods/OpiInputMethod.app/Contents/Resources/asr"
+if [ -d "$OLD_ASR" ]; then
+    for home in /Users/*; do
+        user="$(basename "$home")"
+        [ "$user" = "Shared" ] && continue
+        id "$user" >/dev/null 2>&1 || continue
+        base="$home/Library/Application Support/opi"
+        dest="$base/asr"
+        # 用户可预建符号链接；root 安装脚本绝不跟随它们写文件。
+        if [ -L "$home" ] || [ -L "$home/Library" ] || [ -L "$home/Library/Application Support" ] \
+            || [ -L "$base" ] || [ -L "$dest" ]; then
+            continue
+        fi
+        if [ ! -d "$dest" ]; then
+            mkdir -p "$base" 2>/dev/null || continue
+            [ -L "$base" ] && continue
+            if cp -R "$OLD_ASR" "$dest" 2>/dev/null; then
+                chown -R "$user:$(id -gn "$user")" "$base" 2>/dev/null || true
+            fi
+        fi
+    done
+fi
+
 killall OpiInputMethod 2>/dev/null || true
 i=0
 while pgrep -q OpiInputMethod 2>/dev/null && [ "$i" -lt 20 ]; do

@@ -30,7 +30,7 @@ export function create(modelsDir: string): number {
   const cfg: AsrConfigJson = {
     models_dir: modelsDir,
     language: 'auto',
-    verify_models: false, // 下载/内置拷贝时已校验 SHA-256；加载时只查大小，不重算 239MB
+    verify_models: true, // 加载前逐文件校验 SHA-256（与界面承诺一致）
     num_threads: 2,
     max_segment_ms: 3000 // 连续听写：每 3 秒收一段
   };

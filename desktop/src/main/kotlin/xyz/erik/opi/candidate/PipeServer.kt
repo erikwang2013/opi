@@ -16,9 +16,9 @@
 //! 注意：单实例管道挡不住**同机**任意进程连接（本侧与前端的信任边界是「用户会话」，
 //! 不是进程）；PIPE_REJECT_REMOTE_CLIENTS 只是纵深防御，真正的 DoS 防线是上面第 1、2 条。
 //!
-//! 2026-10-25：本类实例化两次（PRIMARY = `opi-v2`，LEGACY = `opi`），各自单实例、
-//! 共享 [CandidateModel]；取舍见 [acceptsShow]/[hidesModel] 与类注释。控制请求只走
-//! PRIMARY —— LEGACY 的对端是旧 DLL，状态不可信。
+//! 2026-10-25：本类实例化两次（PRIMARY = `opi-v3` 认证，LEGACY 源 = `opi-v2` 过渡兼容），
+//! 各自单实例、共享 [CandidateModel]；取舍见 [acceptsShow]/[hidesModel] 与类注释。
+//! 控制请求只走 PRIMARY —— LEGACY 的对端是旧 DLL，状态不可信。
 
 package xyz.erik.opi.candidate
 
@@ -87,8 +87,8 @@ private const val MAX_PENDING = 1 shl 20
 /**
  * 管道服务器：接受 TSF 客户端连接 → 读消息更新模型 → 回复 select/翻页。
  *
- * 候选窗进程开两个实例：[CandidateSource.PRIMARY]（`opi-v2`，新版 DLL）与
- * [CandidateSource.LEGACY]（`opi`，升级前已打开的应用里的旧 DLL）。两者共用一个
+ * 候选窗进程开两个实例：[CandidateSource.PRIMARY]（`opi-v3`，认证，新版 DLL）与
+ * [CandidateSource.LEGACY]（`opi-v2`，v1.31.23 旧 DLL 过渡兼容）。两者共用一个
  * [CandidateModel]：PRIMARY 的消息优先，LEGACY 只在 PRIMARY 没显示时补位 ——
  * 这样旧宿主占着旧管道既不影响新前台应用，也仍能给自己出候选。
  *
@@ -102,6 +102,11 @@ internal class PipeServer(
     /** 客户端接入/断开时回调（PRIMARY 用它 `SetEvent` 唤醒状态栏；LEGACY 不用）。 */
     private val onClientChanged: (() -> Unit)? = null,
 ) {
+
+    /** PRIMARY 启动时确保令牌存在（ControlServer 复用同一文件；构造期不写盘，便于 Linux 测试）。 */
+    private val authToken: String? by lazy {
+        if (source == CandidateSource.PRIMARY) ensureControlToken() else null
+    }
 
     /**
      * 最近一次客户端的连接句柄（UI 点击 select/翻页用）。读写全部在 [connLock] 下 ——
@@ -125,6 +130,7 @@ internal class PipeServer(
     private val ctlLock = Any()
 
     fun start() {
+        if (source == CandidateSource.PRIMARY) authToken
         thread(isDaemon = true, name = "opi-pipe-$source") { serveLoop() }
     }
 
@@ -149,6 +155,10 @@ internal class PipeServer(
                 }
                 pipe = created
                 if (!connect(created)) continue // 没连上：finally 关句柄，下一轮重建
+                if (source == CandidateSource.PRIMARY) {
+                    val token = authToken
+                    if (token == null || !pipeAuthServerHandshake(created, token)) continue
+                }
                 hadClient = true
                 synchronized(connLock) { lastClientPipe = created }
                 // 状态栏立刻补读（切换输入法/切回 opi 不再等 1s 轮询）。

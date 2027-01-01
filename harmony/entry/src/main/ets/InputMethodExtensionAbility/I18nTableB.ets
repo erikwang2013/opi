@@ -224,7 +224,7 @@ Server returned \t服务器返回
 Version information has no valid version number\t版本信息缺少有效版本号
 Current version unknown\t当前版本号未知
 If Windows cannot find devices, check that the installer's program-scoped firewall rule is enabled.\tWindows 若发现不到设备，请确认安装器添加的程序级防火墙规则未被禁用。
-· The Windows installer adds a program-scoped inbound rule for opi.exe on all network types.\t· Windows 安装器会为 opi.exe 添加覆盖全部网络类型的程序入站规则。
+· The Windows installer adds a program-scoped inbound rule for opi.exe on private/domain networks only.\t· Windows 安装器会为 opi.exe 添加仅在专用/域网络生效的程序入站规则。
 If it still cannot connect, check in Windows Security that the rule is enabled.\t若仍连不上，请到 Windows 安全中心确认该规则未被禁用。
 Chinese\t中文短语
 English\t英文短语
@@ -335,18 +335,15 @@ Cross-device clipboard is off; not sent\t跨设备剪贴板未开启，未发送
 User words are stored in this app's container; import/export is not supported.\t用户词保存在本机应用容器内；不支持导入/导出。
 Transfer\t传输
 Chinese\t中文
-Failed to prepare the built-in voice model; retry or reinstall the full package\t内置语音模型准备失败，请重试或重新安装完整包
 Voice engine initialisation failed\t语音引擎初始化失败
 Voice engine initialisation failed: \t语音引擎初始化失败：
 Voice model failed to load\t语音模型加载失败
 Voice model failed to load: \t语音模型加载失败：
 Voice model not downloaded; go to Settings → Voice input to download\t语音模型尚未下载，请到「设置 → 语音输入」下载
 Download voice models\t下载语音模型
-Built-in model (prepared on first use)\t内置模型（首次使用时自动准备）
 On-device recognition; audio is never uploaded; a mic appears on the keyboard toolbar when enabled\t本地识别，录音不上传；开启后键盘工具条出现麦克风
 Model\t模型
 Downloading model\t正在下载模型
-Preparing built-in model…\t正在准备内置模型…
 Voice model unavailable\t语音模型不可用
 Retry download\t重试下载
 Retry preparation\t重试准备

@@ -95,12 +95,15 @@ internal fun asrCandidates(
             out += root.resolve(sub).resolve(name).toString()
         }
     }
-    // 普通包/基础包：按需下载的引擎落在用户模型目录 engine/ 下。
+    // 按需下载的引擎落在用户私有模型目录 engine/ 下。
     engineDir?.takeIf { it.isNotBlank() }?.let { out += File(it).resolve(name).toString() }
-    // 开发/测试：Gradle 测试的 CWD = desktop/，打包任务的 CWD = desktop/ 亦然。
-    out += Paths.get(userDir).resolve("../target/release/$name").normalize().toString()
-    out += Paths.get(userDir).resolve("target/release/$name").normalize().toString()
-    out += "opi_asr"
+    // 开发/测试（无 jpackage.app-path）：Gradle 测试的 CWD = desktop/。
+    // 已打包运行时不搜 CWD / 系统库名，避免被当前目录或 PATH 里的同名库劫持。
+    if (appPath.isNullOrBlank()) {
+        out += Paths.get(userDir).resolve("../target/release/$name").normalize().toString()
+        out += Paths.get(userDir).resolve("target/release/$name").normalize().toString()
+        out += "opi_asr"
+    }
     return out.toList()
 }
 

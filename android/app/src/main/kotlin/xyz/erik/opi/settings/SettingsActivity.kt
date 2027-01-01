@@ -30,9 +30,10 @@ import xyz.erik.opi.jni.EngineLoader
 class SettingsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        UiLang.ensure(applicationContext)
         setContentView(
             TextView(this).apply {
-                text = "Loading dictionaries…"
+                text = UiLang.t("Loading dictionaries…")
                 gravity = Gravity.CENTER
             },
         )
@@ -65,7 +66,11 @@ class SettingsActivity : ComponentActivity() {
         if (prefs.getString("dismissed_version", "") == BuildConfig.VERSION_NAME) return
         AlertDialog.Builder(this)
             .setTitle(UiLang.t("Speech engine not installed"))
-            .setMessage(UiLang.t("Download the speech engine (about 8 MB) to use offline voice input? Choose Not now to skip; you can still download it later in Settings → Speech."))
+            .setMessage(
+                UiLang.t("Download the speech engine (about ") +
+                    "${AsrEngine.APPROX_BYTES / 1_048_576}" +
+                    UiLang.t(" MB) to use offline voice input? Choose Not now to skip; you can still download it later in Settings → Speech."),
+            )
             .setPositiveButton(UiLang.t("Download")) { _, _ ->
                 AsrEngineDownloader.download(applicationContext)
             }

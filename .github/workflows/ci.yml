@@ -23,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - run: bash scripts/check-versions.sh
 
       # Android versionCode 是**独立递增计数器**（97→98→…，不是 maj.min.pat 编码），
@@ -40,7 +42,7 @@ jobs:
             exit 1
           }
           # 只浅取最新那一个 tag（本仓 tag 多，全取一遍等于把历史整棵树拉下来）。
-          tag="$(git ls-remote --tags --refs origin 'v[0-9]*' | sed 's#.*refs/tags/##' | sort -V | tail -n1)"
+          tag="$(git ls-remote --tags --refs origin 'v[0-9]*' | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1)"
           [ -n "$tag" ] || { echo "::error::远端没有 v* tag —— 无法判断 versionCode 是否递增"; exit 1; }
           git fetch --depth=1 --no-tags origin "refs/tags/$tag:refs/tags/$tag"
           old="$(git show "$tag:android/app/build.gradle.kts" | sed -n 's/^ *versionCode = \([0-9][0-9]*\).*/\1/p')"
@@ -64,6 +66,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       # 钉版本，与本地开发用的 v1.7.12 对齐；升级时两边一起换。
       - name: 下载 actionlint v1.7.12
         run: |
@@ -82,6 +86,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - run: python3 -m unittest discover -s scripts/tests -v
 
   rust:
@@ -89,6 +95,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       # targets 里带上 Windows 与 Apple 目标：TSF 代码在 #[cfg(target_os = "windows")] 下，
       # 而 ios/ 与 macos/ 的 Swift 草案**本仓库无法编译**（需 macOS + Xcode）——
@@ -126,7 +134,7 @@ jobs:
       # 干净 runner 上它会 skip（reviewer 2026-10-28 指出）。后面的 C 消费者/JNI
       # smoke 复用同一份产物。
       - name: cargo build -p opi_ffi --release（供 c_abi_contract 符号门禁）
-        run: cargo build -p opi_ffi --release
+        run: cargo build -p opi_ffi --release --locked
 
       # rust-cache 会清掉 target 里不被依赖图引用的 .so；sherpa 的运行库因此可能
       # 只留在下载缓存里。测试前补回 deps，并给找不到库的坏缓存一次重建机会。
@@ -146,10 +154,10 @@ jobs:
       - name: cargo test --workspace --no-fail-fast
         run: |
           export LD_LIBRARY_PATH="$PWD/target/debug/deps:$PWD/target/debug${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-          cargo test --workspace --no-fail-fast
+          cargo test --workspace --no-fail-fast --locked
 
       - name: cargo clippy --workspace --all-targets -- -D warnings
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
       # ---- 两条**消费者/宿主侧**门禁，此前都不在 CI 里 ----
       #
@@ -227,6 +235,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - id: msrv
         name: 从 Cargo.toml 取 rust-version
@@ -263,6 +273,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
@@ -284,6 +296,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
@@ -314,6 +328,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       # 这个 job 补上两件此前无人守的事：
       #
@@ -855,6 +871,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       # 2026-10-20 白屏根因：完成页脚本结束 Explorer 后，靠「等待 + 回退启动」拉回；
       # 等待对 loopback 立即返回，回退又可能与 Winlogon 抢或带错令牌，桌面会停在空白。

@@ -112,7 +112,7 @@ internal fun UpdateDownloadSection(
                 if (state.shaOk == true) {
                     Text(
                         "Open file", fontSize = 12.sp, color = SymAccent,
-                        modifier = Modifier.clickable { downloader.openFile(state.file)?.let { note = it } }
+                        modifier = Modifier.clickable { downloader.openFile(state)?.let { note = it } }
                             .padding(end = 14.dp),
                     )
                 }

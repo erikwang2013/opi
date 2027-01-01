@@ -3,20 +3,33 @@
 # SPDX-License-Identifier: MIT
 """校验发布 tag 内的 site/version.json 与本次发布资产一致。
 
-## 为什么要有这个门禁
-
 发布产物 build 之后再回填 `site/version.json` 的 size/sha256，回填提交曾落在
 tag 之后：线上站点正确，但 tag 自带的清单包摘要全是 null，从 tag 重建/部署
 不可复现。attach-release 在附资产前运行本脚本，tag 清单不齐或与已归位资产
-大小不符就直接失败。
+大小/摘要不符就直接失败。本地资产逐文件计算 SHA-256；只有 Release 已存在而本次
+没带到的条目只能核存在性（调用方应尽量带齐资产）。
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import string
 import sys
 from pathlib import Path
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def is_sha256(value: object) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(c in string.hexdigits for c in value)
 
 
 def main() -> int:
@@ -38,56 +51,48 @@ def main() -> int:
     if not isinstance(packages, dict) or not packages:
         errors.append("tag version.json 缺少 packages")
         packages = {}
+
+    entries: list[tuple[str, object, bool]] = []
     for platform, tiers in packages.items():
-        if not isinstance(tiers, dict):
-            continue
-        for tier, entry in tiers.items():
-            label = f"packages.{platform}.{tier}"
-            sha = entry.get("sha256") if isinstance(entry, dict) else None
-            size = entry.get("size") if isinstance(entry, dict) else None
-            url = entry.get("url") if isinstance(entry, dict) else None
-            if not isinstance(sha, str) or len(sha) != 64:
-                errors.append(f"{label}: 缺少 64 位 sha256（tag 未回填发布产物）")
-            if not isinstance(size, int):
-                errors.append(f"{label}: 缺少 size")
-            if not isinstance(url, str) or "/" not in url:
-                errors.append(f"{label}: 缺少下载 url")
-                continue
-            name = url.rsplit("/", 1)[-1]
-            path = args.assets / name
-            if path.is_file():
-                if isinstance(size, int) and path.stat().st_size != size:
-                    errors.append(f"{label}: 资产大小 {path.stat().st_size} ≠ tag 清单 {size}")
-            elif name not in existing:
-                errors.append(f"{label}: Release 与本次资产都找不到 {name}")
+        if isinstance(tiers, dict):
+            for tier, entry in tiers.items():
+                entries.append((f"packages.{platform}.{tier}", entry, True))
     components = data.get("components")
-    if isinstance(components, dict):
+    if components is not None and not isinstance(components, dict):
+        errors.append("tag version.json components 不是对象")
+    elif isinstance(components, dict):
         for key, entry in components.items():
-            if not key.startswith("asr-engine-"):
-                continue
-            label = f"components.{key}"
-            sha = entry.get("sha256") if isinstance(entry, dict) else None
-            size = entry.get("size") if isinstance(entry, dict) else None
-            url = entry.get("url") if isinstance(entry, dict) else None
-            if not isinstance(sha, str) or len(sha) != 64:
-                errors.append(f"{label}: 缺少 64 位 sha256")
-            if not isinstance(size, int):
-                errors.append(f"{label}: 缺少 size")
-            if not isinstance(url, str) or "/" not in url:
-                errors.append(f"{label}: 缺少下载 url")
-                continue
-            name = url.rsplit("/", 1)[-1]
-            path = args.assets / name
-            if path.is_file():
-                if isinstance(size, int) and path.stat().st_size != size:
-                    errors.append(f"{label}: 资产大小 {path.stat().st_size} ≠ tag 清单 {size}")
-            elif name not in existing:
+            # dicts/asr 模型包直接部署在站点（不进 GitHub Release），其余组件随 Release。
+            entries.append((f"components.{key}", entry, key.startswith("asr-engine-")))
+
+    for label, entry, require_presence in entries:
+        sha = entry.get("sha256") if isinstance(entry, dict) else None
+        size = entry.get("size") if isinstance(entry, dict) else None
+        url = entry.get("url") if isinstance(entry, dict) else None
+        if not is_sha256(sha):
+            errors.append(f"{label}: 缺少 64 位十六进制 sha256（tag 未回填发布产物）")
+        if not isinstance(size, int):
+            errors.append(f"{label}: 缺少 size")
+        if not isinstance(url, str) or "/" not in url:
+            errors.append(f"{label}: 缺少下载 url")
+            continue
+        name = url.rsplit("/", 1)[-1]
+        path = args.assets / name
+        if path.is_file():
+            if isinstance(size, int) and path.stat().st_size != size:
+                errors.append(f"{label}: 资产大小 {path.stat().st_size} ≠ tag 清单 {size}")
+            if is_sha256(sha):
+                got = sha256_file(path)
+                if got != sha.lower():
+                    errors.append(f"{label}: 资产 sha256 {got} ≠ tag 清单 {sha}")
+        elif name not in existing:
+            if require_presence or not label.startswith("components."):
                 errors.append(f"{label}: Release 与本次资产都找不到 {name}")
     if errors:
         for err in errors:
             print(f"!! {err}", file=sys.stderr)
         return 1
-    print(f"OK: tag 清单 {len(packages)} 个平台与发布资产一致")
+    print(f"OK: tag 清单 {len(packages)} 个平台与 {len(entries)} 项资产一致")
     return 0
 
 

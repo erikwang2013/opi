@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 erik.xyz
 // SPDX-License-Identifier: MIT
 
-// 设置页「语音输入」区块：开关 + 模型状态 + normal 档下载（进度/重试）。
-// 模型在 full 档随包、首次预热时自动装；normal 档只从这里/预热外的下载入口触发。
+// 设置页「语音输入」区块：开关 + 模型状态 + 按需下载（进度/重试）。
+// 所有档位都不随包模型，只从这里按需下载。
 
 import * as AsrModels from './AsrModels';
 import * as AsrVoice from './AsrVoice';
@@ -21,7 +21,6 @@ export struct AsrSection {
   @State done: number = 0;
   @State total: number = AsrModels.TOTAL_BYTES;
   @State reason: string = '';
-  @State bundled: boolean = false;
   private timer: number = -1;
 
   aboutToAppear(): void {
@@ -44,7 +43,6 @@ export struct AsrSection {
   }
 
   private refresh(): void {
-    this.bundled = AsrVoice.modelBundled();
     const st: AsrModels.ModelStatus | null = AsrVoice.modelStatus();
     if (st === null) {
       this.phase = AsrModels.ModelPhase.Missing;
@@ -75,16 +73,12 @@ export struct AsrSection {
     switch (this.phase as AsrModels.ModelPhase) {
       case AsrModels.ModelPhase.Ready:
         return t('Ready');
-      case AsrModels.ModelPhase.Bundled:
-        return t('Built-in model (prepared on first use)');
-      case AsrModels.ModelPhase.Installing:
-        return t('Preparing built-in model…');
       case AsrModels.ModelPhase.Downloading:
         return `${t('Downloading model')} ${this.percent()}%`;
       case AsrModels.ModelPhase.Failed:
         return this.reason.length > 0 ? t(this.reason) : t('Voice model unavailable');
       default:
-        return t('Not downloaded') + t(' (') + `${Math.round(this.total / 1048576)}` + ' MB' + t(')');
+        return t('Not downloaded') + t(' (') + `${Math.ceil(this.total / 1048576)}` + ' MB' + t(')');
     }
   }
 
@@ -130,21 +124,13 @@ export struct AsrSection {
           Progress({ value: this.done, total: this.total, type: ProgressType.Linear })
             .width('100%').padding({ left: 14, right: 14 })
             .color(this.pal().accent)
-        } else if (!this.ready() && !this.bundled) {
+        } else if (!this.ready()) {
           Button(this.phase === (AsrModels.ModelPhase.Failed as number)
             ? t('Retry download') : t('Download voice models'))
             .fontSize(13).height(32).margin({ left: 14, right: 14, top: 4, bottom: 8 })
             .backgroundColor(this.pal().accent).fontColor(this.pal().highlightFg)
             .onClick(() => {
               AsrVoice.downloadModel();
-              this.refresh();
-            })
-        } else if (this.phase === (AsrModels.ModelPhase.Failed as number)) {
-          Button(t('Retry preparation'))
-            .fontSize(13).height(32).margin({ left: 14, right: 14, top: 4, bottom: 8 })
-            .backgroundColor(this.pal().accent).fontColor(this.pal().highlightFg)
-            .onClick(() => {
-              AsrVoice.retryPrepare();
               this.refresh();
             })
         }

@@ -8,6 +8,8 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
+import android.widget.Toast
+import xyz.erik.opi.i18n.UiLang
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -64,12 +66,15 @@ internal object AsrEngineDownloader {
                 main.post {
                     state = State.Done
                     running.set(false)
+                    Toast.makeText(app, UiLang.t("Speech engine downloaded"), Toast.LENGTH_SHORT).show()
                 }
             } catch (t: Throwable) {
                 Log.w(TAG, "ASR engine download failed", t)
+                val msg = t.message ?: "Download failed"
                 main.post {
-                    state = State.Failed(t.message ?: "Download failed")
+                    state = State.Failed(msg)
                     running.set(false)
+                    Toast.makeText(app, UiLang.t("Download failed: ") + UiLang.t(msg), Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -116,7 +121,7 @@ internal object AsrEngineDownloader {
         }
         try {
             val code = conn.responseCode
-            if (code !in 200..299) throw IOException("HTTP $code")
+            if (code !in 200..299) throw IOException("Server returned HTTP $code")
             val declared = conn.contentLength
             if (declared > 0 && declared.toLong() != expectedBytes) {
                 throw IOException("File size mismatch: server $declared, expected $expectedBytes")

@@ -22,23 +22,12 @@ on:
       - 'scripts/prepare_harmony_asr.sh'
       - 'scripts/prepare_harmony_dicts.sh'
       - '.github/workflows/harmony.yml'
-  pull_request:
-    paths:
-      - 'harmony/**'
-      - 'crates/**'
-      - 'shared/**'
-      - 'android/app/src/main/assets/**'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'scripts/prepare_harmony_asr.sh'
-      - 'scripts/prepare_harmony_dicts.sh'
-      - '.github/workflows/harmony.yml'
   workflow_dispatch:
     inputs:
       tier:
-        description: '语音模型档位：normal 按需下载，full 随包'
+        description: '语音模型档位：normal/full 均按需下载（full 为兼容档位）'
         type: choice
-        options: [normal, full]
+        options: [normal]
         default: normal
 
 permissions:
@@ -51,14 +40,14 @@ concurrency:
 env:
   HARMONY_CLI_HOME: ${{ vars.HARMONY_CLI_HOME || '/home/component/command-line-tools' }}
   CARGO_TERM_COLOR: always
-  # push/PR 只跑 normal；full 由手动触发（下载并校验 240 MB 模型后再打包）。
+  # push/PR 只跑 normal；full 手动触发（兼容档位：同样不随包模型）。
   VOICE_TIER: ${{ inputs.tier || 'normal' }}
 
 jobs:
   hap:
     name: assembleHap (unsigned, ${{ inputs.tier || 'normal' }})
-    # 自托管 runner 不跑 fork PR 的代码（PR 可改 harmony/** 与 prepare 脚本）。
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    # 自托管 runner 只跑 push/workflow_dispatch，不执行 PR 分支代码。
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, linux, harmony]
     timeout-minutes: 60
     steps:
@@ -83,18 +72,16 @@ jobs:
       - name: Prepare dictionary rawfiles
         run: scripts/prepare_harmony_dicts.sh
 
-      - name: Build native ASR engine and models
+      - name: Build native ASR engine (no bundled models)
         run: |
           set -euo pipefail
           scripts/prepare_harmony_asr.sh "$VOICE_TIER"
           test -s harmony/entry/libs/arm64-v8a/libopi_asr.so
           test -s harmony/entry/libs/arm64-v8a/libsherpa-onnx-c-api.so
           test -s harmony/entry/libs/arm64-v8a/libonnxruntime.so
-          case "$VOICE_TIER" in
-            normal) test ! -e harmony/entry/src/main/resources/rawfile/asr ;;
-            full) test -s harmony/entry/src/main/resources/rawfile/asr/manifest.json
-                  test -s harmony/entry/src/main/resources/rawfile/asr/sensevoice/model.int8.onnx ;;
-          esac
+          if [ -e harmony/entry/src/main/resources/rawfile/asr ]; then
+            echo "HAP must not bundle ASR models"; exit 1
+          fi
 
       - name: Build HAP
         run: |
@@ -113,14 +100,12 @@ jobs:
           for f in luna.opid stroke.opid wubi86.opid; do
             unzip -l "$HAP" | grep -q "resources/rawfile/$f" || { echo "HAP is missing rawfile/$f"; exit 1; }
           done
-          if [ "$VOICE_TIER" = "full" ]; then
-            for f in manifest.json sensevoice/model.int8.onnx sensevoice/tokens.txt vad/silero_vad.onnx; do
-              unzip -l "$HAP" | grep -q "resources/rawfile/asr/$f" || { echo "HAP is missing asr/$f"; exit 1; }
-            done
-          else
-            if unzip -l "$HAP" | grep -q 'resources/rawfile/asr/'; then
-              echo "normal HAP must not bundle ASR models"; exit 1
-            fi
+          if unzip -l "$HAP" | grep -q 'resources/rawfile/asr/'; then
+            echo "HAP must not bundle ASR models (all tiers download on demand)"; exit 1
+          fi
+          hap_size=$(stat -c%s "$HAP")
+          if [ "$hap_size" -ge 100000000 ]; then
+            echo "HAP exceeds 100MB ($hap_size bytes)"; exit 1
           fi
 
       - name: Upload unsigned HAP

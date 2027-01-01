@@ -27,9 +27,7 @@
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:allowBackup="true"
-        android:fullBackupContent="@xml/backup_rules"
-        android:dataExtractionRules="@xml/data_extraction_rules">
+        android:allowBackup="false">
         <!-- 设置入口（A5）：launcher 即设置页，与 IME 共享 Rust 静态单例引擎。 -->
         <activity
             android:name=".settings.SettingsActivity"

@@ -10,19 +10,13 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// ---------- 三档打包（2026-11-01；语音引擎 2026-11-02 调整）----------
-// full   = 语音引擎 + 两套模型 + 全部词库（模型首次使用从 assets 解压）
+// ---------- 三档打包（2026-11-01；语音引擎 2026-11-02；模型 2027-01-01 改为全档按需）----------
+// full   = 全部词库（不再内置语音模型；语音引擎与模型按需下载，安装包 <100MB）
 // normal = 全部词库；语音引擎与模型在设置页按需下载
 // basic  = app 代码 + 拼音主词库 luna.opid；扩展词库、语音引擎、模型在设置页按需下载
 val packageTier = providers.gradleProperty("opiPackageTier").getOrElse("normal").lowercase()
 require(packageTier in setOf("full", "normal", "basic")) {
     "opiPackageTier 只能是 full / normal / basic（当前 $packageTier）"
-}
-val asrBundleDir = providers.gradleProperty("opiAsrBundleDir")
-if (packageTier == "full") {
-    require(asrBundleDir.isPresent) {
-        "full 档需要 -PopiAsrBundleDir=<目录>（内含 asr/sensevoice、asr/whisper-small.en、asr/vad）"
-    }
 }
 
 android {
@@ -72,20 +66,15 @@ android {
         targetSdk = 34
         // 与发布 tag 对齐（此前 9 个 tag 期间 versionCode 一直是 1、versionName 一直是
         // "1.0.0"：APK 既无法被识别，也无法覆盖安装升级）。
-        versionCode = 134
-        versionName = "1.31.23"
+        versionCode = 135
+        versionName = "1.31.24"
         buildConfigField("String", "PACKAGE_TIER", "\"$packageTier\"")
-        buildConfigField("boolean", "ASR_MODELS_BUNDLED", "${packageTier == "full"}")
+        // 2027-01-01：三档都不再内置语音模型（全量模型约 615MB，按需下载并跨升级保留）。
         // 2027-01-01：语音引擎不再随 APK 内置（三档都由设置页下载 / 首次启动提示下载）。
-        buildConfigField("boolean", "ASR_ENGINE_BUNDLED", "false")
         ndk {
             // 与 rust_builder cargokit targets 对齐（plugin.gradle 固定三 ABI）。
-            // 完整包带 615MB 模型，只出 64 位：32 位设备本来没有 ASR 原生库。
-            abiFilters += if (packageTier == "full") {
-                listOf("arm64-v8a", "x86_64")
-            } else {
-                listOf("arm64-v8a", "armeabi-v7a", "x86_64")
-            }
+            // 三档均不内置模型，不再因模型体积裁掉 32 位 ABI。
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
     }
 
@@ -164,11 +153,7 @@ tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }
 tasks.matching { it.name.contains("Lint", ignoreCase = true) }
     .configureEach { dependsOn(copyPetStickers) }
 
-// ---------- 三档打包：完整包内置模型 / 基础包裁掉扩展词库 ----------
-if (packageTier == "full") {
-    // 目录结构 = asr/sensevoice、asr/whisper-small.en、asr/vad（见 scripts/package-components.py）。
-    android.sourceSets.getByName("main").assets.srcDir(asrBundleDir.get())
-}
+// ---------- 三档打包：基础包裁掉扩展词库；完整包不再内置语音模型 ----------
 if (packageTier == "basic") {
     // 基础包 = app 代码 + 拼音主词库（2026-11-04 用户裁决：三档都要有基础词库）。
     // 扩展词库仍不随包，在设置页下载。

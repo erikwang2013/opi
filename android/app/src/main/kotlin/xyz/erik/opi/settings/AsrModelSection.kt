@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import xyz.erik.opi.asr.AsrBundled
 import xyz.erik.opi.asr.AsrDownloadState
 import xyz.erik.opi.asr.AsrEngine
 import xyz.erik.opi.asr.AsrEngineDownloader
@@ -53,7 +52,7 @@ internal fun AsrModelSection(prefs: ImePreferences) {
     ListItem(
         headlineContent = { Text("Offline voice input") },
         supportingContent = {
-            Text("Long-press Space to record; recognition runs entirely on-device. The speech engine is not bundled and can be downloaded below; the Full package bundles models, while Normal/Basic packages download models below.")
+            Text("Long-press Space to record; recognition runs entirely on-device. The speech engine and models are not bundled in any package; download them below with SHA-256 verification.")
         },
     )
 
@@ -67,12 +66,11 @@ internal fun AsrModelSection(prefs: ImePreferences) {
         supportingContent = {
             Column {
                 Text(
-                    when {
-                        AsrEngine.bundled() -> "Bundled"
-                        engineReady -> UiLang.t("Downloaded · about ") +
-                            "${AsrEngine.mb(AsrEngine.APPROX_BYTES)}" + " MB"
-                        else -> UiLang.t("Not downloaded · about ") +
-                            "${AsrEngine.mb(AsrEngine.APPROX_BYTES)}" + " MB" +
+                    if (engineReady) {
+                        UiLang.t("Downloaded · about ") + AsrEngine.mb(AsrEngine.APPROX_BYTES)
+                    } else {
+                        UiLang.t("Not downloaded · about ") +
+                            AsrEngine.mb(AsrEngine.APPROX_BYTES) +
                             UiLang.t(" · Wi-Fi recommended")
                     },
                 )
@@ -94,18 +92,26 @@ internal fun AsrModelSection(prefs: ImePreferences) {
                 }
                 if (engineFailed != null) {
                     Text(
-                        UiLang.t("Download failed: ") + UiLang.t(engineFailed.message),
+                        UiLang.t(engineFailed.message),
                         color = MaterialTheme.colorScheme.error,
+                        fontSize = 12.sp,
+                    )
+                }
+                if (!engineReady && engineRunning == null) {
+                    Text(
+                        UiLang.t("Download the speech engine first (about ") +
+                            "${(AsrEngine.APPROX_BYTES + 1_048_575L) / 1_048_576}" +
+                            UiLang.t(" MB), then the models."),
                         fontSize = 12.sp,
                     )
                 }
             }
         },
         trailingContent = {
-            when {
-                AsrEngine.bundled() -> Text("Bundled")
-                engineReady -> Text("Ready")
-                else -> TextButton(
+            if (engineReady) {
+                Text("Ready")
+            } else {
+                TextButton(
                     onClick = { AsrEngineDownloader.download(context) },
                     enabled = !busy && engineRunning == null,
                 ) { Text(if (engineRunning != null) "Downloading" else "Download") }
@@ -115,7 +121,6 @@ internal fun AsrModelSection(prefs: ImePreferences) {
 
     for (pack in AsrModels.packs) {
         val ready = AsrModels.packReady(context, pack)
-        val bundled = !ready && AsrBundled.ready(context, pack)
         val running = (download as? AsrDownloadState.Running)?.takeIf { it.packId == pack.id }
         val failed = (download as? AsrDownloadState.Failed)?.takeIf { it.packId == pack.id }
         ListItem(
@@ -123,11 +128,11 @@ internal fun AsrModelSection(prefs: ImePreferences) {
             supportingContent = {
                 Column {
                     Text(
-                        when {
-                            ready -> UiLang.t("Ready · ") + "${AsrModels.mb(pack.bytes)}" + " MB"
-                            bundled -> UiLang.t("Bundled · prepared automatically on first long-press of Space")
-                            else -> UiLang.t("Not downloaded · about ") +
-                                "${AsrModels.mb(pack.bytes + AsrModels.VAD_BYTES)}" + " MB" +
+                        if (ready) {
+                            UiLang.t("Ready · ") + AsrModels.mb(pack.bytes + AsrModels.VAD_BYTES)
+                        } else {
+                            UiLang.t("Not downloaded · about ") +
+                                AsrModels.mb(pack.bytes + AsrModels.VAD_BYTES) +
                                 UiLang.t(" · Wi-Fi recommended")
                         },
                     )
@@ -151,7 +156,7 @@ internal fun AsrModelSection(prefs: ImePreferences) {
                     }
                     if (failed != null) {
                         Text(
-                            UiLang.t("Download failed: ") + UiLang.t(failed.message),
+                            UiLang.t(failed.message),
                             color = MaterialTheme.colorScheme.error,
                             fontSize = 12.sp,
                         )
@@ -159,12 +164,12 @@ internal fun AsrModelSection(prefs: ImePreferences) {
                 }
             },
             trailingContent = {
-                when {
-                    ready -> Text("Ready")
-                    bundled -> Text("Bundled")
-                    else -> TextButton(
+                if (ready) {
+                    Text("Ready")
+                } else {
+                    TextButton(
                         onClick = { AsrModelDownloader.download(context, pack.id) },
-                        enabled = !busy,
+                        enabled = !busy && engineReady,
                     ) { Text(if (running != null) "Downloading" else "Download") }
                 }
             },

@@ -135,14 +135,14 @@ Open People Input is open, simple and cross-platform,\tOpen People Input 开放�
 dedicated to an input experience free from interruption, surveillance and lock-in.\t致力于为每一位用户提供不被干扰、不被窥探、不被绑架的输入体验。
 The engine ships with this app (libopi_ffi.so) and exposes no separate version to the app.\t引擎随本 App 一起打包（libopi_ffi.so），没有独立的版本出口，App 内读不到
 Only the app version above is available.\t只有上面的 App 版本。
-The Full package bundles the engine and both models (extracted on first use); Normal/Basic packages download the engine first, then models,\t完整包已内置引擎与两套模型（首次使用解压）；普通/基础包需先下载引擎，再在设置里下载模型，
+The speech engine and models are not bundled in any package; download them on demand in Settings,\t语音引擎与模型均不随安装包内置；在设置里按需下载，
 SHA-256 verified per file. SenseVoice is about\t逐文件校验 SHA-256。SenseVoice 约
 Whisper is about\tWhisper 约
 including VAD).\t均含 VAD）。
-Normal/Basic packages must first download the speech engine (about\t普通包/基础包需先下载语音引擎（约
+Download the speech engine first, then the models (about\t请先下载语音引擎，再下载模型（约
 before downloading models.\t再下载模型。
 The engine follows the input mode: Chinese/Traditional uses SenseVoice; English Pro uses Whisper, other English uses SenseVoice. Switching mode switches the engine.\t语音引擎跟随输入模式：中文/繁体用 SenseVoice；英文 Pro 用 Whisper，普通英文用 SenseVoice。切换模式即切换引擎。
-Long-press the spacebar to record; recognition stays on-device. The Full package bundles the engine and models; Normal/Basic packages download the engine first, then models.\t长按空格键录音，识别全部在本机完成。完整包内置引擎与模型；普通/基础包先下载引擎，再下载模型。
+Long-press the spacebar to record; recognition stays on-device. The speech engine and models are not bundled; download them on demand.\t长按空格键录音，识别全部在本机完成。语音引擎与模型均不内置，按需下载。
 Enable voice input\t启用语音输入
 On-device offline recognition; audio is processed in memory only, never written to disk or transcribed elsewhere. Off by default (config key SpeechEnabled).\t本地离线识别；音频只在内存中处理，不落盘、不记录正文。默认关闭（配置键 SpeechEnabled）
 Voice input enabled: use the status-bar microphone to start/stop.\t语音输入已开启：点状态栏话筒开始/停止

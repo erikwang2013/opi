@@ -128,3 +128,12 @@ cargo test -p opi-tools --test trad_coverage    # GB2312 单字全覆盖门禁
 - 一个 PR 只做一件事；不要在同一个 PR 里既改代码又重编词库，除非二者确实相关。
 - PR 描述里写清：改了什么、**怎么验证的**（跑了哪条命令、看到什么结果）。无法验证的部分（如真机触摸、目标平台验收）请明确标注为未验证。
 - 不要提交构建产物、`target/`、`.env` 或任何密钥。
+
+
+## 4. 发版检查清单
+
+1. **先合并 main 与 dev**：确保 `site/llms.txt`、IndexNow 验证文件与最新站点元数据在发布分支上（`deploy-site.sh` 会删除站点目录里不存在的文件）。
+2. **统一版本号**：`bash scripts/check-versions.sh` 必须通过；同步站点 `version.json` 与首页/英文页的版本号。
+3. **重建全部平台产物并回填清单**：Android / Windows / Linux（deb+rpm）/ macOS / iOS / HarmonyOS / 引擎与词库组件；用实际文件回填 `site/version.json` 的 `size` 与 `sha256`，并更新两首页静态兜底体积。
+4. **门禁**：`python3 -m unittest discover -s scripts/tests`、`cargo test --workspace --locked`、桌面/Android Gradle 测试、actionlint、`OPI_VERIFY_HASH=1 bash scripts/check-versions.sh`；确认没有任何档位内置 `assets/asr` / `Resources/asr` / `rawfile/asr`，且安装包低于 100 MB。
+5. **发布后**：`python3 scripts/verify-release.py --hash`，并确认站点文案（不内置模型、完整包指向同一份轻量产物）与 `version.json` / Release 资产一致。

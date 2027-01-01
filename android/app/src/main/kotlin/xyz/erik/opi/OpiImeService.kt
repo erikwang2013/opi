@@ -306,7 +306,7 @@ class OpiImeService : InputMethodService() {
             ic.commitText(text, 1)
             return
         }
-        Log.w(TAG, "IC null, retry commit in ${PendingCommit.RETRY_MS}ms: \"$text\"")
+        Log.w(TAG, "IC null, retry commit in ${PendingCommit.RETRY_MS}ms (${text.length} chars)")
         // 排程与撤销都在 pendingCommit 内部，共用同一个 Handler —— 不再经 decorView
         pendingCommit.schedule {
             val ic2 = currentInputConnection
@@ -314,7 +314,7 @@ class OpiImeService : InputMethodService() {
                 dropComposing(ic2)
                 ic2.commitText(text, 1)
             } else {
-                Log.w(TAG, "IC still null, commit dropped: \"$text\"")
+                Log.w(TAG, "IC still null, commit dropped (${text.length} chars)")
             }
         }
     }

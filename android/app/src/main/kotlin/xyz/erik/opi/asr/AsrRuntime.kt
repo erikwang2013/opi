@@ -88,7 +88,7 @@ internal object AsrRuntime {
 
     /**
      * 键盘显示/切换编辑器时后台预热当前语言引擎（幂等）。主线程只做轻判定，库加载与
-     * 模型装载都在 [worker] 上；只读**已落地**的模型 —— 完整包解压仍留给首次长按，
+     * 模型装载都在 [worker] 上；只读**已落地**的模型 —— 旧版完整包解压仍留给首次长按，
      * 避免键盘弹出时做 239–358MB I/O。失败静默（只在日志留痕），第一次点话筒时
      * [start] 照常报错。
      */
@@ -104,9 +104,6 @@ internal object AsrRuntime {
 
     /** 只在 [worker] 上跑：前提是模型已就绪；同语言已装载直接返回。 */
     private fun warmEngine(context: Context, whisper: Boolean) {
-        // 完整包先把随 APK 的引擎落一份到 filesDir：即使模型还没下/还没用过语音，
-        // 之后换装普通/基础包也不会把引擎丢掉（旧实现只在 ensureModel 里做，太晚）。
-        AsrEngine.persistBundled(context)
         val pack = AsrModels.selected(context, whisper)
         if (!AsrModels.packReady(context, pack)) return
         if (handle != 0L && loadedKey == "${pack.dir}|$whisper") return
@@ -128,10 +125,9 @@ internal object AsrRuntime {
     /** 只在 [worker] 上跑：引擎持久化/加载与权限/模型门；结果回主线程。 */
     private fun prepareSession(context: Context, gen: Int, whisper: Boolean) {
         val pack = AsrModels.selected(context, whisper)
-        AsrEngine.persistBundled(context)
         if (!generation.isCurrent(gen)) return
         if (!AsrNative.ensureLoaded(context)) {
-            val modelsReady = AsrModels.packReady(context, pack) || AsrBundled.ready(context, pack)
+            val modelsReady = AsrModels.packReady(context, pack)
             val loadError = AsrNative.lastLoadError
             val message = when {
                 loadError != null -> "Speech engine downloaded but failed to load: $loadError"
@@ -144,7 +140,7 @@ internal object AsrRuntime {
         val gate = asrGate(
             available = true,
             permissionGranted = micGranted(context),
-            modelReady = AsrModels.packReady(context, pack) || AsrBundled.ready(context, pack),
+            modelReady = AsrModels.packReady(context, pack),
         )
         when (gate) {
             AsrGate.UNSUPPORTED -> return
@@ -278,20 +274,10 @@ internal object AsrRuntime {
      * [gen] = null 是后台预热：不出浮层、也不解压完整包。
      */
     private fun ensureModel(context: Context, gen: Int?, whisper: Boolean): Boolean {
-        // 完整包：先把随 APK 的引擎库持久化，升级普通包后它还在（见 AsrEngine.persistBundled）。
-        AsrEngine.persistBundled(context)
         val pack = AsrModels.selected(context, whisper)
         if (!AsrModels.packReady(context, pack)) {
-            if (gen == null || !AsrBundled.ready(context, pack)) {
-                gen?.let { post(it, AsrEvent.Missing(whisper)) }
-                return false
-            }
-            // 完整包：首次使用时从 assets 解压（239/358MB，浮层保持 PREPARING）。
-            AsrBundled.install(context, pack)
-            if (!AsrModels.packReady(context, pack)) {
-                post(gen, AsrEvent.Missing(whisper))
-                return false
-            }
+            gen?.let { post(it, AsrEvent.Missing(whisper)) }
+            return false
         }
         val key = "${pack.dir}|$whisper"
         if (handle != 0L && loadedKey != key) unloadModel()
@@ -301,9 +287,9 @@ internal object AsrRuntime {
             .put("models_dir", AsrModels.root(context).absolutePath)
             // Whisper 固定 en；默认包用 auto 让 SenseVoice 自己判中/英/粤。
             .put("language", if (whisper) "en" else "auto")
-            // 下载时已逐文件校验 SHA-256；这里只让加载器查大小，避免每次长按
-            // 对 239/358MB 重算哈希卡住 PREPARING。
-            .put("verify_models", false)
+            // 加载前逐文件做完整 SHA-256 校验（与界面承诺一致）；在工作线程上执行，
+            // 不阻塞 UI（首次加载因此可能多等约 1 秒）。
+            .put("verify_models", true)
             // 连续听写：VAD 最长 3 秒收一段，segment 事件逐段上屏；final 只收尾。
             .put("max_segment_ms", 3000)
             .put("num_threads", 2)

@@ -1,94 +1,94 @@
 {
   "download": "https://opi.erik.xyz/download",
-  "version": "1.31.23",
+  "version": "1.31.24",
   "packages": {
     "windows-x64": {
       "full": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/full/opi-1.31.23-windows-x64-full-setup.exe",
-        "size": 457382969,
-        "sha256": "67b5002eb32efaee09649367ae94aecc9e8eed39b9c934ece41c8c24b657f261"
+        "url": "https://opi.erik.xyz/download/v1.31.24/normal/opi-1.31.24-windows-x64-setup.exe",
+        "size": null,
+        "sha256": null
       },
       "normal": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-windows-x64-setup.exe",
-        "size": 68498343,
-        "sha256": "c72f19a5bfebf8660647968aeaa0868725cd40e9b0c659491cb67f0ec1f93414"
+        "url": "https://opi.erik.xyz/download/v1.31.24/normal/opi-1.31.24-windows-x64-setup.exe",
+        "size": null,
+        "sha256": null
       },
       "basic": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/basic/opi-1.31.23-windows-x64-basic-setup.exe",
-        "size": 67070048,
-        "sha256": "f243bb03a35b3da404053d274cb85bed8e2c0e93f5c26310824ed764d0997c89"
+        "url": "https://opi.erik.xyz/download/v1.31.24/basic/opi-1.31.24-windows-x64-basic-setup.exe",
+        "size": null,
+        "sha256": null
       }
     },
     "linux-amd64": {
       "full": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/full/opi-1.31.23-linux-amd64-full.deb",
-        "size": 479940174,
-        "sha256": "4ced2261439293226caa079d6ed8c35017a7a52a666d3cd1b6dae0f87961f0a9"
+        "url": "https://opi.erik.xyz/download/v1.31.24/normal/opi-1.31.24-linux-amd64.deb",
+        "size": null,
+        "sha256": null
       },
       "normal": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-linux-amd64.deb",
-        "size": 91235128,
-        "sha256": "15b6473d32473318423e7c0265d2bfb6a40c2fd92068d8d5d92f925cef6eceb8"
+        "url": "https://opi.erik.xyz/download/v1.31.24/normal/opi-1.31.24-linux-amd64.deb",
+        "size": null,
+        "sha256": null
       },
       "basic": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/basic/opi-1.31.23-linux-amd64-basic.deb",
-        "size": 87165764,
-        "sha256": "c265a56090a6ad9be6b5cadae94c54ab61abd99e77d1a5842baf72c77558b502"
+        "url": "https://opi.erik.xyz/download/v1.31.24/basic/opi-1.31.24-linux-amd64-basic.deb",
+        "size": null,
+        "sha256": null
       }
     },
     "linux-x86_64": {
       "full": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/full/opi-1.31.23-linux-x86_64-full.rpm",
-        "size": 479989766,
-        "sha256": "e554ae6ae272abfad8036a1668497a1d6d7a7c838442669de222a73973dbf061"
+        "url": "https://opi.erik.xyz/download/v1.31.24/normal/opi-1.31.24-linux-x86_64.rpm",
+        "size": null,
+        "sha256": null
       },
       "normal": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-linux-x86_64.rpm",
-        "size": 91258980,
-        "sha256": "cec1fc19bd48c972d2b10a82ea784ef26f3d1708037d10f4f7c3a7908bd47add"
+        "url": "https://opi.erik.xyz/download/v1.31.24/normal/opi-1.31.24-linux-x86_64.rpm",
+        "size": null,
+        "sha256": null
       },
       "basic": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/basic/opi-1.31.23-linux-x86_64-basic.rpm",
-        "size": 87182030,
-        "sha256": "5fc21f7bc035716e0195fdf0b28e2552738be75b9098835aa694b3d85d138674"
+        "url": "https://opi.erik.xyz/download/v1.31.24/basic/opi-1.31.24-linux-x86_64-basic.rpm",
+        "size": null,
+        "sha256": null
       }
     },
     "android": {
       "full": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/full/opi-1.31.23-android-universal-full.apk",
-        "size": 432446623,
-        "sha256": "0d0dcdbeabe5583492a20a7c85a93fd25289de0623315af0c4936aab2b061b59"
+        "url": "https://opi.erik.xyz/download/v1.31.24/normal/opi-1.31.24-android-universal.apk",
+        "size": null,
+        "sha256": null
       },
       "normal": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-android-universal.apk",
-        "size": 44349171,
-        "sha256": "03602e1c0a2ed096b1728426db9ace6754049966dc667a67bb85c3215c5ee3c3"
+        "url": "https://opi.erik.xyz/download/v1.31.24/normal/opi-1.31.24-android-universal.apk",
+        "size": null,
+        "sha256": null
       },
       "basic": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/basic/opi-1.31.23-android-universal-basic.apk",
-        "size": 32570706,
-        "sha256": "f4fea4e3f9d8f0bc2da71d1d56961cd142b430450678b9760e8d07a2a8e8bea2"
+        "url": "https://opi.erik.xyz/download/v1.31.24/basic/opi-1.31.24-android-universal-basic.apk",
+        "size": null,
+        "sha256": null
       }
     },
     "macos-universal": {
       "normal": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-macos-universal.pkg",
-        "size": 45148985,
-        "sha256": "4b487c7c3fc79a2ede3eba25f630620ed3b790de4dc2ad49a03b76587b9961eb"
+        "url": "https://opi.erik.xyz/download/v1.31.24/normal/opi-1.31.24-macos-universal.pkg",
+        "size": null,
+        "sha256": null
       }
     },
     "ios": {
       "normal": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-ios-unsigned.ipa",
-        "size": 29887232,
-        "sha256": "bbdbce80ea9129ed94e546db3cda893aa3c6ddaf2b086338698f453bfcda50e9"
+        "url": "https://opi.erik.xyz/download/v1.31.24/normal/opi-1.31.24-ios-unsigned.ipa",
+        "size": null,
+        "sha256": null
       }
     },
     "harmony": {
       "normal": {
-        "url": "https://opi.erik.xyz/download/v1.31.23/normal/opi-1.31.23-harmonyos-unsigned.hap",
-        "size": 59460940,
-        "sha256": "8323d724238f566653268adc6e84885925661b549d3e36776da7a06e674578a1"
+        "url": "https://opi.erik.xyz/download/v1.31.24/normal/opi-1.31.24-harmonyos-unsigned.hap",
+        "size": null,
+        "sha256": null
       }
     }
   },

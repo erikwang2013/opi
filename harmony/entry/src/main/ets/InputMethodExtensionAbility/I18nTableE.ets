@@ -311,7 +311,7 @@ Speech model not downloaded\t语音模型未下载
 Voice input not ready\t语音输入未就绪
 Microphone permission needed\t需要麦克风权限
 Voice input failed\t语音输入失败
-First use loads about 228 MB of on-device model\t首次使用需加载约 228 MB 本地模型
+First use loads about 230 MB of on-device model\t首次使用需加载约 230 MB 本地模型
 Commits a segment every 3 seconds; tap “Stop” to finish, Cancel discards\t每 3 秒自动上屏一段；点“停止”结束，取消不会上屏
 On-device offline recognition, please wait\t本地离线识别，请稍候
 Download in Settings (recommended on Wi-Fi, private folder, SHA-256 verified)\t前往设置下载（建议 Wi-Fi，私有目录，校验 SHA-256）
@@ -373,7 +373,6 @@ Speech input is off: open Settings → Speech to enable it\t语音输入已关�
 Failed to start recognition: %s\t启动识别失败：%s
 Speech engine not downloaded (about %s MB): open Settings → Speech to download the engine first, then the model\t语音引擎未下载（约 %s MB）：打开 设置 → 语音 先下载语音引擎，再下载模型
 Model %s not downloaded (about %s MB): open Settings → Speech to download\t未下载 %s 模型（约 %s MB）：打开 设置 → 语音 下载
-Preparing bundled model… %s%\t正在准备内置模型… %s%
 Internal speech error: %s\t语音内部错误：%s
 Whisper high-accuracy English\tWhisper 英文高精度
 SenseVoice on-device recognition\tSenseVoice 本地识别

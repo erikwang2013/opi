@@ -42,6 +42,15 @@ class AboutSectionTest {
     }
 
     @Test
+    fun updateDownloadUiOffersNormalAndBasicInstallers() {
+        val src = File("src/main/kotlin/xyz/erik/opi/settings/UpdateDownloadUi.kt").readText()
+        assertTrue("更新下载必须显示普通包入口", src.contains("Download normal installer"))
+        assertTrue("更新下载必须显示基础包入口", src.contains("Download basic installer"))
+        assertTrue(src.contains("UpdatePackageKind.NORMAL"))
+        assertTrue(src.contains("UpdatePackageKind.BASIC"))
+    }
+
+    @Test
     fun projectUrlMatchesPackagingHomepage() {
         val yaml = File("../../scripts/nfpm.yaml")
         assertTrue("打包元数据不在了（搬家了？）：$yaml", yaml.exists())

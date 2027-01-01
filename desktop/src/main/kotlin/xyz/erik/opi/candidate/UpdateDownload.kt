@@ -73,6 +73,8 @@ internal sealed interface DownloadState {
         val file: File,
         /** null = 清单没给校验值（如实显示，不冒充校验通过）。 */
         val shaOk: Boolean?,
+        val expectedSha256: String? = null,
+        val expectedSize: Long? = null,
     ) : DownloadState
 
     data class Failed(val kind: UpdatePackageKind, val version: String, val reason: String) : DownloadState
@@ -197,12 +199,30 @@ internal class UpdateDownloader(
         state = DownloadState.Idle
     }
 
-    /** 打开下载好的文件（.deb/.exe/.zip 交给系统默认程序）；返回 null = 已交给系统。 */
-    fun openFile(file: File): String? = runCatching {
-        if (!Desktop.isDesktopSupported()) return "System does not support opening files automatically"
-        Desktop.getDesktop().open(file)
-        null
-    }.getOrElse { "Cannot open file: ${it.message ?: it.javaClass.simpleName}" }
+    /**
+     * 打开下载好的文件（.deb/.exe/.zip 交给系统默认程序）；返回 null = 已交给系统。
+     * 打开前重新校验大小与 SHA-256：文件落在用户可写的 Downloads，校验后可能被替换；
+     * 尤其设置窗可能运行在较可信/提权环境时，不能把替换后的可执行文件交给系统打开。
+     */
+    fun openFile(done: DownloadState.Done): String? {
+        val file = done.file
+        val wantSha = done.expectedSha256
+        if (done.shaOk != true || wantSha == null) {
+            return UiLang.t("SHA-256 verification failed; downloaded file deleted")
+        }
+        val sizeOk = done.expectedSize == null || file.length() == done.expectedSize
+        val shaOk = sizeOk && runCatching { sha256(file).equals(wantSha, ignoreCase = true) }.getOrDefault(false)
+        if (!shaOk) {
+            runCatching { file.delete() }
+            state = DownloadState.Failed(done.kind, done.version, "SHA-256 verification failed; downloaded file deleted")
+            return UiLang.t("SHA-256 verification failed; downloaded file deleted")
+        }
+        return runCatching {
+            if (!Desktop.isDesktopSupported()) return "System does not support opening files automatically"
+            Desktop.getDesktop().open(file)
+            null
+        }.getOrElse { "Cannot open file: ${it.message ?: it.javaClass.simpleName}" }
+    }
 
     /** 打开下载目录。 */
     fun openFolder(file: File): String? = runCatching {
@@ -219,7 +239,7 @@ internal class UpdateDownloader(
             // 本地已有完整包（上次下完/用户手动放进来）：校验后直接用，不再走网络。
             checkExisting(target, pkg)?.let { hit ->
                 coroutineContext.ensureActive()
-                state = DownloadState.Done(kind, version, target, hit.shaOk)
+                state = DownloadState.Done(kind, version, target, hit.shaOk, pkg.sha256, pkg.size)
                 return@withContext
             }
             // 每个 job 用唯一临时名：取消后立刻重下时，旧 job 的 finally 只删自己的 .part。
@@ -285,7 +305,7 @@ internal class UpdateDownloader(
                     }
                     coroutineContext.ensureActive()
                     ok = true
-                    state = DownloadState.Done(kind, version, target, true)
+                    state = DownloadState.Done(kind, version, target, true, wantSha, pkg.size)
                 } finally {
                     if (conn === c) conn = null
                     c.disconnect()

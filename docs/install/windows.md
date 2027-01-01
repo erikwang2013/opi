@@ -5,19 +5,21 @@
 
 > ### 2027-01-01 更新注记
 >
-> - **用户数据跨升级保留**：自定义短语、学习词频、语音引擎优先写入安装目录
+> - **用户数据跨升级保留**：自定义短语与学习词频优先写入安装目录
 >   `<install>\data`（安装器创建并给 Users 修改权限；升级同目录不删）；旧版
 >   `%LOCALAPPDATA%\opi` 的数据首次读取自动沿用。卸载时交互式询问是否保留用户数据
 >   （静默卸载默认保留；`/DELETEUSERDATA` 彻底清除）。
 > - **TSF 学习词频落盘**：`opi_user_words.json`（与 fcitx5/Android/macOS 同名同 schema），
 >   提交/失活时落盘，重启与升级后自动恢复。
-> - **语音引擎不再随包内置**：首次安装/升级后打开设置会提示是否下载语音引擎（约 8MB），
->   选「暂不」本版本不再打扰；下载的引擎与模型保存在用户数据中，升级不删。
+> - **语音引擎与模型不再随包内置**：三档一致，首次安装/升级后打开设置会提示是否下载语音引擎
+>   （约 8MB），选「暂不」本版本不再打扰；模型（SenseVoice/Whisper）在设置页按需下载，
+>   不再打进任何档位（安装包保持 <100MB）；引擎与模型保存在 `%LOCALAPPDATA%\opi\models`（升级不删；不从安装目录加载，避免 Program Files 下可写目录的 DLL 劫持）。
 > - **词库压缩与扩展**：主词库/繁体库 v2 源词库组合编码、笔画/五笔码表 v3 去偏移紧凑格式，
 >   英文词表压缩为 `en_words.pack`；新增全国村级地名、自然地理、景区名胜、历史古称、神话传说、
 >   常用人名/影视/游戏/体育赛事等词层（整套词库缩小约 30%）；五笔字母键长按可选该键全部字根
 >   （Android/iOS/鸿蒙）。
 > - **联想与界面修复**：修复智能联想 rank/虚词/噪声过滤；传输页文件/文件夹/照片拖拽区虚线框恢复显示。
+> - **TSF 通道认证与设置降权**：候选通道升级为 `\\.\pipe\opi-v3`，基于 `%LOCALAPPDATA%\opi\control.token` 做双向随机 nonce 的 SHA-256 挑战应答；保留 `opi-v2` 兼容 v1.31.23 旧 DLL，`opi` 退役。提权进程中的设置页改以资源管理器令牌降权启动。
 
 > ### v1.26.0 功能注记（2026-10-26）
 >
@@ -275,8 +277,9 @@ android/app/src/main/assets/luna.opid
 候选窗是**另一个进程**：Compose Desktop / JVM 应用，经命名管道与插件通信
 （协议镜像两份：`crates/tsf-opi/src/candidate_io.rs` 与
 `desktop/src/main/kotlin/xyz/erik/opi/candidate/Main.kt` 的模块头注释）。
-2026-10-25 起是**两条管道**：新版 DLL 走 `\\.\pipe\opi-v2`，升级前已打开的
-应用里的旧 DLL 仍走 `\\.\pipe\opi`；候选窗进程两条都服务。
+2027-01-01 起（v1.31.24）是**两条管道**：新版 DLL 走带双向随机令牌挑战应答认证的
+`\\.\pipe\opi-v3`，v1.31.23 旧 DLL 走 `\\.\pipe\opi-v2` 兼容服务端；候选窗进程两条都服务，
+更早的 `\\.\pipe\opi` 服务端已退役。
 
 - **不开它也能打字**：`CandidateClient::connect` 连不上时**单次尝试、本次发送放弃、不睡眠**
   （2026-10-18 性能审计：旧实现在按键线程上 4×50ms 退避，候选窗未启动时每键白卡 200ms；
@@ -304,10 +307,12 @@ android/app/src/main/assets/luna.opid
   `tsf_opi.dll`（Windows 不能热替换进程内映像）。旧版 DLL 只认
   `\\.\pipe\opi`，若继续与新版共用一个单实例管道，旧宿主会把管道占住 ——
   新前台应用连不上（中文无候选），状态栏读到旧宿主的 `im=opi` 后切走也不消失。
-  修复：新版 DLL 改连 `\\.\pipe\opi-v2`；候选窗进程同时监听 v2（新版）与
-  `opi`（旧版），v2 的消息优先，旧客户端断开不会藏掉 v2 的窗口。控制面同步
-  升为 `\\.\pipe\opi-control-v2`，状态栏只认新版客户端。**旧管道名永不改**
-  （这是对旧 DLL 的兼容面）；协议再有不兼容变更时 v2 升 v3。
+  后续演进：v1.31.23 新版 DLL 曾改连 `\\.\pipe\opi-v2`，候选窗同时服务 `opi-v2` 与
+  `opi`。v1.31.24 起新版 DLL 改连 `\\.\pipe\opi-v3`（双向令牌挑战应答认证），
+  候选窗同时服务 v3（新版）与 `opi-v2`（v1.31.23 旧 DLL 兼容），v3 的消息优先，
+  旧客户端断开不会藏掉 v3 的窗口；`\\.\pipe\opi` 已退役。控制面为
+  `\\.\pipe\opi-control-v2`，状态栏只认新版客户端。**旧管道名永不改**
+  （这是对旧 DLL 的兼容面）；协议再有不兼容变更时继续升版本号。
   另加候选窗单实例锁（`CandidateLock.kt`）：重复启动的 `opi.exe` 直接退出，
   不再留下多个常驻进程。
 - **登录自启 ≠ 常驻渲染（2026-10-21 订正）**：候选窗**始终创建一个隐藏的 AWT/Skiko
@@ -342,8 +347,8 @@ android/app/src/main/assets/luna.opid
   **立即出现，不必先打一个字**。`Deactivate` 先置 inactive 再断开，避免读线程把单实例
   管道又抢回去。**注意**：安装/升级后，已在运行的宿主仍持有旧 DLL 映像；EXE 交互式
   升级只在探测到 Explorer 映射旧 DLL 时重启原用户 Explorer（2026-10-23 白屏回归：不能对未映射旧 DLL 的健康 shell 无条件 taskkill）。
-  2026-10-25 起其它宿主不必强制重开：旧 DLL 仍可连兼容管道出候选，重开一次即切到 v2；
-  状态栏只显示 v2 状态（旧应用前台时条暂时隐藏，重开后恢复）。
+  v1.31.24 起其它宿主不必强制重开：v1.31.23 旧 DLL 仍可连 v2 兼容管道出候选，重开一次即切到 v3；
+  状态栏只显示 v3 状态（旧兼容应用前台时条暂时隐藏，重开后恢复）。
 - **状态切换即时（2026-10-25 用户要求 Windows 响应 <10ms）**：候选窗进程在主
   候选管道客户端接入/断开时 `SetEvent` 一个命名事件
   （`Local\opi-state-changed-v2`），状态栏线程立即醒来补读，不再等 1s 轮询；
@@ -529,7 +534,7 @@ C:\Program Files\opi\unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
   会把用户键盘列表条目一起删掉，而 `RegisterProfile` 不会重新加回，升级用户会
   发现输入法从列表消失。DLL 已缺失时 `UnregisterTsf` 提前返回，上面的注册表
   兜底仍会执行。`usPostUninstall` 再清一次 trash 并删除空目录。
-  **用户数据默认保留**：安装目录 `<install>\data`（自定义短语、学习词频、语音引擎等）
+  **用户数据默认保留**：安装目录 `<install>\data`（自定义短语、学习词频等）与 `%LOCALAPPDATA%\opi`（设置、词库、语音引擎与模型等）
   与旧 `%LOCALAPPDATA%\opi`（`settings.ini`、`dicts\`）都是用户数据，不是安装残留；
   交互式卸载会询问是否保留（默认保留），静默卸载也默认保留；需要全清时用
   `unins000.exe /VERYSILENT /DELETEUSERDATA`（静默脚本/干净机器）。
@@ -645,7 +650,7 @@ C:\Program Files\opi\unins000.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
 
 **注册失败会当场可见（2026-10-21）**：交互安装时，`regsvr32` 非 0 或 HKLM 语言
 profile 键没写出来，完成前会弹窗（日志路径 + 重试指引）；静默安装只写日志。
-固定日志：`%ProgramData%\opi\tsf-register.log`（每次注册前清空；记录致命与降级步骤的
+固定日志：`<install>\tsf-register.log`（默认 `%ProgramFiles%\opi\tsf-register.log`；每次注册前清空；记录致命与降级步骤的
 HRESULT），与 Inno 安装日志里的 `opi: regsvr32 ... exit code <n>` 行配合看。
 `scripts/windows/diagnose-tsf.ps1` 会读这份日志。
 
@@ -864,7 +869,7 @@ CI 的 `msi-postprocess` job 现在独立断言这两点（PE machine 必须是 
 - DLL **在本机只验证到「随 jpackage app-image 落位」**（Linux 同布局）；Windows 真机上的
   `regsvr32` 与宿主加载**从未发生**（§3.1 仍保留手工注册命令作为核对/回退）；
 - 「文本插入真的落进文档」**从未验证**（§5.3、§6.1 #5）；
-- .msi **未签名**：装的时候 Windows 会有来源警告（SmartScreen），这是现状不是故障；
+- EXE / MSI **均未签名**：装的时候 Windows 会有来源警告（SmartScreen），这是现状不是故障；
 - Windows 上**没有人装过、跑过**这两个产物 —— §6 里所有【未验证】条目都不因这次打包而消失。
 
 **一条 Windows 侧硬约束（踩出来的，写在这里省一次排查）**：`description` / `vendor` /
@@ -1349,6 +1354,8 @@ trigger **≤32 个 ASCII 字母**（`CustomPhraseCodec` 与 `engine-core/src/cu
 （新设备上线自动与多台设备互信）；文件分块限速上限提升至 2 GiB/s（突发 4 GiB），
 实际吞吐由局域网与设备性能决定。 **2026-12-31（v1.31.21）**：撤销设备持久生效；入站传输不截断已有 `.part`、不覆盖同名文件（自动追加 ` (1)`）；桌面剪贴板/传输文本长度统一按 UTF-8 字节预检；配对应答校验静态公钥指纹并按来源 IP 限流。
 
+**2027-01-01（v1.31.24）**：TSF 候选通道升级为 `\\.\pipe\opi-v3` 认证管道（基于 `%LOCALAPPDATA%\opi\control.token` 与双向随机 nonce 的 SHA-256 挑战应答），保留 `\\.\pipe\opi-v2` 兼容 v1.31.23 旧 DLL，停止监听更早的 `\\.\pipe\opi`；提权运行的 TSF 设置页改为使用资源管理器令牌降权启动；完整包不再内置语音模型（与普通包同为全量词库轻量产物，三档安装包均低于 100 MB）；安装/卸载与用户数据保留逻辑保持。
+
 **2027-01-01（v1.31.23）**：自定义短语与学习词频改存安装目录 `<install>\data` 并跨升级保留，卸载时询问是否保留用户数据；语音引擎不再内置，首次安装/升级提示下载并存入用户数据目录；拼音主词库新增全国村级地名、自然地理、景区名胜、历史古称/别称、神话传说与常用人名/影视/游戏/体育赛事词条并改用 v2/v3 紧凑格式；修复传输页虚线拖拽框不可见与智能联想排序。
 
 **2026-12-31（v1.31.22）**：本机控制通道请求新增随机令牌认证（`control.token`）；隐私政策改为应用内离线页面；界面文案统一英文源键并按中英文完整切换；拼音主词库新增全国地名与机构词条；五笔键帽字根、皮肤与自有表情及剪贴板多格式写入修复。
@@ -1361,9 +1368,8 @@ trigger **≤32 个 ASCII 字母**（`CustomPhraseCodec` 与 `engine-core/src/cu
   后连上会自动按新地址重建。
 - **发现兜底**：组播 + 受限广播 + 子网定向广播 + 本机所在 /24 逐机单播探测；前缀
   不是 /24（/16、/22 家宽）也照样扫本机 /24，不再直接放弃。
-- **防火墙**：安装器会为 `opi.exe` 添加**覆盖全部网络类型**的程序入站规则，卸载时
-  删除。只看专用/域网络时，被 Windows 判成「公用」的 Wi‑Fi 收不到发现报文，表现
-  就是一台设备都没有。规则只放行该程序，不写端口/协议。
+- **防火墙**：安装器会为 `opi.exe` 添加**仅在专用/域网络**生效的程序入站规则，卸载时
+  删除（公用网络不放行，避免在不可信 Wi‑Fi 暴露本地监听）。规则只放行该程序，不写端口/协议。
 - **支持面**：与安装器 `MinVersion=10.0.14393` 一致，只有 Windows 10 1607+ / 11 x64。
 - **验证**：桌面 JVM 单测（适配器 / 协议 / 设置 / 网卡选择）通过；双容器真实网络
   冒烟（发现 → SAS 配对 → 文本传输）通过。**两台真机的配对与同步【未验证】**。
@@ -1371,8 +1377,7 @@ trigger **≤32 个 ASCII 字母**（`CustomPhraseCodec` 与 `engine-core/src/cu
 **语音输入（2026-11-01）**：话筒按钮位于「简」键前；点击开始录音，再点停止并识别；
 设置「语音」页可开关、下载模型。引擎跟随输入模式：中文/繁体 SenseVoice，**英文 Pro**
 Whisper（普通英文 SenseVoice），默认中文引擎；录音时暂停播放器，停止后恢复。音频
-16 kHz 单声道经 Java Sound 采集，交给 jar 内 `opi_asr.dll` 本地识别，不落盘、不上传。完整包内置模型；普通/基础包在设置页下载（SenseVoice 约 239 MB、Whisper 约 358 MB
-+ VAD），下载后逐文件 SHA-256 校验。**验证**：桌面 JVM 单测与 ASR 真实 wav 通过；
+16 kHz 单声道经 Java Sound 采集，交给 `%LOCALAPPDATA%\opi\models\engine` 下按需下载的 `opi_asr.dll` 本地识别，不落盘、不上传。语音引擎与模型均不随包（三档一致），在设置页按需下载（SenseVoice 约 230 MB、Whisper 约 359 MB，均含 VAD），下载后逐文件 SHA-256 校验。**验证**：桌面 JVM 单测与 ASR 真实 wav 通过；
 真机麦克风、长句/噪声与安装包运行仍【未验证】。
 
 **Chrome 地址栏（2026-11-01 反馈）**：Chrome 的 Omnibox 走浏览器 UI 的语言配置（常见为 en-US），
@@ -1582,7 +1587,7 @@ TSF 那一半是官方 API 写的，**没有"预期键路径"可对照** —— 
 | 3 | `DllRegisterServer` / `DllUnregisterServer` 的注册效果、管理员判定 | §3.1 |
 | 4 | TSF 能否认出这个 TIP、键盘列表里出不出现。**【订正 2026-10-19 复审】** `register()` 已补 `ITfInputProcessorProfileMgr::RegisterProfile`（判存在 + `bEnabledByDefault=TRUE`）、`ITfInputProcessorProfiles::EnableLanguageProfile` 与 `EnableLanguageProfileByDefault`；后处理改用 64 位 `WixSilentExec64`。但仍未在真 Windows 上装过修复后的包，所以「能出现在列表」仍属未验证 | §3.2、§3.3 |
 | 5 | 按键回调、composition、文本插入的**全部运行期行为** | §5.3 |
-| 6 | 候选窗与插件的命名管道连通（`\\.\pipe\opi-v2`；旧版兼容 `\\.\pipe\opi`） | §4.3 |
+| 6 | 候选窗与插件的命名管道连通（`\\.\pipe\opi-v3`；旧版兼容 `\\.\pipe\opi-v2`） | §4.3 |
 | 7 | 四个 `cfg(windows)` 模块**没有任何测试** —— 只有 §1.2 那条 `cargo check` 看过它们 | §1.2 |
 | 8 | 候选窗在 Windows 上的~~构建与~~**运行**：**构建已被 §2.5 覆盖**（.msi 真在 windows runner 上打出来了），**跑起来仍然一次都没有** | §2.3、§2.5 |
 | 9 | `Ctrl+'` / `Ctrl+\` / `Shift+Space` 在 Windows 上有没有被别的软件占用；**`Shift` 轻按**（2026-10-22）TSF 是否把 Shift 的按下/抬起都交给键事件 sink | §4.1 |

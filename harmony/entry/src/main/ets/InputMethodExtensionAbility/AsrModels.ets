@@ -6,7 +6,7 @@
 // full 档：模型在 HAP 的 rawfile/asr/，首次预热时拷进 filesDir/asr/（sherpa 要文件路径）。
 // normal 档：从站点逐文件流式下载，写入时算 SHA-256，校验通过才改名成正式文件。
 // 两种路径都写 manifest.json（schema 真源 crates/opi-asr/src/manifest.rs），
-// 加载时 verify_models=false —— 大小仍查，239MB 哈希不重算。
+// 加载时 verify_models=true —— 大小仍查，239MB 哈希不重算。
 //
 // 站点地址是用户指定的唯一 normal 源；失败只报可读原因，不换第三方源。
 
@@ -15,7 +15,6 @@ import { common } from '@kit.AbilityKit';
 import { fileIo } from '@kit.CoreFileKit';
 import { http } from '@kit.NetworkKit';
 import { cryptoFramework } from '@kit.CryptoArchitectureKit';
-import { resourceManager } from '@kit.LocalizationKit';
 
 export const ASR_BASE_URL: string = 'https://opi.erik.xyz/download/components/asr/';
 const SENSE_VOICE_DIR: string = 'sensevoice';
@@ -67,11 +66,8 @@ const MANIFEST_JSON: string =
   ']}';
 
 export enum ModelPhase {
-  /** normal 档且还没下载。 */
+  /** 还没下载。 */
   Missing = 0,
-  /** full 档自带模型，等待首启拷贝。 */
-  Bundled = 1,
-  Installing = 2,
   Downloading = 3,
   Ready = 4,
   Failed = 5,
@@ -117,24 +113,10 @@ export function isReady(ctx: common.Context): boolean {
   return true;
 }
 
-/** full 档检测：rawfile 里有构建期写入的清单。 */
-export function hasBundled(ctx: common.Context): boolean {
-  try {
-    const fd = ctx.resourceManager.getRawFdSync('asr/' + MANIFEST_FILE);
-    const present: boolean = fd.length > 0;
-    ctx.resourceManager.closeRawFdSync('asr/' + MANIFEST_FILE);
-    return present;
-  } catch (e) {
-    return false;
-  }
-}
-
 export function status(ctx: common.Context): ModelStatus {
   const s: ModelStatus = new ModelStatus();
   if (isReady(ctx)) {
     phase = ModelPhase.Ready;
-  } else if (phase === ModelPhase.Missing && hasBundled(ctx)) {
-    phase = ModelPhase.Bundled;
   }
   s.phase = phase;
   s.doneBytes = doneBytes;
@@ -172,117 +154,6 @@ function writeText(path: string, text: string): void {
     }
   } finally {
     fileIo.closeSync(file);
-  }
-}
-
-async function copyRaw(rm: resourceManager.ResourceManager, name: string, dest: string,
-  expectedBytes: number, expectedSha: string): Promise<void> {
-  const raw = rm.getRawFdSync(name);
-  const md = cryptoFramework.createMd('SHA256');
-  let file: fileIo.File | null = null;
-  try {
-    file = fileIo.openSync(dest,
-      fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
-    const chunk: ArrayBuffer = new ArrayBuffer(1024 * 1024);
-    let pos: number = 0;
-    while (pos < raw.length) {
-      const want: number = Math.min(chunk.byteLength, raw.length - pos);
-      // raw.offset 是资产在 HAP 里的起点；fs.read 的 offset 相对同一个 fd。
-      const n: number = await fileIo.read(raw.fd, chunk, { offset: raw.offset + pos, length: want });
-      if (n <= 0) {
-        throw new Error('Failed to read built-in model');
-      }
-      const view: Uint8Array = new Uint8Array(chunk, 0, n);
-      md.updateSync({ data: view });
-      const written: number = fileIo.writeSync(file.fd, n === chunk.byteLength ? chunk : chunk.slice(0, n));
-      if (written !== n) {
-        throw new Error('Failed to write built-in model');
-      }
-      pos += n;
-    }
-    fileIo.fsyncSync(file.fd);
-  } finally {
-    if (file !== null) {
-      fileIo.closeSync(file);
-    }
-    rm.closeRawFdSync(name);
-  }
-  // 内容校验同时兜住「rawfile fd offset 语义不符」的设备差异。
-  if (sizeOf(dest) !== expectedBytes || hex(md.digestSync().data) !== expectedSha) {
-    throw new Error(t('Built-in model failed verification'));
-  }
-}
-
-/** 整块读取兜底：个别设备不支持按 offset 读 rawfile fd 时才走到这里。 */
-function copyRawWhole(rm: resourceManager.ResourceManager, name: string, dest: string,
-  expectedBytes: number, expectedSha: string): void {
-  const bytes: Uint8Array = rm.getRawFileContentSync(name);
-  if (bytes.byteLength !== expectedBytes) {
-    throw new Error('Built-in model size mismatch');
-  }
-  const md = cryptoFramework.createMd('SHA256');
-  md.updateSync({ data: bytes });
-  if (hex(md.digestSync().data) !== expectedSha) {
-    throw new Error(t('Built-in model failed verification'));
-  }
-  const file: fileIo.File = fileIo.openSync(dest,
-    fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
-  try {
-    const buffer: ArrayBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-    if (fileIo.writeSync(file.fd, buffer) !== bytes.byteLength) {
-      throw new Error('Failed to write built-in model');
-    }
-  } finally {
-    fileIo.closeSync(file);
-  }
-}
-
-/** full 档：把随包模型拷进沙箱（幂等；失败返回 false，调用方显示可读状态）。 */
-export async function installBundled(ctx: common.Context): Promise<boolean> {
-  if (isReady(ctx)) {
-    setPhase(ModelPhase.Ready, '');
-    return true;
-  }
-  const rm = ctx.resourceManager;
-  if (!hasBundled(ctx)) {
-    setPhase(ModelPhase.Missing, '');
-    return false;
-  }
-  setPhase(ModelPhase.Installing, 'Preparing bundled speech model…');
-  doneBytes = 0;
-  try {
-    const dir: string = root(ctx);
-    fileIo.mkdirSync(dir + '/' + SENSE_VOICE_DIR, true);
-    fileIo.mkdirSync(dir + '/vad', true);
-    for (let i = 0; i < FILES.length; i++) {
-      const f: ModelFile = FILES[i];
-      const dest: string = dir + '/' + f.path;
-      try {
-        await copyRaw(rm, 'asr/' + f.path, dest, f.bytes, f.sha256);
-      } catch (e) {
-        try {
-          fileIo.unlinkSync(dest);
-        } catch (ignored) {
-          // 分块拷贝没写成功时目标可能不存在
-        }
-        copyRawWhole(rm, 'asr/' + f.path, dest, f.bytes, f.sha256);
-      }
-      doneBytes += f.bytes;
-    }
-    writeText(dir + '/' + MANIFEST_FILE, MANIFEST_JSON);
-    if (!isReady(ctx)) {
-      throw new Error(t('Built-in model installation verification failed'));
-    }
-    setPhase(ModelPhase.Ready, '');
-    return true;
-  } catch (e) {
-    try {
-      fileIo.unlinkSync(root(ctx) + '/' + MANIFEST_FILE);
-    } catch (ignored) {
-      // 清单可能尚未写入
-    }
-    setPhase(ModelPhase.Failed, t('Failed to prepare the built-in voice model: ') + `${e}`);
-    return false;
   }
 }
 

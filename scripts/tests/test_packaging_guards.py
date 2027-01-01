@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 erik.xyz
+# SPDX-License-Identifier: MIT
+
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class PackagingGuardTest(unittest.TestCase):
+    def read(self, rel: str) -> str:
+        return (ROOT / rel).read_text(encoding="utf-8")
+
+    def test_android_packages_no_models_and_three_abis(self):
+        g = self.read("android/app/build.gradle.kts")
+        self.assertNotIn("assets/asr", g)
+        self.assertNotIn("asrBundleDir", g)
+        self.assertNotIn("ASR_MODELS_BUNDLED", g)
+        self.assertIn('abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")', g)
+
+    def test_tier_size_guards_use_same_decimal_limit(self):
+        for rel in [
+            ".github/workflows/android-release.yml",
+            ".github/workflows/packages.yml",
+            ".github/workflows/windows.yml",
+            ".github/workflows/harmony.yml",
+            ".github/workflows/apple.yml",
+        ]:
+            text = self.read(rel)
+            self.assertNotIn("104857600", text, rel)
+            self.assertNotIn("100MB", text.replace("超过 100MB", "").replace("exceeds 100MB", ""), rel)
+            self.assertIn("100000000", text, f"{rel} missing 100000000-byte size guard")
+
+    def test_windows_forbids_all_four_engine_dlls(self):
+        text = self.read(".github/workflows/windows.yml")
+        for dll in ["opi_asr.dll", "sherpa-onnx-c-api.dll", "sherpa-onnx-cxx-api.dll", "onnxruntime.dll"]:
+            self.assertIn(dll, text)
+
+    def test_site_full_manifest_points_to_lightweight_assets(self):
+        import json
+        v = json.loads(self.read("site/version.json"))
+        for platform, tiers in v["packages"].items():
+            for tier, entry in tiers.items():
+                if entry["size"] is not None:
+                    self.assertLess(entry["size"], 100_000_000, f"{platform}.{tier}")
+                self.assertNotIn("-full", entry["url"], f"{platform}.{tier}")
+            if "full" in tiers and "normal" in tiers:
+                self.assertEqual(tiers["full"], tiers["normal"], platform)
+
+    def test_packages_size_guard_covers_normal_and_full(self):
+        text = self.read(".github/workflows/packages.yml")
+        self.assertNotIn("if: env.TIER != 'normal'", text)
+        self.assertIn("按档位重命名产物并检查体积", text)
+        self.assertIn('TIER" = basic', text)
+
+    def test_attach_release_drops_full_alias_and_ships_dicts(self):
+        text = self.read(".github/workflows/attach-release.yml")
+        self.assertNotIn("opi-$V-android-universal-full.apk", text)
+        self.assertIn("opi-dicts.zip", text)
+        self.assertIn("package-components.py --dicts-only", text)
+        self.assertIn("seen_names", text)
+
+    def test_dict_fallbacks_use_real_release_asset(self):
+        for rel in [
+            "android/app/src/main/kotlin/xyz/erik/opi/settings/DictPack.kt",
+            "desktop/src/main/kotlin/xyz/erik/opi/candidate/DictPack.kt",
+        ]:
+            text = self.read(rel)
+            self.assertIn("opi-dicts.zip", text)
+            self.assertNotIn("opi-dicts-${", text)
+            self.assertNotIn("opi-dicts-$OPI_VERSION", text)
+
+    def test_harmony_prep_never_stages_models(self):
+        s = self.read("scripts/prepare_harmony_asr.sh")
+        self.assertIn('rm -rf "$RAW"', s)
+        self.assertNotIn("OPI_SHERPA_OHOS_DIR", s)
+        self.assertIn("sha256sum -c -", s)
+
+
+class AssetCopyGuardTest(unittest.TestCase):
+    def test_duplicated_assets_stay_identical(self):
+        pairs = [
+            ("android/app/src/main/assets/trad.opid", "data/generated/trad.opid"),
+            ("android/app/src/main/assets/wubi86.opid", "data/generated/wubi86.opid"),
+            ("android/app/src/main/assets/wubi98.opid", "data/generated/wubi98.opid"),
+            ("data/raw/kangxi.tsv", "crates/fcitx5-opi/data/kangxi.tsv"),
+            ("crates/fcitx5-opi/data/symbol_categories.tsv", "android/app/src/main/assets/symbol_categories.tsv"),
+        ]
+        for a, b in pairs:
+            pa, pb = ROOT / a, ROOT / b
+            if not pa.is_file() or not pb.is_file():
+                continue
+            self.assertEqual(pa.read_bytes(), pb.read_bytes(), f"{a} != {b}")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -83,7 +83,7 @@ Copy text and press the button below; whether remote content can be written to t
 Files are sent only to paired devices; remote content is written only to the clipboard and never pasted automatically.\t文件只发给已配对设备，远端内容只写剪贴板，不自动粘贴。
 Discovering LAN devices… enable this feature on both devices to discover and connect automatically (multiple devices can be online at once); \t正在发现局域网设备…两边都开启本功能即可自动发现并连接（多台可同时在线）；
 Pairing with \t与 
-Normal/Basic packages need the speech engine first (about \t普通包/基础包需先下载语音引擎（约 
+Download the speech engine first, then the models (about \t请先下载语音引擎，再下载模型（约 
  MB), then the models.\t MB），再下载模型。
 Could not read selected file (\t无法读取所选文件（
 Enable \t启用 
@@ -119,7 +119,7 @@ Open-source credits\t开源致谢
 Tap to expand: Rust/crates, dictionary data, platforms, emoji, speech, and LocalSend credits\t点击展开：Rust/crate、词库数据、平台框架、表情、语音与 LocalSend 致谢
 Expand\t展开
 Tap to open\t点按打开
-Long-press Space to record; recognition runs entirely on-device. All three packages include the engine; the Full package bundles models, while Normal/Basic packages download models below.\t长按空格键录音，识别全部在本机完成。三档都内置引擎；完整包内置模型，普通/基础包在下方下载模型。
+Long-press Space to record; recognition runs entirely on-device. The speech engine and models are not bundled; download them on demand in Settings.\t长按空格键录音，识别全部在本机完成。语音引擎与模型均不内置；在设置里按需下载。
 The first download includes about 0.6 MB VAD model\t首次下载附带约 0.6 MB 静音检测模型
 Notification permission not granted: sharing still runs, but notifications are hidden\t未授予通知权限：共享仍会运行，但通知不可见
 Share plain text between paired devices on the same LAN; off by default\t同一局域网内已配对设备之间共享纯文本；默认关闭

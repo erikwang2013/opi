@@ -85,7 +85,7 @@ Turn the switch off and release the listener. Paired devices keep their trust an
 · Off by default; when enabled it communicates only on the LAN (LAN discovery + encrypted sessions).\t· 默认关闭；开启后只在局域网内通信（局域网发现 + 加密会话）。
 · Paired devices reconnect automatically; new devices require both sides to confirm the same 6-digit code. Auto-trusting unknown LAN devices is disabled. Files are sent only to paired devices; remote content is written only to the clipboard and never pasted automatically.\t· 已配对设备自动重连；新设备需两端核对同一组 6 位确认码。不会自动信任未知的局域网设备。文件只发给已配对设备，远端内容只写剪贴板，不自动粘贴。
 · Received files are saved to Downloads/opi by default; choose a folder or enter an absolute path under “Receive folder”; clipboard content is never recorded and the state file stores only devices and switches.\t· 接收文件默认保存到 Downloads/opi，可在「接收目录」里选目录或手填绝对路径；不记录剪贴板内容，状态文件只存设备与开关。
-· The Windows installer adds a program-scoped inbound firewall rule for opi.exe covering all network types (LAN discovery and encrypted sessions).\t· Windows 安装器会为 opi.exe 添加覆盖全部网络类型的程序入站规则（局域网发现与加密会话）。
+· The Windows installer adds a program-scoped inbound firewall rule for opi.exe covering private/domain networks only (LAN discovery and encrypted sessions).\t· Windows 安装器会为 opi.exe 添加仅在专用/域网络生效的程序入站规则（局域网发现与加密会话）。
 With \t与 
  pairing\t 配对
  · online\t · 在线
@@ -278,7 +278,7 @@ Chinese / mixed Chinese-English short phrases, fast on-device\t中文 / 中英�
 English high accuracy; good for longer sentences. For short phrases under 15 seconds, Auto is recommended\t英文高精度；适合长句，15 秒内短句建议用自动
 FunASR Model Open Source License v1.1 (attribution required for redistribution)\tFunASR Model Open Source License v1.1（分发需保留署名）
 MIT (OpenAI Whisper weights)\tMIT（OpenAI Whisper 权重）
-The three packages all include the speech engine; the Full package also bundles two models (extracted on first use), while Normal/Basic packages download models here with per-file SHA-256 verification. SenseVoice is about \t三档都内置语音引擎；完整包还内置两套模型（首次使用解压），普通/基础包在设置里下载模型，逐文件校验 SHA-256。SenseVoice 约 
+The speech engine and models are not bundled in any package; download them here with per-file SHA-256 verification. SenseVoice is about \t语音引擎与模型均不随安装包内置；在此按需下载并逐文件校验 SHA-256。SenseVoice 约 
  MB, Whisper is about \t MB，Whisper 约 
  MB (both include VAD).\t MB（均含 VAD）。
 VAD: Silero (MIT). Whisper weights: MIT (OpenAI). sherpa-onnx runtime: Apache-2.0.\tVAD：Silero（MIT）。Whisper 权重：MIT（OpenAI）。sherpa-onnx 运行时：Apache-2.0。
@@ -294,8 +294,6 @@ File size mismatch: \t文件大小不符：
 SHA-256 verification failed\tSHA-256 校验失败
 Speech engine file is empty: \t语音引擎文件为空：
 Speech engine package is incomplete; missing \t语音引擎包不完整：缺 
-Built-in model is incomplete: reinstall the Full package, or download models under Settings → Speech\t内置模型不完整：请重新安装完整包，或在设置 → 语音下载模型
-Failed to prepare built-in model: \t准备内置模型失败：
 Settings → Speech\t设置 → 语音
 When enabled, recognized first: typing the complete letter sequence on the Chinese keyboard puts phrases at the top of candidates\t打开后优先识别：输入完整字母时，短语排在候选最前
 When enabled, recognized first: typing the complete letter sequence on the English keyboard puts phrases at the top of candidates\t打开后优先识别：英文键盘输入完整字母时，短语排在候选最前

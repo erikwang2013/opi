@@ -25,7 +25,7 @@ class AsrFfiTest {
         assertTrue(linux.toString(), linux.contains("/opt/opi/app/libopi_asr.so"))
         assertTrue(linux.toString(), linux.contains("/opt/opi/lib/app/libopi_asr.so"))
         assertTrue(linux.toString(), linux.none { it.endsWith(".dll") })
-        assertEquals("opi_asr", linux.last()) // 系统库名兜底
+        assertTrue("打包模式不搜索系统库名", linux.none { it == "opi_asr" })
 
         val win = asrCandidates(
             envLib = null, appPath = "/opt/opi/bin/opi.exe",
@@ -55,7 +55,7 @@ class AsrFfiTest {
             list.toString(),
             list.contains("/home/u/.local/share/opi/models/engine/libopi_asr.so"),
         )
-        assertEquals("opi_asr", list.last())
+        assertTrue("打包模式不搜索系统库名", list.none { it == "opi_asr" })
     }
 
     @Test

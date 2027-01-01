@@ -19,22 +19,17 @@
 # 产物只能 ad-hoc 签名 —— **开发可用、不能分发**（Gatekeeper 会拦）。详见两个打包脚本
 # 的头部注释（`scripts/apple/package-*.sh`），那里把「能做什么/不能做什么」逐条写明了。
 #
-# ⚠️ 触发方式：正式形态是 `workflow_dispatch` + 默认分支 push（path 过滤）。
-# 当前 `branches` 里还带着迭代分支 `feat/apple-packaging` —— 这么写是**必需**的：
-# 本仓约定（也是 GitHub 的平台规则）「workflow 必须先存在于默认分支才能手动 dispatch」，
-# 而迭代期不许推 main，所以只能靠分支 push 触发 `.github/workflows/apple.yml` 的首次运行。
-# **合并前把 `feat/apple-packaging` 从 branches 里删掉**（只删一个词，其余不动）。
+# 触发方式：`workflow_dispatch` + 默认分支 push（path 过滤）。
 on:
   workflow_dispatch:
     inputs:
       tier:
-        description: 'macOS 语音模型档位（normal=按需下载；full=内置完整模型；iOS 不使用）'
+        description: 'macOS 档位（normal/full 均按需下载语音模型，full 为兼容档位；iOS 不使用）'
         required: true
         default: normal
         type: choice
         options:
           - normal
-          - full
   push:
     branches: [main, dev]
     paths:
@@ -74,6 +69,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       # macOS runner 上 clang / ar / lipo / xcodebuild 全是原生的，直接 `cargo build --target`
       # 即可。**不需要** Linux 上交叉编 Apple 目标时那套 `AR_aarch64_apple_darwin=ar`
@@ -157,6 +154,8 @@ jobs:
       OPI_MACOS_TIER: ${{ github.event.inputs.tier || 'normal' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
@@ -196,29 +195,6 @@ jobs:
           cargo build --release -p opi-asr --target aarch64-apple-darwin
           cargo build --release -p opi-asr --target x86_64-apple-darwin
 
-      - name: 下载完整包语音模型（仅 full 档）
-        if: env.OPI_MACOS_TIER == 'full'
-        run: |
-          set -euo pipefail
-          root=desktop/asr-bundle/asr
-          base=https://opi.erik.xyz/download/components/asr
-          files=(
-            "sensevoice/model.int8.onnx c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51"
-            "sensevoice/tokens.txt f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc"
-            "whisper-small.en/small.en-encoder.int8.onnx 8bdac288f369aa94ee2194059238c465ed82ea9d47ee8fa4a8c0a891873e462f"
-            "whisper-small.en/small.en-decoder.int8.onnx 710ccf890e10f3faa15f51ec346081a2723c9f3adb6e4da81c6573a5a6f877fb"
-            "whisper-small.en/small.en-tokens.txt 306cd27f03c1a714eca7108e03d66b7dc042abe8c258b44c199a7ed9838dd930"
-            "vad/silero_vad.onnx 9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6"
-          )
-          for entry in "${files[@]}"; do
-            rel="${entry%% *}"; want="${entry##* }"
-            mkdir -p "$root/$(dirname "$rel")"
-            echo "== 下载 $rel =="
-            curl -fL --retry 3 --retry-delay 2 -o "$root/$rel" "$base/$rel"
-            got="$(shasum -a 256 "$root/$rel" | awk '{print $1}')"
-            [ "$got" = "$want" ] || { echo "!! $rel SHA-256 不符" >&2; exit 1; }
-          done
-
       # 编译 + 组装 + 签名 + 打包全在脚本里：这类多行步骤写进 YAML 会立刻撞上本仓那条
       # 「run 块里不能有 heredoc」的限制（块状 YAML 的 heredoc 结束符必须在行首），
       # 于是要么把脚本挤成一行、要么躲开 shellcheck —— 两边都是坑。放脚本里还能本机跑。
@@ -236,20 +212,14 @@ jobs:
           grep -q 'OpiInputMethod.app/Contents/Frameworks/libopi_asr.dylib' /tmp/opi-macos-payload.txt
           grep -Eq 'OpiInputMethod\.app/Contents/Frameworks/libsherpa-onnx[^/]*\.dylib' /tmp/opi-macos-payload.txt
           grep -Eq 'OpiInputMethod\.app/Contents/Frameworks/libonnxruntime[^/]*\.dylib' /tmp/opi-macos-payload.txt
-          if [ "$OPI_MACOS_TIER" = full ]; then
-            for rel in \
-              asr/sensevoice/model.int8.onnx asr/sensevoice/tokens.txt asr/sensevoice/manifest.json \
-              asr/whisper-small.en/small.en-encoder.int8.onnx \
-              asr/whisper-small.en/small.en-decoder.int8.onnx \
-              asr/whisper-small.en/small.en-tokens.txt \
-              asr/whisper-small.en/manifest.json asr/vad/silero_vad.onnx; do
-              grep -qF "OpiInputMethod.app/Contents/Resources/$rel" /tmp/opi-macos-payload.txt || {
-                echo "!! full 档 pkg 缺少 Resources/$rel" >&2; exit 1; }
-            done
-          elif grep -qF 'OpiInputMethod.app/Contents/Resources/asr/' /tmp/opi-macos-payload.txt; then
-            echo "!! normal 档 pkg 不应包含 Resources/asr/" >&2; exit 1
+          if grep -qF 'OpiInputMethod.app/Contents/Resources/asr/' /tmp/opi-macos-payload.txt; then
+            echo "!! pkg 不应包含 Resources/asr/（语音模型已改为按需下载）" >&2; exit 1
           fi
-          echo "pkg 结构自洽：${pkg}（档位 ${OPI_MACOS_TIER}）"
+          pkg_size=$(stat -f%z "$pkg")
+          if [ "$pkg_size" -ge 100000000 ]; then
+            echo "!! pkg 超过 100MB（$pkg_size 字节）—— 检查是否误内置模型" >&2; exit 1
+          fi
+          echo "pkg 结构自洽：${pkg}（档位 ${OPI_MACOS_TIER}，$pkg_size 字节）"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -264,6 +234,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
@@ -288,6 +260,10 @@ jobs:
         run: |
           set -euo pipefail
           ipa="$(ls dist/apple/ios/*.ipa)"
+          ipa_size=$(stat -f%z "$ipa")
+          if [ "$ipa_size" -ge 100000000 ]; then
+            echo "!! IPA 超过 100MB（$ipa_size 字节）" >&2; exit 1
+          fi
           unzip -l "$ipa" > /tmp/opi-ipa-list.txt
           cat /tmp/opi-ipa-list.txt
           for member in \

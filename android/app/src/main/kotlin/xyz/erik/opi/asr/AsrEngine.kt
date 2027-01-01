@@ -13,8 +13,8 @@ import java.io.File
 import java.util.Locale
 
 /**
- * 语音引擎原生库（2026-11-01 用户裁决）：只有完整包随 APK 提供；普通包/基础包
- * 在「设置 → 语音」按需下载。库来自本站稳定组件目录，逐个文件大小 + SHA-256
+ * 语音引擎原生库：三档都不随 APK 提供（2027-01-01 起完整包也按需下载），
+ * 在「设置 → 语音」下载。库来自本站稳定组件目录，逐个文件大小 + SHA-256
  * 由 `version.json` 的 `components.asr-engine-android-<abi>` 给出。
  */
 internal object AsrEngine {
@@ -59,52 +59,6 @@ internal object AsrEngine {
         return LIBS.all { File(dir, it).length() > 0L }
     }
 
-    /** 完整包装了引擎，不再需要下载。 */
-    fun bundled(): Boolean = BuildConfig.ASR_ENGINE_BUNDLED
-
-    /**
-     * 完整包：把随 APK 的引擎库复制到普通包下载引擎的同一目录
-     * （`filesDir/asr/engine/<abi>/`）。升级普通包后 APK 的原生库会消失，但这份副本
-     * 留下 ⇒ 语音继续可用（2026-11-03 用户报障：完整包→普通包升级后模型还在、引擎没了，
-     * 话筒却报「模型未下载」）。在 ASR 工作线程调用，幂等；`extractNativeLibs=false`
-     * 时从 APK 的 `lib/<abi>/` 解出。
-     */
-    fun persistBundled(context: Context): Boolean {
-        if (!bundled()) return false
-        val dir = root(context) ?: return false
-        if (ready(context)) return true
-        val abi = abi() ?: return false
-        return try {
-            dir.mkdirs()
-            val nativeDir = File(context.applicationInfo.nativeLibraryDir)
-            val apk = File(context.applicationInfo.sourceDir)
-            java.util.zip.ZipFile(apk).use { zip ->
-                for (name in LIBS) {
-                    val dst = File(dir, name)
-                    if (dst.length() > 0L) continue
-                    val part = File(dir, "$name.part")
-                    val src = File(nativeDir, name)
-                    if (src.isFile) {
-                        src.copyTo(part, overwrite = true)
-                    } else {
-                        val entry = zip.getEntry("lib/$abi/$name") ?: return false
-                        zip.getInputStream(entry).use { input ->
-                            part.outputStream().use { input.copyTo(it) }
-                        }
-                    }
-                    if (!part.renameTo(dst)) {
-                        part.copyTo(dst, overwrite = true)
-                        part.delete()
-                    }
-                    markExecutable(dst)
-                }
-            }
-            ready(context)
-        } catch (t: Throwable) {
-            false
-        }
-    }
-
     /** 下载目录里的 .so 必须带执行位；旧版本下载的文件没有，加载前也要补。 */
     fun markExecutable(file: File) {
         if (!file.canExecute()) runCatching { file.setExecutable(true, false) }
@@ -113,7 +67,7 @@ internal object AsrEngine {
 
     fun componentKey(): String? = spec()?.let { "asr-engine-android-${it.abi}" }
 
-    fun mb(bytes: Long): String = String.format(Locale.ROOT, "%.0f MB", bytes / 1048576.0)
+    fun mb(bytes: Long): String = "${(bytes + 1_048_575L) / 1_048_576L} MB"
 
     /**
      * 从官网清单取组件地址/大小/SHA-256。清单不可用时**不猜**地址 —— 没有校验值

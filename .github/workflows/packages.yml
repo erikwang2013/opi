@@ -84,15 +84,19 @@ on:
         # 这条我没核实过的规则上。有了它，没填 ⇒ 确定是空串 ⇒ 那一步确定跳过。
         default: ''
       tier:
-        description: '安装包档位（full 含两套模型，约 +588MB）'
+        description: '安装包档位（三档均不内置语音模型，语音引擎与模型按需下载）'
         type: choice
-        options: [normal, full, basic]
+        options: [normal, basic]
         default: normal
 
 # gh release upload 要写 release 上的资产 —— 只有末尾那一步、且只有手填了 tag 时才用到。
 # 缺了它 gh 会以 403 失败，报错文本指向 token 而不是权限块，容易看错地方。
 permissions:
   contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}-${{ inputs.tier || 'normal' }}
+  cancel-in-progress: false
 
 jobs:
   # 桌面应用（设置窗/候选窗 Compose 应用）先在这里编好，再把产物递进下面的容器。
@@ -111,6 +115,8 @@ jobs:
       TIER: ${{ inputs.tier || 'normal' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
@@ -125,38 +131,6 @@ jobs:
       # 打包任务会调 cargo，runner 默认没有 Rust，必须显式装。
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
-      - name: 下载完整包语音模型（仅 full）
-        if: inputs.tier == 'full'
-        shell: bash
-        run: |
-          set -euo pipefail
-          root="$GITHUB_WORKSPACE/desktop/asr-bundle/asr"
-          mkdir -p "$root/sensevoice" "$root/whisper-small.en" "$root/vad"
-          sv=https://hf-mirror.com/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/main
-          wh=https://hf-mirror.com/csukuangfj/sherpa-onnx-whisper-small.en/resolve/main
-          get() { curl -fL --retry 5 --retry-delay 3 --connect-timeout 30 "$1" -o "$2"; }
-          get "$sv/model.int8.onnx" "$root/sensevoice/model.int8.onnx"
-          get "$sv/tokens.txt" "$root/sensevoice/tokens.txt"
-          get "$wh/small.en-encoder.int8.onnx" "$root/whisper-small.en/small.en-encoder.int8.onnx"
-          get "$wh/small.en-decoder.int8.onnx" "$root/whisper-small.en/small.en-decoder.int8.onnx"
-          get "$wh/small.en-tokens.txt" "$root/whisper-small.en/small.en-tokens.txt"
-          get https://gh-proxy.com/https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.onnx "$root/vad/silero_vad.onnx"
-          cd "$root"
-          sha256sum -c <<'SUM'
-          c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51  sensevoice/model.int8.onnx
-          f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc  sensevoice/tokens.txt
-          8bdac288f369aa94ee2194059238c465ed82ea9d47ee8fa4a8c0a891873e462f  whisper-small.en/small.en-encoder.int8.onnx
-          710ccf890e10f3faa15f51ec346081a2723c9f3adb6e4da81c6573a5a6f877fb  whisper-small.en/small.en-decoder.int8.onnx
-          306cd27f03c1a714eca7108e03d66b7dc042abe8c258b44c199a7ed9838dd930  whisper-small.en/small.en-tokens.txt
-          9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6  vad/silero_vad.onnx
-          SUM
-
-      - name: 检查完整包模型目录
-        shell: bash
-        run: |
-          echo "TIER=$TIER"
-          ls -lR desktop/asr-bundle 2>/dev/null | head -20 || echo "asr-bundle 不存在"
-
       # 在 desktop/ 里跑（本模块有**自己的** gradlew + settings.gradle.kts，
       # 与 android/ 同约定：阿里云镜像、无 google()）。
       # 两个任务都要：packageDeb 出应用包，injectSettingsDesktopEntry 往它里面注入
@@ -168,9 +142,6 @@ jobs:
         shell: bash
         run: |
           args=(-PopiPackageTier="$TIER")
-          if [ "$TIER" = full ]; then
-            args+=(-PopiAsrModelsDir="$GITHUB_WORKSPACE/desktop/asr-bundle")
-          fi
           ./gradlew "${args[@]}" packageDeb injectSettingsDesktopEntry packageAsrEngine --no-daemon
         working-directory: desktop
 
@@ -192,8 +163,7 @@ jobs:
 
   packages:
     permissions:
-      contents: write
-      actions: read
+      contents: read
     timeout-minutes: 90
     name: 打包 .deb / .rpm（debian:12 容器里构建）
     runs-on: ubuntu-latest
@@ -204,6 +174,8 @@ jobs:
     needs: desktop-deb
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       # 桌面应用的 .deb（desktop-deb job 产出）—— 容器步骤把它一并解进主包暂存树
       # （scripts/build-packages.sh 的 OPI_DESKTOP_DEB，见那份脚本头部第 5 条）。
@@ -215,7 +187,7 @@ jobs:
       # nfpm 是 Go 写的单二进制：**在外面装、挂进容器用**（容器里不装 Go、不拉模块）。
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
-          go-version: 'stable'
+          go-version: '1.26.12'
 
       # ⚠️ 版本**钉住**，不用 @latest。原因不是洁癖：打包的正确性押在 nfpm 的
       # contents 语义上（脚本里记着 nfpm 2.47 不展开 contents.src 里的 ${...}，
@@ -297,7 +269,7 @@ jobs:
             echo "::error::desktop-deb 的产物没进来（/w/desktop-deb/ 是空的）"
             exit 1
           }
-          OUT_DIR=/w/dist WORK_DIR=/tmp/opi-packages \
+          OUT_DIR=/w/dist WORK_DIR=/tmp/opi-packages-$$ \
             OPI_DESKTOP_DEB="$(ls /w/desktop-deb/*.deb | head -1)" \
             OPI_BASIC_PACKAGE="${{ env.TIER == 'basic' && '1' || '0' }}" \
             OPI_ASR_ENGINE_BUNDLED="0" \
@@ -396,16 +368,24 @@ jobs:
       # 否则跑一次只能证明「它绿了」，拿不到包。
       # if-no-files-found: error —— 默认只 warn，而「绿了但没产物」正是本仓
       # 反复栽过的那种假绿。
-      - name: 按档位重命名产物
-        if: env.TIER != 'normal'
+      - name: 按档位重命名产物并检查体积
         shell: bash
         run: |
           set -euo pipefail
           sudo chown -R "$(id -u):$(id -g)" dist
           shopt -s nullglob
+          # 只有 basic 需要后缀；full 为 normal 的兼容别名，使用 normal 规范名。
+          if [ "$TIER" = basic ]; then
+            for f in dist/opi_*.deb dist/opi-*.rpm; do
+              base="${f%.*}"; ext="${f##*.}"
+              mv "$f" "${base}-basic.${ext}"
+            done
+          fi
           for f in dist/opi_*.deb dist/opi-*.rpm; do
-            base="${f%.*}"; ext="${f##*.}"
-            mv "$f" "${base}-${TIER}.${ext}"
+            size=$(stat -c%s "$f")
+            if [ "$size" -ge 100000000 ]; then
+              echo "::error::$TIER 包 $f 超过 100MB（$size 字节）—— 检查是否误内置模型"; exit 1
+            fi
           done
           ls -l dist
 
@@ -417,6 +397,24 @@ jobs:
             dist/*.deb
             dist/*.rpm
           compression-level: 0
+
+
+  # 上传 release 单独成 job：构建 job 只拿只读 token，写 token 只在这一步。
+  publish:
+    if: inputs.tag != ''
+    needs: packages
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: opi-packages
+          path: dist
 
       # 附到 release 是**显式选择**，不是默认动作：只有手填了上面的 tag 输入项才跑。
       # 留空时本步跳过 —— 不猜 tag、不碰任何 release，产物就停在上面的 artifact 里，
@@ -445,12 +443,36 @@ jobs:
             echo "::error::本次构建 HEAD ($head_sha) 不是 tag $TAG ($tag_sha)，拒绝附到 release"
             exit 1
           }
-          suffix=""; [ "$TIER" = normal ] || suffix="-$TIER"
+          # full 兼容档与 normal 同一规范名（tag 清单 full 项即 normal 别名）。
+          suffix=""; [ "$TIER" = basic ] && suffix="-basic"
           shopt -s nullglob
           for f in dist/opi_*.deb dist/opi-*.rpm; do
             ext="${f##*.}"
             arch="amd64"; [ "$ext" = rpm ] && arch="x86_64"
             cp -f "$f" "dist/opi-$V-linux-$arch$suffix.$ext"
           done
+          # 上传前核对这些文件与 tag 内 version.json 条目一致（仅校验本次要传的文件）。
+          gh api "repos/$GITHUB_REPOSITORY/contents/site/version.json?ref=$TAG" --jq .content \
+            | base64 -d > /tmp/tag-version.json
+          python3 - "$V" <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          v = sys.argv[1]
+          data = json.loads(Path("/tmp/tag-version.json").read_text())
+          by_name = {}
+          for tiers in data.get("packages", {}).values():
+              for entry in tiers.values():
+                  if isinstance(entry, dict) and isinstance(entry.get("url"), str):
+                      by_name[entry["url"].rsplit("/", 1)[-1]] = entry
+          for path in sorted(Path("dist").glob("opi-*-linux-*")):
+              entry = by_name.get(path.name)
+              if entry is None:
+                  raise SystemExit(f"tag version.json 缺少 {path.name}")
+              if path.stat().st_size != entry.get("size"):
+                  raise SystemExit(f"{path.name} 大小不符：{path.stat().st_size} != {entry.get('size')}")
+              h = hashlib.sha256(path.read_bytes()).hexdigest()
+              if h != str(entry.get("sha256", "")).lower():
+                  raise SystemExit(f"{path.name} sha256 不符：{h} != {entry.get('sha256')}")
+          PY
           gh release upload "$TAG" dist/opi-"$V"-linux-*.deb dist/opi-"$V"-linux-*.rpm \
             --repo "$GITHUB_REPOSITORY" --clobber

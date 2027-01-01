@@ -68,7 +68,6 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
     val engineFailed = engineState as? SpeechEnginePack.State.Failed
     Text(
         when {
-            SpeechEnginePack.bundled() -> "Bundled; no download needed."
             engineReady -> "Downloaded and ready to use."
             !SpeechEnginePack.supported() -> "No speech-engine component is available for this platform."
             else -> UiLang.t("Download the speech engine first (about ") +
@@ -97,9 +96,7 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
             fontSize = 12.sp, color = ErrorRed,
         )
     }
-    if (!SpeechEnginePack.bundled() && !engineReady && SpeechEnginePack.supported() &&
-        engineRunning == null
-    ) {
+    if (!engineReady && SpeechEnginePack.supported() && engineRunning == null) {
         TextButton(onClick = { SpeechEnginePack.download() }) {
             Text(
                 UiLang.t("Download speech engine (about ") + "${SpeechEnginePack.approxMb()}" + UiLang.t(" MB)"),
@@ -110,7 +107,7 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
 
     SectionTitle("Offline models (download before first use)")
     Text(
-        UiLang.t("The speech engine and models are not bundled in any package; download them here with SHA-256 verification. The Full package bundles the two models (extracted on first use), while Normal/Basic packages download models here. SenseVoice is about ") +
+        UiLang.t("The speech engine and models are not bundled in any package; download them here with SHA-256 verification. SenseVoice is about ") +
             "${SpeechEngine.SENSEVOICE.approxMb()}" + UiLang.t(" MB, Whisper is about ") +
             "${SpeechEngine.WHISPER.approxMb()}" + UiLang.t(" MB (both include VAD)."),
         fontSize = 12.sp, color = Muted,
@@ -129,8 +126,7 @@ internal fun SpeechPage(s: OpSettings, apply: (OpSettings) -> Unit, report: (Str
 @Composable
 private fun ModelCard(model: SpeechModel, userRoot: java.nio.file.Path, report: (String) -> Unit) {
     val state = SpeechModels.state
-    val root = modelRoot(model.engine, userRoot)
-    val bundled = bundledJar()
+    val root = userRoot
     val ready = modelReady(model.engine, root)
     val mine = state.engine == model.engine
     val running = state.phase == DownloadPhase.RUNNING
@@ -143,11 +139,7 @@ private fun ModelCard(model: SpeechModel, userRoot: java.nio.file.Path, report: 
             Text(model.engine.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
             Spacer(Modifier.width(8.dp))
             Text(
-                when {
-                    bundled -> "Included in the installer"
-                    ready -> "Downloaded"
-                    else -> "Not downloaded"
-                },
+                if (ready) "Downloaded" else "Not downloaded",
                 fontSize = 12.sp, color = if (ready) Teal else Muted,
             )
             Spacer(Modifier.weight(1f))
@@ -168,8 +160,6 @@ private fun ModelCard(model: SpeechModel, userRoot: java.nio.file.Path, report: 
                 Box(Modifier.fillMaxWidth(state.fraction).fillMaxHeight().background(Teal))
             }
             TextButton(onClick = { SpeechModels.cancel() }) { Text("Cancel download", color = Teal) }
-        } else if (bundled) {
-            Text("Bundled; no download needed", fontSize = 12.sp, color = Teal)
         } else {
             TextButton(
                 enabled = !running,

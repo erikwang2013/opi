@@ -17,6 +17,7 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
 import java.nio.file.Files
+import java.nio.file.LinkOption
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.PosixFilePermissions
@@ -41,16 +42,12 @@ internal object SpeechEnginePack {
         }
 
     /**
-     * 引擎安装目录：Windows 有 `<install>\data` 时放安装目录（升级同一安装目录不删）；
-     * 否则回退用户模型目录下的 `engine/`（Linux/macOS 用户数据目录，升级同样保留）。
+     * 引擎安装目录：始终在用户私有模型目录 `engine/` 下（Windows `%LOCALAPPDATA%\opi\models\engine`，
+     * Linux/macOS `$XDG_DATA_HOME/opi/models/engine`）。**不放** `<install>\data`：Program Files
+     * 下对 Users 可写的目录不能作为原生 DLL 加载来源（本地 DLL 劫持）。用户私有目录同样跨升级保留，
+     * 卸载时随用户数据一并删除。
      */
-    fun root(): Path {
-        val install = installDataDirFor(windows, System.getProperty("jpackage.app-path"))
-        return (install ?: speechModelRoot()).resolve("engine")
-    }
-
-    /** 引擎与模型都不随安装包内置；这里恒为 false（保留旧调用点/文案分支）。 */
-    fun bundled(): Boolean = false
+    fun root(): Path = speechModelRoot().resolve("engine")
 
     /** 本版本是否已忽略「下载语音引擎」提示（选过 Not now 后不再打扰）。 */
     fun promptDismissed(): Boolean {
@@ -94,7 +91,7 @@ internal object SpeechEnginePack {
     private var running = false
 
     fun download() {
-        if (running || bundled() || ready()) return
+        if (running || ready()) return
         val key = key() ?: return
         val name = fileName() ?: return
         running = true
@@ -174,7 +171,7 @@ internal object SpeechEnginePack {
             setRequestProperty("User-Agent", "opi/$OPI_VERSION")
         }
         try {
-            if (conn.responseCode !in 200..299) throw IOException("HTTP ${conn.responseCode}")
+            if (conn.responseCode !in 200..299) throw IOException("Server returned HTTP ${conn.responseCode}")
             val digest = MessageDigest.getInstance("SHA-256")
             var received = 0L
             conn.inputStream.use { input ->
@@ -205,42 +202,65 @@ internal object SpeechEnginePack {
 
     private fun install(zip: Path) {
         val dest = root()
-        val tmp = dest.resolveSibling(dest.fileName.toString() + ".tmp")
-        tmp.toFile().deleteRecursively()
-        Files.createDirectories(tmp)
-        val allowed = libs.toSet()
-        val found = mutableSetOf<String>()
-        ZipInputStream(Files.newInputStream(zip)).use { zin ->
-            while (true) {
-                val entry = zin.nextEntry ?: break
-                val name = entry.name.substringAfterLast('/')
-                if (entry.isDirectory || name !in allowed || entry.name.contains("..")) continue
-                val out = tmp.resolve(name)
-                Files.newOutputStream(out).buffered().use { zin.copyTo(it) }
-                if (Files.size(out) <= 0L) {
-                    throw IOException(UiLang.t("Speech engine file is empty: ") + name)
-                }
-                runCatching {
-                    Files.setPosixFilePermissions(out, PosixFilePermissions.fromString("rwx------"))
-                }
-                found += name
+        val parent = dest.parent ?: throw IOException("Speech engine parent directory is missing")
+        Files.createDirectories(parent)
+        val parentReal = parent.toRealPath()
+        if (Files.exists(dest, LinkOption.NOFOLLOW_LINKS)) {
+            if (!Files.isDirectory(dest, LinkOption.NOFOLLOW_LINKS)) {
+                throw IOException(UiLang.t("Speech engine path is not a regular directory"))
+            }
+            if (!dest.toRealPath().startsWith(parentReal)) {
+                throw IOException(UiLang.t("Speech engine directory escapes the user data directory"))
             }
         }
-        if (found != allowed) {
-            tmp.toFile().deleteRecursively()
-            throw IOException(
-                UiLang.t("Speech engine package is incomplete; missing ") +
-                    (allowed - found).joinToString(),
-            )
-        }
-        dest.toFile().deleteRecursively()
-        Files.createDirectories(dest.parent)
-        runCatching { Files.move(tmp, dest, StandardCopyOption.REPLACE_EXISTING) }
-            .onFailure {
-                tmp.toFile().copyRecursively(dest.toFile(), overwrite = true)
-                tmp.toFile().deleteRecursively()
+        // 随机临时目录 + 仅删除自己创建的固定文件，不递归删除可能被替换/联接的目录。
+        val tmp = Files.createTempDirectory(parent, "engine-")
+        try {
+            val allowed = libs.toSet()
+            val found = mutableSetOf<String>()
+            ZipInputStream(Files.newInputStream(zip)).use { zin ->
+                while (true) {
+                    val entry = zin.nextEntry ?: break
+                    val name = entry.name.substringAfterLast('/')
+                    if (entry.isDirectory || name !in allowed || entry.name.contains("..")) continue
+                    val out = tmp.resolve(name)
+                    Files.newOutputStream(out).buffered().use { zin.copyTo(it) }
+                    if (Files.size(out) <= 0L) {
+                        throw IOException(UiLang.t("Speech engine file is empty: ") + name)
+                    }
+                    runCatching {
+                        Files.setPosixFilePermissions(out, PosixFilePermissions.fromString("rwx------"))
+                    }
+                    found += name
+                }
             }
-        runCatching { Files.setPosixFilePermissions(dest, PosixFilePermissions.fromString("rwx------")) }
+            if (found != allowed) {
+                throw IOException(
+                    UiLang.t("Speech engine package is incomplete; missing ") +
+                        (allowed - found).joinToString(),
+                )
+            }
+            Files.createDirectories(dest)
+            if (!Files.isDirectory(dest, LinkOption.NOFOLLOW_LINKS) ||
+                !dest.toRealPath().startsWith(parentReal)
+            ) {
+                throw IOException(UiLang.t("Speech engine directory escapes the user data directory"))
+            }
+            for (name in allowed) {
+                val src = tmp.resolve(name)
+                val out = dest.resolve(name)
+                try {
+                    Files.move(src, out, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+                } catch (_: Exception) {
+                    Files.copy(src, out, StandardCopyOption.REPLACE_EXISTING)
+                    Files.deleteIfExists(src)
+                }
+            }
+            runCatching { Files.setPosixFilePermissions(dest, PosixFilePermissions.fromString("rwx------")) }
+        } finally {
+            for (name in libs) runCatching { Files.deleteIfExists(tmp.resolve(name)) }
+            runCatching { Files.deleteIfExists(tmp) }
+        }
     }
 }
 

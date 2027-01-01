@@ -11,7 +11,8 @@
 //!   1. 本 DLL 同目录（把 DLL 与设置窗放一起，最省事）
 //!   2. DLL 所在目录的**上一级**（jpackage 安装布局：DLL 在 `INSTALLDIR\app\`，
 //!      启动器在 `INSTALLDIR\opi.exe`；MSI 与 EXE 安装器都是这个布局）
-//!   3. `%LOCALAPPDATA%\opi\`（与词库的第三候选同一处，见 `dict_path.rs`）
+//! 不再回退用户可写的 `%LOCALAPPDATA%\opi\`：TSF 宿主可能以管理员运行，
+//! 从用户可写目录拉起 exe 等于提权执行任意程序。
 //! 找不到 → 调用方什么都不弹（宁可不响，不弹空窗）。
 
 use std::ffi::OsStr;
@@ -24,7 +25,7 @@ use std::path::{Path, PathBuf};
 pub const SETTINGS_EXE: &str = "opi.exe";
 
 /// 候选路径，按优先级排。两个输入都由调用方给（取环境变量/取 DLL 目录不在本层）。
-pub fn candidates(dll_dir: Option<&Path>, local_app_data: Option<&OsStr>) -> Vec<PathBuf> {
+pub fn candidates(dll_dir: Option<&Path>, _local_app_data: Option<&OsStr>) -> Vec<PathBuf> {
     let mut out = Vec::new();
     if let Some(dir) = dll_dir {
         out.push(dir.join(SETTINGS_EXE));
@@ -32,10 +33,6 @@ pub fn candidates(dll_dir: Option<&Path>, local_app_data: Option<&OsStr>) -> Vec
         if let Some(install_dir) = dir.parent() {
             out.push(install_dir.join(SETTINGS_EXE));
         }
-    }
-    // 空串等同未设置（与 dict_path 的 `filter(|v| !v.is_empty())` 同口径）。
-    if let Some(base) = local_app_data.filter(|v| !v.is_empty()) {
-        out.push(PathBuf::from(base).join("opi").join(SETTINGS_EXE));
     }
     out
 }
@@ -57,9 +54,6 @@ mod tests {
             vec![
                 PathBuf::from("C:/Program Files/opi/app").join(SETTINGS_EXE),
                 PathBuf::from("C:/Program Files/opi").join(SETTINGS_EXE),
-                PathBuf::from("C:/Users/u/AppData/Local")
-                    .join("opi")
-                    .join(SETTINGS_EXE),
             ]
         );
     }

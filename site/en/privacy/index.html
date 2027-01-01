@@ -4,7 +4,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://busuanzi.ibruce.info; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://busuanzi.ibruce.info; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Privacy Policy — opi · Open People Input</title>
-  <meta name="description" content="opi privacy policy: no personal data collected or uploaded, no accounts so no deletion process. Network access is limited to update checks, user-initiated downloads, optional LAN transfer (text/clipboard/files/folders/media) and optional voice-engine/model downloads; the home page loads a visitor counter. Contact erik@erik.xyz.">
+  <meta name="description" content="opi privacy policy: no personal data collected or uploaded, no accounts so no deletion process. Network access is limited to update checks (automatic on opening settings/about/the keyboard, or manual), update downloads, optional LAN transfer (text/clipboard/files/folders/media) and optional voice-engine/model downloads; the home page loads a visitor counter. Contact erik@erik.xyz.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="theme-color" content="#f3fbf4"><meta name="color-scheme" content="light">
   <link rel="canonical" href="https://opi.erik.xyz/en/privacy/">
@@ -59,11 +59,11 @@
       <p><strong>Issued by:</strong> the opi project (“小欧输入法”)</p>
       <p><strong>Operator and contact:</strong> erik (艾瑞可erik), individual developer</p>
       <p><strong>Contact email:</strong> <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></p>
-      <p><strong>Effective date:</strong> December 31, 2026</p>
+      <p><strong>Effective date:</strong> January 1, 2027</p>
       <p><strong>Applies to:</strong> the Android, iOS, HarmonyOS, Windows, Linux and macOS clients, and this website (opi.erik.xyz)</p>
     </div>
 
-    <p class="summary"><strong>In one sentence:</strong> The opi client collects, uploads and shares none of your input or clipboard content. There are no accounts, so there is no account-deletion process. Normal typing is fully offline; apart from the home-page visitor counter, the client only goes online when you check/download an update, enable cross-device transfer, or enable voice input and download the voice engine/model. LAN content never goes through a cloud. The website home page also loads the Busuanzi visitor counter (busuanzi.ibruce.info), which receives only ordinary web request data such as page URL, referrer and IP; it never sees input or clipboard content.</p>
+    <p class="summary"><strong>In one sentence:</strong> The opi client collects, uploads and shares none of your input or clipboard content. There are no accounts, so there is no account-deletion process. Normal typing is fully offline; apart from the home-page visitor counter, the client goes online only to check for/download updates (including automatic checks when settings/about/the keyboard is opened), when you enable cross-device transfer, or when you enable voice input and download the voice engine/model. LAN content never goes through a cloud. The website home page also loads the Busuanzi visitor counter (busuanzi.ibruce.info), which receives only ordinary web request data such as page URL, referrer and IP; it never sees input or clipboard content.</p>
 
     <h2>1. What we collect</h2>
     <p>The client collects <strong>no personal information</strong>, including but not limited to: your input and candidates, clipboard contents, contacts, location, photos, device identifiers, usage statistics or crash logs. There are no accounts, registration or sign-in, and no advertising or profiling. The website visitor counter is described in sections 3 and 5.</p>
@@ -73,25 +73,25 @@
     <ul>
       <li><strong>Android / HarmonyOS:</strong> uninstall the app or clear its data in system settings.</li>
       <li><strong>iOS:</strong> deleting the app deletes the keyboard extension container; typing works without granting “Allow Full Access”.</li>
-      <li><strong>Windows / Linux / macOS:</strong> delete the local configuration and user-word files, or uninstall the app.</li>
+      <li><strong>Windows / Linux / macOS:</strong> delete the local configuration and user-word files, or uninstall the app. On Windows the interactive uninstaller asks via a Yes/No dialog whether to keep user data (custom phrases, learned words, settings, dictionaries, and downloaded models/engine in the user directory; silent uninstall keeps them by default; answering No or passing <code>/DELETEUSERDATA</code> deletes them).</li>
     </ul>
 
     <h2>3. Network access</h2>
-    <p>Normal typing is fully offline. Apart from the home-page visitor counter, which loads with the page, network access happens only when you initiate it:</p>
+    <p>Normal typing is fully offline. Apart from the home-page visitor counter, which loads with the page, network access is limited to the cases below (version checks run automatically when opening settings/about/the keyboard and can also be triggered manually):</p>
     <ul>
-      <li><strong>Update checks:</strong> some clients offer “Check for updates”, which sends one ordinary HTTPS request to <code>https://opi.erik.xyz/version.json</code> to read the latest version number. It does <strong>not</strong> carry input, user words, clipboard contents or device identifiers, and is not used for statistics or profiling.</li>
+      <li><strong>Update checks:</strong> some clients check automatically when settings/about/the keyboard is opened, and also offer “Check for updates”; the client sends one ordinary HTTPS request to <code>https://opi.erik.xyz/version.json</code> for the latest version number and may fall back to one request to the home-page JSON-LD on failure (at most two requests). It does <strong>not</strong> carry input, user words, clipboard contents or device identifiers, and is not used for statistics or profiling.</li>
       <li><strong>In-app updates:</strong> when you press Download, the client fetches the installer/hot-update package and verifies its size and SHA-256; no input or user data is sent.</li>
-      <li><strong>Voice engine and model download (optional, when voice input is enabled):</strong> on Android, desktop, Windows and Linux the speech engine is no longer bundled; after first launch/upgrade the client prompts to download it (choose Not now to skip for this version). When voice input is first enabled, recognition models are fetched over HTTPS, their size and SHA-256 are read from the site manifest, and they are installed only after verification and enabled automatically. Downloaded engines and models are kept in the user-data directory across upgrades. Audio is recognised on-device and is <strong>never uploaded or written to disk</strong>.</li>
+      <li><strong>Speech engine and model download (optional, when voice input is enabled):</strong> On Android / Windows / Linux desktop, neither the speech engine nor models are bundled. The client prompts to download the engine on first launch or when opening Settings (choose Not now to skip for this version); before first voice use it fetches recognition models over HTTPS, reads their size and SHA-256 from the site manifest, verifies each file and only then installs and enables them. The engine and models live in the user-data directory and survive upgrades. On macOS and HarmonyOS the installer bundles the speech engine native libraries; recognition models are still downloaded to the user-data directory. On iOS, voice input uses the system on-device speech framework (SFSpeechRecognizer) with no engine/model download. Audio is recognised on-device and is <strong>never uploaded or written to disk</strong>; models are not downloaded when voice is off.</li>
       <li><strong>Cross-device clipboard (optional, off by default):</strong> only after you enable it does the client open an encrypted connection (Noise + ChaCha20-Poly1305) to paired devices on the same LAN; new devices must confirm the same 6-digit code on both sides; paired devices reconnect automatically. Text/clipboard (≤256 KiB) plus files/folders/media you explicitly choose are transferred; there is <strong>no cloud, no account and no history</strong>, and you can stop/revoke at any time. Transfers ask for confirmation by default; with the “default receive” switch on, transfers from paired devices are saved automatically into your configured receive folder. Discovery uses LAN multicast, broadcast and unicast probes; discovery packets contain only a random instance ID, key fingerprint, connection parameters and capability bits, never clipboard contents. Your OS’s own cloud clipboard may sync independently; turn it off in system settings if you do not want that.</li>
       <li><strong>Website visitor counter (home page only):</strong> the home page ships a self-hosted Busuanzi counter script (which requests the busuanzi.ibruce.info API at runtime) to display page views/visitors. The request contains ordinary web data such as page URL, referrer and IP, and never input, clipboard or account data. Blocking the script does not affect the rest of the page.</li>
     </ul>
 
     <h2>4. System permissions</h2>
     <ul>
-      <li><strong>Android:</strong> <code>INTERNET</code> (updates/clipboard/voice models), <code>REQUEST_INSTALL_PACKAGES</code> (handing a downloaded package to the system installer), <code>ACCESS_NETWORK_STATE</code> / <code>ACCESS_WIFI_STATE</code> plus an optional multicast lock and foreground-service/notification permissions for cross-device clipboard (the lock is used only to receive discovery packets), and <code>RECORD_AUDIO</code> only when voice input is enabled.</li>
+      <li><strong>Android:</strong> <code>INTERNET</code> (updates/clipboard/voice models), <code>REQUEST_INSTALL_PACKAGES</code> (handing a downloaded package to the system installer), <code>ACCESS_NETWORK_STATE</code> / <code>ACCESS_WIFI_STATE</code> plus an optional multicast lock and foreground-service/notification permissions for cross-device clipboard (the lock is used only to receive discovery packets), <code>RECORD_AUDIO</code> only when voice input is enabled, <code>WRITE_EXTERNAL_STORAGE</code> only on Android 9 and below for legacy paths (maxSdkVersion 28), <code>CHANGE_WIFI_STATE</code> / <code>CHANGE_NETWORK_STATE</code> for LAN discovery/connections, and <code>FOREGROUND_SERVICE_CONNECTED_DEVICE</code> for the Android 14+ transfer foreground service.</li>
       <li><strong>iOS:</strong> optional “Allow Full Access” for writing the app’s own sticker images; optional local-network permission for cross-device clipboard. The keyboard extension itself does not use the microphone; voice input runs in the host app using on-device system speech recognition (SFSpeechRecognizer) and requires microphone and speech-recognition permissions.</li>
-      <li><strong>HarmonyOS:</strong> network permission (updates/transfer/clipboard), optional pasteboard permission only when the clipboard feature is enabled; microphone permission when voice input is enabled (local offline engine, not verified on device).</li>
-      <li><strong>Windows / Linux / macOS:</strong> optional microphone permission only when voice input is enabled. The Windows installer adds a <strong>program-scoped inbound firewall rule for all network types</strong> for <code>opi.exe</code> (LAN discovery and encrypted sessions) and removes it on uninstall; the rule names no port or protocol and can be disabled or removed at any time in Windows Security. On Linux, allow program inbound connections in your firewall if you want LAN discovery.</li>
+      <li><strong>HarmonyOS:</strong> network permission (updates/transfer/clipboard), optional one-time system PasteButton authorization when using the clipboard (no persistent pasteboard permission is declared); microphone permission when voice input is enabled (local offline engine, not verified on device).</li>
+      <li><strong>Windows / Linux / macOS:</strong> optional microphone permission only when voice input is enabled. The Windows installer adds a <strong>program-scoped inbound firewall rule for private/domain networks only</strong> for <code>opi.exe</code> (LAN discovery and encrypted sessions) and removes it on uninstall; public networks are not opened; the rule names no port or protocol and can be disabled or removed at any time in Windows Security. On Linux, allow program inbound connections in your firewall if you want LAN discovery.</li>
     </ul>
 
     <h2>5. Third parties and sharing</h2>
@@ -112,12 +112,12 @@
     <h2>10. Contact us</h2>
     <p>For any privacy question, email <a href="mailto:erik@erik.xyz">erik@erik.xyz</a>. This is an individual project; we will reply as soon as we can.</p>
 
-    <p class="policy-foot">This policy does not affect rights you have under your local law. © 2026 艾瑞可erik · <a href="../">Back to home</a> · <a href="/privacy/" hreflang="zh-CN" lang="zh-CN">中文</a></p>
+    <p class="policy-foot">This policy does not affect rights you have under your local law. © 2027 艾瑞可erik · <a href="../">Back to home</a> · <a href="/privacy/" hreflang="zh-CN" lang="zh-CN">中文</a></p>
   </main>
 
   <footer class="site-footer" aria-label="Footer">
     <div class="shell footer-bottom" style="margin-top:0;border-top:0;padding-top:0">
-      <p>© <span id="year">2026</span> 艾瑞可erik · opi</p>
+      <p>© <span id="year">2027</span> 艾瑞可erik · opi</p>
       <p><a href="../">Home</a> · <a href="mailto:erik@erik.xyz">erik@erik.xyz</a></p>
     </div>
   </footer>

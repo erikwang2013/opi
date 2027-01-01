@@ -175,7 +175,7 @@ private fun titleOf(state: AsrUiState): String = UiLang.t(when (state.phase) {
 })
 
 private fun subtitleOf(state: AsrUiState, pack: AsrModelPack): String = UiLang.t(when (state.phase) {
-    AsrPhase.PREPARING -> state.message ?: "First use loads about 228 MB of on-device model"
+    AsrPhase.PREPARING -> state.message ?: "First use loads about 230 MB of on-device model"
     AsrPhase.LISTENING -> "Commits a segment every 3 seconds; tap “Stop” to finish, Cancel discards"
     AsrPhase.TRANSCRIBING -> "On-device offline recognition, please wait"
     AsrPhase.MODEL_MISSING ->

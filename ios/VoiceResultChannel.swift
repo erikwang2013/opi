@@ -29,7 +29,8 @@ enum VoiceResultChannel {
         ) != nil
     }
 
-    private static let previousClipboardKey = "opi.voice.previousClipboard"
+    /// 只在进程内存里保存用户原剪贴板文本，不写 UserDefaults（避免明文落盘）。
+    private static var previousClipboard: String?
 
     static func store(_ text: String) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -42,7 +43,7 @@ enum VoiceResultChannel {
             // （剪贴板被清空）后宿主回到前台时还原，别把用户的剪贴板直接丢掉。
             if let current = UIPasteboard.general.string,
                !current.hasPrefix(pasteboardPrefix) {
-                UserDefaults.standard.set(current, forKey: previousClipboardKey)
+                previousClipboard = current
             }
             UIPasteboard.general.string = pasteboardPrefix + trimmed
         }
@@ -51,15 +52,14 @@ enum VoiceResultChannel {
     /// 宿主回到前台时调用：键盘已取走结果（剪贴板被清空）→ 还原此前保存的剪贴板文本。
     static func restoreClipboardIfConsumed() {
         guard !appGroupReady else { return }
-        let defaults = UserDefaults.standard
-        guard let previous = defaults.string(forKey: previousClipboardKey) else { return }
+        guard let previous = previousClipboard else { return }
         let now = UIPasteboard.general.string
         if now == nil || now == "" {
             UIPasteboard.general.string = previous
-            defaults.removeObject(forKey: previousClipboardKey)
+            previousClipboard = nil
         } else if now?.hasPrefix(pasteboardPrefix) != true {
             // 用户自己复制了新内容：以新的为准，放弃旧备份。
-            defaults.removeObject(forKey: previousClipboardKey)
+            previousClipboard = nil
         }
     }
 

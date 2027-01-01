@@ -60,32 +60,17 @@ async function loadEngine(c: common.Context): Promise<EngineReady> {
   return out;
 }
 
-/** user=true 时把「模型未下载/准备中」也写进 error/progress；预热时保持安静。 */
-export async function ensure(c: common.Context, user: boolean,
-  progress: (text: string) => void): Promise<EngineReady> {
+/** user=true 时把「模型未下载」写进 error；预热时保持安静。 */
+export async function ensure(c: common.Context, user: boolean): Promise<EngineReady> {
   const out: EngineReady = new EngineReady();
   if (closed) {
     return out;
   }
   if (!AsrModels.isReady(c)) {
-    if (!AsrModels.hasBundled(c)) {
-      if (user) {
-        out.error = t('Voice model not downloaded; go to Settings → Voice input to download');
-      }
-      return out;
-    }
     if (user) {
-      progress(t('Preparing bundled speech model…'));
+      out.error = t('Voice model not downloaded; go to Settings → Voice input to download');
     }
-    if (!(await AsrModels.installBundled(c))) {
-      if (user) {
-        out.error = t('Failed to prepare the built-in voice model; retry or reinstall the full package');
-      }
-      return out;
-    }
-    if (closed) {
-      return out;
-    }
+    return out;
   }
   if (handle !== 0 && loaded) {
     out.handle = handle;
@@ -111,12 +96,10 @@ export function prewarm(c: common.Context): void {
   if (closed || loaded || loading !== null) {
     return;
   }
-  if (!AsrModels.isReady(c) && !AsrModels.hasBundled(c)) {
+  if (!AsrModels.isReady(c)) {
     return;
   }
-  ensure(c, false, (text: string) => {
-    console.info(`[opi] ${text}`);
-  }).catch((e: Error) => {
+  ensure(c, false).catch((e: Error) => {
     console.error(`[opi] speech prewarm failed: ${e.message}`);
   });
 }

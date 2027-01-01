@@ -24,11 +24,10 @@ import kotlin.concurrent.thread
  * （Linux fcitx5），两张引擎都按既有 Type::Data / LocalAppData 路径查找。
  */
 internal object DictPack {
-    const val VERSION = "1.31.6"
     const val URL = "https://opi.erik.xyz/download/components/dicts/opi-dicts.zip"
     val FALLBACK: String
         get() = "https://github.com/erikwang2013/opi/releases/download/v$OPI_VERSION/" +
-            "opi-dicts-$OPI_VERSION.zip"
+            "opi-dicts.zip"
     const val BYTES = 20_799_033L
     const val SHA256 = "f1426255be9095f68a9c0ff1d947a0a9656a334281421def5f320e0c24022ef0"
 
@@ -119,7 +118,7 @@ internal object DictPack {
         }
         try {
             val code = conn.responseCode
-            if (code !in 200..299) error("HTTP $code")
+            if (code !in 200..299) error("Server returned HTTP $code")
             var received = 0L
             conn.inputStream.use { input ->
                 FileOutputStream(dest).use { out ->
