@@ -52,7 +52,7 @@ cargo test --locked -p engine-core -p engine-data -p opi-clip
 ./android/gradlew -p android testDebugUnitTest
 ```
 
-构建、打包与各端工具链见 [docs/install/](docs/install/README.md)；站点真源与开发规划在 `dev` 分支。
+构建、打包与各端工具链见 [docs/install/](docs/install/README.md)；站点真源、宣传资料与开发规划在 `dev` 分支。
 
 ## 许可证
 

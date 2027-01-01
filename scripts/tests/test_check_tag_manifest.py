@@ -72,6 +72,26 @@ class TagManifestTest(unittest.TestCase):
         res = self.run_script(self.manifest(3, hashlib.sha256(b"abc").hexdigest()), {"app.bin": b"abc"})
         self.assertEqual(res.returncode, 0, res.stderr)
 
+    def test_version_mismatch_is_rejected(self):
+        manifest = self.manifest(3, hashlib.sha256(b"abc").hexdigest())
+        manifest["version"] = "1.31.26"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            mf = root / "version.json"
+            mf.write_text(json.dumps(manifest))
+            adir = root / "assets"
+            adir.mkdir()
+            (adir / "app.bin").write_bytes(b"abc")
+            cmd = [
+                sys.executable, str(SCRIPT), "--manifest", str(mf),
+                "--assets", str(adir), "--version", "1.31.25",
+            ]
+            res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("清单版本", res.stderr)
+            ok = subprocess.run(cmd[:-1] + ["1.31.26"], capture_output=True, text=True, check=False)
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+
     def test_rejects_non_hex_digest(self):
         res = self.run_script(self.manifest(3, "z" * 64), {"app.bin": b"abc"})
         self.assertNotEqual(res.returncode, 0)

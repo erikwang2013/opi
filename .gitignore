@@ -23,8 +23,9 @@ __pycache__/
 # 构建目录会让 CMake 的编译器探测产物被 500 行门禁扫到），所以这里不需要它的条目。
 dist/
 
-# 静态站点只在 dev 分支维护；main 发布树不带 site/（本地残留下载目录也忽略）。
+# 静态站点与宣传页只在 dev 分支维护；main 发布树不带 site/、docs/promo/。
 site/
+docs/promo/
 
 # HarmonyOS 构建产物与本地工具缓存（可再生产物，不入库）。
 # Rust 静态库 libopi_ffi.a 由 CI/本地用 cargo 生成后拷贝到这里（见 workflow）。
