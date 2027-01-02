@@ -117,9 +117,18 @@ fn low_score_prefix_words_rank_after_regular_words() {
     type_str(&mut e, "nih");
     let got = texts(&e, 10);
     let pos = |w: &str| got.iter().position(|t| t == w).unwrap_or(usize::MAX);
-    assert!(pos("泥河") < pos("你好"), "正常词组仍按拼音长度/分数排：{got:?}");
-    assert!(pos("你和") < pos("你好"), "正常词组仍按拼音长度/分数排：{got:?}");
-    assert!(pos("你好") < pos("泥湖"), "低分村名必须排在正常词组之后：{got:?}");
+    assert!(
+        pos("泥河") < pos("你好"),
+        "正常词组仍按拼音长度/分数排：{got:?}"
+    );
+    assert!(
+        pos("你和") < pos("你好"),
+        "正常词组仍按拼音长度/分数排：{got:?}"
+    );
+    assert!(
+        pos("你好") < pos("泥湖"),
+        "低分村名必须排在正常词组之后：{got:?}"
+    );
 }
 
 /// 9/14 键与全键盘**同一套档位**（`candidates_scheme.rs` 头注那条「两套键盘的候选行为

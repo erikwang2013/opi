@@ -175,7 +175,10 @@ pub(crate) fn apply<T: Tiered>(items: Vec<T>) -> Vec<T> {
             continue;
         }
         if !single {
-            if !m.exact && max_word > 0 && it.score().saturating_mul(10) < max_word.saturating_mul(6) {
+            if !m.exact
+                && max_word > 0
+                && it.score().saturating_mul(10) < max_word.saturating_mul(6)
+            {
                 low_words.push(it);
             } else {
                 bucket(&mut words, m.pinyin_len).push(it); // 词组：精确的 plen == 输入长 ⇒ 天然最前
