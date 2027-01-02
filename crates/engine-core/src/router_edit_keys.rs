@@ -47,11 +47,11 @@ impl KeyRouter {
 
     /// 回车：缓冲非空 → **按引擎的判据**（`Engine::enter_action`；五笔读「回车行为」
     /// 设置位：选首候选 / 清空 / 上屏原文 —— 三处宿主的同一语义见 `engine_enter.rs`）；
-    /// 缓冲空但有逐字待确认 → 冲刷待确认文本；两者皆空 → 直通（镜像 `handleEnter`）。
+    /// 缓冲空或有逐字待确认 → 收尾提交（同空格）；两者皆空 → 直通（镜像 `handleEnter`）。
     pub(crate) fn handle_enter(&mut self) -> KeyAction {
         if self.buffer().is_empty() && self.pending_text().is_empty() {
             KeyAction::PassThrough
-        } else if self.buffer().is_empty() {
+        } else if self.buffer().is_empty() || !self.pending_text().is_empty() {
             let out = self.engine.input_space_at(self.page() * PAGE_SIZE);
             self.reset_page_if_buffer_changed();
             commit_or_handled(out)

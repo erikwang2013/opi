@@ -275,7 +275,7 @@ impl TsfLogic {
     fn handle_enter(&mut self) -> KeyOutcome {
         if !self.has_composing() {
             KeyOutcome::Unhandled
-        } else if self.buffer().is_empty() {
+        } else if self.buffer().is_empty() || !self.engine.pending_text().is_empty() {
             // 逐字态收尾（2026-10-17）：片段还在候选区，回车 = 提交它们（同空格）。
             commit_or_changed(self.input_space())
         } else {

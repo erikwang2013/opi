@@ -263,9 +263,9 @@ impl Engine {
                 let cands = self.candidates(limit);
                 if cands.len() <= skip {
                     if self.scheme() == Scheme::Nine {
-                        // 缓冲已空但还有逐字确认片段 ⇒ 冲刷它们（与普通路径一致）；
-                        // 缓冲非空则不上屏也不清缓冲：数字串留着，退格改一键还能重来。
-                        if buffer.is_empty() {
+                        // 无候选：缓冲空或有逐字片段 ⇒ 冲刷并清残余（2027-01-02 修「无法到输入框」）；纯缓冲留着重来。
+                        if buffer.is_empty() || !self.pending_segments.is_empty() {
+                            self.composer.commit_buffer();
                             return self.take_pending_text();
                         }
                         return String::new();

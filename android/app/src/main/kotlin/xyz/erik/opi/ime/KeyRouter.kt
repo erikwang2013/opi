@@ -171,7 +171,7 @@ class KeyRouter(
             performEnter()
             return
         }
-        if (controller.buffer.isEmpty()) {
+        if (controller.buffer.isEmpty() || controller.pendingText.isNotEmpty()) {
             // 逐字态收尾（2026-10-17）：片段还在候选区 —— 回车 = 提交它们（同空格）。
             val text = controller.inputSpace()
             if (text.isNotEmpty()) commitAndResync(text)

@@ -25,7 +25,7 @@ import xyz.erik.opi.engine.ShiftState
  *   （切拼音 26）、底行空格键面「五笔」；字母键上方小字显示该键字根
  *   （[WUBI86_KEY_ROOTS]），不再显示数字角标/符号提示。
  * - 其它（搜索叠盘等紧凑调用方）：三行字母 + 旧底行 `123 中英 空格 ⌫ ↵`。
- * 字母键长按/上滑出备选弹层：[大写, 符号(拼音 Q 行是数字), 小写]，默认选中符号。
+ * 字母键长按/上滑出备选弹层：[大写, 符号(拼音 Q 行是数字), 小写]，默认选中小写。
  */
 @Composable
 fun QwertyKeyboard(
@@ -118,7 +118,7 @@ fun QwertyKeyboard(
                             )
                             else -> {
                                 // 26 键字母键（2026-10-24）：键面下方是符号提示 / 拼音数字角标，
-                                // 长按或上滑弹 [大写, 符号, 小写]，抬手提交选中项（默认符号）。
+                                // 长按或上滑弹 [大写, 符号, 小写]，抬手提交选中项（默认小写）。
                                 // 拼音键面固定大写（参考图 cc）；英文仍随 ⇧ 显示大小写 ——
                                 // **只改显示**：onKey 送出去的仍是原字符，大小写由 shift 语义
                                 // /引擎决定（KeyRouter.handleKey 的英文直传）。
@@ -393,8 +393,8 @@ internal fun qwertyAlternatives(ch: String, pinyin: Boolean): List<KeyAlternativ
     )
 }
 
-/** 26 键弹层默认选中「符号」这一行。 */
-internal const val QWERTY_ALTERNATIVE_DEFAULT = 1
+/** 26 键弹层默认选中小写（与普通点击同义；2027-01-02 改：原默认符号/数字会在长按误放时弹出）。 */
+internal const val QWERTY_ALTERNATIVE_DEFAULT = 2
 
 /** 五笔态长按/上滑弹层：该键全部字根；选中进入字根组合匹配（不直接上屏）。 */
 internal fun wubiRootAlternatives(ch: String): List<KeyAlternative> =

@@ -266,7 +266,7 @@ fn handle_space(state: &mut CandidateState) -> KeyAction {
 fn handle_enter(state: &mut CandidateState) -> KeyAction {
     if !state.has_composing() {
         KeyAction::PassThrough
-    } else if state.buffer().is_empty() {
+    } else if state.buffer().is_empty() || !state.engine.pending_text().is_empty() {
         // 逐字态收尾（2026-10-17）：片段还在候选区，回车 = 提交它们（同空格）。
         commit_or_handled(state.input_space())
     } else {

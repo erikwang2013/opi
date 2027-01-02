@@ -85,8 +85,8 @@ extension ModeKeyTables {
     /// 五笔态头顶放该键字根（不画数字角标）。浮层中间项保持符号/数字（不把字根当输入）。
     ///
     /// 发送的始终是**小写**码点（大小写归引擎的 ⇧ 状态机，见 `letterRows` 注释）。
-    /// 浮层 = [大写, 符号/数字, 小写]，与键面提示一致；**默认中间项**
-    /// （符号提示 / 拼音顶行的数字 —— Android `qwertyAlternatives` 同序）。
+    /// 浮层 = [大写, 符号/数字, 小写]，与键面提示一致；**默认小写**
+    /// （2027-01-02 改：原默认中间项会在长按误放时弹出符号/数字）。
     static func letterSpec(
         _ letter: Character, english: Bool, badge: String? = nil, wubi: Bool = false
     ) -> KeySpec {
@@ -126,14 +126,14 @@ extension ModeKeyTables {
         return KeySpec(
             label, keyval: kv, fallback: .text(lower),
             fontSize: 22, lineScales: scales, cornerHint: badge,
-            popupItems: items, popupDefaultIndex: items.count == 3 ? 1 : 0
+            popupItems: items, popupDefaultIndex: items.count - 1
         )
     }
 
     /// 14 键两字母键（参考图 bb）：`badge`（数字）或 `symbol`（符号）显示在字母上方。
     /// 键面字母大写；发送**首个字母的小写码点**（协议约束见 `fourteenKeyRows`）。
     /// 浮层**所有键都有**（2026-10-25 用户裁决，Android `fourteenAlternatives` 同）：
-    /// [大写对, 数字或符号, 小写对]，**默认中间项**；提交值大小写两项是协议首字母。
+    /// [大写对, 数字或符号, 小写对]，**默认小写对**；提交值大小写两项是协议首字母。
     static func fourteenPair(
         _ pair: String, badge: String? = nil, symbol: String? = nil
     ) -> KeySpec {
@@ -155,7 +155,7 @@ extension ModeKeyTables {
         return KeySpec(
             label, keyval: kv, fallback: .text(pair),
             fontSize: 22, lineScales: scales,
-            popupItems: items, popupDefaultIndex: items.isEmpty ? 0 : 1
+            popupItems: items, popupDefaultIndex: items.isEmpty ? 0 : items.count - 1
         )
     }
 }

@@ -263,7 +263,8 @@ enum ModeKeyTables {
                 "Split", function: .segment, fontSize: letterSize * 0.72,
                 cornerHint: big ? nil : "1",
                 // 2026-10-25：大 9 键没有数字/符号的格（分词）不再有长按/上滑弹层。
-                popupItems: big ? [] : [KeyPopupItem("1", direct: true)]
+                // 2027-01-02：普通 9 键同样不弹层（长按误放不再输出 1）；空缓冲点击仍打 1。
+                popupItems: []
             ),
             digitKey("4", "ghi", letterSize, big: big),
             digitKey("7", "pqrs", letterSize, big: big),
@@ -401,12 +402,13 @@ enum ModeKeyTables {
     ///
     /// `big`（大 9 键）**不画数字徽标**，但浮层里仍保留数字条目 —— 大键面只是放大，
     /// 不该把「长按出数字」这条能力一起藏掉。
-    /// 浮层条目 = 该键字母逐个（字号递减）+ **格序数字**最后，默认格序数字。
+    /// 浮层条目 = 该键字母逐个（字号递减）+ **格序数字**最后，默认第一个小写字母。
     private static func digitKey(
         _ digit: String, _ letters: String, _ size: CGFloat, big: Bool
     ) -> KeySpec {
         let kv = digit.unicodeScalars.first.map { OpiKey.printable($0) } ?? 0
-        // 2026-10-25：大写在前、小写随后、数字末位（默认数字）。
+        // 2026-10-25：大写在前、小写随后、数字末位。
+        // 2027-01-02：默认第一个小写字母（原默认数字会在长按误放时输出数字）。
         // 2026-10-26 订正：小写项的值是**该字母本身**（引擎 Nine 支持单字母类，
         // 选 a 只匹配 a）；旧实现统一发 T9 数字，选哪个字母都匹配同一类。
         // 大写/数字直接原样上屏。
@@ -417,7 +419,7 @@ enum ModeKeyTables {
         } + [KeyPopupItem(digit, value: digit, direct: true)]
         return KeySpec(letters, keyval: kv, fallback: .text(digit),
                        fontSize: size, cornerHint: big ? nil : digit,
-                       popupItems: items, popupDefaultIndex: items.count - 1)
+                       popupItems: items, popupDefaultIndex: letters.count)
     }
 
     /// 笔画键：键面「一 / 横」，发送 `h` 等字母。字形大、名称小（同 Android 两级）。

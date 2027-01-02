@@ -75,3 +75,42 @@ fn pinyin_enter_still_selects_the_first_candidate() {
         KeyOutcome::Commit("词00".to_string())
     );
 }
+
+/// 逐字态：残余缓冲无候选时回车 = 收尾提交（2027-01-02「一直在预览无法到输入框」）。
+#[test]
+fn enter_flushes_pending_when_residual_has_no_candidates() {
+    let mut d = InMemoryDictionary::new();
+    d.insert("ni", "你", 900);
+    d.insert("hao", "好", 800);
+    let symbols = engine_core::symbols::SymbolEngine::new(Vec::new(), Vec::new());
+    let mut s = TsfLogic {
+        engine: engine_core::Engine::new(Box::new(d), symbols, true),
+        page: 0,
+        buffer_snapshot: String::new(),
+        shift_state: ShiftState::Off,
+        english_pro: true,
+        held_passthrough: Default::default(),
+        shift_toggle: true,
+        association_enabled: true,
+        fetch_cache: Default::default(),
+        extra_dicts_fingerprint: Default::default(),
+    };
+    s.refresh_snapshot();
+    type_str(&mut s, "nihaoz");
+    for word in ["你", "好"] {
+        let cands = s.engine.candidates(8);
+        let idx = cands
+            .iter()
+            .position(|c| c.text == word)
+            .unwrap_or_else(|| panic!("候选里没有 {word}: {cands:?}"));
+        assert_eq!(s.select(idx), "", "逐字确认延迟提交");
+    }
+    assert_eq!(s.engine.pending_text(), "你好");
+    assert_eq!(s.buffer(), "z");
+    assert_eq!(
+        s.input_key(KEY_RETURN, 0),
+        KeyOutcome::Commit("你好z".to_string())
+    );
+    assert_eq!(s.buffer(), "");
+    assert_eq!(s.engine.pending_text(), "");
+}

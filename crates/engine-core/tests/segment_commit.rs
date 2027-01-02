@@ -15,7 +15,7 @@
 //! · 依次确认，直到最后一次选择把后缀吃完 ⇒ **整串一次性提交**；
 //! · ⌫：缓冲非空先退缓冲；缓冲空再按一次 ⇒ **撤销上一个已确认的字**（它的拼音回到缓冲）。
 
-use engine_core::keys::{KEY_BACK_SPACE, KEY_SPACE};
+use engine_core::keys::{KEY_BACK_SPACE, KEY_RETURN, KEY_SPACE};
 use engine_core::symbols::SymbolEngine;
 use engine_core::{Engine, InMemoryDictionary, KeyAction, KeyRouter};
 
@@ -230,5 +230,71 @@ fn router_space_flushes_pending_when_buffer_is_empty() {
         r.key_event(KEY_SPACE, 0),
         KeyAction::Input("中".to_string())
     );
+    assert_eq!(r.engine().pending_text(), "");
+}
+
+/// 9 键逐字态：残余键没有候选时，空格/回车必须把它和已确认片段一起收尾
+/// （2027-01-02 报障「一直在预览无法到输入框」）。
+fn nine_tail_dict() -> InMemoryDictionary {
+    dict(&[
+        ("ni", "你", 900),
+        ("hao", "好", 800),
+        ("zhong", "中", 500),
+        ("guo", "国", 400),
+    ])
+}
+
+fn nine_tail_engine() -> Engine {
+    Engine::new(
+        Box::new(nine_tail_dict()),
+        SymbolEngine::new(Vec::new(), Vec::new()),
+        true,
+    )
+}
+
+fn stuck_nine_router() -> KeyRouter {
+    let mut r = KeyRouter::new(nine_tail_engine());
+    r.engine_mut().set_scheme(engine_core::scheme::Scheme::Nine);
+    for c in "644263".chars() {
+        r.engine_mut().input_key(c);
+    }
+    for word in ["你", "好"] {
+        let cands = r.engine().candidates(16);
+        let idx = cands
+            .iter()
+            .position(|c| c.text == word)
+            .unwrap_or_else(|| panic!("候选里没有 {word}: {cands:?}"));
+        assert_eq!(r.select(idx), "", "逐字确认延迟提交");
+    }
+    assert_eq!(r.engine().pending_text(), "你好");
+    assert_eq!(r.engine().buffer(), "3");
+    assert!(
+        r.engine().candidates(16).is_empty(),
+        "前提：残余键 `3` 没有候选"
+    );
+    r
+}
+
+#[test]
+fn nine_key_space_flushes_pending_when_leftover_has_no_candidates() {
+    let mut r = stuck_nine_router();
+    assert_eq!(
+        r.key_event(KEY_SPACE, 0),
+        KeyAction::Input("你好".to_string()),
+        "空格收尾：提交已确认片段，清掉无候选残余键"
+    );
+    assert_eq!(r.engine().buffer(), "");
+    assert_eq!(r.engine().pending_text(), "");
+}
+
+#[test]
+fn nine_key_enter_flushes_pending_when_leftover_has_no_candidates() {
+    let mut r = stuck_nine_router();
+    assert_eq!(
+        r.key_event(KEY_RETURN, 0),
+        KeyAction::Input("你好".to_string()),
+        "回车在逐字态 = 收尾提交（同空格）"
+    );
+    assert_eq!(r.engine().buffer(), "");
     assert_eq!(r.engine().pending_text(), "");
 }
