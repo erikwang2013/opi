@@ -1474,19 +1474,19 @@ grep -rn "opiBuffer\|opiCandidates\|opiPage\|opiPageCount\|opiMode\|opiShift\|op
 - **9 / 14 / 26 键版式（参考图改版）**：
   - 9 键：`KeyPanels.ets` 的 `NINE_ROWS` 为 3×3，右上角按**格序**标 1–9
     （`rowIndex * 3 + colIndex + 1`，分词格也是 1；大 9 键不画）。长按/上滑浮层
-    `nineChoices` = 字母字号递减 + 格序数字最后，`defaultChoice = k.hint.length`
-    （**默认格序数字**）；普通点击仍送 T9 数字。左列 `StripColumn` 可竖滚，
+    `nineChoices` = 字母字号递减 + 格序数字最后，`defaultChoice = k.hint.length`（默认第一个小写字母，
+    非末项数字）；普通点击仍送 T9 数字。左列 `StripColumn` 可竖滚，
     末格「自定义」打开 `SymbolPicker.ets` 的 `CustomSymbolPicker`，选择存
     `SettingsStore.saveCustomPunc`。输入中若 `readings` 非空，左列整列换成
     `ReadingColumn`（`opi_candidate_readings` 已由 `napi_bridge.c` 的
     `JsCandidateReadings` 桥出，旧的「左列恒标点」说法已过期）。
   - 14 键：`FOURTEEN_ROWS` 前两行 `qw er ty ui op` / `as df gh jk l` 带 1–0 角标；
-    第三行 `⇧ zx(~) cv(!) bn(@) m(?) ⌫`；只有第三行四枚字母对有浮层，
-    `fourteenChoices` 配 `defaultChoice: 1` = **默认符号**；底行
+    第三行 `⇧ zx(~) cv(!) bn(@) m(?) ⌫`；所有字母对都有浮层，
+    `fourteenChoices` 配 `defaultChoice: 2` = **默认小写对**；底行
     `符 123 , 空格 。 中英 换行`。
   - 26 键：`QwertyPad.ets` 拼音 26 无独立数字行、键面大写、Q–P 右上角 1–0、
     A/Z 行上方符号提示；英文 26 有 0–9 行、键面小写；浮层
-    `[大写, 符号, 小写]`、默认中间项（拼音 Q 行中间项是角标数字）。
+    `[大写, 符号, 小写]`、默认小写（`defaultChoice: 2`；拼音 Q 行中间项是角标数字）。
     五笔键面同拼音 26，第三行最左换成「拼」（走输入模式状态机回拼音 26），
     空格键面写「五笔」；字母键上方显示字根（`WubiRoots.ets` 的 `wubiRootHint`，每键最多 4 个，
     无数字角标），纯五笔输入预览按字根组合显示（`wubiRootsText`，混输保留原缓冲）。

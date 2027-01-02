@@ -351,8 +351,9 @@ private fun KeyboardArea(
             when (state.inputMode) {
                 InputMode.PINYIN9, InputMode.BIG9 -> NineKeyKeyboard(
                     modifier = modifier,
-                    // 弹层序号 1（分词格）：Nine 协议只收 2–9，引擎对 '1' 是空操作 ⇒ 直提。
-                    onKey = { ch -> if (ch == "1") router.commitText("1") else router.handleKey(ch) },
+                    // 右列 0 不是 Nine 输入键（协议只收 2–9/字母）⇒ 直提（2027-01-02 修：
+                    // 原走引擎被忽略，点 0 无反应）；分词键的 1 仍走 onSegment。
+                    onKey = { ch -> if (ch == "0" || ch == "1") router.commitText(ch) else router.handleKey(ch) },
                     onSpace = router::handleSpace,
                     onBackspace = router::handleBackspace,
                     onEnter = router::handleEnter,
@@ -364,10 +365,11 @@ private fun KeyboardArea(
                     // 空缓冲是空操作（clear 幂等）。
                     onRetype = controller::clear,
                     // 分词键（2026-10-15；2026-10-23 订正）：有拼音 ⇒ 发 `'` 插音节边界；
-                    // 空缓冲的 `'` 是引号不是分词符 ⇒ 打一个「1」（engine_punct.rs）。
+                    // 真正空闲（无缓冲且无待确认）才打「1」（2027-01-02 修：有逐字片段
+                    // 时打 1 会突然出数字）；空缓冲的 `'` 在引擎里是引号不是分词符。
                     onSegment = {
                         if (controller.buffer.isEmpty()) {
-                            router.commitText("1")
+                            if (controller.pendingText.isEmpty()) router.commitText("1")
                         } else {
                             router.handleKey("'")
                         }

@@ -64,24 +64,28 @@ class NineKeyLayoutTest {
         )
     }
 
-    /** 2026-10-24 澄清：弹层末项 = 右上角序号 1..9（选中输入该数字），字母在前。 */
+    /** 2026-10-24 澄清：字母格弹层末项 = 右上角序号 2..9（选中输入该数字）；分词格不弹层。 */
     @Test
     fun popupLastValueIsTheBadgeOrdinal() {
         nineKeyRows.forEachIndexed { r, row ->
             row.forEachIndexed { c, k ->
                 val values = nineKeyAlternativeValues(k, r * 3 + c)
-                // 2026-10-25：大写在前、小写随后、数字末位。
-                assertEquals(
-                    "大写 + 小写在前",
-                    k.hint.map { it.uppercaseChar().toString() } + k.hint.map { it.toString() },
-                    values.dropLast(1),
-                )
-                assertEquals("末项 = 序号", nineKeyBadge(r * 3 + c), values.last())
+                if (k.hint.isEmpty()) {
+                    assertEquals("分词格不弹层", emptyList<String>(), values)
+                } else {
+                    // 2026-10-25：大写在前、小写随后、数字末位。
+                    assertEquals(
+                        "大写 + 小写在前",
+                        k.hint.map { it.uppercaseChar().toString() } + k.hint.map { it.toString() },
+                        values.dropLast(1),
+                    )
+                    assertEquals("末项 = 序号", nineKeyBadge(r * 3 + c), values.last())
+                }
             }
         }
         assertEquals(
-            "分词格弹层只有序号 1",
-            listOf("1"),
+            "分词格无弹层条目",
+            emptyList<String>(),
             nineKeyAlternativeValues(nineKeyRows[0][0], 0),
         )
     }
@@ -97,6 +101,19 @@ class NineKeyLayoutTest {
             "大写/数字直提，小写进引擎",
             listOf(true, true, true, false, false, false, true),
             alts.map { it.direct },
+        )
+    }
+
+    /** 2027-01-02：长按弹层默认选中小写首字母（长按误放不再输出数字）；分词格无弹层。 */
+    @Test
+    fun popupDefaultsToFirstLowercaseLetterAndSplitHasNoPopup() {
+        val k = nineKeyRows[1][2] // 6 → mno
+        val alts = nineKeyAlternatives(k, 5, 21.sp, 12.sp)
+        assertEquals("m", alts[nineKeyDefaultAlternative(k)].value)
+        assertTrue("默认项进引擎匹配（非直提）", !alts[nineKeyDefaultAlternative(k)].direct)
+        assertTrue(
+            "分词格不弹层（长按不输出数字，空缓冲点击仍打 1）",
+            nineKeyAlternatives(nineKeyRows[0][0], 0, 21.sp, 12.sp).isEmpty(),
         )
     }
 

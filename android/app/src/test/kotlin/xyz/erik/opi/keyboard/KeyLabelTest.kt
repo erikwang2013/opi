@@ -130,11 +130,11 @@ class KeyLabelTest {
     }
 
     /**
-     * 9 键弹层序号 1（分词格，2026-10-24）：Nine 协议没有 '1'，引擎对 raw `'1'`
-     * 是空操作 ⇒ 宿主必须按「空缓冲分词键」直提，否则默认高亮项松手无反应。
+     * 9 键数字直提（2026-10-24 / 2027-01-02）：Nine 协议没有 '0'/'1'，引擎对 raw
+     * `'0'`/`'1'` 是空操作 ⇒ 宿主必须直提（0 在右列；1 为分词格空缓冲兜底）。
      */
     @Test
-    fun nineKeyOrdinalOneIsCommittedLiterally() {
+    fun nineKeyZeroAndOrdinalOneAreCommittedLiterally() {
         val src = String(
             java.nio.file.Files.readAllBytes(
                 java.nio.file.Paths.get("src/main/kotlin/xyz/erik/opi/ime/ImeScreen.kt"),
@@ -142,8 +142,8 @@ class KeyLabelTest {
             Charsets.UTF_8,
         )
         assertTrue(
-            "9 键 onKey 必须把弹层序号 1 直提（Nine 无 '1' 类）",
-            src.contains("if (ch == \"1\") router.commitText(\"1\")"),
+            "9 键 onKey 必须把 0/1 直提（Nine 无 '0'/'1' 类）",
+            src.contains("if (ch == \"0\" || ch == \"1\") router.commitText(ch)"),
         )
     }
 }

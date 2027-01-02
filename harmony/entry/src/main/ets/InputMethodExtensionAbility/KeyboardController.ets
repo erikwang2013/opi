@@ -248,9 +248,12 @@ export class KeyboardController {
     this.pressKey(OpiEngine.charKeyval(ch), shiftStates());
   }
 
-  /** 9 键「分词」：有拼音插 `'`，没拼音打「1」（2026-10-23 用户订正）。 */
+  /** 9 键「分词」：有拼音插 `'`，真正空闲才打「1」（2027-01-02 修：逐字待确认时不再输出数字）。 */
   tapSegment(): void {
-    if (OpiEngine.buffer().length === 0) { this.commitText('1'); return; }
+    if (OpiEngine.buffer().length === 0) {
+      if (OpiEngine.pendingText().length === 0) { this.commitText('1'); }
+      return;
+    }
     this.tapChar('\'');
   }
 

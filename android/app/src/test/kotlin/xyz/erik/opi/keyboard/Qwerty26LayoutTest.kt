@@ -54,7 +54,7 @@ class Qwerty26LayoutTest {
     }
 
     @Test
-    fun alternativesAreUppercaseSymbolLowercaseWithSymbolSelectedByDefault() {
+    fun alternativesAreUppercaseSymbolLowercaseWithLowercaseSelectedByDefault() {
         val english = qwertyAlternatives("h", pinyin = false)
         assertEquals(listOf("H", "'", "h"), english.map { it.label })
         assertEquals(listOf("H", "'", "h"), english.map { it.value })
@@ -64,10 +64,11 @@ class Qwerty26LayoutTest {
         assertEquals(listOf("Q", "1", "q"), qwertyAlternatives("q", pinyin = true).map { it.label })
         // 非字母（数字行）没有备选。
         assertTrue(qwertyAlternatives("1", pinyin = false).isEmpty())
-        // 默认下标必须落在「符号/数字」这一项。
-        assertEquals(1, QWERTY_ALTERNATIVE_DEFAULT)
-        assertEquals("'", english[QWERTY_ALTERNATIVE_DEFAULT].value)
-        assertEquals("1", qwertyAlternatives("q", pinyin = true)[QWERTY_ALTERNATIVE_DEFAULT].value)
+        // 默认下标必须落在「小写」这一项（长按误放不再输出符号/数字）。
+        assertEquals(2, QWERTY_ALTERNATIVE_DEFAULT)
+        assertEquals("h", english[QWERTY_ALTERNATIVE_DEFAULT].value)
+        assertEquals("q", qwertyAlternatives("q", pinyin = true)[QWERTY_ALTERNATIVE_DEFAULT].value)
+        assertTrue("默认项进引擎（非直提）", !english[QWERTY_ALTERNATIVE_DEFAULT].direct)
     }
 
     @Test

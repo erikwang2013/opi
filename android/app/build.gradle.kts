@@ -66,8 +66,8 @@ android {
         targetSdk = 34
         // 与发布 tag 对齐（此前 9 个 tag 期间 versionCode 一直是 1、versionName 一直是
         // "1.0.0"：APK 既无法被识别，也无法覆盖安装升级）。
-        versionCode = 137
-        versionName = "1.31.26"
+        versionCode = 138
+        versionName = "1.31.27"
         buildConfigField("String", "PACKAGE_TIER", "\"$packageTier\"")
         // 2027-01-01：三档都不再内置语音模型（全量模型约 615MB，按需下载并跨升级保留）。
         // 2027-01-01：语音引擎不再随 APK 内置（三档都由设置页下载 / 首次启动提示下载）。

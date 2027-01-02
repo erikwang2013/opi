@@ -227,7 +227,7 @@ fun NineKeyKeyboard(
                         Row(modifier = Modifier.weight(1f).fillMaxSize()) {
                             row.forEachIndexed { c, k ->
                                 // 长按/上滑候选：字母（字号递减）+ **徽标序号**收尾；
-                                // 弹层默认选中末项（普通点击仍发协议键，见 onTap）。
+                                // 默认选中小写首字母（与普通点击同义，长按误放不出数字）。
                                 val alts = alternatives[r][c]
                                 KeyButton(
                                     // 字母为主（主流同款）；大 9 只画字母、不画徽标。
@@ -239,7 +239,7 @@ fun NineKeyKeyboard(
                                     description = localizedNineKeySpoken(k),
                                     fontSize = letterSize,
                                     alternatives = alts,
-                                    defaultAlternative = alts.lastIndex,
+                                    defaultAlternative = nineKeyDefaultAlternative(k),
                                     onAlternative = onAlternative ?: { onKey(it.value) },
                                     cornerHint = if (big) null else nineKeyBadge(r * 3 + c),
                                 )
@@ -313,19 +313,22 @@ fun NineKeyKeyboard(
 
 /**
  * 9 键弹层的发送值（2026-10-24 澄清）：字母逐个在前，**右上角徽标序号**收尾。
- * 九个格子都按格序 1..9（分词格 = 1）；选中末项 = 输入该序号数字。
+ * 八个字母格按格序 2..9 收尾数字；分词格（hint 空）不弹层。
  * 普通点击不走这里，仍发协议值（分词 `'` / T9 `2..9`）。
- * 分词格的「1」在 Nine 里没有键类，宿主把它当空缓冲分词键直提（ImeScreen 的 onKey）。
  */
 internal fun nineKeyAlternativeValues(k: NineKey, index: Int): List<String> =
-    k.hint.map { it.uppercaseChar().toString() } +
+    if (k.hint.isEmpty()) emptyList()
+    else k.hint.map { it.uppercaseChar().toString() } +
         k.hint.map(Char::toString) + nineKeyBadge(index)
 
+/** 弹层默认项：第一个小写字母（2027-01-02 改；此前末项数字会在长按误放时弹出数字）。 */
+internal fun nineKeyDefaultAlternative(k: NineKey): Int = k.hint.length
+
 /**
- * 弹层键面（2026-10-25）：**大写在前、小写随后、数字末位**（字号递减，末项默认高亮）。
+ * 弹层键面（2026-10-25）：**大写在前、小写随后、数字末位**（字号递减，默认第一个小写）。
  * 小写项的值是**该字母本身**（引擎 Nine 已有单字母类，选 a 只匹配 a）；大写/数字
  * 直接原样上屏。2026-10-26 订正：此前小写统一发该格 T9 数字，选哪个字母都匹配
- * 同一类，现场表现为「永远匹配最后一个字母」。
+ * 同一类，现场表现为「永远匹配最后一个字母」。分词格（hint 空）不弹层。
  */
 internal fun nineKeyAlternatives(
     k: NineKey,
@@ -334,6 +337,7 @@ internal fun nineKeyAlternatives(
     digitSize: TextUnit,
 ): List<KeyAlternative> {
     val letters = k.hint.length
+    if (letters == 0) return emptyList()
     val upper = k.hint.mapIndexed { i, c ->
         KeyAlternative(
             c.uppercase().toString(), c.uppercase().toString(),

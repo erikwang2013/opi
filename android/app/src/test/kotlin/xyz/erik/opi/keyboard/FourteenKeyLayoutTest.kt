@@ -57,7 +57,7 @@ class FourteenKeyLayoutTest {
 
     /**
      * 长按/上滑候选（2026-10-25 全键）：`[大写对, 数字或符号, 小写对]`，
-     * 默认中间项。普通点击仍发协议字母（14 键方案要 `q/e/t/...`）。
+     * 默认小写对（与普通点击同义，长按误放不出数字/符号）。
      */
     @Test
     fun everyLetterKeyOffersUppercaseMiddleLowercaseAlternatives() {
@@ -65,14 +65,15 @@ class FourteenKeyLayoutTest {
         val zxAlts = fourteenAlternatives(zx, "~")
         assertEquals(listOf("ZX", "~", "zx"), zxAlts.map { it.label })
         assertEquals(listOf("ZX", "~", "z"), zxAlts.map { it.value })
-        assertEquals("符号是弹层默认项", "~", zxAlts[FOURTEEN_DEFAULT_ALT_INDEX].label)
+        assertEquals("小写对是弹层默认项", "zx", zxAlts[FOURTEEN_DEFAULT_ALT_INDEX].label)
 
-        // 第一/二行的中间项是上方数字；默认仍选中间项。
+        // 第一/二行的中间项是上方数字；默认仍是小写对。
         val qw = fourteenKeyRows[0].first { it.key == "q" }
         val qwAlts = fourteenAlternatives(qw, "1")
         assertEquals(listOf("QW", "1", "qw"), qwAlts.map { it.label })
         assertEquals(listOf("QW", "1", "q"), qwAlts.map { it.value })
-        assertEquals("数字是弹层默认项", "1", qwAlts[FOURTEEN_DEFAULT_ALT_INDEX].label)
+        assertEquals("小写对是弹层默认项", "qw", qwAlts[FOURTEEN_DEFAULT_ALT_INDEX].label)
+        assertEquals("默认项发协议字母", "q", qwAlts[FOURTEEN_DEFAULT_ALT_INDEX].value)
     }
 
     /** 底行 2026-10-25：符 | 123 | , | 空格（最宽）| 。| 英 | 换行。 */

@@ -226,6 +226,7 @@ export struct NineKeyPanel {
               placementTop: rowIndex > 0,
               choices: k.hint.length > 0
                 ? nineChoices(k.hint, k.key, k.label, this.mainSize(), this.big ? 15 : 12) : [],
+              // 默认第一个小写字母（不是末项数字；长按误放不出数字）。
               defaultChoice: k.hint.length,
               onTap: () => {
                 this.tapNineKey(k);
@@ -399,7 +400,8 @@ export struct FourteenKeyPanel {
               hintSize: this.elder === 1 ? 13 : 11,
               placementTop: rowIndex > 0,
               choices: fourteenChoices(pair, this.pairSize(), this.hintFor(pair, rowIndex, index)),
-              defaultChoice: 1,
+              // 2027-01-02：默认小写对（原中间项数字/符号会在长按误放时弹出）。
+              defaultChoice: 2,
               onTap: () => {
                 this.tapPair(pair);
               },

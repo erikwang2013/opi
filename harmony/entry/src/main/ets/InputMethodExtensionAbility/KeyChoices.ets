@@ -4,7 +4,8 @@
 // 9 / 14 键弹层的条目表（2026-10-25 从 `KeyPanels.ets` 拆出：那边加了
 // 「全键大写/小写/数字」后越过 500 行门禁）。
 //
-// 条目次序统一为：**大写在前、小写随后、数字/符号末位**，默认选中末位。
+// 条目次序统一为：**大写在前、小写随后、数字/符号末位**；默认选中小写项
+// （9 键 = 第一个小写字母，14/26 键 = 小写项 / 末项），长按误放不再输出数字/符号。
 // `direct=true` 的项由宿主直接原样上屏（大写/数字/符号）；小写项进引擎匹配词库。
 // 9 键小写项的 `value` 是**选中的字母本身**（2026-10-26 订正）：引擎 Nine 已有
 // 单字母类，选 a 只匹配 a；旧实现统一发该格 T9 数字，选哪个字母都匹配同一类。
@@ -28,7 +29,7 @@ export function fourteenSymbol(pair: string): string {
   return '';
 }
 
-/** 14 键备选：[大写对, 数字或符号, 小写对]；所有键都有，默认中间项。 */
+/** 14 键备选：[大写对, 数字或符号, 小写对]；所有键都有，默认小写对（宿主 defaultChoice=2）。 */
 export function fourteenChoices(pair: string, size: number, hint: string): PopupChoice[] {
   return [
     new PopupChoice(pair.toUpperCase(), pair.toUpperCase(), size, true),

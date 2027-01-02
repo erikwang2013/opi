@@ -394,11 +394,11 @@ extension KeyboardViewController: KeyboardLayoutDelegate {
             // 工具条最右的收起键（Android 同位置）。
             dismissKeyboard()
         case .segment:
-            // 分词键（2026-10-23 用户订正）：有拼音 ⇒ 插音节边界；**没拼音 ⇒ 打「1」**
-            // （空缓冲的 `'` 在引擎里是引号，不是分词符）。
+            // 分词键（2026-10-23 用户订正）：有拼音 ⇒ 插音节边界；真正空闲（无缓冲且无待确认）⇒
+            // 打「1」（空缓冲的 `'` 是引号不是分词符；2027-01-02 修：有逐字片段时不再输出数字）。
             guard !engine.buffer().isEmpty else {
                 dismissAssociationIfNeeded()
-                insert("1")
+                if engine.pendingText().isEmpty { insert("1") }
                 return
             }
             guard let quote = "'".unicodeScalars.first else { return }

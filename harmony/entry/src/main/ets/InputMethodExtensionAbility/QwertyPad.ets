@@ -10,7 +10,7 @@
 // · 英文 26 键：顶部 0-9 数字行 + 3 行字母（小写，随 ⇧ 变大写）；
 //   所有字母上方符号提示；底行 !?# / 123 / , / 空格 / . / 中英 / 换行。
 // · 字母键长按/上滑出备选弹层：大写、符号（拼音 Q 行是角标数字）、小写，
-//   默认选中中间项（符号；Q 行是数字）。
+//   默认选中小写（2027-01-02 改；长按误放不再弹出符号/数字）。
 // · 数字面板：1-9 三行 + 「, 0 .」行 + ABC/?123/空格/⌫/↵（Gboard 排法）。
 
 import { KeyboardController } from './KeyboardController';
@@ -200,7 +200,8 @@ export struct QwertyPad {
           // 拼音首行在键盘最上沿：弹层朝下；其余朝上（26 键三行备选都放得下）。
           placementTop: this.isEnglish() || rowIndex > 0,
           choices: this.choicesFor(ch, rowIndex),
-          defaultChoice: this.isWubi() ? 0 : 1,
+          // 2027-01-02：非五笔默认小写（中间项数字/符号只在横滑时选中；2 越界会被夹到末项）。
+          defaultChoice: this.isWubi() ? 0 : 2,
           onTap: () => {
             this.ctrl.tapChar(ch);
           },

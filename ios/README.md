@@ -1761,19 +1761,20 @@ Swift 侧则**无法**进这个 CI（需要 macOS runner），只能靠人。
 - **9 / 14 / 26 键版式（参考图改版）**：
   - 9 键：3×3 主区，右上角按**格序**标 1–9（分词格也是 1；大 9 键不画角标），
     普通点击仍送 T9 数字 2–9。长按/上滑浮层 = 该键字母**字号递减** + 格序数字最后，
-    **默认选中格序数字**（`InputModes.digitKey` / `KeyboardTouch.openKeyPopup`；
-    大 9 键只是隐藏角标，浮层仍在）。左列整列可竖滚（`ModeRow.scrollingColumn`，
+    **默认第一个小写字母**（`InputModes.digitKey` / `KeyboardTouch.openKeyPopup`；
+    2027-01-02 改：原默认格序数字会在长按误放时输出数字）；分词格不弹层（真正空闲时点击仍打 `1`，有逐字待确认时不出数字）；
+    大 9 键只是隐藏角标，浮层仍在。左列整列可竖滚（`ModeRow.scrollingColumn`，
     每格按下推迟到抬手，免得拖动滚成打字）；输入中若读数非空，整列换成读数浮层
     （`CandidateColumns.swift`），读数空时标点键原样露出。末格「自定义」打开常用
     符号选择器（`PunctuationPicker`，数据来自 `OpiEngine.commonSymbols()`）；
     已选符号点它直提、长按更换，结果存 `PunctuationPreference.custom`。
   - 14 键：前两行 `qw er ty ui op` / `as df gh jk l` 带 1–0 角标；第三行
-    `⇧ zx(~) cv(!) bn(@) m(?) ⌫`；只有第三行四枚字母对带浮层
-    `[大写对, 符号, 小写对]`，**默认符号**（`InputModes.fourteenPair` /
+    `⇧ zx(~) cv(!) bn(@) m(?) ⌫`；所有字母对带浮层
+    `[大写对, 数字/符号, 小写对]`，**默认小写对**（`InputModes.fourteenPair` /
     `ModeKeySymbols.fourteenPair`）；底行 `符 123 ， 空格 。 中英 换行`。
   - 26 键：拼音 26 无独立数字行，键面大写，Q–P 右上角 1–0，A/Z 行上方符号提示；
     英文 26 有 0–9 独立数字行、键面小写；字母键浮层 `[大写, 符号, 小写]`、
-    **默认中间项**（`ModeKeyTables.letterRows` / `ModeKeySymbols.letterSpec`）。
+    **默认小写**（`ModeKeyTables.letterRows` / `ModeKeySymbols.letterSpec`）。
     五笔键面同拼音 26，但第三行最左是「拼」（`selectInputMode(.pinyin26)` →
     `applyInputMode`），空格键面写「五笔」（`ModeKeyTables26.swift`）；字母键头顶显示
     该键字根（`ModeKeySymbols.wubiKeyRoots`，每键最多 4 个，无数字角标），纯五笔输入预览按主字根组合

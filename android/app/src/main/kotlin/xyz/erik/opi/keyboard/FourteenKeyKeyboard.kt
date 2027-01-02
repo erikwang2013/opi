@@ -66,12 +66,12 @@ internal data class FourteenAlt(
     val direct: Boolean = false,
 )
 
-/** 弹层默认选中 = 符号那枚（2026-10-24：键面上方就是符号；普通点击仍发协议字母）。 */
-internal const val FOURTEEN_DEFAULT_ALT_INDEX = 1
+/** 弹层默认选中 = 小写对（与普通点击同义；2027-01-02 改：原默认数字/符号会在长按误放时弹出）。 */
+internal const val FOURTEEN_DEFAULT_ALT_INDEX = 2
 
 /**
  * 字母键的长按/上滑候选（2026-10-25 起**所有键**都有）：`[大写对, 符号或数字, 小写对]`。
- * 第一/二行中间项是该键上方的数字 1–0，第三行中间项是符号 `~ ! @ ?`；默认选中中间项。
+ * 第一/二行中间项是该键上方的数字 1–0，第三行中间项是符号 `~ ! @ ?`；默认选中小写对。
  * 普通点击仍发**协议字母**；大小写两枚的 `value` 都是同一个协议字母（引擎把大写折成
  * 小写），中间项直发数字/符号。
  */
@@ -107,7 +107,7 @@ internal val fourteenBottomKeys = listOf(
 
 /**
  * 一枚字母键（字母对 + 上方小字提示）。长按/上滑候选由 [fourteenAlternatives] 给：
- * **所有键都有**（中间项 = 上方数字或符号，默认选中）。
+ * **所有键都有**（中间项 = 上方数字或符号，默认选中小写对）。
  */
 @Composable
 private fun RowScope.FourteenPairKey(
