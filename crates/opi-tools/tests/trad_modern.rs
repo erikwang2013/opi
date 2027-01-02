@@ -98,3 +98,43 @@ fn existing_traditional_ranking_is_unchanged() {
         );
     }
 }
+
+/// 简体词组库的对应繁体（2027-01-02）：地名、谚语、成语、歇后语、河南话均须可打。
+#[test]
+fn simplified_phrase_library_has_traditional_counterparts() {
+    let mut e = engine(TRAD, Mode::Traditional);
+    for (keys, word) in [
+        ("gangxia", "崗廈"),
+        ("xili", "西麗"),
+        ("huanggang", "皇崗"),
+        ("shuiwei", "水圍"),
+        ("ruixuezhaofengnian", "瑞雪兆豐年"),
+        ("huashetianzu", "畫蛇添足"),
+        ("zuishangguajilishuohuadaici", "嘴上掛蒺藜——說話帶刺"),
+        ("nongshale", "弄啥嘞"),
+        ("meishier", "沒事兒"),
+    ] {
+        let got = type_keys(&mut e, keys);
+        assert!(
+            got.iter().any(|t| t == word),
+            "打 {keys} 应在前 64 内出「{word}」—— 实得：{got:?}"
+        );
+    }
+}
+
+/// 简体库丢弃的繁体专形成语必须在繁体库可达（trad_idioms.tsv，135 条）。
+#[test]
+fn traditional_only_idioms_are_reachable() {
+    let mut e = engine(TRAD, Mode::Traditional);
+    for (keys, word) in [
+        ("bingrugusui", "病入骨雜"),
+        ("bitiesu", "敝綈恶粟"),
+        ("buqianshi", "不欺闇室"),
+    ] {
+        let got = type_keys(&mut e, keys);
+        assert!(
+            got.iter().any(|t| t == word),
+            "打 {keys} 应在前 64 内出繁体成语「{word}」—— 实得：{got:?}"
+        );
+    }
+}

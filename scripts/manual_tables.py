@@ -30,7 +30,7 @@ SLANG_TSV = ROOT / "data" / "raw" / "slang.tsv"
 
 # 行数 pin（改表必须同改；0 或缺失 = FATAL，防「忘了填」静默跳过）
 SURNAMES_ROWS = 508
-SLANG_ROWS = 597
+SLANG_ROWS = 653
 # 用户裁决的频次区间（只作档位校验；真实频率由行位置编码）
 SURNAME_FREQ = (8000, 20000)
 SLANG_FREQ = (2000, 8000)

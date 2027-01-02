@@ -28,8 +28,10 @@ internal object DictPack {
     val FALLBACK: String
         get() = "https://github.com/erikwang2013/opi/releases/download/v$OPI_VERSION/" +
             "opi-dicts.zip"
-    const val BYTES = 21_123_176L
-    const val SHA256 = "66e50be58076562751f152002d75cf4934dae68f00771e269a01a205b1c0e82b"
+    const val BYTES = 34_849_054L
+    const val SHA256 = "4696f3b4247f9cbf1f3fbe8e02bb7eb827279c9feed177de005bdc9dc483e238"
+    private const val MARKER = ".dicts-pack"
+    private fun packId(): String = "$BYTES:$SHA256"
 
     val FILES = listOf(
         "luna.opid", "trad.opid", "stroke.opid", "wubi86.opid", "wubi98.opid",
@@ -50,8 +52,20 @@ internal object DictPack {
 
     fun installRoot(): Path = speechModelRoot().parent
 
-    /** 用户目录里已装（基础包下载后）。 */
-    fun installed(): Boolean = FILES.all { Files.isRegularFile(installRoot().resolve(it)) }
+    /** 用户目录里已装当前词库包（基础包下载后；旧包缺版本标识也算未装，会重新下载）。 */
+    fun installed(): Boolean = installedAt(installRoot())
+
+    internal fun installedAt(dir: Path): Boolean {
+        if (!FILES.all {
+                val f = dir.resolve(it)
+                Files.isRegularFile(f) && Files.size(f) > 0L
+            }
+        ) {
+            return false
+        }
+        val marker = dir.resolve(MARKER)
+        return runCatching { Files.readString(marker).trim() == packId() }.getOrDefault(false)
+    }
 
     /** 随包词库的候选目录（纯函数，顺序即优先级；单测钉住 XDG 顺位）。 */
     internal fun packagedCandidates(
@@ -111,6 +125,7 @@ internal object DictPack {
                     downloadFile(source, zip)
                     if (sha256(zip) != SHA256) error("Dictionary package verification failed (SHA-256 mismatch)")
                     extract(zip, dir)
+                    markInstalled(dir)
                     return
                 } catch (t: Throwable) {
                     lastError = t
@@ -195,6 +210,21 @@ internal object DictPack {
             }
         } finally {
             runCatching { tmp.toFile().deleteRecursively() }
+        }
+    }
+
+    private fun markInstalled(dir: Path) {
+        val tmp = dir.resolve("$MARKER.part")
+        Files.writeString(tmp, packId())
+        try {
+            Files.move(
+                tmp,
+                dir.resolve(MARKER),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+            )
+        } catch (_: Exception) {
+            Files.move(tmp, dir.resolve(MARKER), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
         }
     }
 

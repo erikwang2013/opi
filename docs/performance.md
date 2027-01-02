@@ -164,6 +164,9 @@ base 查询 + 候选装配的耗时通过动态截止计入总账。端到端可
 | `trad.opid` | 96,429 条 / 2.58MB | **139,355 条 / 3.7MB**（+现代词 42,304 + 康熙差集 622） | 19.5ms |
 | `luna.opid`（部署副本） | 936,501 条 / 32MB | **937,780 条 / 32MB**（+康熙差集 1,279） | 139.4ms（一次性） |
 
+> 2027-01-02 词库再次扩充（繁简对应层、成语/歇后语/谚语/流行语/河南话等）后的现状与
+> 装载实测见文末「2027-01-02 词库规模与装载」；上表保留为 2026-10-18 当时记录。
+
 **同期优化**：`candidates.rs` 的前缀扩展上限改为自适应 —— **没有学习词**时取
 `min(PREFIX_MATCH_CAP, max(256, limit×8))`（最终只留 `limit` 条，池外低静态词不会被
 boost 提上来）；**有学习词或 `limit == usize::MAX`** 时仍留满 9216，保持「学过的低频词
@@ -265,3 +268,25 @@ boost 提上来）；**有学习词或 `limit == usize::MAX`** 时仍留满 9216
   50 ms→10 ms；macOS 事件定时器 100 ms→20 ms；Harmony 读取块 100 ms→50 ms、轮询
   30 ms→10 ms。Android/桌面/macOS 的 ASR `num_threads` 按 CPU 核数在 2–4 自适应。
   未切换流式模型、量化模型或硬件加速后端（需模型产物与真机验证）。
+
+## 2027-01-02 词库规模与装载
+
+`gen_luna_dict.py` + `gen_extra_phrases.py` + `gen_trad_from_simp.py` +
+`gen_trad_idioms.py` 重建后的当前入库产物（`target/release/opi-tools verify`，本机
+共享 8 核，数字随机器负载波动，取三次范围）：
+
+| 产物 | 条目 | 文件大小 | `verify` 装载 |
+|---|---|---|---|
+| `android/app/src/main/assets/luna.opid` | 1,469,892 | 20.75 MB | 162–168 ms |
+| `data/generated/trad.opid` | 1,480,240 | 20.62 MB | 153–183 ms |
+| `opi-dicts.zip`（基础包扩展词库） | — | 34.85 MB | 下载后解压 |
+
+说明：装载时间是一次性首帧成本（与文件大小近似线性），不是按键热路径延迟；Android
+真机/模拟器首帧另受文件 I/O 影响，未在本轮重新上机测量。本轮未改引擎热路径，
+上次 2026-10-18 的候选延迟表仍只代表当时的词库规模；`trad.opid` 从 13.9 万条增长到
+148 万条后，最坏宽前缀候选的查询成本需要真机复量，不能直接沿用旧表。
+
+Linux 打包：`scripts/nfpm.yaml` 的 `compression: xz` 必须放在顶层 `deb:` / `rpm:`
+块（`overrides` 下会被 nfpm v2.47.0 报 unknown field）。用 v1.31.27 桌面合并载荷 +
+本表新词库打的测试包实测：`.deb` 95,339,504 B（data.tar.xz）、`.rpm` 95,372,416 B
+（payload XZ magic），均低于 100 MB 门禁；不含完整桌面 JRE 的基础插件包更小。

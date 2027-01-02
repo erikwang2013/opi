@@ -125,4 +125,31 @@ class AsrStateTest {
         }
         assertTrue(AsrModels.VAD_SHA256.matches(Regex("[0-9a-f]{64}")))
     }
+
+    @Test
+    fun engineSourceRejectsStaleSiteManifestAndMismatchedRelease() {
+        fun remote(label: String, size: Long, sha: String) =
+            RemoteEngine("https://site/$label.zip", "https://release/$label.zip", size, sha)
+        val goodSha = "a".repeat(64)
+        val oldSha = "b".repeat(64)
+        val siteGood = remote("site", 100L, goodSha)
+        val siteOld = remote("old", 90L, oldSha)
+        val release = remote("release", 100L, goodSha)
+
+        // 官网版本滞后（如 live 还停在 1.31.23）：不能用旧引擎，改走当前版本 Release。
+        assertEquals(release, chooseEngineRemote(siteOld, "1.31.23", "1.31.27", release))
+        // 官网版本一致但摘要与 Release 不符（半更新/旧包）：仍以 Release 为准。
+        assertEquals(release, chooseEngineRemote(siteOld, "1.31.27", "1.31.27", release))
+        // 官网版本一致且大小/摘要与 Release 一致：官网直连优先（更快）。
+        assertEquals(siteGood, chooseEngineRemote(siteGood, "1.31.27", "1.31.27", release))
+        // 官网版本一致但 Release 查询失败：允许官网兜底（仍是当前版本清单）。
+        assertEquals(siteGood, chooseEngineRemote(siteGood, "1.31.27", "1.31.27", null))
+        // 官网滞后且 Release 不可用：宁可返回 null 报错，也不能下载旧版坏引擎。
+        assertEquals(null, chooseEngineRemote(siteOld, "1.31.23", "1.31.27", null))
+        // v 前缀兼容。
+        assertEquals(siteGood, chooseEngineRemote(siteGood, "v1.31.27", "1.31.27", release))
+        assertTrue(sameVersion("v1.31.27", "1.31.27"))
+        assertFalse(sameVersion(null, "1.31.27"))
+        assertFalse(sameVersion("1.31.23", "1.31.27"))
+    }
 }

@@ -45,23 +45,32 @@ internal object AsrNative {
         }
         val dir = AsrEngine.root(context) ?: return false
         if (!AsrEngine.ready(context)) return false
-        return try {
-            for (name in AsrEngine.LIBS) {
-                val file = File(dir, name)
-                AsrEngine.markExecutable(file)
-                System.load(file.absolutePath)
-            }
-            ready = true
-            true
-        } catch (t: Throwable) {
-            lastLoadError = t.message ?: t.javaClass.simpleName
-            Log.w(TAG, "downloaded ASR engine load failed: ${t.message}")
-            false
-        }
+        return loadLibraries(dir)
     }
 
-    /** 下载完成后重新尝试（此前可能已试过 APK 内置库）。 */
-    fun reload(context: Context): Boolean = ensureLoaded(context)
+    /** 下载解压后调用：四个 .so 已落地但尚未写格式标记，实际 dlopen 成功才算可用。 */
+    @Synchronized
+    fun loadDownloaded(context: Context): Boolean {
+        if (ready) return true
+        lastLoadError = null
+        val dir = AsrEngine.root(context) ?: return false
+        if (!AsrEngine.libsReady(context)) return false
+        return loadLibraries(dir)
+    }
+
+    private fun loadLibraries(dir: File): Boolean = try {
+        for (name in AsrEngine.LIBS) {
+            val file = File(dir, name)
+            AsrEngine.markExecutable(file)
+            System.load(file.absolutePath)
+        }
+        ready = true
+        true
+    } catch (t: Throwable) {
+        lastLoadError = t.message ?: t.javaClass.simpleName
+        Log.w(TAG, "downloaded ASR engine load failed: ${t.message}")
+        false
+    }
 
     external fun create(configJson: String): Long
     external fun destroy(handle: Long)

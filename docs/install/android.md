@@ -94,14 +94,15 @@ adb devices             → emulator-5554  device（x86_64，ro.build.version.sd
 | 资产 | 内容 | 生成器 |
 |---|---|---|
 | `luna.opid` | 简体词库 | `scripts/gen_luna_dict.py`（经 `opi-tools compile`） |
-| `trad.opid` | 繁体词库（139,362 条；2026-10-18 起含 `trad_modern.tsv` 现代词 42,304 条与康熙差集 622 条） | `scripts/gen_trad_dict.py` + `gen_trad_modern.py` + `gen_kangxi_extra.py` |
+| `trad.opid` | 繁体词库（1,480,240 条；含 `trad_from_simp.tsv` 简体词组对应层、`trad_idioms.tsv` 繁体专形成语 135 条、`trad_modern.tsv` 现代词 42,304 条与康熙差集 622 条） | `scripts/gen_trad_dict.py` + `gen_trad_modern.py` + `gen_trad_from_simp.py` + `gen_trad_idioms.py` + `gen_kangxi_extra.py` |
 | `stroke.opid` | 笔画词典（2026-10-09：笔画键盘 / 生僻字按笔画查字） | `scripts/gen_stroke_dict.py` |
 | `rare_index.tsv` | 部首+总笔画索引（生僻字面板） | `scripts/gen_rare_index.py` |
 | `wubi86.opid` / `wubi98.opid` | 五笔码表两张（2026-10-14，M4；**按方案二选一装载**，见 `EngineLoader.load` 尾段） | `scripts/gen_wubi_dict.py` |
 | `kangxi.tsv` | 康熙字典词库（2026-10-16；**首启种进词库目录一次** —— 之后就是普通导入词库，词库页可停用/删除，删过不再复活）。2026-10-18 起默认库里缺的康熙 (字,读音) 也已并进 `luna.opid` / `trad.opid`（删掉导入词库后仍可打） | `scripts/gen_kangxi_dict.py` + `gen_kangxi_extra.py` |
 
 授权逐条记在 `data/raw/LICENSES.md`（stroke 为 LGPL-3.0、rare 为 Unicode License、
-五笔 86 为 LGPL-3.0（与 luna 同族）/ 98 为 Unlicense、kangxi 为 MIT）。
+五笔 86 为 LGPL-3.0（与 luna 同族）/ 98 为 Unlicense、kangxi 为 MIT；简体主库与
+繁体主库因含 GPL-3.0-only 的 rime-ice / 简体转换层而整体按 GPL-3.0 分发）。
 
 ---
 
@@ -833,6 +834,8 @@ JSON）。`OpiImeService.onCreateInputView` 每次建视图时把两套整表重
   不再逐次点接。
 
 **2026-12-31（v1.31.21）**：文本上限统一按 UTF-8 字节校验（修复约 10 万汉字被假报“已发送”），导出用户词失败不再用空串覆盖剪贴板并提示成功；自定义短语页加载完成前禁用写操作并用互斥串行化保存；撤销设备持久生效，入站传输不截断已有 `.part`、不覆盖同名文件，配对应答校验静态公钥指纹并按来源 IP 限流。
+
+**2027-01-03（v1.31.28）**：语音引擎下载升级 v3 独立目录并在解压后实际 `System.load` 成功才写格式标记、清理旧目录；官网清单已是当前版本时不再请求 GitHub Release API，彻底修复「语音输入未就绪」；基础包扩展词库包改用版本标识校验，旧包/半截包自动重新下载（新包约 35 MB）；拼音主词库扩至 1,469,892 条、繁体库 1,480,240 条（成语/歇后语/谚语/神话/流行语/河南话/康熙字组词与繁体对应层）；低分村名词组降档，常用词回到首屏。Android versionCode 139。
 
 **2027-01-02（v1.31.27）**：修复 9 键逐字确认在残余按键无候选时一直停在预览无法到输入框（空格/回车/标点收尾提交已确认片段并清掉无候选残余）；9/14/26 键长按弹层默认选中由数字/符号改为小写字母（数字/符号仍可横滑选择），9 键分词格弹层移除；9 键分词键在已有逐字待确认时不再输出 1；Android 9 键右列 0 键改为直接上屏 0（此前走引擎被忽略）；同步文档描述。Android versionCode 138。
 

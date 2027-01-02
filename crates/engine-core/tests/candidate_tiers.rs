@@ -104,6 +104,24 @@ fn code_schemes_keep_the_old_order() {
     );
 }
 
+/// 低分前缀词组（< 最高词组 60%）不占正常词组位：全量 2 字村名入库后，
+/// `nih` 上低分村名不能把「你好」挤到首屏之外（2027-01-02 审计修复）。
+#[test]
+fn low_score_prefix_words_rank_after_regular_words() {
+    let mut d = InMemoryDictionary::new();
+    d.insert("nihao", "你好", 8000);
+    d.insert("nihe", "泥河", 7000);
+    d.insert("nihe", "你和", 6000);
+    d.insert("nihu", "泥湖", 1000); // 12.5% < 60%：低分
+    let mut e = Engine::new(Box::new(d), no_symbols(), true);
+    type_str(&mut e, "nih");
+    let got = texts(&e, 10);
+    let pos = |w: &str| got.iter().position(|t| t == w).unwrap_or(usize::MAX);
+    assert!(pos("泥河") < pos("你好"), "正常词组仍按拼音长度/分数排：{got:?}");
+    assert!(pos("你和") < pos("你好"), "正常词组仍按拼音长度/分数排：{got:?}");
+    assert!(pos("你好") < pos("泥湖"), "低分村名必须排在正常词组之后：{got:?}");
+}
+
 /// 9/14 键与全键盘**同一套档位**（`candidates_scheme.rs` 头注那条「两套键盘的候选行为
 /// 一致」的契约）：同一夹具、同一输入，经按键类展开（6=n 4=i）应给出同一档次序。
 #[test]

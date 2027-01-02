@@ -186,8 +186,15 @@ TERM_FILES = (
     "geo_terms.tsv",
     "scenic_terms.tsv",
     "legend_terms.tsv",
+    "proverb_terms.tsv",
+    "dialect_terms.tsv",
+    "kangxi_dialect_terms.tsv",
     "name_terms.tsv",
 )
+
+# extra_phrases 扩展层（地名/村镇/自然/景区/神话/影视）order 由 gen_extra_phrases
+# 固定写在 500000 以下（见那边的 ORDER_CUTOFF）；下游据此识别扩展层。
+EXT_ORDER_MAX = 500_000
 
 
 def _term_words() -> set[str]:
@@ -200,15 +207,15 @@ def _term_words() -> set[str]:
             for line in p.read_text(encoding="utf-8").splitlines():
                 if line.strip():
                     out.add(line.split("\t", 1)[0])
-    # extra_phrases 里 order < 500000 的行就是历次生成的扩展地名/人名层（即使某个
-    # 术语文件被重写或暂时少了一行，也不会被误当成「已存在」而漏生成）。
+    # extra_phrases 里 order < EXT_ORDER_MAX 的行就是历次生成的扩展地名/人名层（即使
+    # 某个术语文件被重写或暂时少了一行，也不会被误当成「已存在」而漏生成）。
     ep = ROOT / "data" / "raw" / "extra_phrases.tsv"
     if ep.is_file():
         for line in ep.read_text(encoding="utf-8").splitlines():
             cols = line.split("\t")
             if len(cols) >= 3:
                 try:
-                    if int(cols[2]) < 500_000:
+                    if int(cols[2]) < EXT_ORDER_MAX:
                         out.add(cols[0])
                 except ValueError:
                     pass
@@ -218,19 +225,14 @@ def _term_words() -> set[str]:
 def load_existing():
     skip = _term_words()
     words: dict[str, str] = {}
-    keys: set[str] = set()
     with EXTRA.open(encoding="utf-8") as f:
         for line in f:
             cols = line.rstrip("\n").split("\t")
-            if len(cols) >= 2:
-                if cols[1]:
-                    keys.add(cols[1])
-                if cols[0] not in skip and cols[0] not in words:
-                    words[cols[0]] = cols[1]
+            if len(cols) >= 2 and cols[0] not in skip and cols[0] not in words:
+                words[cols[0]] = cols[1]
     luna_rows = read_opid(LUNA)
     luna_words = {w for w, _, _ in luna_rows if w not in skip}
-    keys.update(py for _, py, _ in luna_rows if py)
-    return words, luna_words, keys
+    return words, luna_words
 
 
 def build_charmap() -> dict[str, str]:
@@ -317,11 +319,10 @@ key_ok = _key_ok
 def main() -> int:
     names = load_names(fetch())
     variants = split_variants(names)
-    existing, luna_words, existing_keys = load_existing()
+    existing, luna_words = load_existing()
     charmap = build_charmap()
     annotate = make_annotator(existing, charmap, key_ok)
 
-    all_words = {w for w, _ in variants}
     out: list[tuple[str, str]] = []
     seen: set[tuple[str, str]] = set()
     skipped_existing = 0
@@ -333,13 +334,6 @@ def main() -> int:
             continue
         py = annotate(word)
         if py is None:
-            dropped += 1
-            continue
-        # 2 字裸村名（倪河/坭河/倪浒 这类纯乡村）：只在该拼音键还没有任何词条、且
-        # 全国没有同名「XX社区」时补入，避免与既有常用词/三字词抢前缀输入
-        # （如 nih → 你好）。2 字社区名（岗厦/水围/皇岗/西丽 等城市地名）照常补入。
-        if (len(word) == 2 and py in existing_keys
-                and (word + "社区") not in all_words):
             dropped += 1
             continue
         if (word, py) in seen:

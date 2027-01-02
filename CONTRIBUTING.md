@@ -43,11 +43,11 @@ cd desktop && ./gradlew package             # Windows 候选窗（Compose Deskto
 
 - **本仓库代码**：MIT（见 [`LICENSE`](LICENSE)）。
 - **视觉资产**：小欧形象/贴纸、应用图标、文档与 README 展示图等是**项目专有资产（不是开源内容）**，商业使用需书面授权，个人非商业可随未修改的官方发行版原样使用；见 [`ASSETS-LICENSE.md`](ASSETS-LICENSE.md)。第三方数据许可不受影响。
-- **词库数据**：按上游许可证**单独声明**，**不是 MIT**。当前上游含 **LGPL-3.0**（rime-luna-pinyin / rime-terra-pinyin / rime-stroke）、**Apache-2.0**（rime-pinyin-simp）、**GPL-3.0-only**（rime-ice，2026-10-11 起并入 `luna.opid`）、**MIT**（chinese-xinhua · THUOCL · 本项目自撰的人工表 brand_terms / new_words / reading_overrides / surnames / slang · 康熙字典 shunshi-kangxi-core）、**Apache-2.0**（OpenCC 的 TSPhrases/TSCharacters，繁体现代词层的转换表）、**Unicode License**（Unihan）与 **CC-BY 3.0**（英文联想词源）。逐条来源与许可证见 [`data/raw/LICENSES.md`](data/raw/LICENSES.md)。
+- **词库数据**：按上游许可证**单独声明**，**不是 MIT**。当前上游含 **LGPL-3.0**（rime-luna-pinyin / rime-terra-pinyin / rime-stroke）、**Apache-2.0**（rime-pinyin-simp）、**GPL-3.0-only**（rime-ice，2026-10-11 起并入 `luna.opid`）、**MIT**（chinese-xinhua · THUOCL · 本项目自撰的人工表 brand_terms / new_words / reading_overrides / surnames / slang / proverb_terms / dialect_terms · 康熙字典 shunshi-kangxi-core）、**Apache-2.0**（OpenCC 的 ST/TSPhrases/ST/TSCharacters，繁简转换表）、**Unicode License**（Unihan）与 **CC-BY 3.0**（英文联想词源）。逐条来源与许可证见 [`data/raw/LICENSES.md`](data/raw/LICENSES.md)。
 
 因此：
 
-1. **提交词表改动即是对上述上游数据的派生**。合并产物的分发许可按**最严来源**：`luna.opid` 因含 GPL-3.0-only 层而**整体按 GPL-3.0 分发**（含随产物提供上游数据的义务）；`trad.opid` 仍按 LGPL-3.0。请确认你接受这一点。
+1. **提交词表改动即是对上述上游数据的派生**。合并产物的分发许可按**最严来源**：`luna.opid` 因含 GPL-3.0-only 层而**整体按 GPL-3.0 分发**（含随产物提供上游数据的义务）；`trad.opid` 自 2027-01-02 起含由 `luna.opid` 转换的 `trad_from_simp.tsv`，同样**整体按 GPL-3.0 分发**。请确认你接受这一点。
 2. **新增任何数据来源，必须先在 `data/raw/LICENSES.md` 中登记**：文件、来源 URL、许可证、生成方式。**来源不明的一律不接受**；许可证必须与合并产物相容 —— **CC-BY-SA / CDDL / 无许可声明**不接受（share-alike 或条款不明会把产物锁死），**要在现有集合之外引入新的 copyleft 来源前先开 issue 裁决**。
 3. **不要把上游词表内容粘进 MIT 许可的源码文件**（`.rs` / `.kt` / `.py` 脚本的逻辑本身可以 MIT，词表内容不行）。词表内容只放 `data/raw/*.tsv`。
 4. 引用上游数据时保留其版权声明与许可证文本，不要删除。
@@ -57,24 +57,33 @@ cd desktop && ./gradlew package             # Windows 候选窗（Compose Deskto
 ```bash
 # 1. 改源数据 —— 只改 data/raw/*.tsv（或改 scripts/ 下的生成脚本后重新生成）
 #    繁体：python3 scripts/gen_trad_dict.py          （需网络，自行拉取 Unihan + terra 上游）
-#    繁体现代词：python3 scripts/gen_trad_modern.py （需 OpenCC CLI；从入库 luna.opid
-#                取前 10 万高频词组做词组级 s2t，生成 data/raw/trad_modern.tsv）
+#    繁体现代词：python3 scripts/gen_trad_modern.py （需 OpenCC CLI；pinyin_simp + 人工表
+#                做词组级 s2t，生成 data/raw/trad_modern.tsv）
+#    繁体词组对应层：python3 scripts/gen_trad_from_simp.py [--opencc opencc]
+#                （需 OpenCC CLI 1.1.9；从入库 luna.opid 的全部多字词组做 s2t 转换，
+#                 生成 data/raw/trad_from_simp.tsv；--check 校验产物与当前 luna 一致；
+#                 使用 --opencc 指定可执行文件）
+#    繁体专形成语：python3 scripts/gen_trad_idioms.py
+#                （从 pinned chinese-xinhua idiom.json 提取简库丢弃的 135 条繁体专形成语，
+#                 生成 data/raw/trad_idioms.tsv）
 #    康熙补充：python3 scripts/gen_kangxi_extra.py [--luna <合并前的 luna.opid>]
 #                （离线；只补 trad/luna 还没有的 (字,读音)，生成
 #                data/raw/kangxi_{trad,luna}.tsv。部署副本已含差集时必须给基线，
 #                否则 luna 差集会算成 0 条）
 #    村名/扩展专名（2027-01-01）：
 #      python3 scripts/gen_village_terms.py   # 需网络/缓存：modood villages.csv → village_terms.tsv
-#      data/raw/{geo,scenic,legend,name}_terms.tsv 为人工/Wikidata 快照词表（word\tpinyin）
+#      data/raw/{geo,scenic,legend,proverb,dialect,name}_terms.tsv 为人工/Wikidata 快照词表（word\tpinyin）
+#      （proverb_terms.tsv 谚语俗语、dialect_terms.tsv 河南话为项目自撰，MIT；2027-01-02 加）
 #    简体外部层：python3 scripts/gen_extra_phrases.py（需网络；生成 data/raw/extra_phrases.tsv，
 #                gen_luna_dict 会自动读它 —— 只改 brand_terms / new_words / reading_overrides
 #                / surnames / slang / 上述 *_terms.tsv 时也要重跑它）
 #    英文压缩包：python3 scripts/gen_en_pack.py（离线；en_words.tsv → en_words.pack）
 #    简体：python3 scripts/gen_luna_dict.py <luna_pinyin.dict.yaml> > /tmp/luna_merged.tsv
 
-# 2. 合并并编译成 .opid（compile 一次只吃一个输入；繁体是四份 TSV 拼接后编译）
+# 2. 合并并编译成 .opid（compile 一次只吃一个输入；繁体是六份 TSV 拼接后编译）
 cat data/raw/trad_hanzi.tsv data/raw/trad_phrases.tsv \
-    data/raw/trad_modern.tsv data/raw/kangxi_trad.tsv > /tmp/trad_merged.tsv
+    data/raw/trad_modern.tsv data/raw/trad_from_simp.tsv \
+    data/raw/trad_idioms.tsv data/raw/kangxi_trad.tsv > /tmp/trad_merged.tsv
 # 辅助码表（笔画/五笔）用 v3 去偏移紧凑格式：python3 scripts/gen_wubi_dict.py / gen_stroke_dict.py
 # 内部已执行 compile --packed；手编等价命令：opi-tools compile --packed <tsv> <opid>
 # luna：gen_luna_dict 的 stdout 是基线；先编成临时 opid，再与康熙差集合并
@@ -106,6 +115,8 @@ cargo run -p opi-tools -- verify data/generated/trad.opid
 cargo run -p opi-tools -- verify data/generated/luna.opid   # 读样本查询做排序质量人眼抽检（见下）
 
 # 4. 更新部署副本（android assets 里的才是运行时真正加载的那份）
+#    注意：改了简体词组后需重跑 gen_trad_from_simp.py 再重编 trad.opid，
+#    保证「简体词组库 → 对应繁体词组」同步。
 cp data/generated/trad.opid android/app/src/main/assets/trad.opid
 cp data/generated/luna.opid android/app/src/main/assets/luna.opid
 sha256sum data/generated/luna.opid android/app/src/main/assets/luna.opid  # luna 无自动绑定门禁，手动核

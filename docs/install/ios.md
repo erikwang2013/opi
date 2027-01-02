@@ -37,7 +37,7 @@
 | Mac + Xcode | 必须有。**仓库没有声明最低 Xcode 版本**，也没有声明 iOS 部署目标 —— 以 Xcode 新建工程时的模板默认值为准 | 未核实：仓库里没有任何 deployment target / Xcode 版本的声明 |
 | Rust | `Cargo.toml` 的 `[workspace.package] rust-version`（当前声明 1.88）。**这是声明**，实际下限是 CI 里那个 MSRV 执行点量出来的 | `Cargo.toml` · `.github/workflows/ci.yml` |
 | Rust target | `aarch64-apple-ios`（真机 arm64）、`aarch64-apple-ios-sim`（Apple Silicon 模拟器）。Intel Mac 的模拟器才需要 `x86_64-apple-ios` | CI 只跑前两个 + 两个 darwin 目标 |
-| 词库 | `data/generated/luna.opid`（必需，1,383,341 条）、`data/generated/trad.opid`（可选，缺了繁体模式回退简体库；139,362 条，含现代繁体词与康熙差集）。`fallback.opid` **不用**打进包 —— 内置回退库已编译进二进制 | `ios/README.md`「词库文件」 |
+| 词库 | `data/generated/luna.opid`（必需，1,469,892 条）、`data/generated/trad.opid`（可选，缺了繁体模式回退简体库；1,480,240 条，含简体词组对应繁体、繁体专形成语、现代繁体词与康熙差集）。`fallback.opid` **不用**打进包 —— 内置回退库已编译进二进制 | `ios/README.md`「词库文件」 |
 | 宿主 App | 键盘扩展**不能独立安装**，必须内嵌在一个 App 的 `PlugIns/` 里。仓库现在提供最小宿主 App：`ios/HostApp/OpiApp.swift`（无 storyboard），由 `package-ios.sh` 用 `swiftc` 直接编成 `Opi.app` | 这条很确定；2026-10-20 起 CI 会产出 `Payload/Opi.app` 的 unsigned IPA |
 | 工程文件 | **仓库里没有 `.xcodeproj`、没有 `Package.swift`、没有 `module.modulemap`** —— 用 Xcode 集成要在 Mac 上新建工程；CI 打包走 `package-ios.sh` 的 `swiftc` 直编路线 | `macos/README.md` 解释了为什么故意不手写 `project.pbxproj` |
 
@@ -400,6 +400,8 @@ appex 的 `scenes/`）；选中后**整页背景**铺该主题插画、配色取
 > **2027-01-01（v1.31.25）**：随包词库与智能联想小表更新（词边界过滤、繁体 rank 修复）；发布清单校验现有 Release 资产摘要；网页下载区与更新入口去重。
 
 > **2027-01-01（v1.31.24）**：语音确认弹窗「取消」不再开始录音、「继续」才开始；剪贴板兼容副本仅保存在内存；界面文案补全英文源键；补齐发布来源校验与体积门禁。
+
+> **2027-01-03（v1.31.28）**：随包简体/繁体词库同步扩充（成语/歇后语/谚语/神话/流行语/河南话/康熙字组词与繁体对应层），低分村名词组降档；同步文档。
 
 > **2027-01-02（v1.31.27）**：9 键逐字确认残余无候选时空格/回车收尾提交（FFI 键路由同语义）；9 键弹层默认改第一个小写字母、14/26 键默认小写项，分词格不弹层（长按误放不再输出数字）；9 键分词键仅在真正空闲时打 1；同步文档。
 >
