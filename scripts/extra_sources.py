@@ -2,14 +2,20 @@
 # SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 
-"""`gen_extra_phrases.py` 的各上游解析器（2026-10-11 拆出）。
+"""`gen_extra_phrases.py` 的上游解析器与共享工具（2026-10-11 拆出）。
 
 拆出去的原因：`gen_extra_phrases.py` 贴着 500 行门禁，加 OpenCC 繁简判据就超
-（照 `symbol_keywords.py` 从 `gen_symbols.py` 拆出的先例）。内容是纯解析/读表：
-上游文本 → 内存行，不含任何过滤或排序决策 —— 那些留在生成器里。
+（照 `symbol_keywords.py` 从 `gen_symbols.py` 拆出的先例）。解析器把上游文本转成
+内存行；`order_columns` 负责扩展层词频编码，`self_test` 做注音准确率自检——过滤
+与排序策略仍留在生成器里。
 """
 import json
+import re
+import sys
+from collections import Counter
 from pathlib import Path
+
+from hanzi_freq import is_cjk, normalize
 
 
 def parse_ice(text: str) -> list:
@@ -65,11 +71,55 @@ def parse_manual(path: Path, expect_n: int) -> list:
 
 
 def parse_idiom(text: str) -> list:
-    return [(d["word"], d["pinyin"].split(), d.get("abbreviation", "")) for d in json.loads(text)]
+    out = []
+    for d in json.loads(text):
+        # 上游部分长成语的拼音用全角逗号连在一起（`xī，wù`），按分隔符切开，
+        # 否则会因 token 数不等于汉字数被对齐门误丢（2027-01-02）。
+        toks = [t for t in re.split(r"[\s,，、;；]+", d.get("pinyin", "").strip()) if t]
+        out.append((d["word"], toks, d.get("abbreviation", "")))
+    return out
+
+
+def _strip_parens(s: str) -> str:
+    for _ in range(5):
+        ns = re.sub(r"（[^（）]*）", "", s)
+        if ns == s:
+            break
+        s = ns
+    return s
 
 
 def parse_xie(text: str) -> list:
-    return [d.get("riddle", "") + "——" + d.get("answer", "") for d in json.loads(text)]
+    out = []
+    seen = set()
+    for d in json.loads(text):
+        riddle = str(d.get("riddle", ""))
+        answer = str(d.get("answer", ""))
+        # 上游有 158 条把拼音注释的括号劈进 riddle/answer 两栏；单栏内括号不配对，
+        # 合并后会把「——」吞进括号里。直接丢弃这些损坏条目。
+        if riddle.count("（") != riddle.count("）") or answer.count("（") != answer.count("）"):
+            continue
+        s = _strip_parens(riddle) + "——" + _strip_parens(answer)
+        s = re.sub(r"[A-Za-z0-9]+", "", s)
+        s = re.sub(r"\s+", "", s)
+        s = "".join(
+            {";": "；", ",": "，", ":": "：", "{": "（", "}": "）", "-": "", "~": "～"}.get(c, c)
+            for c in s
+        ).strip("；;，,")
+        if "——" not in s or s.startswith("——") or s.endswith("——") or s in seen:
+            continue
+        seen.add(s)
+        out.append(s)
+    return out
+
+
+def order_columns(total: int, split_at: int | None, cutoff: int) -> list[int]:
+    """生成 `extra_phrases.tsv` 的 order 列：扩展层固定在 cutoff 以下（见 gen_extra）。"""
+    if split_at is None:
+        return [total - i for i in range(total)]
+    return [cutoff + (split_at - i) for i in range(split_at)] + [
+        cutoff - 1 - j for j in range(total - split_at)
+    ]
 
 
 def parse_ts(text: str) -> dict:
@@ -88,3 +138,40 @@ def parse_ts(text: str) -> dict:
             continue
         ts.setdefault(parts[0], set()).update(parts[1].split())
     return ts
+
+
+def self_test(note, readings, probe: list, rng, sample_n: int, accuracy_min: float) -> None:
+    """拿 base/ext 的真拼音当标准答案：剥掉重注逐词比对；打印错字榜。"""
+    sample = rng.sample(probe, min(sample_n, len(probe)))
+    ok = 0
+    char_err: Counter = Counter()
+    examples: dict = {}
+    for word, toks, _wt in sample:
+        ours_true = "".join(normalize(t) for t in toks)
+        our, _conf = note(word)
+        if our == ours_true:
+            ok += 1
+            continue
+        got = readings(word)
+        if got is None:
+            continue
+        ours, _ = got
+        if len(ours) == len(ours_true):
+            cjk = [c for c in word if is_cjk(c)]
+            i = 0
+            for ch, tok in zip(cjk, toks):
+                ln = len(normalize(tok))
+                if ours[i : i + ln] != normalize(tok):
+                    char_err[ch] += 1
+                    examples.setdefault(ch, word)
+                i += ln
+    acc = ok / len(sample)
+    print("注音自测（vs base/ext 真拼音，n=%d）：逐词一致 %.1f%%（下限 %.0f%%）"
+          % (len(sample), 100 * acc, 100 * accuracy_min), file=sys.stderr)
+    if acc < accuracy_min:
+        raise RuntimeError("注音准确率 %.3f < 下限 %.2f —— 先补错字榜/覆盖表"
+                           % (acc, accuracy_min))
+    if char_err:
+        print("错字榜（供补 reading_overrides.tsv）：" + "、".join(
+            "%s(%d，如%s)" % (c, n, examples[c]) for c, n in char_err.most_common(20)),
+            file=sys.stderr)

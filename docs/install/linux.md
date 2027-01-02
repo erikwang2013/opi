@@ -3,6 +3,13 @@
 
 # Linux 端（fcitx5 插件）编译 / 打包 / 使用
 
+> ### 2027-01-03 更新注记（v1.31.28）
+>
+> - **词库**：简体主词库扩至 1,469,892 条、繁体库 1,480,240 条（成语/歇后语/谚语/神话/流行语/河南话/康熙字组词、简体词组对应繁体与繁体专形成语）；低分村名词组降档，常用词排序恢复。
+> - **基础包扩展词库包**：桌面 `DictPack` 增加 `.dicts-pack` 版本标识，旧包/空文件自动刷新（约 35 MB）。
+> - **打包**：deb/rpm 使用顶层 xz 压缩（删除旧桌面载荷 + 新词库实测包均低于 100 MB）。
+> - 同步文档与静态站点。
+
 > ### 2027-01-02 更新注记（v1.31.27）
 >
 > - **逐字确认收尾**：9 键/全键盘逐字确认在残余缓冲无候选时，空格/回车/标点现在收尾提交已确认片段并清掉无候选残余（此前空格返回空串、回车只走 `select(0)`，一直停在预览无法到输入框）；fcitx5 与 Android/iOS/鸿蒙/TSF 同语义。
@@ -212,7 +219,7 @@ sudo cmake --install build-fcitx5
 | `/usr/share/fcitx5/addon/opi_fcitx5.conf` | addon 元数据 + 门槛 | `Type::PkgData + "addon/…"` |
 | `/usr/share/fcitx5/inputmethod/opi.conf` | 输入法条目 | `Type::PkgData + "inputmethod/…"` |
 | `/usr/share/opi/luna.opid` | 简体词库 | `Type::Data + "opi/luna.opid"` |
-| `/usr/share/opi/trad.opid` | 繁体词库（2026-10-09 起；现 139,362 条，含现代词层与康熙差集） | `Type::Data + "opi/trad.opid"` |
+| `/usr/share/opi/trad.opid` | 繁体词库（2026-10-09 起；现 1,480,240 条，含简体词组对应层、繁体专形成语、现代词层与康熙差集） | `Type::Data + "opi/trad.opid"` |
 | `/usr/share/opi/symbol_categories.tsv` | 符号大全类目数据（22 类目；与 Android 资产同源同字节） | `Type::Data + "opi/symbol_categories.tsv"` |
 | `/usr/share/opi/wubi86.opid` | 五笔 86 码表（2026-10-14 起；LGPL-3.0，与 luna 同族） | `Type::Data + "opi/wubi86.opid"` |
 | `/usr/share/opi/kangxi.tsv` | 康熙字典词库（2026-10-16 起；MIT；**首次配置生效时种进词库目录一次**，之后走 DisabledDicts 那套导入契约）。2026-10-18 起缺的 (字,读音) 也已并入 `luna.opid`/`trad.opid`（删导入词库后仍可打） | `Type::Data + "opi/kangxi.tsv"`（首启种子的源） |
@@ -838,6 +845,7 @@ Linux 上 = `--settings` 的设置窗（无参数启动也是它）。**v1.6.0 �
   （`settings.ini` 键 `TransferAutoAccept`，默认关），开启后已配对设备的入站传输直接
   保存到接收目录；跨设备自动连接支持一对多（已配对设备自动重连；新设备需两端核对 6 位确认码）；文件分块
   限速上限提升至 2 GiB/s（突发 4 GiB），实际吞吐由局域网与设备性能决定。 **2026-12-31（v1.31.21）**：撤销设备持久生效；入站传输不截断已有 `.part`、不覆盖同名文件（自动追加 ` (1)`）；桌面剪贴板/传输文本长度统一按 UTF-8 字节预检；配对应答校验静态公钥指纹并按来源 IP 限流。
+  **2027-01-03（v1.31.28）**：简体/繁体词库扩充并清理数据质量；基础包扩展词库包按版本标识自动刷新；deb/rpm 改用 xz 压缩（低于 100 MB）；同步文档。
   **2027-01-02（v1.31.27）**：修复逐字确认残余无候选时一直停在预览无法到输入框（空格/回车/标点收尾提交）；同步文档。
   **2027-01-02（v1.31.26）**：新增 Nix / NixOS 源码构建包（flake + `programs.opi` 模块）；fcitx5 插件未加载时设置窗顶部提示重启/加入输入法组；拼音主词库补齐 2 字村名/社区名与区划短名；数据查找补 `$XDG_DATA_HOME/opi`、`$XDG_DATA_DIRS/opi`；替换繁体词库清联想缓存。 
   **2027-01-01（v1.31.25）**：重建智能联想语义小表（词边界最长匹配、过滤跨词碎片与数字模板、繁体表 rank 修复），运行时语义后缀前缀去重；随包词库更新；发布清单校验现有 Release 资产摘要。 
@@ -1104,9 +1112,13 @@ android 部署副本：五笔是桌面/Windows 的主场）；生成：`python3 
   引擎侧只有一行 stderr）。luna 坏才是硬错误（整个插件没词库）。
 - 数据来源与授权：Unicode Unihan + rime-terra-pinyin（LGPL-3.0）；2026-10-18 起还含
   `trad_modern.tsv`（pinyin_simp Apache-2.0 + OpenCC s2t，现代常用词）与
-  `kangxi_trad.tsv`（MIT 康熙差集）。生成器是 `scripts/gen_trad_dict.py` +
-  `gen_trad_modern.py` + `gen_kangxi_extra.py`（**不是** `gen_luna_dict.py`）——
-  逐条见 `data/raw/LICENSES.md`；trad.opid 整体仍按 LGPL-3.0 分发。
+  `kangxi_trad.tsv`（MIT 康熙差集）；2027-01-02 起含 `trad_from_simp.tsv`
+  （由 `luna.opid` 全部多字词组经 OpenCC s2t 转成对应繁体，含 GPL-3.0-only 层）
+  与 `trad_idioms.tsv`（135 条繁体专形成语）。
+  生成器是 `scripts/gen_trad_dict.py` + `gen_trad_modern.py` +
+  `gen_trad_from_simp.py` + `gen_trad_idioms.py` + `gen_kangxi_extra.py`（**不是** `gen_luna_dict.py`）——
+  逐条见 `data/raw/LICENSES.md`；trad.opid 自 2027-01-02 起与 luna.opid 一样整体按
+  GPL-3.0 分发。
 - 落点门禁：`opi_locate_check` 的第 4 个参数 + `ci.yml` 的「查找常量没漂」grep
   两条都盯着它（与 luna 同规格）。
 - **简体优先**（2026-10-13 用户裁决：「所有端切换简体就用简体数据，切换繁体就用繁体
@@ -1128,10 +1140,11 @@ android 部署副本：五笔是桌面/Windows 的主场）；生成：`python3 
 ## 6. 许可证：包内必须带文本
 
 代码是 MIT，但**这个包同时分发词库数据，而数据与代码分开授权**（`luna.opid` 由
-LGPL-3.0 的 rime-luna-pinyin 与 Apache-2.0 的 rime-pinyin-simp 数据编译而来；
-`trad.opid` 由 Unicode Unihan、LGPL-3.0 的 rime-terra-pinyin、Apache-2.0 的
-rime-pinyin-simp/OpenCC 转换表与 MIT 的康熙差集编译而来 —— 逐条来源见
-`data/raw/LICENSES.md`）。
+LGPL-3.0 的 rime-luna-pinyin、Apache-2.0 的 rime-pinyin-simp 与 GPL-3.0-only 的
+rime-ice 等数据编译而来，整体按 GPL-3.0 分发；`trad.opid` 由 Unicode Unihan、
+LGPL-3.0 的 rime-terra-pinyin、Apache-2.0 的 rime-pinyin-simp/OpenCC 转换表、
+MIT 的康熙差集与由 `luna.opid` 转换的 `trad_from_simp.tsv` 编译而来，2027-01-02
+起整体按 GPL-3.0 分发 —— 逐条来源见 `data/raw/LICENSES.md`）。
 `scripts/nfpm.yaml` 因此显式把两个文件装进 `/usr/share/doc/opi/`：
 
 - `LICENSE`（代码，MIT）

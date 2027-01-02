@@ -88,6 +88,14 @@ overrides:
       - glibc >= 2.34
       - libstdc++ >= 6
 
+# 2027-01-02：繁体库并入简体词组对应层（约 20 MB），gzip 包会越 100 MB 门禁；
+# xz 压缩比更高，Debian 12 / Ubuntu 22.04 的 dpkg 原生支持。nfpm 的 compression
+# 字段在顶层 deb/rpm 块（不在 overrides 里；实测 overrides 会报 unknown field）。
+deb:
+  compression: xz
+rpm:
+  compression: xz
+
 contents:
   # 暂存树整棵 —— 落点见上面那段说明
   - src: ${PKG_STAGE}/usr

@@ -14,7 +14,7 @@ luna.opid 按 GPL-3.0 分发，源码仍 MIT。逐源声明与许可义务见 da
     ext    rime-ice cn_dicts/ext        GPL-3.0-only 339186 拼音✓权重全100
     essay  rime-essay essay.txt         LGPL-3.0     442688 无拼音（按字注音）
     idiom  chinese-xinhua idiom.json    MIT           30895 拼音✓（带调）
-    xie    chinese-xinhua xiehouyu.json MIT           14032 无拼音（按字注音）
+    xie    chinese-xinhua xiehouyu.json MIT           13813 无拼音（按字注音；上游 14032 条中 158 损坏括号/61 重复空项已剔）
     THUOCL IT/医疗/法律/财经             MIT           见常量 无拼音（按字注音）
     OpenCC TSCharacters（判繁，非词源）  Apache-2.0    4113   字表
     品牌/新词/覆盖表 = data/raw/ 三张人工表（MIT，本项目自撰）
@@ -27,8 +27,9 @@ phrase-pinyin-data（汉典抓取 + CEDICT）。
 
 - **层序 = 优先级**：品牌 → 新词 → base → ext → essay → 成语 → 术语 → 歇后语 →
   姓氏 → 流行语 → 地名/机构 → 村镇地名 → 自然地名 → 景区名胜 → 神话传说 →
-  影视游戏人名；整段由 gen_luna_dict 追加在**既有单字层与既有 simp 词组之后** ⇒
-  既有排序门禁（13 个首位钉 / ranking_quality 三档 / m2 硬位置）零位移。
+  谚语俗语 → 河南话 → 康熙河南话 → 影视游戏人名；整段由 gen_luna_dict 追加在
+  **既有单字层与既有 simp 词组之后** ⇒ 既有排序门禁（13 个首位钉 / ranking_quality
+  三档 / m2 硬位置）零位移。
 - **层内排序**（只影响同拼音键内先后）：base = 权重>1 先、再 -权重,len,word（权重=1
   的 6.2 万条沉底）；ext = len,word；essay = freq>0 先、再 -freq,len,word；成语/歇后语
   = len,word；术语 = -DF,word；人工表 = 文件序。**不做跨源词频校准**：候选竞争只在
@@ -54,6 +55,7 @@ gen_luna_dict 把它们分别排在既有 simp 词组**之前**与**之后**（�
 计数以本脚本每次打印的 stderr 报告为准，别把数字抄进文档。
 """
 import hashlib
+import os
 import random
 import re
 import sys
@@ -62,8 +64,8 @@ from collections import Counter
 from functools import partial
 from pathlib import Path
 
-from extra_sources import (parse_essay, parse_ice, parse_idiom, parse_manual,
-                           parse_thuocl, parse_ts, parse_xie)
+from extra_sources import (order_columns, parse_essay, parse_ice, parse_idiom,
+                           parse_manual, parse_thuocl, parse_ts, parse_xie, self_test)
 from gen_trad_dict import write_atomic
 from hanzi_freq import (gb2312_levels, is_cjk, load_khanyupinlu, load_kmandarin,
                         load_variants, normalize, trad_only, unihan_member)
@@ -92,7 +94,7 @@ BASE = (_ice % "base.dict.yaml", "0418d5103d8e40c8fff4b686a873ad03e9836cd0419eca
 EXT = (_ice % "ext.dict.yaml", "8e49a0294c0139e63c815cc33a2d438cc144eb7889297d30cec899a368697c06", 339186)
 ESSAY = ("https://raw.githubusercontent.com/rime/rime-essay/" + ESSAY_C + "/essay.txt", "3e8512ebaa6657e35961b1f5762060717c647e3bf471d5e3b86e783b4e934ffb", 442688)
 IDIOM = (_xh % "idiom.json", "1d4b4f454ce1c416d6a1ab2369d6e66c0ff99e04390172eef70790499e21ce19", 30895)
-XIE = (_xh % "xiehouyu.json", "22e3c4aa31c7d93765eaa842fe91983e6a109b29aec25956e1efacd9f71418d9", 14032)
+XIE = (_xh % "xiehouyu.json", "22e3c4aa31c7d93765eaa842fe91983e6a109b29aec25956e1efacd9f71418d9", 13813)
 THU = {
     "IT": (_thu % "THUOCL_IT.txt", "e8cd42c9f5559735fa3bfb91515cbe051f991efd4a803038a1d5c0da85af3526", 16000),
     "医疗": (_thu % "THUOCL_medical.txt", "a01f39f1677af0b6a620bbc68bf293e8e436f06248b74adb625cd61d9ad7bbcd", 18749),
@@ -110,17 +112,23 @@ OPENCC = ("https://raw.githubusercontent.com/BYVoid/OpenCC/ver.1.1.9/data/dictio
 BRAND_ROWS, NEW_WORDS_ROWS, OVERRIDES_ROWS = 609, 391, 422
 
 BULK_MAX_LEN = 6
-IDIOM_MAX_LEN = 8
+IDIOM_MAX_LEN = 16
 MANUAL_MAX_LEN = 12
-XIE_MAX_LEN = 24
+XIE_MAX_LEN = 64
 ACCURACY_MIN = 0.90
 SAMPLE_N = 5000
 
 
 def fetch(url: str, sha256: str) -> str:
-    """下载并校验 pin 的摘要，返回 UTF-8 文本；不符即 FATAL（同 gen_luna_dict.fetch）。"""
-    with urllib.request.urlopen(url, timeout=180) as r:
-        data = r.read()
+    """下载并校验 pin 的摘要，返回 UTF-8 文本；不符即 FATAL（同 gen_luna_dict.fetch）。
+    `OPI_FETCH_CACHE` 指向已下载文件名同名的目录时可离线复用（仍校验摘要）。"""
+    cache = os.environ.get("OPI_FETCH_CACHE", "")
+    local = Path(cache) / url.rsplit("/", 1)[-1] if cache else None
+    if local and local.is_file():
+        data = local.read_bytes()
+    else:
+        with urllib.request.urlopen(url, timeout=180) as r:
+            data = r.read()
     got = hashlib.sha256(data).hexdigest()
     if got != sha256:
         raise RuntimeError("%s 摘要与 pin 不符：期望 %s，实得 %s。"
@@ -185,7 +193,8 @@ def make_annotator(kph: dict, km: dict, syls: set, overrides: dict):
                 continue
             r = kph.get(c)
             if r:
-                parts.append(max(r, key=r.get))
+                valid = {p: n for p, n in r.items() if p in syls}  # 避开 r/n/ng 非音节形
+                parts.append(max(valid or r, key=lambda p: (valid or r)[p]))
             elif c in km:
                 parts.append(km[c][0])
                 low = True
@@ -206,42 +215,6 @@ def make_annotator(kph: dict, km: dict, syls: set, overrides: dict):
 
     return note, readings
 
-
-def self_test(note, readings, probe: list, rng: random.Random) -> None:
-    """拿 base/ext 的真拼音当标准答案：剥掉重注逐词比对；打印错字榜。"""
-    sample = rng.sample(probe, min(SAMPLE_N, len(probe)))
-    ok = 0
-    char_err: Counter = Counter()
-    examples: dict = {}
-    for word, toks, _wt in sample:
-        ours_true = "".join(normalize(t) for t in toks)
-        our, _conf = note(word)
-        if our == ours_true:
-            ok += 1
-            continue
-        got = readings(word)
-        if got is None:
-            continue
-        ours, _ = got
-        if len(ours) == len(ours_true):
-            cjk = [c for c in word if is_cjk(c)]
-            i = 0
-            for ch, tok in zip(cjk, toks):
-                ln = len(normalize(tok))
-                if ours[i : i + ln] != normalize(tok):
-                    char_err[ch] += 1
-                    examples.setdefault(ch, word)
-                i += ln
-    acc = ok / len(sample)
-    print("注音自测（vs base/ext 真拼音，n=%d）：逐词一致 %.1f%%（下限 %.0f%%）"
-          % (len(sample), 100 * acc, 100 * ACCURACY_MIN), file=sys.stderr)
-    if acc < ACCURACY_MIN:
-        raise RuntimeError("注音准确率 %.3f < 下限 %.2f —— 先补错字榜/覆盖表"
-                           % (acc, ACCURACY_MIN))
-    if char_err:
-        print("错字榜（供补 reading_overrides.tsv）：" + "、".join(
-            "%s(%d，如%s)" % (c, n, examples[c]) for c, n in char_err.most_common(20)),
-            file=sys.stderr)
 
 
 def main() -> None:
@@ -315,7 +288,7 @@ def main() -> None:
     # ---- 注音自测 ----
     probe = [(w, t, wt) for (w, t, wt) in base_rows + ext_rows
              if 2 <= len(w) <= BULK_MAX_LEN and chars_ok(w) and len(t) == cjk_n(w)]
-    self_test(note, readings, probe, random.Random(20261011))
+    self_test(note, readings, probe, random.Random(20261011), SAMPLE_N, ACCURACY_MIN)
 
     # ---- 逐层准备（基础过滤 + 层内排序；键在 emit 段定）----
     def base_filters(word: str, max_len: int, c: Counter) -> bool:
@@ -365,20 +338,20 @@ def main() -> None:
         out.sort(key=lambda e: (-e[1], len(e[0]), e[0]))
         return out
 
-    def prep_idiom(rows, c):
+    def prep_idiom(rows, c, note_fn):
         out = []
         for word, toks, abbr in rows:
             c["raw"] += 1
             if not base_filters(word, IDIOM_MAX_LEN, c):
                 continue
-            if len(toks) != cjk_n(word):
-                c["align"] += 1
-                continue
-            key = "".join(normalize(t) for t in toks)
-            if not key_ok(key, syls):
-                c["sylbad"] += 1
-                continue
-            if abbr and abbr != "".join(t[0] for t in toks):
+            key = "".join(normalize(t) for t in toks) if len(toks) == cjk_n(word) else ""
+            if not key or not key_ok(key, syls):  # 上游个别拼音笔误/漏字，按词库注音兜底
+                key, _conf = note_fn(word)
+                if key is None:
+                    c["sylbad"] += 1
+                    continue
+                c["fallback"] += 1
+            elif abbr and abbr != "".join(t[0] for t in toks):
                 c["abbr_mismatch"] += 1
             out.append((word, key))
         out.sort(key=lambda e: (len(e[0]), e[0]))
@@ -409,7 +382,7 @@ def main() -> None:
     lanes.append(("essay", "annot", prep_annot([w for w, _ in essay_rows], BULK_MAX_LEN,
                                                cnt["essay"])))
     cnt["成语"] = Counter()
-    lanes.append(("成语", "ice", prep_idiom(idiom_rows, cnt["成语"])))
+    lanes.append(("成语", "ice", prep_idiom(idiom_rows, cnt["成语"], note)))
     for name in THU:
         cnt[name] = Counter()
         lanes.append(("术语-" + name, "thu", prep_thu(thu_rows[name], cnt[name])))
@@ -439,11 +412,18 @@ def main() -> None:
             primary.update(e[0] for e in items)
 
     # ---- emit：抑制 → 注音 → (key,word) 去重（人工段与批量段分别落盘）----
+    # 扩展层 order 固定落在 500000 以下，供下游 gen_assoc_table / gen_village_terms
+    # 用 `order < 500000` 识别（沿用 total-i 会随总行数增长越过阈值）。
+    ORDER_CUTOFF = 500_000
+    extension_names = {"地名"} | {name for name, _, _ in EXTRA_TERMS}
     seen = set()
     final_manual: list = []
     final_bulk: list = []
+    extension_start: int | None = None
     conf: Counter = Counter()
     for name, kind, items in lanes:
+        if extension_start is None and name in extension_names:
+            extension_start = len(final_bulk)
         c = cnt.get(name)
         kept = 0
         for e in items:
@@ -477,9 +457,10 @@ def main() -> None:
         print("层 %-10s %s → 最终 %d" % (name, dict(c), kept), file=sys.stderr)
 
     # ---- 出口断言 + 写出（每份文件各自验 order 与繁形残留）----
-    def emit(path: Path, rows: list) -> None:
+    def emit(path: Path, rows: list, split_at: int | None = None) -> None:
         total = len(rows)
-        lines = ["%s\t%s\t%d" % (w, k, total - i) for i, (w, k) in enumerate(rows)]
+        orders = order_columns(total, split_at, ORDER_CUTOFF)
+        lines = ["%s\t%s\t%d" % (w, k, o) for (w, k), o in zip(rows, orders)]
         for i in range(1, len(lines)):
             prev = int(lines[i - 1].rsplit("\t", 1)[1])
             cur = int(lines[i].rsplit("\t", 1)[1])
@@ -492,7 +473,7 @@ def main() -> None:
         print("总条目 %d → %s" % (total, path), file=sys.stderr)
 
     emit(EXTRA_MANUAL_TSV, final_manual)
-    emit(EXTRA_TSV, final_bulk)
+    emit(EXTRA_TSV, final_bulk, extension_start)
     print("注音计数 %s；覆盖表 %d 条" % (dict(conf), len(overrides)), file=sys.stderr)
 
 

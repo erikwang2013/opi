@@ -308,4 +308,19 @@ class DictsTest {
         )
         assertEquals(java.nio.file.Paths.get("/opt/opi/bin"), withApp[0])
     }
+
+    @Test
+    fun `dict pack marker requires current pack id and non-empty files`() {
+        val dir = folder.newFolder("dict-pack").toPath()
+        val id = "${DictPack.BYTES}:${DictPack.SHA256}"
+        DictPack.FILES.forEach { Files.writeString(dir.resolve(it), "x") }
+        assertFalse("无标识旧包必须重下", DictPack.installedAt(dir))
+        Files.writeString(dir.resolve(".dicts-pack"), "$id\n")
+        assertTrue(DictPack.installedAt(dir))
+        Files.writeString(dir.resolve(".dicts-pack"), "1:old")
+        assertFalse("旧标识必须重下", DictPack.installedAt(dir))
+        Files.writeString(dir.resolve(".dicts-pack"), id)
+        Files.writeString(dir.resolve("trad.opid"), "")
+        assertFalse("截断文件必须判未安装", DictPack.installedAt(dir))
+    }
 }

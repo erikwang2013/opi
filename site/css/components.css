@@ -72,6 +72,7 @@
 .download-group-title span { color: var(--muted-2); font-family: var(--font-mono); font-size: .6rem; font-weight: 400; letter-spacing: .06em; }
 .download-group-title.is-minor { margin: 24px 0 9px; }
 .download-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.3vw, 16px); }
+.download-grid.is-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .download-card {
   position: relative;
   display: flex;

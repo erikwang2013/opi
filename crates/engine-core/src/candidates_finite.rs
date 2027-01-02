@@ -137,8 +137,15 @@ pub(crate) fn finite_prefix<D: Dictionary + ?Sized>(
             .then_with(|| ra.text.cmp(rb.text))
     };
 
-    let (mut learned, mut chars, mut words, mut singles) =
-        (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    let max_word = best
+        .values()
+        .map(|&i| &rows[i])
+        .filter(|r| !r.learned && r.text.chars().nth(1).is_some())
+        .map(|r| r.score)
+        .max()
+        .unwrap_or(0);
+    let (mut learned, mut chars, mut words, mut low_words, mut singles) =
+        (Vec::new(), Vec::new(), Vec::new(), Vec::new(), Vec::new());
     for i in best.into_values() {
         let r = &rows[i];
         if r.learned {
@@ -149,10 +156,17 @@ pub(crate) fn finite_prefix<D: Dictionary + ?Sized>(
             } else {
                 singles.push(i);
             }
+        } else if !r.exact
+            && max_word > 0
+            && r.score.saturating_mul(10) < max_word.saturating_mul(6)
+        {
+            low_words.push(i);
         } else {
             words.push(i);
         }
     }
+    // 与 `tiers::apply` 同序：低分词组排在正常词组之后，保持全局分档序（ci）。
+    low_words.sort_by(|&a, &b| ci(a, b));
     let mut out: Vec<usize> = Vec::with_capacity(limit);
     // 只要前 `need` 条：先 nth_element 再排前缀，避免为 8 条候选全排序。
     fn prefix_sort(
@@ -192,6 +206,14 @@ pub(crate) fn finite_prefix<D: Dictionary + ?Sized>(
             .then_with(|| ci(a, b))
     });
     for &i in &words {
+        out.push(i);
+        if out.len() == limit {
+            return Some(materialize(&rows, &out));
+        }
+    }
+    let n = need(out.len());
+    prefix_sort(&mut low_words, n, |a, b| ci(*a, *b));
+    for i in low_words {
         out.push(i);
         if out.len() == limit {
             return Some(materialize(&rows, &out));

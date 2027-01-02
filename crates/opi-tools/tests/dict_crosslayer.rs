@@ -360,6 +360,14 @@ const RAW_TRAD_MODERN: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../data/raw/trad_modern.tsv"
 );
+const RAW_TRAD_FROM_SIMP: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../data/raw/trad_from_simp.tsv"
+);
+const RAW_TRAD_IDIOMS: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../data/raw/trad_idioms.tsv"
+);
 const RAW_KANGXI_TRAD: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../data/raw/kangxi_trad.tsv"
@@ -400,18 +408,20 @@ fn committed_dictionaries_match_their_sources() {
     );
 
     // 繁体：CONTRIBUTING 的配方是 `cat trad_hanzi.tsv trad_phrases.tsv
-    // trad_modern.tsv kangxi_trad.tsv`，直接拼接、中间不插换行 —— 所以先证明
-    // hanzi 以换行结尾，否则 `cat` 会把最后一行汉字和第一行短语粘成一行
-    // （那一行多半列数不符 → 静默丢弃）。
+    // trad_modern.tsv trad_from_simp.tsv trad_idioms.tsv kangxi_trad.tsv`，直接拼接、
+    // 中间不插换行 —— 所以先证明 hanzi 以换行结尾，否则 `cat` 会把最后一行汉字和
+    // 第一行短语粘成一行（那一行多半列数不符 → 静默丢弃）。
     let hanzi = std::fs::read_to_string(RAW_TRAD_HANZI).expect("读 trad_hanzi.tsv");
     let phrases = std::fs::read_to_string(RAW_TRAD_PHRASES).expect("读 trad_phrases.tsv");
     let modern = std::fs::read_to_string(RAW_TRAD_MODERN).expect("读 trad_modern.tsv");
+    let from_simp = std::fs::read_to_string(RAW_TRAD_FROM_SIMP).expect("读 trad_from_simp.tsv");
+    let idioms = std::fs::read_to_string(RAW_TRAD_IDIOMS).expect("读 trad_idioms.tsv");
     let kangxi = std::fs::read_to_string(RAW_KANGXI_TRAD).expect("读 kangxi_trad.tsv");
     assert!(
         hanzi.ends_with('\n'),
         "trad_hanzi.tsv 末尾没有换行 —— `cat` 拼接会把两行粘起来（配方见 CONTRIBUTING.md）"
     );
-    let merged = format!("{hanzi}{phrases}{modern}{kangxi}");
+    let merged = format!("{hanzi}{phrases}{modern}{from_simp}{idioms}{kangxi}");
     // 2026-10-27 起 trad.opid 带词排序索引与语义小表；2027-01-01 起用 v2 紧凑格式：
     // 重编必须用同一份 assoc 表，才能锁住「入库字节 = 源 + 已生成的小表」。
     let assoc =
@@ -425,7 +435,7 @@ fn committed_dictionaries_match_their_sources() {
     );
     assert_eq!(
         rebuilt, committed,
-        "trad.opid 与四份 raw TSV 现编结果不一致：改了源就重跑 \
+        "trad.opid 与六份 raw TSV 现编结果不一致：改了源就重跑 \
          scripts/gen_assoc_table.py，再用 `opi-tools compile --compact --word-index --assoc \
          data/generated/trad.assoc.tsv` 重编（配方见 CONTRIBUTING），并同步 \
          android/app/src/main/assets/trad.opid"
@@ -449,6 +459,8 @@ fn no_source_line_is_silently_dropped() {
         RAW_TRAD_HANZI,
         RAW_TRAD_PHRASES,
         RAW_TRAD_MODERN,
+        RAW_TRAD_FROM_SIMP,
+        RAW_TRAD_IDIOMS,
         RAW_KANGXI_TRAD,
     ] {
         let text = std::fs::read_to_string(path).expect("读 raw TSV");

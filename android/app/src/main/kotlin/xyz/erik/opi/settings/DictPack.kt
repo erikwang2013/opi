@@ -33,14 +33,27 @@ import java.util.zip.ZipInputStream
  * 康熙词库。普通包/完整包随安装包提供；基础包在设置页下载后解压到 `filesDir`，
  * EngineLoader 与生僻字面板优先读这里的文件。
  */
+internal const val DICT_PACK_MARKER = ".dicts-pack"
+
+/** 文件齐全且包标识等于当前常量（旧包/半截解压都会触发重新下载）。 */
+internal fun dictPackInstalledAt(dir: File, files: List<String>, packId: String): Boolean =
+    files.all { File(dir, it).length() > 0L } &&
+        runCatching {
+            File(dir, DICT_PACK_MARKER).let {
+                it.isFile && it.readText().trim() == packId
+            }
+        }.getOrDefault(false)
+
 internal object DictPack {
     private const val TAG = "OpiDictPack"
     const val URL = "https://opi.erik.xyz/download/components/dicts/opi-dicts.zip"
     val FALLBACK: String
         get() = "https://github.com/erikwang2013/opi/releases/download/v${BuildConfig.VERSION_NAME}/" +
             "opi-dicts.zip"
-    const val BYTES = 21_123_176L
-    const val SHA256 = "66e50be58076562751f152002d75cf4934dae68f00771e269a01a205b1c0e82b"
+    const val BYTES = 34_849_054L
+    const val SHA256 = "4696f3b4247f9cbf1f3fbe8e02bb7eb827279c9feed177de005bdc9dc483e238"
+    private const val MARKER = DICT_PACK_MARKER
+    private fun packId(): String = "$BYTES:$SHA256"
 
     /** 解压后落点（全部在 filesDir 根，与 EngineLoader 的 FILE_NAME 一致）。 */
     val FILES = listOf(
@@ -64,7 +77,7 @@ internal object DictPack {
         private set
 
     fun installed(context: Context): Boolean =
-        FILES.all { File(context.filesDir, it).length() > 0L }
+        dictPackInstalledAt(context.filesDir, FILES, packId())
 
     fun download(context: Context) {
         if (!running.compareAndSet(false, true)) return
@@ -111,6 +124,7 @@ internal object DictPack {
                 downloadFile(source, zip)
                 if (sha256(zip) != SHA256) throw IOException("Dictionary package verification failed (SHA-256 mismatch)")
                 extract(context, zip)
+                markInstalled(context)
                 zip.delete()
                 return
             } catch (t: Throwable) {
@@ -119,7 +133,17 @@ internal object DictPack {
             }
         }
         throw IOException(lastError?.message ?: "Dictionary package download failed")
-        zip.delete()
+    }
+
+    /** 全部文件换新后再写包标识；旧版本/旧哈希包会因标识不匹配触发重新下载。 */
+    private fun markInstalled(context: Context) {
+        val tmp = File(context.filesDir, "$MARKER.part")
+        tmp.writeText(packId())
+        val marker = File(context.filesDir, MARKER)
+        if (!tmp.renameTo(marker)) {
+            tmp.copyTo(marker, overwrite = true)
+            tmp.delete()
+        }
     }
 
     private fun downloadFile(url: String, dest: File) {

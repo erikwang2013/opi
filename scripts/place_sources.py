@@ -370,9 +370,12 @@ EXTRA_TERMS = (
     ("自然地名", "geo_terms.tsv", 1700),
     ("景区名胜", "scenic_terms.tsv", 1700),
     ("神话传说", "legend_terms.tsv", 1700),
+    ("谚语俗语", "proverb_terms.tsv", 1750),
+    ("河南话", "dialect_terms.tsv", 1750),
+    ("康熙河南话", "kangxi_dialect_terms.tsv", 1760),
     ("影视游戏人名", "name_terms.tsv", 1650),
 )
-EXTRA_TERMS_MAX_LEN = 32
+EXTRA_TERMS_MAX_LEN = 64
 
 
 def parse_extra_terms(path, tier) -> list[tuple[str, str, int]]:

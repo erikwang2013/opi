@@ -156,6 +156,10 @@ const SLANG_REACHABLE: &[(&str, &str)] = &[
     ("niuma", "牛马"),
     ("dacall", "打call"),
     ("kecp", "嗑CP"),
+    ("tougan", "偷感"),
+    ("nongren", "浓人"),
+    ("linglinghouzhengdunzhichang", "零零后整顿职场"),
+    ("gongzhuqingshangche", "公主请上车"),
 ];
 
 #[test]

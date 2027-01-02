@@ -8,9 +8,9 @@
 //!   `android/app/src/main/assets/luna.opid`）；
 //! - 英文词条：`data/raw/en_words.tsv`（`词形\t查询键\t词频`）。
 //!
-//! 采样是**确定性等距抽样**：先按桶计数，再取 `k * total / n` 行 —— 同一份数据
-//! 永远得到同一组用例，跨机器可复现。桶按词长分：两字词 / 三到四字短语 /
-//! 五到六字长词 / 七字以上长句（拼音键 ≤ `MAX_BUFFER`，否则真机一次打不完）；
+//! 采样是**稳定哈希抽样**：按 `word\tpinyin` 的 FNV-1a 哈希排序取前 N 个 —— 同一份
+//! 数据永远得到同一组用例，跨机器可复现，追加词条也不会整组重洗。桶按词长分：两字词 /
+//! 三到四字短语 / 五到六字长词 / 七字以上长句（拼音键 ≤ `MAX_BUFFER`，否则真机一次打不完）；
 //! 另有「合成短句」= 两个词条拼音直连（检验组合/分词层）与英文单词。
 //!
 //! 断言只锁**下界**（当前基线的向下取整）：基准的意义是防止回退，不是锁死单条
@@ -95,6 +95,9 @@ fn phrase_rows() -> Vec<(String, String)> {
         "geo_terms.tsv",
         "scenic_terms.tsv",
         "legend_terms.tsv",
+        "proverb_terms.tsv",
+        "dialect_terms.tsv",
+        "kangxi_dialect_terms.tsv",
         "name_terms.tsv",
     ] {
         let path = format!("{base}/{name}");
@@ -131,42 +134,46 @@ fn bucket_of(len: usize, pinyin_len: usize) -> Option<Bucket> {
     }
 }
 
-/// 按桶取等距样本。桶的成员可能极不均匀（7 字以上只有几千条），所以先数再抽。
-fn sample_chinese(rows: &[(String, String)]) -> Vec<Case> {
-    let mut per_bucket: HashMap<Bucket, Vec<usize>> = HashMap::new();
-    for (i, (word, pinyin)) in rows.iter().enumerate() {
-        if let Some(b) = bucket_of(word.chars().count(), pinyin.len()) {
-            per_bucket.entry(b).or_default().push(i);
-        }
+fn stable_key(row: &(String, String)) -> u64 {
+    let (word, pinyin) = row;
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in word.bytes().chain(std::iter::once(b'\t')).chain(pinyin.bytes()) {
+        h = (h ^ b as u64).wrapping_mul(0x0100_0000_01b3);
     }
+    h
+}
+
+/// 稳定采样：按 `word\tpinyin` 的 FNV-1a 哈希排序取前 N 个，不随行数/行序重洗。
+fn stable_indices(rows: &[(String, String)], keep: impl Fn(&(String, String)) -> bool) -> Vec<usize> {
+    let mut idx: Vec<usize> = rows.iter().enumerate().filter_map(|(i, row)| keep(row).then_some(i)).collect();
+    idx.sort_by_key(|&i| stable_key(&rows[i]));
+    idx
+}
+
+fn sample_chinese(rows: &[(String, String)]) -> Vec<Case> {
     let mut out = Vec::new();
-    for (bucket, idx) in per_bucket {
-        let n = PER_BUCKET.min(idx.len());
-        for k in 0..n {
-            let pos = idx[k * idx.len() / n];
+    for bucket in [Bucket::ZhShort, Bucket::ZhPhrase, Bucket::ZhLongPhrase, Bucket::ZhLong] {
+        let idx = stable_indices(rows, |(word, pinyin)| {
+            bucket_of(word.chars().count(), pinyin.len()) == Some(bucket)
+        });
+        for &pos in idx.iter().take(PER_BUCKET) {
             let (word, pinyin) = &rows[pos];
-            out.push(Case {
-                bucket,
-                input: pinyin.clone(),
-                expected: word.clone(),
-            });
+            out.push(Case { bucket, input: pinyin.clone(), expected: word.clone() });
         }
     }
     // 合成短句：取两个 2-3 字词条，拼音直连。两个词都来自同一份表，期望文本
     // 是它们的直连 —— 不引入外部语料，也不假设引擎懂语法。
-    let small: Vec<&(String, String)> = rows
-        .iter()
-        .filter(|(w, _)| w.chars().count() <= 3 && !w.contains(['—', '；', '（', '）']))
-        .collect();
+    let small = stable_indices(rows, |(w, _)| {
+        w.chars().count() <= 3 && !w.contains(['—', '；', '（', '）'])
+    });
     let mut seen = std::collections::HashSet::new();
-    let step = small.len() / (PER_BUCKET * 2).max(1);
-    let mut i = 0usize;
-    while seen.len() < PER_BUCKET && i * step + 1 < small.len() {
-        let a = small.get(i * step).unwrap();
-        let b = small.get(i * step + 1).unwrap();
-        i += 1;
-        let input_len = a.1.len() + b.1.len();
-        if input_len > MAX_BUFFER || a.0 == b.0 {
+    for pair in small.chunks(2) {
+        if seen.len() >= PER_BUCKET {
+            break;
+        }
+        let (Some(&ai), Some(&bi)) = (pair.first(), pair.get(1)) else { continue };
+        let (a, b) = (&rows[ai], &rows[bi]);
+        if a.1.len() + b.1.len() > MAX_BUFFER || a.0 == b.0 {
             continue;
         }
         let key = format!("{}{}", a.0, b.0);
@@ -198,36 +205,38 @@ const REAL_SENTENCES: &[(&str, &str)] = &[
 /// 五个两字词直连（10 字、≤32 键）：用来量组合层对 5 段的覆盖。
 /// 随机词对之间大多不是词库词条 ⇒ 4 段切法不存在，正好落在 `MAX_CHUNKS` 边界外。
 fn sample_five_chunk_sentences(rows: &[(String, String)]) -> Vec<Case> {
-    let two: Vec<&(String, String)> = rows
+    // 只用高频区每个拼音的首个两字词（常用同音词里的首选），再哈希抽样，
+    // 五段直连的 top-1 才有可测基线；整表随机抽样会抽到生僻词。
+    let mut seen_pinyin = std::collections::HashSet::new();
+    let mut two: Vec<usize> = rows
         .iter()
-        .filter(|(w, p)| {
-            w.chars().count() == 2
+        .enumerate()
+        .filter_map(|(i, (w, p))| {
+            (w.chars().count() == 2
                 && p.len() >= 2
                 && w.chars().all(|c| ('\u{4E00}'..='\u{9FFF}').contains(&c))
+                && seen_pinyin.insert(p.clone()))
+            .then_some(i)
         })
+        .take(20_000)
         .collect();
+    two.sort_by_key(|&i| stable_key(&rows[i]));
     let mut out = Vec::new();
     let mut seen = std::collections::HashSet::new();
-    let step = (two.len() / (PER_BUCKET * 5)).max(1);
-    let mut k = 0usize;
-    while out.len() < PER_BUCKET && k * step + 4 < two.len() {
-        let group: Vec<&&(String, String)> = (0..5).map(|j| &two[k * step + j]).collect();
-        k += 1;
+    for chunk in two.chunks(5) {
+        if out.len() >= PER_BUCKET || chunk.len() < 5 {
+            break;
+        }
+        let group: Vec<&(String, String)> = chunk.iter().map(|&i| &rows[i]).collect();
         let input: String = group.iter().map(|(_, p)| p.as_str()).collect();
-        if input.len() > MAX_BUFFER
-            || group.iter().map(|(w, _)| w.chars().count()).sum::<usize>() != 10
-        {
+        if input.len() > MAX_BUFFER {
             continue;
         }
         let expected: String = group.iter().map(|(w, _)| w.as_str()).collect();
         if !seen.insert(expected.clone()) {
             continue;
         }
-        out.push(Case {
-            bucket: Bucket::ZhSentence5,
-            input,
-            expected,
-        });
+        out.push(Case { bucket: Bucket::ZhSentence5, input, expected });
     }
     out
 }
@@ -472,10 +481,9 @@ fn text_input_accuracy_report() {
         "英文 top-1 回退（整词优先）：{}/40",
         by_bucket["英文单词"].top1
     );
-    // 2027-01-02：词库扩充（约 142 万条）后确定性抽样集随 extra_phrases 行序变化，
-    // 本桶实测基线为 8/40（旧抽样同样低于此前的 10 阈值）；按当前基线重校下界。
+    // 五词直连样本固定在常用两字词（按拼音去重 + 稳定哈希抽样），基线 22/40。
     assert!(
-        by_bucket["合成长句(五词直连)"].top1 >= 8,
+        by_bucket["合成长句(五词直连)"].top1 >= 16,
         "五词直连 top-1 回退（MAX_CHUNKS）：{}/40",
         by_bucket["合成长句(五词直连)"].top1
     );

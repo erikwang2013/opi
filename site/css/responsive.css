@@ -47,6 +47,7 @@
   .releases-copy { position: static; }
   .release-scroll { height: 330px; }
   .download-grid.is-minor { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .download-grid.is-minor.is-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-grid { grid-template-columns: 1.5fr 1fr 1fr; }
   .footer-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; padding-top: 16px; border-top: 1px solid var(--line); }
   .footer-meta h2 { display: none; }
@@ -206,7 +207,8 @@
   .release-date { display: none; }
   .release-note { grid-column: 1 / -1; grid-row: 2; white-space: normal; }
   .download-grid { grid-template-columns: 1fr; }
-  .download-grid.is-minor { grid-template-columns: 1fr; }
+  .download-grid.is-duo, .download-grid.is-minor { grid-template-columns: 1fr; }
+  .download-grid.is-minor.is-duo { grid-template-columns: 1fr; }
   .download-card { min-height: 0; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 13px; }
   .download-card.is-primary { min-height: 0; padding: 16px; }
   .download-card.is-primary .os-mark { width: 36px; height: 36px; margin: 0; }

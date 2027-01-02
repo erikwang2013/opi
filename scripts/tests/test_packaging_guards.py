@@ -2,11 +2,16 @@
 # SPDX-FileCopyrightText: 2026-2027 erik.xyz
 # SPDX-License-Identifier: MIT
 
+import os
 import re
+import shutil
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS = Path(__file__).resolve().parents[1]
 
 
 class PackagingGuardTest(unittest.TestCase):
@@ -160,6 +165,92 @@ class PackagingGuardTest(unittest.TestCase):
             seen.add(path)
             self.assertIn(it["repo"], ("google", "gradle-plugin"), path)
             self.assertRegex(it["hash"], r"^sha256-[A-Za-z0-9+/]{43}=$", path)
+
+
+class DictManifestGuardTest(unittest.TestCase):
+    def read(self, rel: str) -> str:
+        return (ROOT / rel).read_text(encoding="utf-8")
+
+    def test_site_manifest_and_mirror_match_client_constants(self):
+        import hashlib
+        import json
+        if not (ROOT / "site/version.json").is_file():
+            self.skipTest("main 发布树不带 site/（站点真源在 dev）")
+        manifest = json.loads((ROOT / "site/version.json").read_text(encoding="utf-8"))
+        entry = manifest["components"]["dicts"]
+        for rel in (
+            "android/app/src/main/kotlin/xyz/erik/opi/settings/DictPack.kt",
+            "desktop/src/main/kotlin/xyz/erik/opi/candidate/DictPack.kt",
+        ):
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            m = re.search(r"const val BYTES = ([\d_]+)L", text)
+            self.assertEqual(int(m.group(1).replace("_", "")), entry["size"], rel)
+            m = re.search(r'const val SHA256 = "([0-9a-f]{64})"', text)
+            self.assertEqual(m.group(1), entry["sha256"], rel)
+        mirror = ROOT / "site/download/components/dicts/opi-dicts.zip"
+        if mirror.is_file():
+            data = mirror.read_bytes()
+            self.assertEqual(len(data), entry["size"], "站点词库镜像大小与 version.json 不一致")
+            self.assertEqual(hashlib.sha256(data).hexdigest(), entry["sha256"],
+                             "站点词库镜像 sha256 与 version.json 不一致")
+
+    def test_nfpm_uses_top_level_xz_compression(self):
+        text = self.read("scripts/nfpm.yaml")
+        self.assertIn("\ndeb:\n  compression: xz\n", text)
+        self.assertIn("\nrpm:\n  compression: xz\n", text)
+        overrides = text.split("overrides:", 1)[1].split("\n# 2027", 1)[0]
+        self.assertNotIn("compression:", overrides)
+
+    def test_trad_idioms_layer_is_present(self):
+        rows = [
+            line for line in self.read("data/raw/trad_idioms.tsv").splitlines() if line.strip()
+        ]
+        self.assertEqual(len(rows), 135)
+        for row in rows:
+            cols = row.split("\t")
+            self.assertEqual(len(cols), 3, row)
+            self.assertGreaterEqual(int(cols[2]), 2_000_001, row)
+
+
+class TradFromSimpGateTest(unittest.TestCase):
+    def test_trad_from_simp_rows_derive_from_luna(self):
+        sys.path.insert(0, str(SCRIPTS))
+        from merge_luna_kangxi import read_opid
+        luna = ROOT / "android/app/src/main/assets/luna.opid"
+        derived = ROOT / "data/raw/trad_from_simp.tsv"
+        luna_pinyins = {py for w, py, _ in read_opid(luna) if len(w) >= 2}
+        seen = set()
+        count = 0
+        prev = None
+        for line in derived.read_text(encoding="utf-8").splitlines():
+            cols = line.split("\t")
+            self.assertEqual(len(cols), 3, line[:80])
+            word, py, freq_s = cols
+            self.assertTrue(2 <= len(word) <= 64 and not any(c.isspace() for c in word))
+            self.assertIn(py, luna_pinyins, f"{word} 的拼音 {py} 不是 luna 词组拼音")
+            key = (word, py)
+            self.assertNotIn(key, seen, f"重复派生条目 {key}")
+            seen.add(key)
+            freq = int(freq_s)
+            if prev is not None:
+                self.assertLess(freq, prev, "词频必须严格递减")
+            prev = freq
+            count += 1
+        self.assertGreater(count, 1_000_000, "trad_from_simp.tsv 规模异常")
+
+    def test_trad_from_simp_check_mode_when_opencc_available(self):
+        opencc = os.environ.get("OPENCC_BIN", "opencc")
+        if not shutil.which(opencc):
+            self.skipTest("OpenCC CLI 不在此机器 PATH（可用 OPENCC_BIN 指定）")
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPTS / "gen_trad_from_simp.py"), "--check", "--opencc", opencc],
+            cwd=ROOT,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
 
 
 class AssetCopyGuardTest(unittest.TestCase):

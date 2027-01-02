@@ -1879,6 +1879,8 @@ Microphone permission is required for voice input	需要麦克风权限才能语
 The speech engine is not supported on this device ABI	当前设备 ABI 不支持语音引擎
 Preparing on-device speech model…	正在准备本地语音模型…
 Speech engine downloaded but failed to load: %s	语音引擎已下载但加载失败：%s
+Speech engine failed to load: 	语音引擎加载失败：
+Speech engine manifest does not match this app version	语音引擎清单与应用版本不一致
 Speech engine not downloaded (model is ready). Open Settings → Speech to download the engine, then retry.	语音引擎未下载（语音模型已就绪）。打开「设置 → 语音」下载语音引擎后重试。
 Speech engine not downloaded yet. Open Settings → Speech to download the engine and model, then retry.	语音引擎尚未下载。打开「设置 → 语音」下载语音引擎与模型后重试。
 Failed to initialize speech model	语音模型初始化失败

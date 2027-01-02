@@ -88,6 +88,7 @@ pub(crate) struct Meta {
 /// 全键盘是 `(候选, 元数据)`，9/14 键是 `(候选, 逐条读音, 元数据)`（读音必须跟着搬）。
 pub(crate) trait Tiered {
     fn text(&self) -> &str;
+    fn score(&self) -> u64;
     /// `None` = 不是主查询条目（符号 / emoji / 逐音节汤）⇒ 主块尾部。
     fn meta(&self) -> Option<Meta>;
 }
@@ -95,6 +96,9 @@ pub(crate) trait Tiered {
 impl Tiered for (Candidate, Option<Meta>) {
     fn text(&self) -> &str {
         &self.0.text
+    }
+    fn score(&self) -> u64 {
+        self.0.score
     }
     fn meta(&self) -> Option<Meta> {
         self.1
@@ -104,6 +108,9 @@ impl Tiered for (Candidate, Option<Meta>) {
 impl Tiered for (Candidate, String, Option<Meta>) {
     fn text(&self) -> &str {
         &self.0.text
+    }
+    fn score(&self) -> u64 {
+        self.0.score
     }
     fn meta(&self) -> Option<Meta> {
         self.2
@@ -128,6 +135,21 @@ pub(crate) fn apply<T: Tiered>(items: Vec<T>) -> Vec<T> {
     // 第 2.5 档：**9 键宽松兜底档**的产物（`meta.tail`，见 `Meta::tail`）：排在词组之后、
     // 联想单字之前 —— 顺序按进来的次序（本档自己那套 字→词→字 已由产出方排好）。
     let mut pending: Vec<T> = Vec::new();
+    // 低分词组（分数 < 最高词组 60%）：不占正常词组位，排在词组之后。
+    // 2027-01-02 全量 2 字村名入库后，低分村名在 `nih` 这类前缀上把「你好」挤到第 9；
+    // 学习过的词与精确词不受此降档影响。
+    let mut low_words: Vec<T> = Vec::new();
+    let max_word = items
+        .iter()
+        .filter_map(|it| {
+            let m = it.meta()?;
+            if m.tail || m.learned || it.text().chars().nth(1).is_none() {
+                return None;
+            }
+            Some(it.score())
+        })
+        .max()
+        .unwrap_or(0);
     // 第 3 档：拼音延伸的**单字**（联想；每个拼音长度封顶 `PER_LENGTH_SLOTS`）。
     let mut assoc: Vec<Vec<T>> = Vec::new();
     // 沉底：联想档超出每长度封顶的条目（进来的次序即分数序）。
@@ -153,7 +175,11 @@ pub(crate) fn apply<T: Tiered>(items: Vec<T>) -> Vec<T> {
             continue;
         }
         if !single {
-            bucket(&mut words, m.pinyin_len).push(it); // 词组：精确的 plen == 输入长 ⇒ 天然最前
+            if !m.exact && max_word > 0 && it.score().saturating_mul(10) < max_word.saturating_mul(6) {
+                low_words.push(it);
+            } else {
+                bucket(&mut words, m.pinyin_len).push(it); // 词组：精确的 plen == 输入长 ⇒ 天然最前
+            }
             continue;
         }
         // 桶长就是原来的每长度计数器（只计进联想档的，不计数沉底项）。
@@ -168,6 +194,7 @@ pub(crate) fn apply<T: Tiered>(items: Vec<T>) -> Vec<T> {
         learned.len()
             + chars.len()
             + words.iter().map(Vec::len).sum::<usize>()
+            + low_words.len()
             + pending.len()
             + assoc.iter().map(Vec::len).sum::<usize>()
             + sunk.len()
@@ -176,6 +203,7 @@ pub(crate) fn apply<T: Tiered>(items: Vec<T>) -> Vec<T> {
     out.extend(learned);
     out.extend(chars);
     out.extend(words.into_iter().flatten());
+    out.extend(low_words);
     out.extend(pending);
     out.extend(assoc.into_iter().flatten());
     out.extend(sunk);

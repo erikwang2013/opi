@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import json
 import sqlite3
 import sys
 import tempfile
@@ -26,6 +27,7 @@ sys.path.insert(0, str(SCRIPTS))
 import convert_custom_pinyin_dictionary as cpd  # noqa: E402
 import convert_rime_dict as rime  # noqa: E402
 import external_dict_common as common  # noqa: E402
+import extra_sources as extra  # noqa: E402
 
 FIXTURES = ROOT / "crates" / "engine-data" / "tests" / "fixtures" / "external"
 
@@ -232,6 +234,30 @@ import_tables:
             out = Path(td) / "t.tsv"
             rime.convert([src], out, max_entries=2, max_output_mb=0)
             self.assertEqual(data_lines(out), ["高\tgao\t999", "中\tzhong\t50"])
+
+
+class ExtraSourcesTest(unittest.TestCase):
+    def test_parse_xie_drops_corrupt_and_duplicate_records(self):
+        text = json.dumps(
+            [
+                {"riddle": "嘴上挂蒺藜（ji li 一年生草本植物）", "answer": "说话带刺"},
+                {"riddle": "坐飞机撵（ni", "answer": "n追赶）西北风"},
+                {"riddle": "做贼的说梦话", "answer": "想偷"},
+                {"riddle": "做贼的说梦话", "answer": "想偷"},
+            ],
+            ensure_ascii=False,
+        )
+        self.assertEqual(
+            extra.parse_xie(text),
+            ["嘴上挂蒺藜——说话带刺", "做贼的说梦话——想偷"],
+        )
+
+    def test_order_columns_puts_extension_below_cutoff(self):
+        orders = extra.order_columns(5, 2, 500_000)
+        self.assertEqual(orders, sorted(orders, reverse=True))
+        self.assertEqual(len(set(orders)), 5)
+        self.assertTrue(all(o > 500_000 for o in orders[:2]))
+        self.assertTrue(all(o < 500_000 for o in orders[2:]))
 
 
 if __name__ == "__main__":

@@ -83,8 +83,8 @@ nixpkgs.overlays = [ opi.overlays.default ];
 `store-path.txt`、`install.sh` 与说明。适合本机有 Nix 但无法联网构建的环境：
 
 ```bash
-tar --zstd -xf opi-1.31.27-nix-x86_64-linux.tar.zst
-cd opi-1.31.27-nix-x86_64-linux
+tar --zstd -xf opi-1.31.28-nix-x86_64-linux.tar.zst
+cd opi-1.31.28-nix-x86_64-linux
 ./install.sh
 ```
 

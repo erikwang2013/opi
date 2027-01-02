@@ -90,6 +90,7 @@ internal object AsrEngineDownloader {
             try {
                 downloadFile(remote.url, zip, remote.size, remote.sha256)
                 extract(context, zip)
+                verifyLoaded(context)
             } catch (site: Throwable) {
                 // 站点组件可能被截断/写坏：清单 SHA 与坏文件一致时下载会过、解压才失败。
                 // 此时按 GitHub release 资产的 size/digest 重新下载（权威校验值）。
@@ -100,12 +101,25 @@ internal object AsrEngineDownloader {
                     downloadFile(remote.fallback, zip, remote.size, remote.sha256)
                 }
                 extract(context, zip)
+                verifyLoaded(context)
             }
         } finally {
             zip.delete()
         }
-        AsrNative.reload(context)
         main.post { state = State.Running(remote.size, remote.size) }
+    }
+
+    /** 解压后必须实际 dlopen 成功才写格式标记；失败清掉新目录，避免设置页显示「已就绪」。 */
+    private fun verifyLoaded(context: Context) {
+        if (!AsrNative.loadDownloaded(context)) {
+            val why = AsrNative.lastLoadError ?: "unknown"
+            AsrEngine.root(context)?.deleteRecursively()
+            throw IOException(UiLang.t("Speech engine failed to load: ") + why)
+        }
+        val dest = AsrEngine.root(context)
+            ?: throw IOException(UiLang.t("The speech engine is not supported on this device ABI"))
+        AsrEngine.writeFormat(dest)
+        AsrEngine.cleanupLegacy(context)
     }
 
     private fun downloadFile(url: String, dest: File, expectedBytes: Long, expectedSha256: String) {
@@ -191,7 +205,6 @@ internal object AsrEngineDownloader {
             tmp.copyRecursively(dest, overwrite = true)
             tmp.deleteRecursively()
         }
-        AsrEngine.writeFormat(dest)
     }
 
     private fun publish(received: Long, total: Long) {
