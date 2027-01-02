@@ -6,12 +6,14 @@
 Nix 包从源码构建与 deb/rpm 同一套 Linux 产物：fcitx5 插件（Rust `fcitx5_opi` + C++ 胶水）、
 桌面应用（Compose Desktop：设置窗 / 状态栏 / 符号页 / 虚拟键盘 / 剪贴板 / 语音）、
 `opi-ctl` 与词库/符号数据；界面与功能对齐 Linux 的 deb/rpm 包，不使用预编译二进制重打包。
+站点下载区还提供 x86_64-linux 的**预构建离线二进制缓存包**（见 §3），适合无网构建环境。
 
 > **验证边界**：在受限 rootless Nix 2.31 环境里实测 `nix flake check`、`nix build .#opi`、
-> smoke 检查、桌面启动器与 TLS 请求、NixOS 模块 eval 均通过；**未在真实 NixOS 图形会话里
-> 端到端验证**（fcitx5 注入、状态栏自启、语音引擎下载后的 `.so` 加载与真机麦克风同
-> [`linux.md`](linux.md) §8 的未验证项）。`flake.lock` 已入库，`nix flake check` 在 CI 的
-> `nix` job 中运行。
+> smoke 检查、桌面启动器与 TLS 请求、NixOS 模块 eval 均通过；站点离线包的解压、
+> `install.sh`（store 已有闭包时导入 0 路径、`nix profile add` 成功）也已实测；**未在真实
+> NixOS 图形会话里端到端验证**（fcitx5 注入、状态栏自启、语音引擎下载后的 `.so` 加载与真机麦克风同
+> [`linux.md`](linux.md) §8 的未验证项），空 store 冷导入未实测。`flake.lock` 已入库，
+> `nix flake check` 在 CI 的 `nix` job 中运行。
 
 ## 1. NixOS（推荐：模块）
 
@@ -73,7 +75,25 @@ nixpkgs.overlays = [ opi.overlays.default ];
 
 `overlays.default` 提供 `pkgs.opi`，用使用方的 nixpkgs 构建，避免与系统 fcitx5 ABI 不一致。
 
-## 3. 包内容与实现（维护者）
+## 3. 站点离线包（预构建二进制缓存，x86_64-linux）
+
+站点下载区「Linux · Nix / NixOS」与 GitHub Release 提供
+`opi-<版本>-nix-x86_64-linux.tar.zst`：内含 `nix build .#opi` 产出的完整运行时闭包
+（OPI + fcitx5 / 最小 JRE / X11 等依赖），按 Nix 二进制缓存格式打包，并附带
+`store-path.txt`、`install.sh` 与说明。适合本机有 Nix 但无法联网构建的环境：
+
+```bash
+tar --zstd -xf opi-1.31.27-nix-x86_64-linux.tar.zst
+cd opi-1.31.27-nix-x86_64-linux
+./install.sh
+```
+
+`install.sh` 执行 `nix copy --no-check-sigs --from file://$PWD/cache <store-path>` 离线导入闭包，
+再用 `nix profile add`（旧版 Nix 回退 `nix-env -i`）安装；导入后可直接运行
+`<store-path>/bin/opi --settings`。NixOS 仍推荐用 §1 的模块或 flake 从系统 nixpkgs 构建
+（fcitx5 ABI 同源）；离线包不依赖网络，但体积约 194 MB（包含 JRE、fcitx5 与 X11 运行时）。
+
+## 4. 包内容与实现（维护者）
 
 | 路径 | 说明 |
 |---|---|

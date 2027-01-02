@@ -46,7 +46,9 @@ class PackagingGuardTest(unittest.TestCase):
         for platform, tiers in v["packages"].items():
             for tier, entry in tiers.items():
                 if entry["size"] is not None:
-                    self.assertLess(entry["size"], 100_000_000, f"{platform}.{tier}")
+                    # Nix 离线包是含 fcitx5/JRE/X11 运行时的完整闭包，不按安装包 100MB 门禁。
+                    limit = 300_000_000 if platform.startswith("nix-") else 100_000_000
+                    self.assertLess(entry["size"], limit, f"{platform}.{tier}")
                 self.assertNotIn("-full", entry["url"], f"{platform}.{tier}")
             if "full" in tiers and "normal" in tiers:
                 self.assertEqual(tiers["full"], tiers["normal"], platform)

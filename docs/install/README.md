@@ -10,7 +10,7 @@
 > 语音引擎、模型按需下载；iOS 使用系统本地语音。Windows 自定义短语、学习词频、设置与语音引擎/模型均存入
 > 用户私有目录 `%LOCALAPPDATA%\opi`，跨升级保留（旧版 `<install>\data` 仅作只读迁移回退）。
 
-> **v1.31.27（2027-01-02）**：修复 9 键逐字确认在残余按键无候选时一直停在预览无法到输入框：空格/回车/标点现在收尾提交已确认片段并清掉无候选残余（Android/iOS/鸿蒙与桌面 fcitx5/TSF 同语义）；修复 9/14/26 键长按弹层默认选中数字/符号导致长按误放突然输出阿拉伯数字，三端统一改为默认选中小写字母（数字/符号仍可横滑选择），9 键分词格三端不弹层；修复 9 键分词键在已有逐字待确认时仍输出 1（仅真正空闲时打 1）；修复 Android 9 键右列 0 键无反应（现直接上屏 0）；同步文档与静态站点。Android versionCode 138、鸿蒙 versionCode 13127。
+> **v1.31.27（2027-01-02）**：修复 9 键逐字确认在残余按键无候选时一直停在预览无法到输入框：空格/回车/标点现在收尾提交已确认片段并清掉无候选残余（Android/iOS/鸿蒙与桌面 fcitx5/TSF 同语义）；修复 9/14/26 键长按弹层默认选中数字/符号导致长按误放突然输出阿拉伯数字，三端统一改为默认选中小写字母（数字/符号仍可横滑选择），9 键分词格三端不弹层；修复 9 键分词键在已有逐字待确认时仍输出 1（仅真正空闲时打 1）；修复 Android 9 键右列 0 键无反应（现直接上屏 0）；同步文档与静态站点。Android versionCode 138、鸿蒙 versionCode 13127。 静态站点与 Release 新增 x86_64-linux Nix 预构建离线二进制缓存包（解压运行 `install.sh` 导入 Nix store）。
 
 > **v1.31.26（2027-01-02）**：新增 Nix / NixOS 源码构建包（`flake.nix`、`packages.x86_64-linux.opi`、`overlays.default`、`programs.opi` 模块；fcitx5 插件 + 桌面应用 + `opi-ctl`，界面与功能对齐 Linux 包）；Android 修复下载的语音引擎因 `libopi_asr.so` 缺 SONAME 在 Android 11+ 无法加载（提示「语音输入未就绪」而设置页显示已就绪），引擎目录加格式标记使旧下载自动失效并引导重新下载；五笔长按选字根改为进入编码组合匹配（不直接上屏，Android/iOS/鸿蒙）；拼音主词库扩至约 142 万条，补齐 2 字村名/社区名（岗厦/水围/皇岗/西丽等）与区划短名（词库包约 21.1 MB）；Windows 用户数据改回 `%LOCALAPPDATA%\opi`（旧 `<install>\data` 只读回退），安装器 data ACL 收紧，TSF 点选候选立即上屏；fcitx5 插件未加载时设置页给出提示；Android 设置新增「中文标点」开关；修复替换繁体词库后联想缓存未清；版权年份更新为 2026-2027。Android versionCode 137、鸿蒙 versionCode 13126。
 
@@ -109,7 +109,7 @@
 | 平台 | 适用情形 | 教程 |
 |---|---|---|
 | **Linux**（fcitx5 插件） | 想在自己桌面上真用起来。**目前唯一有 CI 在真 fcitx5 上验过「装完会不会被加载」**的一端，并产出 `.deb` / `.rpm` | [`linux.md`](linux.md) |
-| **Linux（Nix / NixOS）** | 用 flake 从源码构建（fcitx5 插件 + 桌面应用 + `opi-ctl`），NixOS 可启用 `programs.opi` 模块；界面与功能对齐 Linux 的 deb/rpm 包。flake check/build/启动/模块 eval 已验证，真实 NixOS 图形会话未端到端验证 | [`nix.md`](nix.md) |
+| **Linux（Nix / NixOS）** | 站点下载区提供 x86_64-linux 预构建离线二进制缓存包（解压运行 `install.sh` 导入 Nix store），也可用 flake 从源码构建（fcitx5 插件 + 桌面应用 + `opi-ctl`），NixOS 可启用 `programs.opi` 模块；界面与功能对齐 Linux 的 deb/rpm 包。flake check/build/启动/模块 eval 与离线包脚本已验证，真实 NixOS 图形会话未端到端验证 | [`nix.md`](nix.md) |
 | **Android**（原生 IME） | 有 Android SDK + NDK 和一台设备 / 模拟器。正文多数条目是【实测】；早前「`assembleDebug` 本机失败（缺 Dart SDK）」已订正（2026-10-11）——debug/release 均可构建，**分发口径是 `assembleRelease`**（debug 的 Rust 未优化，见该篇 §2.3） | [`android.md`](android.md) |
 | **Windows**（TSF 插件 + IMM32 兼容输入法） | 想在 Windows 上趟这一端。CI 已构建用户入口 **EXE 安装器** `opi-<版本>-windows-x64-setup.exe`（默认装到 `C:\Program Files\opi`，TSF 注册失败不回滚），安装器同时注册独立的 IMM32 兼容输入法与键盘布局；并用容器做静默安装/卸载冒烟；后处理 MSI 仅为内部证据。**安装/打字/候选窗/中英文/状态栏已在 Windows 10 Home 真机验收（2026-10-21）；Windows 10 Pro / Enterprise 与 Win11 待真机验收；交互式向导与语言栏图标仍未验收；仅 Win10 1607+/11 x64** | [`windows.md`](windows.md) |
 | **iOS**（键盘扩展） | 有 macOS + Xcode、想接着往下做。CI 已真编译 Swift，并产出**宿主 App + unsigned IPA**；Release / 站点也附 `opi-<版本>-ios-unsigned.ipa`，签名与真机运行未验证 | [`ios.md`](ios.md) |
