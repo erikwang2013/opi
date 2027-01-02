@@ -91,7 +91,7 @@ cd opi-1.31.28-nix-x86_64-linux
 `install.sh` 执行 `nix copy --no-check-sigs --from file://$PWD/cache <store-path>` 离线导入闭包，
 再用 `nix profile add`（旧版 Nix 回退 `nix-env -i`）安装；导入后可直接运行
 `<store-path>/bin/opi --settings`。NixOS 仍推荐用 §1 的模块或 flake 从系统 nixpkgs 构建
-（fcitx5 ABI 同源）；离线包不依赖网络，但体积约 194 MB（包含 JRE、fcitx5 与 X11 运行时）。
+（fcitx5 ABI 同源）；离线包不依赖网络，但体积约 205 MB（包含 JRE、fcitx5 与 X11 运行时）。
 
 ## 4. 包内容与实现（维护者）
 
