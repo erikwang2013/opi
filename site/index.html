@@ -379,6 +379,10 @@
             <a class="os-cta" href="download/components/dicts/opi-dicts.zip" download>词库压缩包 <span class="pkg-size" data-component="dicts">21 MB</span> ↓</a>
           </div>
         </div>
+        <h3 class="download-group-title reveal">Linux · Nix / NixOS <span>预构建离线包（x86_64-linux）</span></h3>
+        <div class="download-grid">
+          <a class="download-card reveal" href="download/v1.31.27/normal/opi-1.31.27-nix-x86_64-linux.tar.zst" download><span class="os-name">Nix / NixOS</span><span class="os-meta">fcitx5 插件 + 桌面应用 · 二进制缓存包</span><span class="os-note">预构建离线闭包：解压后运行 <code>install.sh</code> 导入 Nix store 并加入 profile；也可用 flake 从源码构建（见 docs/install/nix.md）</span><span class="os-cta">下载 Nix 包 <span class="pkg-size" data-size="nix-x86_64-linux.normal">194 MB</span> ↓</span></a>
+        </div>
         <h3 class="download-group-title is-minor reveal">其他平台 <span>内测 · 需自行签名</span></h3>
         <div class="download-grid is-minor">
           <a class="download-card reveal" href="download/v1.31.27/normal/opi-1.31.27-macos-universal.pkg" download data-os="macos"><span class="beta-badge">内测</span><span class="os-mark"><img src="assets/pet/forms/coquettish.png" width="46" height="46" alt="" loading="lazy" decoding="async"></span><span class="os-name">macOS</span><span class="os-meta">InputMethodKit · .pkg</span><span class="os-note">内测版本 · unsigned pkg，需自行签名 / 公证；语音使用本地离线引擎（模型按需下载），支持跨设备传输</span><span class="os-cta">下载 PKG <span class="pkg-size" data-size="macos-universal.normal">45 MB</span> ↓</span></a>
@@ -398,7 +402,7 @@
         <div class="download-foot reveal">
           <p>文件直接放在本站的 <code>download/</code> 目录，不跳转 GitHub。</p>
           <p><strong>装完必做</strong>：Linux 把 OPI 加进 fcitx5 输入法组；Windows 在「中文(简体)」键盘列表添加「小欧输入法」（交互式升级按需刷新桌面、无需注销；已打开的应用请关闭重开）；iOS 在设置 → 通用 → 键盘中添加并允许；macOS 在输入源中添加。</p>
-          <p><strong>Nix / NixOS</strong>：<code>nix run github:erikwang2013/opi</code> 或启用 <code>programs.opi.enable = true</code> 模块，从源码构建 fcitx5 插件与桌面应用（界面功能与 Linux 包一致，安装说明见仓库 docs/install/nix.md）。</p>
+          <p><strong>Nix / NixOS</strong>：下载上方「Nix / NixOS」离线包，解压后运行 <code>./install.sh</code> 可离线导入 Nix store 并加入 profile（x86_64-linux）；也可用 <code>nix run github:erikwang2013/opi</code> 或 <code>programs.opi.enable = true</code> 从源码构建（界面功能与 Linux 包一致，说明见仓库 docs/install/nix.md）。</p>
           <p class="download-hint">下载目录按版本分目录（当前 <code>v1.31.27/</code>）；旧版目录保留，页面版本 v1.31.27。iOS / macOS / 鸿蒙目前只发布普通包：iOS 使用系统本地语音，macOS / 鸿蒙的语音模型按需下载；扩展词库按需下载尚未在这三端实现。</p>
         </div>
         <aside class="donate reveal" aria-labelledby="donate-title">

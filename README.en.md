@@ -15,7 +15,7 @@ Chinese name **小欧** (also the project pet), English name **opi**. A multi-pl
 | Android | APK (full / normal / basic) | [Android guide](docs/install/android.md) |
 | Windows | EXE (full / normal / basic, unsigned) | [Windows guide](docs/install/windows.md) |
 | Linux | DEB / RPM (full / normal / basic) | [Linux guide](docs/install/linux.md) |
-| Linux (Nix / NixOS) | Nix flake (built from source: fcitx5 addon + desktop app) | [Nix guide](docs/install/nix.md) |
+| Linux (Nix / NixOS) | Nix offline binary-cache bundle / Nix flake (fcitx5 addon + desktop app) | [Nix guide](docs/install/nix.md) |
 | macOS | PKG (beta, unsigned) | [macOS](docs/install/macos.md) |
 | iOS | IPA (beta, unsigned) | [iOS](docs/install/ios.md) |
 | HarmonyOS | HAP (beta, unsigned) | [HarmonyOS](docs/install/harmony.md) |

@@ -15,7 +15,7 @@
 | Android | APK（完整 / 普通 / 基础） | 见 [Android 安装](docs/install/android.md) |
 | Windows | EXE（完整 / 普通 / 基础，unsigned） | 见 [Windows 安装](docs/install/windows.md) |
 | Linux | DEB / RPM（完整 / 普通 / 基础） | 见 [Linux 安装](docs/install/linux.md) |
-| Linux（Nix / NixOS） | Nix flake（从源码构建，fcitx5 插件 + 桌面应用） | 见 [Nix 安装](docs/install/nix.md) |
+| Linux（Nix / NixOS） | Nix 离线二进制缓存包 / Nix flake（fcitx5 插件 + 桌面应用） | 见 [Nix 安装](docs/install/nix.md) |
 | macOS | PKG（内测，unsigned） | 见 [macOS](docs/install/macos.md) |
 | iOS | IPA（内测，unsigned） | 见 [iOS](docs/install/ios.md) |
 | HarmonyOS | HAP（内测，unsigned） | 见 [HarmonyOS](docs/install/harmony.md) |

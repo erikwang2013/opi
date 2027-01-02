@@ -386,6 +386,10 @@
             <a class="os-cta" href="../download/components/dicts/opi-dicts.zip" download>Dictionary archive <span class="pkg-size" data-component="dicts">21 MB</span> ↓</a>
           </div>
         </div>
+        <h3 class="download-group-title reveal">Linux · Nix / NixOS <span>Prebuilt offline package (x86_64-linux)</span></h3>
+        <div class="download-grid">
+          <a class="download-card reveal" href="../download/v1.31.27/normal/opi-1.31.27-nix-x86_64-linux.tar.zst" download><span class="os-name">Nix / NixOS</span><span class="os-meta">fcitx5 addon + desktop app · binary cache bundle</span><span class="os-note">Prebuilt offline closure: extract and run <code>install.sh</code> to import into /nix/store and add to your profile; or build from source with the flake (see docs/install/nix.md)</span><span class="os-cta">Download Nix package <span class="pkg-size" data-size="nix-x86_64-linux.normal">194 MB</span> ↓</span></a>
+        </div>
         <h3 class="download-group-title is-minor reveal">Other platforms <span>beta · self-signing</span></h3>
         <div class="download-grid is-minor">
           <a class="download-card reveal" href="../download/v1.31.27/normal/opi-1.31.27-macos-universal.pkg" download data-os="macos"><span class="beta-badge">BETA</span><span class="os-mark"><img src="../assets/pet/forms/coquettish.png" width="46" height="46" alt="" loading="lazy" decoding="async"></span><span class="os-name">macOS</span><span class="os-meta">InputMethodKit · .pkg</span><span class="os-note">Beta · unsigned pkg; sign / notarize it yourself; voice uses the local offline engine (models on demand), LAN transfer included</span><span class="os-cta">Download PKG <span class="pkg-size" data-size="macos-universal.normal">45 MB</span> ↓</span></a>
@@ -405,7 +409,7 @@
         <div class="download-foot reveal">
           <p>Files live in this site's <code>download/</code> directory; no GitHub redirect.</p>
           <p><strong>After installing</strong>: add OPI to the fcitx5 input method group on Linux; add Opi to Windows' Chinese (Simplified) keyboard list (interactive upgrades refresh the desktop only when Explorer holds the old DLL; no sign-out; already-open apps need a restart); enable the keyboard in iOS Settings → General → Keyboard and allow Full Access; add the input source on macOS.</p>
-          <p><strong>Nix / NixOS</strong>: <code>nix run github:erikwang2013/opi</code> or enable the <code>programs.opi.enable = true</code> module to build the fcitx5 addon and desktop app from source (same UI and features as the Linux package; see docs/install/nix.md in the repo).</p>
+          <p><strong>Nix / NixOS</strong>: download the Nix / NixOS bundle above and run <code>./install.sh</code> to import the closure into /nix/store and add it to your profile offline (x86_64-linux); or use <code>nix run github:erikwang2013/opi</code> / <code>programs.opi.enable = true</code> to build from source (same UI and features as the Linux package; see docs/install/nix.md in the repo).</p>
           <p class="download-hint">Downloads are grouped by version (current <code>v1.31.27/</code>); old version folders stay online. Page version v1.31.27. iOS / macOS / HarmonyOS currently ship only the normal package: iOS uses system on-device speech, while macOS / HarmonyOS download speech models on demand; on-demand extra dictionaries are not implemented on these three clients.</p>
         </div>
         <aside class="donate reveal" aria-labelledby="donate-title">

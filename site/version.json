@@ -90,6 +90,13 @@
         "size": 60063471,
         "sha256": "59bfde4fa0b1b58ddd6304802231e3940a2d5c062315c5ac9febd1742a7ff909"
       }
+    },
+    "nix-x86_64-linux": {
+      "normal": {
+        "url": "https://opi.erik.xyz/download/v1.31.27/normal/opi-1.31.27-nix-x86_64-linux.tar.zst",
+        "size": 193805949,
+        "sha256": "3c18e8aa6f0959fd999794727fe8c912902a8c86ce2b5dd121694e38c2c592e3"
+      }
     }
   },
   "components": {
