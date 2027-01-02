@@ -12,9 +12,7 @@
 //! 数据永远得到同一组用例，跨机器可复现，追加词条也不会整组重洗。桶按词长分：两字词 /
 //! 三到四字短语 / 五到六字长词 / 七字以上长句（拼音键 ≤ `MAX_BUFFER`，否则真机一次打不完）；
 //! 另有「合成短句」= 两个词条拼音直连（检验组合/分词层）与英文单词。
-//!
-//! 断言只锁**下界**（当前基线的向下取整）：基准的意义是防止回退，不是锁死单条
-//! 名次。真正的前后对比看 `--nocapture` 打印的百分比与失败分类。
+//! 断言只锁下界，防止回退；前后对比看 `--nocapture` 的百分比与失败分类。
 
 use engine_core::composer::MAX_BUFFER;
 use engine_core::symbols::SymbolEngine;
@@ -81,25 +79,13 @@ struct Stats {
     segmented: usize,
 }
 
-/// 读取 `word\tpinyin\torder`，返回按桶分好的候选词条（文件序）。
-///
-/// 2027-01-01 起 `extra_phrases.tsv` 追加了村镇地名/自然地理/人名影视游戏等专名层
-/// （共 ~55 万条）。专名的同音歧义分布与普通文本不同（两字村名常与常用词同音），
-/// 混进等距抽样会把「普通文本准确率」基线换成随机专名测试 —— 这里排除五张专名表
-/// 里的词，保持本测试测的是通用词句输入。
+/// 读取 `word\tpinyin\torder`，返回按桶分好的候选词条（文件序）；
+/// 排除专名层，保持测试测通用词句输入。
 fn phrase_rows() -> Vec<(String, String)> {
     let base = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/raw");
     let mut proper = std::collections::HashSet::new();
-    for name in [
-        "village_terms.tsv",
-        "geo_terms.tsv",
-        "scenic_terms.tsv",
-        "legend_terms.tsv",
-        "proverb_terms.tsv",
-        "dialect_terms.tsv",
-        "kangxi_dialect_terms.tsv",
-        "name_terms.tsv",
-    ] {
+    let names = "village_terms.tsv geo_terms.tsv scenic_terms.tsv legend_terms.tsv proverb_terms.tsv dialect_terms.tsv kangxi_dialect_terms.tsv name_terms.tsv";
+    for name in names.split_whitespace() {
         let path = format!("{base}/{name}");
         if let Ok(text) = std::fs::read_to_string(path) {
             for line in text.lines() {
@@ -137,28 +123,48 @@ fn bucket_of(len: usize, pinyin_len: usize) -> Option<Bucket> {
 fn stable_key(row: &(String, String)) -> u64 {
     let (word, pinyin) = row;
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-    for b in word.bytes().chain(std::iter::once(b'\t')).chain(pinyin.bytes()) {
+    for b in word
+        .bytes()
+        .chain(std::iter::once(b'\t'))
+        .chain(pinyin.bytes())
+    {
         h = (h ^ b as u64).wrapping_mul(0x0100_0000_01b3);
     }
     h
 }
 
 /// 稳定采样：按 `word\tpinyin` 的 FNV-1a 哈希排序取前 N 个，不随行数/行序重洗。
-fn stable_indices(rows: &[(String, String)], keep: impl Fn(&(String, String)) -> bool) -> Vec<usize> {
-    let mut idx: Vec<usize> = rows.iter().enumerate().filter_map(|(i, row)| keep(row).then_some(i)).collect();
+fn stable_indices(
+    rows: &[(String, String)],
+    keep: impl Fn(&(String, String)) -> bool,
+) -> Vec<usize> {
+    let mut idx: Vec<usize> = rows
+        .iter()
+        .enumerate()
+        .filter_map(|(i, row)| keep(row).then_some(i))
+        .collect();
     idx.sort_by_key(|&i| stable_key(&rows[i]));
     idx
 }
 
 fn sample_chinese(rows: &[(String, String)]) -> Vec<Case> {
     let mut out = Vec::new();
-    for bucket in [Bucket::ZhShort, Bucket::ZhPhrase, Bucket::ZhLongPhrase, Bucket::ZhLong] {
+    for bucket in [
+        Bucket::ZhShort,
+        Bucket::ZhPhrase,
+        Bucket::ZhLongPhrase,
+        Bucket::ZhLong,
+    ] {
         let idx = stable_indices(rows, |(word, pinyin)| {
             bucket_of(word.chars().count(), pinyin.len()) == Some(bucket)
         });
         for &pos in idx.iter().take(PER_BUCKET) {
             let (word, pinyin) = &rows[pos];
-            out.push(Case { bucket, input: pinyin.clone(), expected: word.clone() });
+            out.push(Case {
+                bucket,
+                input: pinyin.clone(),
+                expected: word.clone(),
+            });
         }
     }
     // 合成短句：取两个 2-3 字词条，拼音直连。两个词都来自同一份表，期望文本
@@ -171,7 +177,9 @@ fn sample_chinese(rows: &[(String, String)]) -> Vec<Case> {
         if seen.len() >= PER_BUCKET {
             break;
         }
-        let (Some(&ai), Some(&bi)) = (pair.first(), pair.get(1)) else { continue };
+        let (Some(&ai), Some(&bi)) = (pair.first(), pair.get(1)) else {
+            continue;
+        };
         let (a, b) = (&rows[ai], &rows[bi]);
         if a.1.len() + b.1.len() > MAX_BUFFER || a.0 == b.0 {
             continue;
@@ -202,11 +210,9 @@ const REAL_SENTENCES: &[(&str, &str)] = &[
     ("womenmingtianyiqiqukandianying", "我们明天一起去看电影"),
 ];
 
-/// 五个两字词直连（10 字、≤32 键）：用来量组合层对 5 段的覆盖。
-/// 随机词对之间大多不是词库词条 ⇒ 4 段切法不存在，正好落在 `MAX_CHUNKS` 边界外。
+/// 五个两字词直连（10 字、≤32 键）：量组合层对 5 段的覆盖。
 fn sample_five_chunk_sentences(rows: &[(String, String)]) -> Vec<Case> {
-    // 只用高频区每个拼音的首个两字词（常用同音词里的首选），再哈希抽样，
-    // 五段直连的 top-1 才有可测基线；整表随机抽样会抽到生僻词。
+    // 只用高频区每个拼音的首个两字词，再哈希抽样（整表随机抽样会抽到生僻词）。
     let mut seen_pinyin = std::collections::HashSet::new();
     let mut two: Vec<usize> = rows
         .iter()
@@ -236,7 +242,11 @@ fn sample_five_chunk_sentences(rows: &[(String, String)]) -> Vec<Case> {
         if !seen.insert(expected.clone()) {
             continue;
         }
-        out.push(Case { bucket: Bucket::ZhSentence5, input, expected });
+        out.push(Case {
+            bucket: Bucket::ZhSentence5,
+            input,
+            expected,
+        });
     }
     out
 }
